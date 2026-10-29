@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Where the time of one 8 B message goes on the prototype (run_breakdown_20261022.sh; owner 2026-10-22, Fig 9).
+Per quantity: the median over the runs of each run's p50 (and the min-max of those p50s), all MEASURED:
+  Loom  one-way (uwin_pingpong --size 0), store time (CPU stores + sfence), CSR read round trip (PCIe from the CPU)
+  RDMA  one-way (rdma_pingpong --size 0 --sq 32), post time, post -> completion count (--cqe), 8 B READ round trip (--read)
+Stages, by subtraction (computed from the measurements; assumptions marked):
+  network  = READ round trip - WRITE one-way: the RoCE stack (send + receive), the wire and the switch, one way; READ and
+             WRITE packets assumed to cost the stack the same; Loom uses the same Coyote RoCE stack, cables and switch
+  Loom     store write + landing = Loom one-way - store time - network - Loom's pipelines (21 + 7 cycles at 250 MHz, RTL);
+             split evenly (ASSUMPTION, as for the H200's doorbell / write); check: vs the CSR read round trip
+  RDMA     doorbell = Loom's store write, landing = Loom's (ASSUMPTION: both are the same PCIe posted writes);
+             payload read (with the request handling it overlaps) = RDMA one-way - post - doorbell - network - landing
+  RDMA free: post -> completion; after the data reaches the receiver: ACK back + completion written (the remainder)
+  Loom free: the CPU's stores (sfence retired)
+  breakdown_stages.py <session dir>   -> <dir>/stages.tsv (plot_strips.py panel_stages format) + a summary on stdout"""
+import glob, os, re, statistics as S, sys
+
+d = sys.argv[1]
+def p50s(pattern, key):
+    v = []
+    for f in sorted(glob.glob(os.path.join(d, pattern))):
+        if '_retry' in f or '_try' in f:
+            continue
+        m = re.search(key + r'[^\n]*?p50 (\d+)', open(f).read(), re.M)
+        if m:
+            v.append(float(m.group(1)))
+    return v
+Q = {
+    'loom_oneway': p50s('loom_stores_r*.client.log', r'^one-way 0 B'),
+    'loom_store': p50s('loom_stores_r*.client.log', r'^post 0 B'),
+    'csr_rtt': p50s('loom_stores_r*.client.log', r'^csr read round trip'),
+    'rdma_oneway': p50s('rdma_write_r*.client.log', r'^one-way 0 B'),
+    'rdma_post': p50s('rdma_write_r*.client.log', r'^post 0 B'),
+    'rdma_cqe': p50s('rdma_cqe_r*.client.log', r'^cqe 0 B'),
+    'rdma_read': p50s('rdma_read_r*.client.log', r'^read 8 B round trip'),
+}
+M = {}
+print(f'# {d}: medians over runs of the per-run p50 (ns, measured)')
+for k, v in Q.items():
+    if not v:
+        sys.exit(f'missing {k}')
+    M[k] = S.median(v)
+    print(f'{k:12} {M[k]:7.0f}  (runs {len(v)}, p50 range {min(v):.0f}-{max(v):.0f})')
+PIPE_TX, PIPE_RX = 21 * 4.0, 7 * 4.0                       # Loom's pipelines: RTL cycles at 250 MHz
+net = M['rdma_read'] - M['rdma_oneway']
+dw = M['loom_oneway'] - M['loom_store'] - net - PIPE_TX - PIPE_RX
+st = wr = dw / 2
+rd = M['rdma_oneway'] - M['rdma_post'] - st - net - wr
+ack = M['rdma_cqe'] - (M['rdma_post'] + st + rd + net)
+print(f'network (READ - WRITE)        {net:7.0f}')
+print(f'Loom store write + landing    {dw:7.0f}   check: CSR read round trip {M["csr_rtt"]:.0f} (diff {dw - M["csr_rtt"]:+.0f})')
+print(f'RDMA payload read             {rd:7.0f}')
+print(f'RDMA ACK back + completion    {ack:7.0f}')
+rows = []
+def bar(system, which, segs):
+    t = 0.0
+    for stage, cat, ns, src in segs:
+        rows.append((system, which, stage, cat, t, t + ns, src))
+        t += ns
+    return t
+seen_r = [('CPU posts', 'CPU', M['rdma_post'], 'measured'), ('doorbell', 'PCIe write', st, 'as Loom\'s store write (assumption)'),
+          ('NIC reads payload', 'NIC read', rd, 'one-way - other stages (computed)'),
+          ('network stack, wire, switch', 'network', net, 'READ - WRITE (computed from measured)'),
+          ('write visible', 'PCIe write', wr, 'half of Loom\'s store write + landing (assumption)')]
+free_r = seen_r[:4] + [('ACK back, completion written', 'ACK and completion', ack, 'post -> completion - other stages (computed)')]
+seen_l = [('CPU stores', 'CPU', M['loom_store'], 'measured'), ('stores reach the switch', 'PCIe write', st, 'half (assumption)'),
+          ('Loom pipeline (send)', 'Loom pipeline', PIPE_TX, 'RTL cycles x 4 ns'),
+          ('network stack, wire, switch', 'network', net, 'as RDMA (READ - WRITE)'),
+          ('Loom pipeline (receive)', 'Loom pipeline', PIPE_RX, 'RTL cycles x 4 ns'),
+          ('write visible', 'PCIe write', wr, 'half (assumption)')]
+free_l = seen_l[:1]
+tot = {('rdma', 'receiver'): bar('rdma', 'receiver', seen_r), ('rdma', 'sender'): bar('rdma', 'sender', free_r),
+       ('loom', 'receiver'): bar('loom', 'receiver', seen_l), ('loom', 'sender'): bar('loom', 'sender', free_l)}
+print(f'bars (ns): RDMA seen {tot[("rdma", "receiver")]:.0f} (= one-way {M["rdma_oneway"]:.0f}), free {tot[("rdma", "sender")]:.0f}'
+      f' (= cqe {M["rdma_cqe"]:.0f}); Loom seen {tot[("loom", "receiver")]:.0f} (= one-way {M["loom_oneway"]:.0f}),'
+      f' free {tot[("loom", "sender")]:.0f}')
+with open(os.path.join(d, 'stages.tsv'), 'w') as f:
+    f.write('system\tbar\tstage\tcategory\tstart_ns\tend_ns\tsource\n')
+    for r in rows:
+        f.write('\t'.join([r[0], r[1], r[2], r[3], f'{r[4]:.0f}', f'{r[5]:.0f}', r[6]]) + '\n')
+print('wrote', os.path.join(d, 'stages.tsv'))

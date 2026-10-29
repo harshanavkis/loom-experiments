@@ -1,0 +1,29 @@
+client: QP exchange with 131.159.102.20 on port 19718 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x8e8d8a, VADDR 00007969e4400000, SIZE 0000000000100000, IP 0x0a000003
+Remote: : QPN 0x000000, PSN 0x13db73, VADDR 00007462fa400000, SIZE 0000000000100000, IP 0x0a000001
+Client registered
+client: ack window 128 packets
+latency (one load at a time, 1000 reps; us from issue to data):
+  ok    8 B load: median    7.41 us, p99   10.02 us, min    7.26 us
+  ok   32 B load: median    7.39 us, p99    7.73 us, min    7.26 us
+bulk (32 B streaming loads, one transfer at a time):
+  ok        64 B: median      7.39 us,  0.009 GB/s, 1.0 reads per transfer
+  ok       256 B: median      7.68 us,  0.033 GB/s, 4.1 reads per transfer
+  ok      1024 B: median     12.58 us,  0.081 GB/s, 16.5 reads per transfer
+  ok      4096 B: median     33.62 us,  0.122 GB/s, 67.1 reads per transfer
+  ok     16384 B: median    107.34 us,  0.153 GB/s, 320.8 reads per transfer
+  ok     65536 B: median    673.09 us,  0.097 GB/s, 1721.4 reads per transfer
+  ok    262144 B: median   2619.44 us,  0.100 GB/s, 6714.6 reads per transfer
+  ok   1048576 B: median  10532.39 us,  0.100 GB/s, 24881.0 reads per transfer
+parallel (k threads at once, each 64 KiB with 32 B streaming loads):
+  ok    1 threads:     887.3 us,  0.074 GB/s, 24965 cycles a read waited for a slot
+  ok    2 threads:    1171.2 us,  0.112 GB/s, 54471 cycles a read waited for a slot
+  ok    4 threads:    2103.4 us,  0.125 GB/s, 105131 cycles a read waited for a slot
+  ok    8 threads:    4808.4 us,  0.109 GB/s, 273245 cycles a read waited for a slot
+  ok   16 threads:   18838.6 us,  0.056 GB/s, 1027947 cycles a read waited for a slot
+  ok   32 threads:   39822.7 us,  0.053 GB/s, 2346864 cycles a read waited for a slot
+ok   error: a load past the server's export returned ffffffffffffffff, 1 rejected
+client: reader: reads 313986, answered 313986, failed 1, rejected by the server 1, cycles waiting for a slot 6178040, stray completions 0, lines 313985
+GET BENCH PASS
+Successfully closed connection to the server

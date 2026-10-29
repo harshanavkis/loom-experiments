@@ -1,0 +1,38 @@
+== 13:11 1a. RDMA 3 ranks ag 256K-16M
+== 13:11:54 RDMA, 3 ranks, a fresh setup per point and variant
+hoststepf ag 262144: rank 0 ag 262144 B 10 runs, median [min max]): 58.20 [57.50 59.33] rank 1 ag 262144 B 10 runs, median [min max]): 58.12 [57.42 58.55] rank 2 ag 262144 B 10 runs, median [min max]): 57.69 [57.18 58.34]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf ag 1048576: rank 0 ag 1048576 B 2 runs, median [min max]): 226.51 [225.76 226.51] rank 1 ag 1048576 B 2 runs, median [min max]): 225.46 [225.36 225.46] rank 2 ag 1048576 B 2 runs, median [min max]): 225.43 [225.22 225.43]  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepf_ag_1048576_1 on amy: ROCE RX pkgs: 243464 ROCE TX pkgs: 243832 PSN drop cnt: 402 Retrans cnt: 384 STRM down: 0 
+LOSS at rdma_hoststepf_ag_1048576_1 on rose: ROCE RX pkgs: 243047 ROCE TX pkgs: 243453 PSN drop cnt: 0 Retrans cnt: 384 STRM down: 1 
+LOSS at rdma_hoststepf_ag_1048576_1 on clara: ROCE RX pkgs: 243207 ROCE TX pkgs: 243238 PSN drop cnt: 0 Retrans cnt: 32 STRM down: 0 
+== hoststepf ag 1048576 failed or lost packets -> one fresh setup + redo
+LOSS at rdma_hoststepf_ag_1048576_2 on amy: ROCE RX pkgs: 244111 ROCE TX pkgs: 244517 PSN drop cnt: 0 Retrans cnt: 384 STRM down: 1 
+LOSS at rdma_hoststepf_ag_1048576_2 on rose: ROCE RX pkgs: 244165 ROCE TX pkgs: 244196 PSN drop cnt: 0 Retrans cnt: 32 STRM down: 0 
+LOSS at rdma_hoststepf_ag_1048576_2 on clara: ROCE RX pkgs: 244462 ROCE TX pkgs: 244831 PSN drop cnt: 401 Retrans cnt: 384 STRM down: 0 
+COLL3 WARN: RDMA hoststepf ag 1048576 failed again, going on
+hoststepf ag 4194304: rank 0 ag 4194304 B 10 runs, median [min max]): 898.50 [886.05 925.14] rank 1 ag 4194304 B 10 runs, median [min max]): 902.83 [890.58 929.69] rank 2 ag 4194304 B 10 runs, median [min max]): 902.23 [889.70 928.62]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 3713.14 [3667.21 3826.53] rank 1 ag 16777216 B 10 runs, median [min max]): 3739.00 [3692.13 3853.41] rank 2 ag 16777216 B 10 runs, median [min max]): 3737.68 [3691.02 3852.30]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+== 13:25:09 back to the Loom image
+COLL3 DONE 2026-10-28T13:26:52+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261028_1311_coll3
+C1A_DONE 13:27
+== 13:27 1b. RDMA 3 ranks a2a rs ar_ring bc
+== 13:27:25 RDMA, 3 ranks, a fresh setup per point and variant
+hoststepf a2a 1024: rank 0 a2a 1024 B 10 runs, median [min max]): 8.24 [8.15 8.31] rank 1 a2a 1024 B 10 runs, median [min max]): 8.04 [7.96 8.09] rank 2 a2a 1024 B 10 runs, median [min max]): 7.95 [7.91 8.04]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf a2a 4096: rank 0 a2a 4096 B 10 runs, median [min max]): 8.47 [8.32 8.58] rank 1 a2a 4096 B 10 runs, median [min max]): 8.40 [8.27 8.52] rank 2 a2a 4096 B 10 runs, median [min max]): 8.35 [8.21 8.47]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf a2a 16384: rank 0 a2a 16384 B 10 runs, median [min max]): 9.69 [9.53 9.82] rank 1 a2a 16384 B 10 runs, median [min max]): 9.62 [9.46 9.75] rank 2 a2a 16384 B 10 runs, median [min max]): 9.57 [9.41 9.70]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf a2a 65536: rank 0 a2a 65536 B 10 runs, median [min max]): 12.05 [12.00 13.18] rank 1 a2a 65536 B 10 runs, median [min max]): 11.98 [11.93 12.94] rank 2 a2a 65536 B 10 runs, median [min max]): 11.93 [11.89 12.93]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf a2a 262144: rank 0 a2a 262144 B 10 runs, median [min max]): 31.34 [29.00 33.20] rank 1 a2a 262144 B 10 runs, median [min max]): 30.64 [28.73 32.93] rank 2 a2a 262144 B 10 runs, median [min max]): 30.40 [28.45 32.44]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hoststepf a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepf_a2a_1048576_1 on amy: ROCE RX pkgs: 56934 ROCE TX pkgs: 57340 PSN drop cnt: 0 Retrans cnt: 384 STRM down: 1 
+LOSS at rdma_hoststepf_a2a_1048576_1 on rose: ROCE RX pkgs: 56920 ROCE TX pkgs: 57351 PSN drop cnt: 0 Retrans cnt: 400 STRM down: 0 
+LOSS at rdma_hoststepf_a2a_1048576_1 on clara: ROCE RX pkgs: 57326 ROCE TX pkgs: 57711 PSN drop cnt: 385 Retrans cnt: 384 STRM down: 0 
+== hoststepf a2a 1048576 failed or lost packets -> one fresh setup + redo
+LOSS at rdma_hoststepf_a2a_1048576_2 on amy: ROCE RX pkgs: 52409 ROCE TX pkgs: 52815 PSN drop cnt: 0 Retrans cnt: 384 STRM down: 1 
+LOSS at rdma_hoststepf_a2a_1048576_2 on rose: ROCE RX pkgs: 52439 ROCE TX pkgs: 52876 PSN drop cnt: 0 Retrans cnt: 406 STRM down: 0 
+LOSS at rdma_hoststepf_a2a_1048576_2 on clara: ROCE RX pkgs: 52816 ROCE TX pkgs: 53195 PSN drop cnt: 391 Retrans cnt: 384 STRM down: 0 
+COLL3 WARN: RDMA hoststepf a2a 1048576 failed again, going on
+hoststepf a2a 4194304:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepf_a2a_4194304_1 on amy: ROCE RX pkgs: 57889 ROCE TX pkgs: 58295 PSN drop cnt: 0 Retrans cnt: 384 STRM down: 1 
+LOSS at rdma_hoststepf_a2a_4194304_1 on rose: ROCE RX pkgs: 57994 ROCE TX pkgs: 58025 PSN drop cnt: 0 Retrans cnt: 32 STRM down: 0 
+LOSS at rdma_hoststepf_a2a_4194304_1 on clara: ROCE RX pkgs: 58249 ROCE TX pkgs: 58618 PSN drop cnt: 401 Retrans cnt: 384 STRM down: 0 
+== hoststepf a2a 4194304 failed or lost packets -> one fresh setup + redo

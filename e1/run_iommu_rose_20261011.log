@@ -1,0 +1,25 @@
+d6c5d31285a1a634c70e4643b0a6ebae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/land_server
+5f143197149b9c879f64d270163b6f57  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/landing_client
+8e659ed5918b6ce26c9f55a90d1a2917  /home/harshanavkis/loom-experiments/e1/iommu_mode.sh
+== 17:05:15 RDMA image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:06:32)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:06:33)
+driver stage: /home/harshanavkis/.cache/loom-setup/20261011-170515
+amy groups: 0000:e1:00.0 DMA-FQ 0000:81:00.0 DMA-FQ 
+rose groups: 0000:e1:00.0 DMA-FQ 0000:c1:00.0 DMA-FQ 
+== 17:06:37 translated (DMA-FQ)
+read translated: rose v80 -> amy host: landed 3.66 3.73 3.70 | LAND SERVER PASS
+read translated: rose host -> amy host: landed 11.77 12.25 12.25 | LAND SERVER PASS
+== 17:07:19 identity
+   0000:e1:00.0 group 80: identity (0000:e1:00.0 )
+   0000:c1:00.0 group 103: identity (0000:c1:00.0 )
+IOMMU MODE OK rose: identity (U280 0a000003, both x16, drivers bound)
+read identity: rose v80 -> amy host: landed 3.69 3.69 3.73 | LAND SERVER PASS
+read identity: rose host -> amy host: landed 11.80 11.86 12.24 | LAND SERVER PASS
+== 17:08:04 back to translated, then the standard images
+   0000:e1:00.0 group 80: DMA-FQ (0000:e1:00.0 )
+   0000:c1:00.0 group 103: DMA-FQ (0000:c1:00.0 )
+IOMMU MODE OK rose: DMA-FQ (U280 0a000003, both x16, drivers bound)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:09:28)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:09:29)
+iommu_rose: done 2026-10-11T17:09:38+00:00 /home/harshanavkis/loom-experiments/e1/20261011_1705_iommu_rose

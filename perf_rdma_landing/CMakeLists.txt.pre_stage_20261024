@@ -1,0 +1,26 @@
+# landing_client: one-way RDMA WRITE load from the perf_rdma bitstream into a
+# loom_switch receiver's export. Out of tree (nothing is committed in
+# examples/09_perf_rdma); builds against the repo's Coyote sw library.
+cmake_minimum_required(VERSION 3.5)
+project(perf_rdma_landing)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+add_subdirectory(/scratch/harshanavkis/loom-proj/Coyote/sw ${CMAKE_BINARY_DIR}/coyote)
+add_executable(landing_client main.cpp)
+target_link_libraries(landing_client PUBLIC Coyote)
+add_executable(land_server land_server.cpp)
+target_link_libraries(land_server PUBLIC Coyote)
+add_executable(bidir_rdma bidir_rdma.cpp)
+target_link_libraries(bidir_rdma PUBLIC Coyote)
+add_executable(rdma_pingpong rdma_pingpong.cpp)
+target_link_libraries(rdma_pingpong PUBLIC Coyote)
+add_executable(shell_regs shell_regs.cpp)
+target_link_libraries(shell_regs PUBLIC Coyote)
+add_executable(rdma_dispatch rdma_dispatch.cpp)
+target_link_libraries(rdma_dispatch PUBLIC Coyote)
+add_executable(rdma_coll rdma_coll.cpp)
+target_link_libraries(rdma_coll PUBLIC Coyote)
+# E5 at N ranks (2026-10-19), as ce_colln
+add_executable(rdma_colln rdma_colln.cpp)
+target_link_libraries(rdma_colln PUBLIC Coyote)

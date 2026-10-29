@@ -1,0 +1,80 @@
+# Loom experiments: scripts, plotting / model code and the data they produced are tracked; third-party code is fetched
+# (fetch_thirdparty.sh), build outputs are rebuilt (each run dir records the md5 of the binaries it used: binaries.md5).
+
+# third-party trees, unmodified (fetch_thirdparty.sh)
+/nvshmem-3.6.5/
+/perftest-build/src/
+/perftest-build/install/
+/perftest-cuda/src/
+/perftest-cuda/install/
+/kernels/
+# nix GC roots (fetch_thirdparty.sh recreates them from the pinned nixpkgs)
+/.gcroots/
+/gcroots-rose/
+*gcroot*
+
+# build outputs
+build/
+build_*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+__pycache__/
+*.pyc
+*.o
+*.a
+*.so
+*.so.*
+*.ko
+*.ko.*
+.*.cmd
+*.mod
+*.mod.c
+Module.symvers
+modules.order
+.Xil/
+*.dcp
+*.bit
+*.pdi
+
+# executables built from the sources in this repo (no file extension)
+/membw/membw
+/perf_rdma_gap/client/test
+/perf_rdma_gap/server/test
+/xsocket_bw/membw
+/gpu-posted/dispatch_ibgda
+/gpu-posted/nvshmem_interfere
+/gpu-posted/dispatch_bd
+/gpu-posted/deepep_post
+/gpu-posted/dispatch_bd_ring
+/gpu-posted/dispatch_bd.pre-combine
+/rocev2_two_qp_csim/tb_two_qp
+/get/read_probe
+/perf_rdma_stock/client/test
+/perf_rdma_stock/server/test
+/val_model/bin/proto-replay
+/perf_rdma_stock_asserts/server/test
+/perf_rdma_stock_asserts/client/test
+/ptdma_q/ptq_bench
+/ptdma_q/old_ioctl_20261019/ptq_bench
+/e810/rdma_coll_verbs
+/gpu-interference/ce_streams
+/gpu-interference/interfere
+/reduce_bench/reduce_bench
+/latency/trig_dbg
+/latency/stage_copy
+/latency/tma_bw
+/latency/trig_dbg2
+/latency/ce_triggered
+/latency/ce_latency
+/latency/dispatch_proxy
+/latency/store_issue
+/latency/proxy_b2
+/latency/trig_dbg3
+/latency/dev_ce_check
+/latency/dispatch_ce
+/latency/nic_post
+/latency/fence_cost
+
+# Vivado-generated floorplan scripts (hd_visual)
+hd_visual/

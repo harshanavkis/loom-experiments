@@ -1,0 +1,44 @@
+warning: commands will be executed using /bin/sh
+job 81 at Thu Oct 15 13:23:00 2026
+warning: commands will be executed using /bin/sh
+job 154 at Thu Oct 15 13:23:00 2026
+hosthog: claimed amy rose until 13:22
+regress.sh: 1a778e78 hosthog: setup, regress and test_build hold an exclusive claim on amy/rose while they touch the cards, 2026-10-15
+
+=== software: rebuild on clara, copy to amy and rose (12:52:46)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target ce_coll
+[100%] Built target uwin_pingpong
+
+=== health (12:52:52)
+amy: up   0:04,  0 users,  load average: 6.97, 3.07, 1.23 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+WARNING: amy booted 5 min ago: CPU-side numbers (uwin_probe, CPU gets) have been off in the first ~15 min after a boot
+rose: up   2:31,  0 users,  load average: 0.29, 0.26, 0.26 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 7. program puts (ce_remote --prog): rose's V80 -> amy's host memory | amy's V80 HBM, one program run (<= 1024 copies, <= 64 MiB) (12:52:53)
+-- -> host, 4096 B x 1024: landed 7.67 12.21 12.21 | engine 7.87 12.58 12.58 (all byte-exact)
+-- -> host, 16384 B x 1024: landed 11.41 12.21 12.21 | engine 11.49 12.30 12.30 (all byte-exact)
+-- -> host, 65536 B x 1024: landed 11.80 11.57 12.21 | engine 11.82 11.59 12.23 (all byte-exact)
+-- -> host, 262144 B x 256: landed 11.68 12.21 11.57 | engine 11.70 12.23 11.59 (all byte-exact)
+-- -> host, 1048576 B x 64: landed 11.62 12.21 12.21 | engine 11.64 12.23 12.23 (all byte-exact)
+-- -> host, 4194304 B x 16: landed 11.82 11.88 12.21 | engine 11.84 11.90 12.23 (all byte-exact)
+-- -> host, 16777216 B x 4: landed 11.88 12.21 11.77 | engine 11.90 12.23 11.80 (all byte-exact)
+-- -> host, 67108864 B x 1: landed 11.89 11.80 11.89 | engine 11.91 11.83 11.91 (all byte-exact)
+-- -> v80, 4096 B x 1024: landed 4.88 4.88 12.15 | engine 5.17 12.56 12.58 (all byte-exact)
+-- -> v80, 16384 B x 1024: landed 8.35 8.35 12.19 | engine 8.40 10.43 12.31 (all byte-exact)
+-- -> v80, 65536 B x 1024: landed 10.39 10.93 10.94 | engine 10.41 10.95 10.96 (all byte-exact)
+-- -> v80, 262144 B x 256: landed 9.76 10.94 10.93 | engine 9.78 10.97 10.96 (all byte-exact)
+-- -> v80, 1048576 B x 64: landed 10.62 10.95 10.67 | engine 10.64 10.97 10.70 (all byte-exact)
+-- -> v80, 4194304 B x 16: landed 10.06 10.61 10.94 | engine 10.08 10.63 10.96 (all byte-exact)
+-- -> v80, 16777216 B x 4: landed 10.45 10.93 10.68 | engine 10.47 10.96 10.70 (all byte-exact)
+-- -> v80, 67108864 B x 1: landed 10.31 10.62 10.94 | engine 10.33 10.64 10.96 (all byte-exact)
+
+=== health after (12:54:06)
+amy: up   0:05,  0 users,  load average: 3.67, 2.92, 1.33 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 620662 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   2:32,  0 users,  load average: 1.17, 0.47, 0.33 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 620662 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/e1/20261015_1213_rdma_vs_qdma/loom_step7 to compare with (12:54:09)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/e1/20261015_1213_rdma_vs_qdma/loom_step7)
+hosthog: released amy
+hosthog: released rose

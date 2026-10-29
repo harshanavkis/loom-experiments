@@ -1,0 +1,378 @@
+[ 1397.702115] vfpga_dev_open():vFPGA device 0 opened, hpid 29787, ref_cnt 0
+[ 1397.702128] vfpga_dev_ioctl():registration succeeded, ctid 0, hpid 29787, spid 29787
+[ 1397.702134] vfpga_dev_ioctl():reading shell config 0x1000100010007
+[ 1397.702138] vfpga_dev_ioctl():FPGA IP address a000001
+[ 1397.702156] vfpga_dev_mmap():fpga dev. 0, memory mapping config AVX region at 50111000000 of size 40000
+[ 1397.702178] vfpga_dev_mmap():fpga dev. 0, memory mapping user ctrl region at 50110120000 of size 10000
+[ 1397.702198] vfpga_dev_mmap():fpga dev. 0, memory mapping writeback regions at fffff000 of size 400
+[ 1397.702255] vfpga_dev_open():vFPGA device 0 opened, hpid 29787, ref_cnt 1
+[ 1397.702261] vfpga_dev_ioctl():registration succeeded, ctid 1, hpid 29787, spid 29787
+[ 1397.702265] vfpga_dev_ioctl():reading shell config 0x1000100010007
+[ 1397.702268] vfpga_dev_ioctl():FPGA IP address a000001
+[ 1397.702275] vfpga_dev_mmap():fpga dev. 0, memory mapping config AVX region at 50111000000 of size 40000
+[ 1397.702287] vfpga_dev_mmap():fpga dev. 0, memory mapping user ctrl region at 50110120000 of size 10000
+[ 1397.702299] vfpga_dev_mmap():fpga dev. 0, memory mapping writeback regions at fffff000 of size 400
+[ 1397.702579] mmu_handler_gup():hpid found = 29787
+[ 1397.702591] ------------[ cut here ]------------
+[ 1397.702595] WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#25: uwin_ptdma/29787
+[ 1397.702608] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac rfkill edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat ipmi_ssif joydev igb wmi_bmof rndis_host sp5100_tco evdev mousedev bnxt_en watchdog cdc_ether dca aesni_intel ptp input_leds fat usbnet led_class gf128mul ast aead mac_hid pps_core 8250_pci mii ftdi_sio i2c_algo_bit acpi_cpufreq rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf i2c_piix4 rtc_cmos ipmi_msghandler ptdma button virt_dma wmi i2c_smbus k10temp kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 1397.702808]  libahci libata nvme scsi_mod scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 1397.702844] CPU: 25 UID: 0 PID: 29787 Comm: uwin_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[ 1397.702851] Tainted: [P]=PROPRIETARY_MODULE, [W]=WARN, [O]=OOT_MODULE
+[ 1397.702854] Hardware name: sysGen www.sysgen.de AS -4124GS-TNR/H12DSG-O-CPU, BIOS 2.4 04/22/2022
+[ 1397.702858] RIP: 0010:find_vma+0x58/0x70
+[ 1397.702864] Code: c7 40 48 c7 c2 ff ff ff ff 48 89 e6 e8 01 39 aa 00 48 8b 54 24 08 65 48 2b 15 fc 97 6f 02 75 0f 48 83 c4 10 e9 f4 e8 a9 ff 90 <0f> 0b 90 eb cf e8 fe fe ac 00 0f 1f 00 66 66 2e 0f 1f 84 00 00 00
+[ 1397.702867] RSP: 0018:ffffd36c3906f960 EFLAGS: 00010246
+[ 1397.702872] RAX: 0000000000000000 RBX: 000072d281a00000 RCX: 0000000000000000
+[ 1397.702875] RDX: 0000000000000000 RSI: 000072d281a00000 RDI: ffff8ea99df48e80
+[ 1397.702879] RBP: ffffd36c3906f9e0 R08: 0000000000000000 R09: 000000000002178d
+[ 1397.702882] R10: ffffffff973c05e0 R11: ffffd36c3906f828 R12: ffff8f67fffbce00
+[ 1397.702885] R13: 000000000000745b R14: ffff8e66086e6400 R15: 0000000000000000
+[ 1397.702888] FS:  000072d281d64740(0000) GS:ffff8fa37f339000(0000) knlGS:0000000000000000
+[ 1397.702891] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1397.702894] CR2: 000072d281eaa5b0 CR3: 000001bf930d3004 CR4: 0000000000f70ef0
+[ 1397.702897] PKRU: 55555554
+[ 1397.702900] Call Trace:
+[ 1397.702904]  <TASK>
+[ 1397.702912]  mmu_handler_gup+0x83/0x120 [coyote_driver]
+[ 1397.702930]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 1397.702954]  __x64_sys_ioctl+0x97/0xe0
+[ 1397.702963]  do_syscall_64+0x134/0x6b0
+[ 1397.702975]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.702982]  ? vm_mmap_pgoff+0x15f/0x210
+[ 1397.702990]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.702994]  ? ksys_mmap_pgoff+0x168/0x200
+[ 1397.703000]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703003]  ? do_syscall_64+0x173/0x6b0
+[ 1397.703009]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703013]  ? schedule+0x27/0xa0
+[ 1397.703019]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703022]  ? schedule_timeout+0xbd/0x100
+[ 1397.703029]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703033]  ? remove_wait_queue+0x24/0x60
+[ 1397.703040]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703045]  ? __inet_stream_connect+0x380/0x3e0
+[ 1397.703052]  ? __pfx_woken_wake_function+0x10/0x10
+[ 1397.703057]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703061]  ? release_sock+0x1d/0xc0
+[ 1397.703068]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703071]  ? inet_stream_connect+0x47/0x60
+[ 1397.703075]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703080]  ? __sys_connect+0xa2/0xd0
+[ 1397.703088]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703091]  ? exit_to_user_mode_loop+0x3f8/0x590
+[ 1397.703099]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703103]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703107]  ? do_syscall_64+0xeb/0x6b0
+[ 1397.703111]  ? exc_page_fault+0x6e/0x170
+[ 1397.703118]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[ 1397.703121] RIP: 0033:0x72d281e8c11d
+[ 1397.703157] Code: 04 25 28 00 00 00 48 89 45 c8 31 c0 48 8d 45 10 c7 45 b0 10 00 00 00 48 89 45 b8 48 8d 45 d0 48 89 45 c0 b8 10 00 00 00 0f 05 <89> c2 3d 00 f0 ff ff 77 22 48 8b 45 c8 64 48 2b 04 25 28 00 00 00
+[ 1397.703160] RSP: 002b:00007ffe857785e0 EFLAGS: 00000246 ORIG_RAX: 0000000000000010
+[ 1397.703166] RAX: ffffffffffffffda RBX: 000072d281a00000 RCX: 000072d281e8c11d
+[ 1397.703168] RDX: 00007ffe85778640 RSI: 0000000040084605 RDI: 0000000000000003
+[ 1397.703170] RBP: 00007ffe85778630 R08: 0000000000000000 R09: 0000000000000000
+[ 1397.703173] R10: 0000000000000000 R11: 0000000000000246 R12: 00007ffe857787f0
+[ 1397.703175] R13: 00007ffe857792d0 R14: 0000000000100000 R15: 00005ce58266a560
+[ 1397.703183]  </TASK>
+[ 1397.703185] ---[ end trace 0000000000000000 ]---
+[ 1397.703190] mmu_handler_gup():map not present
+[ 1397.703206] tlb_get_user_pages():allocated 4096 bytes for page pointer array for 512 pages @0x0000000076f529bd
+[ 1397.703210] tlb_get_user_pages():pages=0x0000000076f529bd
+[ 1397.703216] ------------[ cut here ]------------
+[ 1397.703219] WARNING: include/linux/rwsem.h:81 at __gup_longterm_locked+0x48d/0x880, CPU#25: uwin_ptdma/29787
+[ 1397.703225] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac rfkill edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat ipmi_ssif joydev igb wmi_bmof rndis_host sp5100_tco evdev mousedev bnxt_en watchdog cdc_ether dca aesni_intel ptp input_leds fat usbnet led_class gf128mul ast aead mac_hid pps_core 8250_pci mii ftdi_sio i2c_algo_bit acpi_cpufreq rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf i2c_piix4 rtc_cmos ipmi_msghandler ptdma button virt_dma wmi i2c_smbus k10temp kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 1397.703379]  libahci libata nvme scsi_mod scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 1397.703406] CPU: 25 UID: 0 PID: 29787 Comm: uwin_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[ 1397.703411] Tainted: [P]=PROPRIETARY_MODULE, [W]=WARN, [O]=OOT_MODULE
+[ 1397.703413] Hardware name: sysGen www.sysgen.de AS -4124GS-TNR/H12DSG-O-CPU, BIOS 2.4 04/22/2022
+[ 1397.703416] RIP: 0010:__gup_longterm_locked+0x48d/0x880
+[ 1397.703419] Code: 85 c0 0f 84 de 02 00 00 4c 8d 85 d0 01 00 00 4c 89 f2 e9 89 01 00 00 48 8b 85 d0 01 00 00 31 d2 48 85 c0 0f 85 3b fc ff ff 90 <0f> 0b 90 e9 32 fc ff ff 4c 8b 04 24 48 83 f8 01 0f 85 55 03 00 00
+[ 1397.703422] RSP: 0018:ffffd36c3906f828 EFLAGS: 00010246
+[ 1397.703426] RAX: 0000000000000000 RBX: ffffd36c3906f8e4 RCX: ffffd36c1edd7000
+[ 1397.703429] RDX: 0000000000000000 RSI: ffff8e66086e6400 RDI: ffff8ea99df48e80
+[ 1397.703432] RBP: ffff8ea99df48e80 R08: ffffd36c3906f8e4 R09: 0000000000000001
+[ 1397.703435] R10: ffffd36c1edd7000 R11: 0000000000000200 R12: 000072d281a00000
+[ 1397.703437] R13: ffff8f67fffbce00 R14: 0000000000000200 R15: 0000000000400000
+[ 1397.703440] FS:  000072d281d64740(0000) GS:ffff8fa37f339000(0000) knlGS:0000000000000000
+[ 1397.703443] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1397.703446] CR2: 000072d281eaa5b0 CR3: 000001bf930d3004 CR4: 0000000000f70ef0
+[ 1397.703448] PKRU: 55555554
+[ 1397.703450] Call Trace:
+[ 1397.703453]  <TASK>
+[ 1397.703456]  ? prb_read_valid+0x1b/0x30
+[ 1397.703462]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703466]  ? console_unlock+0x98/0x120
+[ 1397.703476]  pin_user_pages_remote+0x78/0xb0
+[ 1397.703482]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 1397.703495]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 1397.703506]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 1397.703524]  __x64_sys_ioctl+0x97/0xe0
+[ 1397.703530]  do_syscall_64+0x134/0x6b0
+[ 1397.703539]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703543]  ? vm_mmap_pgoff+0x15f/0x210
+[ 1397.703549]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703553]  ? ksys_mmap_pgoff+0x168/0x200
+[ 1397.703559]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703563]  ? do_syscall_64+0x173/0x6b0
+[ 1397.703568]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703572]  ? schedule+0x27/0xa0
+[ 1397.703576]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703580]  ? schedule_timeout+0xbd/0x100
+[ 1397.703587]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703591]  ? remove_wait_queue+0x24/0x60
+[ 1397.703595]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703599]  ? __inet_stream_connect+0x380/0x3e0
+[ 1397.703604]  ? __pfx_woken_wake_function+0x10/0x10
+[ 1397.703608]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703613]  ? release_sock+0x1d/0xc0
+[ 1397.703617]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703621]  ? inet_stream_connect+0x47/0x60
+[ 1397.703624]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703628]  ? __sys_connect+0xa2/0xd0
+[ 1397.703634]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703639]  ? exit_to_user_mode_loop+0x3f8/0x590
+[ 1397.703645]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703649]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703652]  ? do_syscall_64+0xeb/0x6b0
+[ 1397.703657]  ? exc_page_fault+0x6e/0x170
+[ 1397.703662]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[ 1397.703666] RIP: 0033:0x72d281e8c11d
+[ 1397.703672] Code: 04 25 28 00 00 00 48 89 45 c8 31 c0 48 8d 45 10 c7 45 b0 10 00 00 00 48 89 45 b8 48 8d 45 d0 48 89 45 c0 b8 10 00 00 00 0f 05 <89> c2 3d 00 f0 ff ff 77 22 48 8b 45 c8 64 48 2b 04 25 28 00 00 00
+[ 1397.703675] RSP: 002b:00007ffe857785e0 EFLAGS: 00000246 ORIG_RAX: 0000000000000010
+[ 1397.703679] RAX: ffffffffffffffda RBX: 000072d281a00000 RCX: 000072d281e8c11d
+[ 1397.703682] RDX: 00007ffe85778640 RSI: 0000000040084605 RDI: 0000000000000003
+[ 1397.703684] RBP: 00007ffe85778630 R08: 0000000000000000 R09: 0000000000000000
+[ 1397.703687] R10: 0000000000000000 R11: 0000000000000246 R12: 00007ffe857787f0
+[ 1397.703689] R13: 00007ffe857792d0 R14: 0000000000100000 R15: 00005ce58266a560
+[ 1397.703696]  </TASK>
+[ 1397.703698] ---[ end trace 0000000000000000 ]---
+[ 1397.703703] ------------[ cut here ]------------
+[ 1397.703706] WARNING: include/linux/rwsem.h:81 at __get_user_pages+0x7c9/0x1130, CPU#25: uwin_ptdma/29787
+[ 1397.703710] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac rfkill edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat ipmi_ssif joydev igb wmi_bmof rndis_host sp5100_tco evdev mousedev bnxt_en watchdog cdc_ether dca aesni_intel ptp input_leds fat usbnet led_class gf128mul ast aead mac_hid pps_core 8250_pci mii ftdi_sio i2c_algo_bit acpi_cpufreq rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf i2c_piix4 rtc_cmos ipmi_msghandler ptdma button virt_dma wmi i2c_smbus k10temp kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 1397.703855]  libahci libata nvme scsi_mod scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 1397.703880] CPU: 25 UID: 0 PID: 29787 Comm: uwin_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[ 1397.703885] Tainted: [P]=PROPRIETARY_MODULE, [W]=WARN, [O]=OOT_MODULE
+[ 1397.703887] Hardware name: sysGen www.sysgen.de AS -4124GS-TNR/H12DSG-O-CPU, BIOS 2.4 04/22/2022
+[ 1397.703890] RIP: 0010:__get_user_pages+0x7c9/0x1130
+[ 1397.703894] Code: 40 48 89 4a f8 48 39 f0 75 e7 4c 01 54 24 08 4c 01 cd 48 29 7c 24 18 0f 85 cb f8 ff ff 4c 8b 5c 24 08 31 c0 e9 ce fe ff ff 90 <0f> 0b 90 e9 97 f8 ff ff 49 8d 85 cc 01 00 00 48 89 4c 24 28 48 89
+[ 1397.703897] RSP: 0018:ffffd36c3906f790 EFLAGS: 00010246
+[ 1397.703901] RAX: 0000000000000000 RBX: 00000000000d0101 RCX: ffffd36c3906f8e4
+[ 1397.703904] RDX: 0000000000000200 RSI: 000072d281a00000 RDI: ffff8ea99df48e80
+[ 1397.703906] RBP: 000072d281a00000 R08: ffffd36c1edd7000 R09: ffffd36c3906f8e4
+[ 1397.703909] R10: ffffd36c1edd7000 R11: 0000000000000200 R12: ffff8ea99df48e80
+[ 1397.703911] R13: 00000000000d0101 R14: 0000000000000200 R15: 0000000000000000
+[ 1397.703914] FS:  000072d281d64740(0000) GS:ffff8fa37f339000(0000) knlGS:0000000000000000
+[ 1397.703917] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1397.703919] CR2: 000072d281eaa5b0 CR3: 000001bf930d3004 CR4: 0000000000f70ef0
+[ 1397.703923] PKRU: 55555554
+[ 1397.703925] Call Trace:
+[ 1397.703928]  <TASK>
+[ 1397.703934]  __gup_longterm_locked+0x130/0x880
+[ 1397.703938]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.703945]  pin_user_pages_remote+0x78/0xb0
+[ 1397.703951]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 1397.703962]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 1397.703973]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 1397.703990]  __x64_sys_ioctl+0x97/0xe0
+[ 1397.703996]  do_syscall_64+0x134/0x6b0
+[ 1397.704005]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704009]  ? vm_mmap_pgoff+0x15f/0x210
+[ 1397.704015]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704019]  ? ksys_mmap_pgoff+0x168/0x200
+[ 1397.704025]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704028]  ? do_syscall_64+0x173/0x6b0
+[ 1397.704034]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704039]  ? schedule+0x27/0xa0
+[ 1397.704043]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704047]  ? schedule_timeout+0xbd/0x100
+[ 1397.704052]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704056]  ? remove_wait_queue+0x24/0x60
+[ 1397.704061]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704065]  ? __inet_stream_connect+0x380/0x3e0
+[ 1397.704070]  ? __pfx_woken_wake_function+0x10/0x10
+[ 1397.704074]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704078]  ? release_sock+0x1d/0xc0
+[ 1397.704082]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704086]  ? inet_stream_connect+0x47/0x60
+[ 1397.704090]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704094]  ? __sys_connect+0xa2/0xd0
+[ 1397.704100]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704104]  ? exit_to_user_mode_loop+0x3f8/0x590
+[ 1397.704110]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704114]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704118]  ? do_syscall_64+0xeb/0x6b0
+[ 1397.704122]  ? exc_page_fault+0x6e/0x170
+[ 1397.704128]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[ 1397.704132] RIP: 0033:0x72d281e8c11d
+[ 1397.704137] Code: 04 25 28 00 00 00 48 89 45 c8 31 c0 48 8d 45 10 c7 45 b0 10 00 00 00 48 89 45 b8 48 8d 45 d0 48 89 45 c0 b8 10 00 00 00 0f 05 <89> c2 3d 00 f0 ff ff 77 22 48 8b 45 c8 64 48 2b 04 25 28 00 00 00
+[ 1397.704139] RSP: 002b:00007ffe857785e0 EFLAGS: 00000246 ORIG_RAX: 0000000000000010
+[ 1397.704143] RAX: ffffffffffffffda RBX: 000072d281a00000 RCX: 000072d281e8c11d
+[ 1397.704146] RDX: 00007ffe85778640 RSI: 0000000040084605 RDI: 0000000000000003
+[ 1397.704148] RBP: 00007ffe85778630 R08: 0000000000000000 R09: 0000000000000000
+[ 1397.704151] R10: 0000000000000000 R11: 0000000000000246 R12: 00007ffe857787f0
+[ 1397.704153] R13: 00007ffe857792d0 R14: 0000000000100000 R15: 00005ce58266a560
+[ 1397.704160]  </TASK>
+[ 1397.704163] ---[ end trace 0000000000000000 ]---
+[ 1397.704168] ------------[ cut here ]------------
+[ 1397.704170] WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#25: uwin_ptdma/29787
+[ 1397.704175] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac rfkill edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat ipmi_ssif joydev igb wmi_bmof rndis_host sp5100_tco evdev mousedev bnxt_en watchdog cdc_ether dca aesni_intel ptp input_leds fat usbnet led_class gf128mul ast aead mac_hid pps_core 8250_pci mii ftdi_sio i2c_algo_bit acpi_cpufreq rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf i2c_piix4 rtc_cmos ipmi_msghandler ptdma button virt_dma wmi i2c_smbus k10temp kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 1397.704334]  libahci libata nvme scsi_mod scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 1397.704358] CPU: 25 UID: 0 PID: 29787 Comm: uwin_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[ 1397.704363] Tainted: [P]=PROPRIETARY_MODULE, [W]=WARN, [O]=OOT_MODULE
+[ 1397.704365] Hardware name: sysGen www.sysgen.de AS -4124GS-TNR/H12DSG-O-CPU, BIOS 2.4 04/22/2022
+[ 1397.704367] RIP: 0010:find_vma+0x58/0x70
+[ 1397.704372] Code: c7 40 48 c7 c2 ff ff ff ff 48 89 e6 e8 01 39 aa 00 48 8b 54 24 08 65 48 2b 15 fc 97 6f 02 75 0f 48 83 c4 10 e9 f4 e8 a9 ff 90 <0f> 0b 90 eb cf e8 fe fe ac 00 0f 1f 00 66 66 2e 0f 1f 84 00 00 00
+[ 1397.704374] RSP: 0018:ffffd36c3906f768 EFLAGS: 00010246
+[ 1397.704378] RAX: 0000000000000000 RBX: 000072d281a00000 RCX: ffffd36c3906f8e4
+[ 1397.704381] RDX: 0000000000000200 RSI: 000072d281a00000 RDI: ffff8ea99df48e80
+[ 1397.704384] RBP: 000072d281a00000 R08: ffffd36c1edd7000 R09: ffffd36c3906f8e4
+[ 1397.704386] R10: ffffd36c1edd7000 R11: 0000000000000200 R12: ffff8ea99df48e80
+[ 1397.704389] R13: 00000000000d0101 R14: 0000000000000000 R15: 0000000000000000
+[ 1397.704391] FS:  000072d281d64740(0000) GS:ffff8fa37f339000(0000) knlGS:0000000000000000
+[ 1397.704394] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1397.704396] CR2: 000072d281eaa5b0 CR3: 000001bf930d3004 CR4: 0000000000f70ef0
+[ 1397.704399] PKRU: 55555554
+[ 1397.704401] Call Trace:
+[ 1397.704403]  <TASK>
+[ 1397.704406]  gup_vma_lookup+0xe/0x60
+[ 1397.704413]  __get_user_pages+0xb3/0x1130
+[ 1397.704420]  __gup_longterm_locked+0x130/0x880
+[ 1397.704424]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704431]  pin_user_pages_remote+0x78/0xb0
+[ 1397.704437]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 1397.704447]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 1397.704459]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 1397.704476]  __x64_sys_ioctl+0x97/0xe0
+[ 1397.704482]  do_syscall_64+0x134/0x6b0
+[ 1397.704491]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704495]  ? vm_mmap_pgoff+0x15f/0x210
+[ 1397.704501]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704505]  ? ksys_mmap_pgoff+0x168/0x200
+[ 1397.704510]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704515]  ? do_syscall_64+0x173/0x6b0
+[ 1397.704521]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704525]  ? schedule+0x27/0xa0
+[ 1397.704529]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704533]  ? schedule_timeout+0xbd/0x100
+[ 1397.704538]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704542]  ? remove_wait_queue+0x24/0x60
+[ 1397.704547]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704550]  ? __inet_stream_connect+0x380/0x3e0
+[ 1397.704555]  ? __pfx_woken_wake_function+0x10/0x10
+[ 1397.704560]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704564]  ? release_sock+0x1d/0xc0
+[ 1397.704568]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704572]  ? inet_stream_connect+0x47/0x60
+[ 1397.704575]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704579]  ? __sys_connect+0xa2/0xd0
+[ 1397.704586]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704590]  ? exit_to_user_mode_loop+0x3f8/0x590
+[ 1397.704595]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704599]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704603]  ? do_syscall_64+0xeb/0x6b0
+[ 1397.704608]  ? exc_page_fault+0x6e/0x170
+[ 1397.704614]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[ 1397.704617] RIP: 0033:0x72d281e8c11d
+[ 1397.704622] Code: 04 25 28 00 00 00 48 89 45 c8 31 c0 48 8d 45 10 c7 45 b0 10 00 00 00 48 89 45 b8 48 8d 45 d0 48 89 45 c0 b8 10 00 00 00 0f 05 <89> c2 3d 00 f0 ff ff 77 22 48 8b 45 c8 64 48 2b 04 25 28 00 00 00
+[ 1397.704624] RSP: 002b:00007ffe857785e0 EFLAGS: 00000246 ORIG_RAX: 0000000000000010
+[ 1397.704628] RAX: ffffffffffffffda RBX: 000072d281a00000 RCX: 000072d281e8c11d
+[ 1397.704631] RDX: 00007ffe85778640 RSI: 0000000040084605 RDI: 0000000000000003
+[ 1397.704633] RBP: 00007ffe85778630 R08: 0000000000000000 R09: 0000000000000000
+[ 1397.704636] R10: 0000000000000000 R11: 0000000000000246 R12: 00007ffe857787f0
+[ 1397.704638] R13: 00007ffe857792d0 R14: 0000000000100000 R15: 00005ce58266a560
+[ 1397.704645]  </TASK>
+[ 1397.704647] ---[ end trace 0000000000000000 ]---
+[ 1397.704655] ------------[ cut here ]------------
+[ 1397.704658] WARNING: include/linux/rwsem.h:81 at __anon_vma_prepare+0x1ba/0x220, CPU#25: uwin_ptdma/29787
+[ 1397.704664] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac rfkill edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat ipmi_ssif joydev igb wmi_bmof rndis_host sp5100_tco evdev mousedev bnxt_en watchdog cdc_ether dca aesni_intel ptp input_leds fat usbnet led_class gf128mul ast aead mac_hid pps_core 8250_pci mii ftdi_sio i2c_algo_bit acpi_cpufreq rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf i2c_piix4 rtc_cmos ipmi_msghandler ptdma button virt_dma wmi i2c_smbus k10temp kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 1397.704806]  libahci libata nvme scsi_mod scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 1397.704831] CPU: 25 UID: 0 PID: 29787 Comm: uwin_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[ 1397.704835] Tainted: [P]=PROPRIETARY_MODULE, [W]=WARN, [O]=OOT_MODULE
+[ 1397.704837] Hardware name: sysGen www.sysgen.de AS -4124GS-TNR/H12DSG-O-CPU, BIOS 2.4 04/22/2022
+[ 1397.704839] RIP: 0010:__anon_vma_prepare+0x1ba/0x220
+[ 1397.704843] Code: 89 5b 40 48 89 1b 48 c7 43 30 01 00 00 00 e9 e4 fe ff ff 48 8b 3d 46 b4 79 02 be c0 0c 00 00 e8 8c 30 03 00 48 89 c3 eb b8 90 <0f> 0b 90 e9 6c fe ff ff 4c 89 ef e8 16 e0 ac 00 48 8b 3b 48 83 c7
+[ 1397.704846] RSP: 0018:ffffd36c3906f5e8 EFLAGS: 00010246
+[ 1397.704849] RAX: 0000000000000000 RBX: ffffd36c3906f6a0 RCX: ffff8f651f7d9e00
+[ 1397.704852] RDX: 0000000000000009 RSI: 0000000000000000 RDI: ffff8f651f7d9e00
+[ 1397.704854] RBP: ffff8f651f7d9e00 R08: 0000000000000000 R09: 0000000000000000
+[ 1397.704857] R10: 0000000000000001 R11: 0000000000000000 R12: 0000000000000000
+[ 1397.704860] R13: ffff8ea99df48e80 R14: ffff8f6601fa4cd0 R15: ffffffff974193b0
+[ 1397.704864] FS:  000072d281d64740(0000) GS:ffff8fa37f339000(0000) knlGS:0000000000000000
+[ 1397.704866] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[ 1397.704869] CR2: 000072d281eaa5b0 CR3: 000001bf930d3004 CR4: 0000000000f70ef0
+[ 1397.704872] PKRU: 55555554
+[ 1397.704874] Call Trace:
+[ 1397.704877]  <TASK>
+[ 1397.704879]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704885]  __vmf_anon_prepare+0x56/0xf0
+[ 1397.704891]  hugetlb_no_page+0x462/0x840
+[ 1397.704901]  hugetlb_fault+0x1cc/0x730
+[ 1397.704910]  handle_mm_fault+0x2c0/0x2f0
+[ 1397.704916]  __get_user_pages+0x1ce/0x1130
+[ 1397.704923]  __gup_longterm_locked+0x130/0x880
+[ 1397.704927]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704935]  pin_user_pages_remote+0x78/0xb0
+[ 1397.704940]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 1397.704951]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 1397.704962]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 1397.704980]  __x64_sys_ioctl+0x97/0xe0
+[ 1397.704986]  do_syscall_64+0x134/0x6b0
+[ 1397.704994]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.704998]  ? vm_mmap_pgoff+0x15f/0x210
+[ 1397.705004]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705008]  ? ksys_mmap_pgoff+0x168/0x200
+[ 1397.705014]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705017]  ? do_syscall_64+0x173/0x6b0
+[ 1397.705023]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705028]  ? schedule+0x27/0xa0
+[ 1397.705032]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705036]  ? schedule_timeout+0xbd/0x100
+[ 1397.705042]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705045]  ? remove_wait_queue+0x24/0x60
+[ 1397.705050]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705054]  ? __inet_stream_connect+0x380/0x3e0
+[ 1397.705058]  ? __pfx_woken_wake_function+0x10/0x10
+[ 1397.705062]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705066]  ? release_sock+0x1d/0xc0
+[ 1397.705071]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705075]  ? inet_stream_connect+0x47/0x60
+[ 1397.705078]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705082]  ? __sys_connect+0xa2/0xd0
+[ 1397.705088]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705092]  ? exit_to_user_mode_loop+0x3f8/0x590
+[ 1397.705098]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705102]  ? srso_alias_return_thunk+0x5/0xfbef5
+[ 1397.705106]  ? do_syscall_64+0xeb/0x6b0
+[ 1397.705110]  ? exc_page_fault+0x6e/0x170
+[ 1397.705116]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[ 1397.705120] RIP: 0033:0x72d281e8c11d
+[ 1397.705124] Code: 04 25 28 00 00 00 48 89 45 c8 31 c0 48 8d 45 10 c7 45 b0 10 00 00 00 48 89 45 b8 48 8d 45 d0 48 89 45 c0 b8 10 00 00 00 0f 05 <89> c2 3d 00 f0 ff ff 77 22 48 8b 45 c8 64 48 2b 04 25 28 00 00 00
+[ 1397.705127] RSP: 002b:00007ffe857785e0 EFLAGS: 00000246 ORIG_RAX: 0000000000000010
+[ 1397.705131] RAX: ffffffffffffffda RBX: 000072d281a00000 RCX: 000072d281e8c11d
+[ 1397.705133] RDX: 00007ffe85778640 RSI: 0000000040084605 RDI: 0000000000000003
+[ 1397.705136] RBP: 00007ffe85778630 R08: 0000000000000000 R09: 0000000000000000
+[ 1397.705138] R10: 0000000000000000 R11: 0000000000000246 R12: 00007ffe857787f0
+[ 1397.705140] R13: 00007ffe857792d0 R14: 0000000000100000 R15: 00005ce58266a560
+[ 1397.705147]  </TASK>
+[ 1397.705149] ---[ end trace 0000000000000000 ]---
+[ 1397.705264] tlb_get_user_pages():pin_user_pages_remote(72d281a00, n_pages = 512, page start = 100de000, hugepages = 1)
+[ 1397.705276] create_tlb_mapping():creating new TLB entry: virtual address 72d281a00, physical address ffc00000, stream 1, ctid 0, hpid 29787, hugepage 1
+[ 1397.705281] vfpga_dev_ioctl():user mapping vFPGA 0 handled
+[ 1397.809102] vfpga_dev_mmap():fpga dev. 0, memory mapping user data window at 50118000000 of size 4001000
+[ 1398.560298] ptdma_bw: start uwp_1792069839_ptdma_67108864_65536: size 67108864 chunk 65536 iters 10 nchan 1 numa 1 src_phys 0x0 dst_phys 0x50118000000 flag_off 0x4000000 flag_val 0
+[ 1398.560328] ptdma_bw: chan 0: dma8chan0 on 0000:e8:00.2, numa node 1
+[ 1398.569421] ptdma_bw: host DRAM (node 1, 4096 KiB pieces) -> MMIO 0x50118000000: 67108864 B per iteration, chunk 65536 B, 10 iterations, 1 channels, then the 8 B flag on the same channel
+[ 1398.569430] ptdma_bw: flag: 0x5011c000000 (dst_phys + 0x4000000) <- 1 .. 10, one per iteration
+[ 1398.579883] ptdma_bw: iter 0: 67108864 B in 10435366 ns = 6.430 GB/s (1024 desc, submit 311 us); per-chan GB/s: 6.434; flag 1 done 5200 ns after the data
+[ 1398.590087] ptdma_bw: iter 1: 67108864 B in 10179935 ns = 6.592 GB/s (1024 desc, submit 388 us); per-chan GB/s: 6.595; flag 2 done 4280 ns after the data
+[ 1398.600367] ptdma_bw: iter 2: 67108864 B in 10258176 ns = 6.541 GB/s (1024 desc, submit 385 us); per-chan GB/s: 6.544; flag 3 done 4420 ns after the data
+[ 1398.610774] ptdma_bw: iter 3: 67108864 B in 10386976 ns = 6.460 GB/s (1024 desc, submit 378 us); per-chan GB/s: 6.463; flag 4 done 4390 ns after the data
+[ 1398.621149] ptdma_bw: iter 4: 67108864 B in 10355516 ns = 6.480 GB/s (1024 desc, submit 375 us); per-chan GB/s: 6.483; flag 5 done 4310 ns after the data
+[ 1398.631579] ptdma_bw: iter 5: 67108864 B in 10407215 ns = 6.448 GB/s (1024 desc, submit 389 us); per-chan GB/s: 6.450; flag 6 done 4309 ns after the data
+[ 1398.642009] ptdma_bw: iter 6: 67108864 B in 10406656 ns = 6.448 GB/s (1024 desc, submit 372 us); per-chan GB/s: 6.451; flag 7 done 4311 ns after the data
+[ 1398.652600] ptdma_bw: iter 7: 67108864 B in 10573166 ns = 6.347 GB/s (1024 desc, submit 389 us); per-chan GB/s: 6.349; flag 8 done 4420 ns after the data
+[ 1398.663465] ptdma_bw: iter 8: 67108864 B in 10843406 ns = 6.188 GB/s (1024 desc, submit 451 us); per-chan GB/s: 6.191; flag 9 done 4560 ns after the data
+[ 1398.674238] ptdma_bw: iter 9: 67108864 B in 10753777 ns = 6.240 GB/s (1024 desc, submit 453 us); per-chan GB/s: 6.243; flag 10 done 4540 ns after the data
+[ 1398.674247] ptdma_bw: SUMMARY host DRAM (node 1, 4096 KiB pieces) -> MMIO 0x50118000000, size 67108864, chunk 65536, 1 chan [0000:e8:00.2] numa 1, 10 iters: GB/s min 6.188 max 6.592 aggregate 6.415, timed to the flag's completion
+[ 1398.674384] ptdma_bw: done; init returns -EAGAIN on purpose so the module does not stay loaded

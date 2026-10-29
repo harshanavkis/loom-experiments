@@ -1,0 +1,92 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2644/2650/2015 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2649/2647/2649 online 0-47
+02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+f58daaf167b772d417dc14e09795f575  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/read_probe
+3ee57e7dc689463b31a15a4012c6abd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/stamps
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+cceb3e8816a13b99c9e5fcb1c94cbcac  /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+amy: 02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+amy: f58daaf167b772d417dc14e09795f575  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/read_probe
+amy: 3ee57e7dc689463b31a15a4012c6abd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/stamps
+rose: 02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+rose: f58daaf167b772d417dc14e09795f575  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/read_probe
+rose: 3ee57e7dc689463b31a15a4012c6abd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/stamps
+== 08:44:13 Loom image /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:45:27)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:45:34)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+dma_1048576_w16: ok   dma 1048576 B x1: median 117.710 us, p10 117.639, p90 119.760, 8.908 GB/s; head register: median 118.080 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 92151, slot-wait cycles 0, failed 0, gets sent 1444, acks 1444, window-wait 93020, sq-wait 0, read-ahead reads 20324, blocks 1430, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2322, errors 0, packets 2322, completions 0, cycles waiting to send 59052, cycles waiting for data 11577
+dma_1048576_w32: ok   dma 1048576 B x1: median 117.699 us, p10 117.500, p90 119.720, 8.909 GB/s; head register: median 118.070 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 92151, slot-wait cycles 0, failed 0, gets sent 1444, acks 1444, window-wait 0, sq-wait 0, read-ahead reads 20324, blocks 1430, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2319, errors 0, packets 2319, completions 0, cycles waiting to send 0, cycles waiting for data 65223
+dma_1048576_w64: ok   dma 1048576 B x1: median 117.680 us, p10 117.520, p90 119.020, 8.910 GB/s; head register: median 118.050 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 92151, slot-wait cycles 0, failed 0, gets sent 1444, acks 1444, window-wait 0, sq-wait 0, read-ahead reads 20324, blocks 1430, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2319, errors 0, packets 2319, completions 0, cycles waiting to send 0, cycles waiting for data 64099
+dma_16777216_w16: ok   dma 16777216 B x1: median 1577.747 us, p10 1577.686, p90 1577.867, 10.634 GB/s; head register: median 1578.127 us (flag missed 0)| READ PROBE PASS
+    counters (3 transfers): reads 196608, answered 196608, lines 786432, slot-wait cycles 0, failed 0, gets sent 12288, acks 12288, window-wait 0, sq-wait 0, read-ahead reads 196512, blocks 12282, streams 3, drops by a read 3, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 24588, errors 0, packets 24588, completions 0, cycles waiting to send 0, cycles waiting for data 663074
+dma_16777216_w32: ok   dma 16777216 B x1: median 1577.937 us, p10 1577.866, p90 1577.996, 10.632 GB/s; head register: median 1578.307 us (flag missed 0)| READ PROBE PASS
+    counters (3 transfers): reads 196608, answered 196608, lines 786432, slot-wait cycles 0, failed 0, gets sent 12288, acks 12288, window-wait 0, sq-wait 0, read-ahead reads 196512, blocks 12282, streams 3, drops by a read 3, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 24588, errors 0, packets 24588, completions 0, cycles waiting to send 0, cycles waiting for data 666144
+dma_16777216_w64: ok   dma 16777216 B x1: median 1577.767 us, p10 1577.727, p90 1581.206, 10.634 GB/s; head register: median 1578.137 us (flag missed 0)| READ PROBE PASS
+    counters (3 transfers): reads 196608, answered 196608, lines 786432, slot-wait cycles 0, failed 0, gets sent 12288, acks 12288, window-wait 0, sq-wait 0, read-ahead reads 196512, blocks 12282, streams 3, drops by a read 3, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 24584, errors 0, packets 24584, completions 0, cycles waiting to send 0, cycles waiting for data 672563
+dma_1024_d0_2: ok   dma 1024 B x1: median 9.870 us, p10 9.140, p90 9.980, 0.104 GB/s; head register: median 10.360 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 95, answered 95, lines 1460, slot-wait cycles 0, failed 0, gets sent 40, acks 40, window-wait 0, sq-wait 0, read-ahead reads 40, blocks 20, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 45, errors 0, packets 45, completions 0, cycles waiting to send 0, cycles waiting for data 8376
+dma_1024_d0_4: ok   dma 1024 B x1: median 9.870 us, p10 9.129, p90 9.970, 0.104 GB/s; head register: median 10.350 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 95, answered 95, lines 2750, slot-wait cycles 0, failed 0, gets sent 60, acks 60, window-wait 0, sq-wait 0, read-ahead reads 35, blocks 40, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 71, errors 0, packets 71, completions 0, cycles waiting to send 0, cycles waiting for data 8567
+dma_1024_d0_8: ok   dma 1024 B x1: median 9.880 us, p10 9.160, p90 9.970, 0.104 GB/s; head register: median 10.360 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 95, answered 95, lines 5300, slot-wait cycles 0, failed 0, gets sent 100, acks 100, window-wait 0, sq-wait 0, read-ahead reads 40, blocks 80, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 111, errors 0, packets 111, completions 0, cycles waiting to send 0, cycles waiting for data 8676
+dma_1024_d0_16: ok   dma 1024 B x1: median 9.800 us, p10 9.130, p90 9.980, 0.104 GB/s; head register: median 10.300 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 95, answered 95, lines 10430, slot-wait cycles 0, failed 0, gets sent 180, acks 180, window-wait 0, sq-wait 0, read-ahead reads 35, blocks 160, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 215, errors 0, packets 215, completions 0, cycles waiting to send 0, cycles waiting for data 9270
+dma_4096_d0_2: ok   dma 4096 B x1: median 10.160 us, p10 9.830, p90 10.320, 0.403 GB/s; head register: median 10.640 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 335, answered 335, lines 3860, slot-wait cycles 0, failed 0, gets sent 80, acks 80, window-wait 0, sq-wait 0, read-ahead reads 160, blocks 50, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 89, errors 0, packets 89, completions 0, cycles waiting to send 0, cycles waiting for data 9024
+dma_4096_d0_4: ok   dma 4096 B x1: median 10.150 us, p10 9.870, p90 10.270, 0.404 GB/s; head register: median 10.630 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 335, answered 335, lines 6430, slot-wait cycles 0, failed 0, gets sent 120, acks 120, window-wait 0, sq-wait 0, read-ahead reads 155, blocks 90, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 137, errors 0, packets 137, completions 0, cycles waiting to send 0, cycles waiting for data 9332
+dma_4096_d0_8: ok   dma 4096 B x1: median 10.140 us, p10 9.850, p90 12.950, 0.404 GB/s; head register: median 10.640 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 335, answered 335, lines 11540, slot-wait cycles 0, failed 0, gets sent 200, acks 200, window-wait 0, sq-wait 0, read-ahead reads 160, blocks 170, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 221, errors 0, packets 221, completions 0, cycles waiting to send 0, cycles waiting for data 9810
+dma_4096_d0_16: ok   dma 4096 B x1: median 10.140 us, p10 9.750, p90 10.320, 0.404 GB/s; head register: median 10.610 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 335, answered 335, lines 21790, slot-wait cycles 0, failed 0, gets sent 360, acks 360, window-wait 0, sq-wait 0, read-ahead reads 155, blocks 330, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 413, errors 0, packets 413, completions 0, cycles waiting to send 0, cycles waiting for data 12714
+dma_16384_d0_2: ok   dma 16384 B x1: median 18.100 us, p10 17.380, p90 18.330, 0.905 GB/s; head register: median 18.580 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 1295, answered 1295, lines 15330, slot-wait cycles 0, failed 0, gets sent 259, acks 259, window-wait 0, sq-wait 0, read-ahead reads 655, blocks 200, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 296, errors 0, packets 296, completions 0, cycles waiting to send 0, cycles waiting for data 19116
+dma_16384_d0_4: ok   dma 16384 B x1: median 18.160 us, p10 17.920, p90 18.420, 0.902 GB/s; head register: median 18.640 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 1295, answered 1295, lines 25570, slot-wait cycles 0, failed 0, gets sent 419, acks 419, window-wait 0, sq-wait 0, read-ahead reads 655, blocks 360, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 480, errors 0, packets 480, completions 0, cycles waiting to send 0, cycles waiting for data 20436
+dma_16384_d0_8: ok   dma 16384 B x1: median 18.070 us, p10 17.440, p90 18.270, 0.907 GB/s; head register: median 18.550 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 1295, answered 1295, lines 46050, slot-wait cycles 0, failed 0, gets sent 739, acks 739, window-wait 0, sq-wait 0, read-ahead reads 655, blocks 680, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 848, errors 0, packets 848, completions 0, cycles waiting to send 0, cycles waiting for data 26009
+dma_16384_d0_16: ok   dma 16384 B x1: median 18.160 us, p10 17.520, p90 18.609, 0.902 GB/s; head register: median 18.640 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 1295, answered 1295, lines 46050, slot-wait cycles 0, failed 0, gets sent 739, acks 739, window-wait 0, sq-wait 0, read-ahead reads 655, blocks 680, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 848, errors 0, packets 848, completions 0, cycles waiting to send 0, cycles waiting for data 25388
+dma_65536_d0_2: ok   dma 65536 B x1: median 26.800 us, p10 26.180, p90 28.670, 2.445 GB/s; head register: median 27.169 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 61410, slot-wait cycles 0, failed 0, gets sent 979, acks 979, window-wait 0, sq-wait 0, read-ahead reads 4495, blocks 920, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1134, errors 0, packets 1134, completions 0, cycles waiting to send 0, cycles waiting for data 35896
+dma_65536_d0_4: ok   dma 65536 B x1: median 21.660 us, p10 21.490, p90 22.590, 3.026 GB/s; head register: median 22.040 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 61410, slot-wait cycles 0, failed 0, gets sent 979, acks 979, window-wait 0, sq-wait 0, read-ahead reads 4495, blocks 920, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1142, errors 0, packets 1142, completions 0, cycles waiting to send 0, cycles waiting for data 33042
+dma_65536_d0_8: ok   dma 65536 B x1: median 22.420 us, p10 22.270, p90 23.150, 2.923 GB/s; head register: median 22.790 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 61410, slot-wait cycles 0, failed 0, gets sent 979, acks 979, window-wait 0, sq-wait 0, read-ahead reads 4495, blocks 920, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1157, errors 0, packets 1157, completions 0, cycles waiting to send 0, cycles waiting for data 27612
+dma_65536_d0_16: ok   dma 65536 B x1: median 22.940 us, p10 22.310, p90 23.280, 2.857 GB/s; head register: median 23.419 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 61410, slot-wait cycles 0, failed 0, gets sent 979, acks 979, window-wait 0, sq-wait 0, read-ahead reads 4495, blocks 920, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1157, errors 0, packets 1157, completions 0, cycles waiting to send 0, cycles waiting for data 26659
+amy: released 0000:e8:00.2 -> ptdma
+== 08:47:37 back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:48:55)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:49:00)
+RDPROBE DONE 2026-10-26T08:49:10+00:00 /home/harshanavkis/loom-experiments/e2/20261026_0843_rdprobe_tune
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1484/1757/1908/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3608/1498/2891/1500 online 0-95

@@ -1,0 +1,279 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2646/2645/2650/2648 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2649/2647/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2650/2199/2650 online 0-47
+996a36070802aef7227ef7ca3ca0bd14  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+645dfb098470ef61a9c00ec312b49f6b  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+e1043dd06e91bee198ef090d382bbe33  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 12:06:52 RDMA, 3 ranks, a fresh setup per point and variant
+setup rdma_hostacked_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:08:10)
+setup rdma_hostacked_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:08:14)
+setup rdma_hostacked_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:08:08)
+hostacked ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 15.62 [15.34 16.06] rank 1 ag 1024 B 10 runs, median [min max]): 15.54 [15.28 16.01] rank 2 ag 1024 B 10 runs, median [min max]): 15.52 [15.24 15.99]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:10:13)
+setup rdma_hoststaged_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:10:17)
+setup rdma_hoststaged_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:10:11)
+hoststaged ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 15.74 [15.57 15.94] rank 1 ag 1024 B 10 runs, median [min max]): 15.69 [15.54 15.89] rank 2 ag 1024 B 10 runs, median [min max]): 15.63 [15.47 15.84]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:12:17)
+setup rdma_hoststaged_ag_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:12:21)
+setup rdma_hoststaged_ag_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:12:14)
+hoststaged ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 17.04 [16.68 17.50] rank 1 ag 4096 B 10 runs, median [min max]): 16.97 [16.60 17.41] rank 2 ag 4096 B 10 runs, median [min max]): 16.93 [16.60 17.38]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:14:21)
+setup rdma_hostacked_ag_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:14:24)
+setup rdma_hostacked_ag_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:14:18)
+hostacked ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 16.75 [16.43 17.10] rank 1 ag 4096 B 10 runs, median [min max]): 16.69 [16.37 17.06] rank 2 ag 4096 B 10 runs, median [min max]): 16.65 [16.31 16.99]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:16:33)
+setup rdma_hostacked_ag_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:16:37)
+setup rdma_hostacked_ag_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:16:32)
+hostacked ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 18.50 [18.23 20.26] rank 1 ag 16384 B 10 runs, median [min max]): 18.45 [18.18 20.23] rank 2 ag 16384 B 10 runs, median [min max]): 18.41 [18.12 20.17]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:18:37)
+setup rdma_hoststaged_ag_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:18:41)
+setup rdma_hoststaged_ag_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:18:35)
+hoststaged ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 19.34 [19.04 19.54] rank 1 ag 16384 B 10 runs, median [min max]): 19.29 [18.98 19.49] rank 2 ag 16384 B 10 runs, median [min max]): 19.26 [18.94 19.46]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:20:41)
+setup rdma_hoststaged_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:20:45)
+setup rdma_hoststaged_ag_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:20:38)
+hoststaged ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 33.89 [33.77 35.76] rank 1 ag 65536 B 10 runs, median [min max]): 33.84 [33.72 35.71] rank 2 ag 65536 B 10 runs, median [min max]): 33.78 [33.66 35.64]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:22:44)
+setup rdma_hostacked_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:22:48)
+setup rdma_hostacked_ag_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:22:42)
+hostacked ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 30.56 [30.51 30.67] rank 1 ag 65536 B 10 runs, median [min max]): 30.51 [30.43 30.56] rank 2 ag 65536 B 10 runs, median [min max]): 30.45 [30.42 30.58]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:24:48)
+setup rdma_hostacked_ag_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:24:52)
+setup rdma_hostacked_ag_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:24:46)
+hostacked ag 262144: rank 0 ag 262144 B 10 runs, median [min max]): 77.25 [68.12 78.17] rank 1 ag 262144 B 10 runs, median [min max]): 77.01 [67.80 77.89] rank 2 ag 262144 B 10 runs, median [min max]): 76.86 [67.71 77.82]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:27:01)
+setup rdma_hoststaged_ag_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:27:05)
+setup rdma_hoststaged_ag_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:26:59)
+hoststaged ag 262144: rank 0 ag 262144 B 10 runs, median [min max]): 90.92 [81.78 92.40] rank 1 ag 262144 B 10 runs, median [min max]): 90.60 [81.53 92.20] rank 2 ag 262144 B 10 runs, median [min max]): 90.46 [81.32 91.36]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:29:05)
+setup rdma_hoststaged_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:29:08)
+setup rdma_hoststaged_ag_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:29:01)
+hoststaged ag 1048576: rank 0 ag 1048576 B 10 runs, median [min max]): 275.80 [270.18 279.64] rank 1 ag 1048576 B 10 runs, median [min max]): 275.62 [270.01 279.48] rank 2 ag 1048576 B 10 runs, median [min max]): 275.23 [269.41 279.30]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:31:08)
+setup rdma_hostacked_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:31:12)
+setup rdma_hostacked_ag_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:31:06)
+hostacked ag 1048576: rank 0 ag 1048576 B 10 runs, median [min max]): 251.22 [239.54 256.09] rank 1 ag 1048576 B 10 runs, median [min max]): 251.00 [239.28 255.57] rank 2 ag 1048576 B 10 runs, median [min max]): 250.77 [239.05 255.65]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:33:12)
+setup rdma_hostacked_ag_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:33:15)
+setup rdma_hostacked_ag_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:33:10)
+hostacked ag 4194304: rank 0 ag 4194304 B 10 runs, median [min max]): 933.49 [911.93 946.54] rank 1 ag 4194304 B 10 runs, median [min max]): 932.20 [910.96 944.75] rank 2 ag 4194304 B 10 runs, median [min max]): 931.38 [910.39 944.06]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:35:15)
+setup rdma_hoststaged_ag_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:35:19)
+setup rdma_hoststaged_ag_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:35:13)
+hoststaged ag 4194304: rank 0 ag 4194304 B 10 runs, median [min max]): 961.15 [938.44 998.38] rank 1 ag 4194304 B 10 runs, median [min max]): 959.69 [938.49 997.12] rank 2 ag 4194304 B 10 runs, median [min max]): 958.85 [937.29 996.24]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:37:19)
+setup rdma_hoststaged_ag_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:37:23)
+setup rdma_hoststaged_ag_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:37:16)
+hoststaged ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 7640.71 [6982.92 7920.75] rank 1 ag 16777216 B 10 runs, median [min max]): 7829.08 [7127.01 8109.84] rank 2 ag 16777216 B 10 runs, median [min max]): 7828.02 [7125.32 8108.58]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ag_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:39:33)
+setup rdma_hostacked_ag_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:39:37)
+setup rdma_hostacked_ag_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:39:31)
+hostacked ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 3747.44 [3714.03 3806.84] rank 1 ag 16777216 B 10 runs, median [min max]): 3746.39 [3713.11 3804.93] rank 2 ag 16777216 B 10 runs, median [min max]): 3745.29 [3711.54 3803.98]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:41:37)
+setup rdma_hostacked_a2a_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:41:41)
+setup rdma_hostacked_a2a_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:41:34)
+hostacked a2a 1024: rank 0 a2a 1024 B 10 runs, median [min max]): 15.91 [15.83 16.25] rank 1 a2a 1024 B 10 runs, median [min max]): 15.85 [15.76 16.19] rank 2 a2a 1024 B 10 runs, median [min max]): 15.80 [15.72 16.14]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:43:40)
+setup rdma_hoststaged_a2a_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:43:44)
+setup rdma_hoststaged_a2a_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:43:38)
+hoststaged a2a 1024: rank 0 a2a 1024 B 10 runs, median [min max]): 15.94 [15.77 16.15] rank 1 a2a 1024 B 10 runs, median [min max]): 15.88 [15.72 16.08] rank 2 a2a 1024 B 10 runs, median [min max]): 15.84 [15.66 16.06]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:45:44)
+setup rdma_hoststaged_a2a_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:45:48)
+setup rdma_hoststaged_a2a_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:45:42)
+hoststaged a2a 4096: rank 0 a2a 4096 B 10 runs, median [min max]): 15.79 [15.57 15.92] rank 1 a2a 4096 B 10 runs, median [min max]): 15.75 [15.52 15.89] rank 2 a2a 4096 B 10 runs, median [min max]): 15.67 [15.46 15.82]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:47:47)
+setup rdma_hostacked_a2a_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:47:51)
+setup rdma_hostacked_a2a_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:47:45)
+hostacked a2a 4096: rank 0 a2a 4096 B 10 runs, median [min max]): 15.70 [15.49 17.60] rank 1 a2a 4096 B 10 runs, median [min max]): 15.66 [15.43 17.55] rank 2 a2a 4096 B 10 runs, median [min max]): 15.56 [15.32 17.49]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:49:51)
+setup rdma_hostacked_a2a_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:49:55)
+setup rdma_hostacked_a2a_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:49:49)
+hostacked a2a 16384: rank 0 a2a 16384 B 10 runs, median [min max]): 17.09 [16.87 18.16] rank 1 a2a 16384 B 10 runs, median [min max]): 17.04 [16.80 18.09] rank 2 a2a 16384 B 10 runs, median [min max]): 16.97 [16.75 18.05]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:51:54)
+setup rdma_hoststaged_a2a_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:51:58)
+setup rdma_hoststaged_a2a_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:51:52)
+hoststaged a2a 16384: rank 0 a2a 16384 B 10 runs, median [min max]): 17.57 [17.01 18.74] rank 1 a2a 16384 B 10 runs, median [min max]): 17.49 [16.94 18.68] rank 2 a2a 16384 B 10 runs, median [min max]): 17.45 [16.91 18.66]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:53:58)
+setup rdma_hoststaged_a2a_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:54:02)
+setup rdma_hoststaged_a2a_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:53:56)
+hoststaged a2a 65536: rank 0 a2a 65536 B 10 runs, median [min max]): 20.78 [20.59 21.03] rank 1 a2a 65536 B 10 runs, median [min max]): 20.70 [20.52 20.96] rank 2 a2a 65536 B 10 runs, median [min max]): 20.65 [20.48 20.91]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:56:01)
+setup rdma_hostacked_a2a_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:56:05)
+setup rdma_hostacked_a2a_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:55:59)
+hostacked a2a 65536: rank 0 a2a 65536 B 10 runs, median [min max]): 19.93 [19.59 20.46] rank 1 a2a 65536 B 10 runs, median [min max]): 19.89 [19.55 20.40] rank 2 a2a 65536 B 10 runs, median [min max]): 19.83 [19.43 20.36]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:58:04)
+setup rdma_hostacked_a2a_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:58:08)
+setup rdma_hostacked_a2a_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:58:02)
+hostacked a2a 262144: rank 0 a2a 262144 B 10 runs, median [min max]): 34.92 [33.19 44.11] rank 1 a2a 262144 B 10 runs, median [min max]): 34.68 [32.96 43.84] rank 2 a2a 262144 B 10 runs, median [min max]): 34.50 [32.79 43.66]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:00:08)
+setup rdma_hoststaged_a2a_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:00:12)
+setup rdma_hoststaged_a2a_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:00:05)
+hoststaged a2a 262144: rank 0 a2a 262144 B 10 runs, median [min max]): 39.75 [37.76 40.71] rank 1 a2a 262144 B 10 runs, median [min max]): 39.43 [37.46 40.37] rank 2 a2a 262144 B 10 runs, median [min max]): 39.39 [37.39 40.33]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:02:11)
+setup rdma_hoststaged_a2a_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:02:14)
+setup rdma_hoststaged_a2a_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:02:09)
+hoststaged a2a 1048576: rank 0 a2a 1048576 B 10 runs, median [min max]): 117.18 [108.88 119.05] rank 1 a2a 1048576 B 10 runs, median [min max]): 117.00 [108.74 118.74] rank 2 a2a 1048576 B 10 runs, median [min max]): 116.81 [108.47 118.58]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:04:15)
+setup rdma_hostacked_a2a_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:04:18)
+setup rdma_hostacked_a2a_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:04:12)
+hostacked a2a 1048576: rank 0 a2a 1048576 B 10 runs, median [min max]): 94.42 [87.63 95.19] rank 1 a2a 1048576 B 10 runs, median [min max]): 94.14 [87.29 94.96] rank 2 a2a 1048576 B 10 runs, median [min max]): 93.69 [87.18 94.53]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:06:27)
+setup rdma_hostacked_a2a_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:06:31)
+setup rdma_hostacked_a2a_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:06:25)
+hostacked a2a 4194304: rank 0 a2a 4194304 B 10 runs, median [min max]): 312.77 [305.91 318.90] rank 1 a2a 4194304 B 10 runs, median [min max]): 311.57 [305.31 317.08] rank 2 a2a 4194304 B 10 runs, median [min max]): 310.63 [304.62 316.14]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:08:31)
+setup rdma_hoststaged_a2a_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:08:35)
+setup rdma_hoststaged_a2a_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:08:28)
+hoststaged a2a 4194304: rank 0 a2a 4194304 B 10 runs, median [min max]): 348.11 [330.28 351.25] rank 1 a2a 4194304 B 10 runs, median [min max]): 346.40 [330.40 350.26] rank 2 a2a 4194304 B 10 runs, median [min max]): 345.63 [329.79 349.27]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_a2a_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:10:34)
+setup rdma_hoststaged_a2a_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:10:38)
+setup rdma_hoststaged_a2a_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:10:32)
+hoststaged a2a 16777216: rank 0 a2a 16777216 B 10 runs, median [min max]): 1334.39 [1284.26 1589.29] rank 1 a2a 16777216 B 10 runs, median [min max]): 1335.38 [1284.96 1602.12] rank 2 a2a 16777216 B 10 runs, median [min max]): 1334.53 [1283.81 1601.32]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_a2a_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:12:37)
+setup rdma_hostacked_a2a_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:12:41)
+setup rdma_hostacked_a2a_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:12:36)
+hostacked a2a 16777216: rank 0 a2a 16777216 B 10 runs, median [min max]): 1229.75 [1211.92 1263.97] rank 1 a2a 16777216 B 10 runs, median [min max]): 1227.65 [1212.63 1262.08] rank 2 a2a 16777216 B 10 runs, median [min max]): 1227.34 [1212.81 1262.11]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:14:41)
+setup rdma_hostacked_rs_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:14:45)
+setup rdma_hostacked_rs_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:14:39)
+hostacked rs 1024: rank 0 rs 1024 B 10 runs, median [min max]): 16.02 [15.90 16.42] rank 1 rs 1024 B 10 runs, median [min max]): 15.98 [15.85 16.37] rank 2 rs 1024 B 10 runs, median [min max]): 15.95 [15.80 16.34]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:16:44)
+setup rdma_hoststaged_rs_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:16:48)
+setup rdma_hoststaged_rs_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:16:42)
+hoststaged rs 1024: rank 0 rs 1024 B 10 runs, median [min max]): 16.22 [15.84 16.98] rank 1 rs 1024 B 10 runs, median [min max]): 16.12 [15.75 16.91] rank 2 rs 1024 B 10 runs, median [min max]): 16.12 [15.73 16.86]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:18:48)
+setup rdma_hoststaged_rs_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:18:52)
+setup rdma_hoststaged_rs_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:18:45)
+hoststaged rs 4096: rank 0 rs 4096 B 10 runs, median [min max]): 16.14 [15.84 16.45] rank 1 rs 4096 B 10 runs, median [min max]): 16.08 [15.74 16.35] rank 2 rs 4096 B 10 runs, median [min max]): 16.00 [15.68 16.27]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:20:52)
+setup rdma_hostacked_rs_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:20:55)
+setup rdma_hostacked_rs_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:20:49)
+hostacked rs 4096: rank 0 rs 4096 B 10 runs, median [min max]): 16.04 [15.72 16.29] rank 1 rs 4096 B 10 runs, median [min max]): 15.99 [15.66 16.23] rank 2 rs 4096 B 10 runs, median [min max]): 15.88 [15.58 16.15]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:22:54)
+setup rdma_hostacked_rs_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:22:58)
+setup rdma_hostacked_rs_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:22:52)
+hostacked rs 16384: rank 0 rs 16384 B 10 runs, median [min max]): 17.71 [17.34 18.94] rank 1 rs 16384 B 10 runs, median [min max]): 17.64 [17.28 18.88] rank 2 rs 16384 B 10 runs, median [min max]): 17.61 [17.24 18.81]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:24:58)
+setup rdma_hoststaged_rs_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:25:02)
+setup rdma_hoststaged_rs_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:24:55)
+hoststaged rs 16384: rank 0 rs 16384 B 10 runs, median [min max]): 18.26 [17.85 18.50] rank 1 rs 16384 B 10 runs, median [min max]): 18.20 [17.80 18.45] rank 2 rs 16384 B 10 runs, median [min max]): 18.13 [17.73 18.36]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:27:01)
+setup rdma_hoststaged_rs_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:27:05)
+setup rdma_hoststaged_rs_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:26:59)
+hoststaged rs 65536: rank 0 rs 65536 B 10 runs, median [min max]): 22.65 [22.54 23.12] rank 1 rs 65536 B 10 runs, median [min max]): 22.60 [22.48 23.05] rank 2 rs 65536 B 10 runs, median [min max]): 22.52 [22.41 22.94]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:29:04)
+setup rdma_hostacked_rs_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:29:08)
+setup rdma_hostacked_rs_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:29:01)
+hostacked rs 65536: rank 0 rs 65536 B 10 runs, median [min max]): 21.61 [21.47 21.84] rank 1 rs 65536 B 10 runs, median [min max]): 21.55 [21.39 21.77] rank 2 rs 65536 B 10 runs, median [min max]): 21.49 [21.34 21.74]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:31:08)
+setup rdma_hostacked_rs_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:31:12)
+setup rdma_hostacked_rs_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:31:05)
+hostacked rs 262144: rank 0 rs 262144 B 10 runs, median [min max]): 42.88 [40.57 43.33] rank 1 rs 262144 B 10 runs, median [min max]): 42.62 [40.30 43.05] rank 2 rs 262144 B 10 runs, median [min max]): 42.50 [40.12 42.88]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:33:11)
+setup rdma_hoststaged_rs_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:33:15)
+setup rdma_hoststaged_rs_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:33:09)
+hoststaged rs 262144: rank 0 rs 262144 B 10 runs, median [min max]): 49.15 [47.86 50.92] rank 1 rs 262144 B 10 runs, median [min max]): 48.97 [47.67 50.60] rank 2 rs 262144 B 10 runs, median [min max]): 48.71 [47.37 50.41]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:35:14)
+setup rdma_hoststaged_rs_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:35:18)
+setup rdma_hoststaged_rs_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:35:13)
+hoststaged rs 1048576: rank 0 rs 1048576 B 10 runs, median [min max]): 147.21 [140.15 152.40] rank 1 rs 1048576 B 10 runs, median [min max]): 147.15 [139.89 155.57] rank 2 rs 1048576 B 10 runs, median [min max]): 146.81 [139.60 151.89]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:37:18)
+setup rdma_hostacked_rs_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:37:22)
+setup rdma_hostacked_rs_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:37:16)
+hostacked rs 1048576: rank 0 rs 1048576 B 10 runs, median [min max]): 136.65 [131.57 144.99] rank 1 rs 1048576 B 10 runs, median [min max]): 136.04 [130.85 144.46] rank 2 rs 1048576 B 10 runs, median [min max]): 135.88 [130.79 144.46]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:39:22)
+setup rdma_hostacked_rs_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:39:25)
+setup rdma_hostacked_rs_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:39:19)
+hostacked rs 4194304: rank 0 rs 4194304 B 10 runs, median [min max]): 492.84 [486.28 498.60] rank 1 rs 4194304 B 10 runs, median [min max]): 492.08 [486.72 499.79] rank 2 rs 4194304 B 10 runs, median [min max]): 491.98 [482.19 498.73]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:41:25)
+setup rdma_hoststaged_rs_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:41:29)
+setup rdma_hoststaged_rs_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:41:23)
+hoststaged rs 4194304: rank 0 rs 4194304 B 10 runs, median [min max]): 475.30 [462.65 480.61] rank 1 rs 4194304 B 10 runs, median [min max]): 474.05 [460.17 481.55] rank 2 rs 4194304 B 10 runs, median [min max]): 473.20 [459.67 480.12]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_rs_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:43:29)
+setup rdma_hoststaged_rs_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:43:33)
+setup rdma_hoststaged_rs_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:43:27)
+hoststaged rs 16777216: rank 0 rs 16777216 B 10 runs, median [min max]): 3203.59 [3083.35 3267.85] rank 1 rs 16777216 B 10 runs, median [min max]): 3290.73 [3172.30 3373.95] rank 2 rs 16777216 B 10 runs, median [min max]): 3343.81 [3213.26 3420.62]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_rs_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:45:33)
+setup rdma_hostacked_rs_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:45:36)
+setup rdma_hostacked_rs_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:45:30)
+hostacked rs 16777216: rank 0 rs 16777216 B 10 runs, median [min max]): 1990.14 [1906.65 2078.40] rank 1 rs 16777216 B 10 runs, median [min max]): 1988.81 [1921.94 2090.10] rank 2 rs 16777216 B 10 runs, median [min max]): 1984.81 [1900.12 2104.70]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:47:36)
+setup rdma_hostacked_ar_ring_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:47:40)
+setup rdma_hostacked_ar_ring_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:47:34)
+hostacked ar_ring 1024: rank 0 ar_ring 1024 B 10 runs, median [min max]): 31.56 [31.47 31.76] rank 1 ar_ring 1024 B 10 runs, median [min max]): 31.47 [31.38 31.64] rank 2 ar_ring 1024 B 10 runs, median [min max]): 31.41 [31.37 31.63]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:49:49)
+setup rdma_hoststaged_ar_ring_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:49:53)
+setup rdma_hoststaged_ar_ring_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:49:47)
+hoststaged ar_ring 1024: rank 0 ar_ring 1024 B 10 runs, median [min max]): 31.94 [31.67 34.73] rank 1 ar_ring 1024 B 10 runs, median [min max]): 31.88 [31.60 34.66] rank 2 ar_ring 1024 B 10 runs, median [min max]): 31.83 [31.56 34.62]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:51:53)
+setup rdma_hoststaged_ar_ring_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:51:57)
+setup rdma_hoststaged_ar_ring_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:51:51)
+hoststaged ar_ring 4096: rank 0 ar_ring 4096 B 10 runs, median [min max]): 31.38 [31.24 31.60] rank 1 ar_ring 4096 B 10 runs, median [min max]): 31.33 [31.18 31.54] rank 2 ar_ring 4096 B 10 runs, median [min max]): 31.25 [31.12 31.48]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:53:56)
+setup rdma_hostacked_ar_ring_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:54:00)
+setup rdma_hostacked_ar_ring_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:53:54)
+hostacked ar_ring 4096: rank 0 ar_ring 4096 B 10 runs, median [min max]): 31.50 [31.15 34.87] rank 1 ar_ring 4096 B 10 runs, median [min max]): 31.43 [31.07 34.80] rank 2 ar_ring 4096 B 10 runs, median [min max]): 31.37 [30.99 34.73]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:56:00)
+setup rdma_hostacked_ar_ring_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:56:04)
+setup rdma_hostacked_ar_ring_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:55:57)
+hostacked ar_ring 16384: rank 0 ar_ring 16384 B 10 runs, median [min max]): 33.93 [33.78 34.96] rank 1 ar_ring 16384 B 10 runs, median [min max]): 33.87 [33.70 34.88] rank 2 ar_ring 16384 B 10 runs, median [min max]): 33.84 [33.66 34.84]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:58:03)
+setup rdma_hoststaged_ar_ring_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:58:07)
+setup rdma_hoststaged_ar_ring_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:58:01)
+hoststaged ar_ring 16384: rank 0 ar_ring 16384 B 10 runs, median [min max]): 34.43 [34.31 34.86] rank 1 ar_ring 16384 B 10 runs, median [min max]): 34.42 [34.29 34.87] rank 2 ar_ring 16384 B 10 runs, median [min max]): 34.39 [34.20 34.78]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:00:07)
+setup rdma_hoststaged_ar_ring_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:00:11)
+setup rdma_hoststaged_ar_ring_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:00:05)
+hoststaged ar_ring 65536: rank 0 ar_ring 65536 B 10 runs, median [min max]): 43.03 [42.84 44.99] rank 1 ar_ring 65536 B 10 runs, median [min max]): 42.94 [42.76 44.92] rank 2 ar_ring 65536 B 10 runs, median [min max]): 42.91 [42.73 44.90]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:02:21)
+setup rdma_hostacked_ar_ring_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:02:24)
+setup rdma_hostacked_ar_ring_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:02:18)
+hostacked ar_ring 65536: rank 0 ar_ring 65536 B 10 runs, median [min max]): 40.38 [40.13 42.13] rank 1 ar_ring 65536 B 10 runs, median [min max]): 40.33 [40.07 42.07] rank 2 ar_ring 65536 B 10 runs, median [min max]): 40.26 [40.01 42.01]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:04:24)
+setup rdma_hostacked_ar_ring_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:04:28)
+setup rdma_hostacked_ar_ring_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:04:22)
+hostacked ar_ring 262144: rank 0 ar_ring 262144 B 10 runs, median [min max]): 78.27 [75.34 81.24] rank 1 ar_ring 262144 B 10 runs, median [min max]): 78.00 [75.04 80.99] rank 2 ar_ring 262144 B 10 runs, median [min max]): 77.79 [74.89 80.82]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:06:28)
+setup rdma_hoststaged_ar_ring_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:06:31)
+setup rdma_hoststaged_ar_ring_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:06:25)
+hoststaged ar_ring 262144: rank 0 ar_ring 262144 B 10 runs, median [min max]): 93.40 [88.85 101.12] rank 1 ar_ring 262144 B 10 runs, median [min max]): 93.11 [88.25 99.95] rank 2 ar_ring 262144 B 10 runs, median [min max]): 92.99 [88.40 100.76]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:08:31)
+setup rdma_hoststaged_ar_ring_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:08:35)
+setup rdma_hoststaged_ar_ring_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:08:28)
+hoststaged ar_ring 1048576: rank 0 ar_ring 1048576 B 10 runs, median [min max]): 265.42 [260.38 270.05] rank 1 ar_ring 1048576 B 10 runs, median [min max]): 264.97 [260.10 269.72] rank 2 ar_ring 1048576 B 10 runs, median [min max]): 264.83 [259.92 269.50]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:10:34)
+setup rdma_hostacked_ar_ring_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:10:38)
+setup rdma_hostacked_ar_ring_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:10:31)
+hostacked ar_ring 1048576: rank 0 ar_ring 1048576 B 10 runs, median [min max]): 225.04 [222.41 231.49] rank 1 ar_ring 1048576 B 10 runs, median [min max]): 224.72 [222.20 231.18] rank 2 ar_ring 1048576 B 10 runs, median [min max]): 224.57 [221.77 230.96]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:12:38)
+setup rdma_hostacked_ar_ring_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:12:42)
+setup rdma_hostacked_ar_ring_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:12:35)
+hostacked ar_ring 4194304: rank 0 ar_ring 4194304 B 10 runs, median [min max]): 793.09 [766.89 814.79] rank 1 ar_ring 4194304 B 10 runs, median [min max]): 790.67 [764.42 812.86] rank 2 ar_ring 4194304 B 10 runs, median [min max]): 790.55 [764.16 812.74]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:14:41)
+setup rdma_hoststaged_ar_ring_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:14:45)
+setup rdma_hoststaged_ar_ring_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:14:39)
+hoststaged ar_ring 4194304: rank 0 ar_ring 4194304 B 10 runs, median [min max]): 869.25 [857.14 897.05] rank 1 ar_ring 4194304 B 10 runs, median [min max]): 863.90 [852.86 893.40] rank 2 ar_ring 4194304 B 10 runs, median [min max]): 866.99 [853.63 894.77]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ar_ring_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:16:45)
+setup rdma_hoststaged_ar_ring_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:16:49)
+setup rdma_hoststaged_ar_ring_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:16:42)
+hoststaged ar_ring 16777216: rank 0 ar_ring 16777216 B 10 runs, median [min max]): 5903.67 [5863.45 5975.21] rank 1 ar_ring 16777216 B 10 runs, median [min max]): 5823.27 [5781.69 5894.69] rank 2 ar_ring 16777216 B 10 runs, median [min max]): 5899.20 [5859.80 5971.29]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hostacked_ar_ring_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:18:49)
+setup rdma_hostacked_ar_ring_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:18:53)
+setup rdma_hostacked_ar_ring_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:18:47)
+hostacked ar_ring 16777216: rank 0 ar_ring 16777216 B 10 runs, median [min max]): 3096.80 [3064.58 3150.71] rank 1 ar_ring 16777216 B 10 runs, median [min max]): 3093.87 [3061.95 3147.45] rank 2 ar_ring 16777216 B 10 runs, median [min max]): 3094.25 [3062.08 3148.12]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+== 14:19:45 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:21:02)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:21:05)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:20:59)
+COLL3 DONE 2026-10-24T14:21:14+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261024_1206_coll3
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/1500/2114/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3596/2876/3594/1440 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1497/2119/2569/2118 online 0-47

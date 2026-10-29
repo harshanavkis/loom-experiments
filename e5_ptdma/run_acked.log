@@ -1,0 +1,93 @@
+warning: commands will be executed using /bin/sh
+job 125 at Mon Oct 19 17:54:00 2026
+warning: commands will be executed using /bin/sh
+job 196 at Mon Oct 19 17:54:00 2026
+hosthog: claimed amy rose until 17:53
+18fa6bb4381e22904e5e5216409d4a3b  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+c80d79f2a07f7f7f62d7c63ef2fcb263  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+64a18dd586b19940a8e05eb8c30c5c73  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll
+b8e4e96bc279c465cc9aa49a853dfca2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+00d0e70d5f17fa8e648d7c882fd9c455  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+46234a16e0c7611381878e671aa38692  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+== 13:53:13 Loom image
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (13:54:32)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (13:54:34)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 13:54:35 ptq_bench amy
+size       64  submit p50  1.51 us | one copy p50    2.91 p99    3.61 us | copy+flag p50    4.38 p99    5.02 us | batched   0.07 GB/s,   0.92 us per copy | head ahead of data 0
+size     1024  submit p50  1.29 us | one copy p50    3.01 p99    3.52 us | copy+flag p50    3.58 p99    4.11 us | batched   0.98 GB/s,   1.04 us per copy | head ahead of data 0
+size     4096  submit p50  1.30 us | one copy p50    3.39 p99    3.87 us | copy+flag p50    4.44 p99    4.96 us | batched   4.37 GB/s,   0.94 us per copy | head ahead of data 0
+size    16384  submit p50  1.13 us | one copy p50    3.49 p99    4.15 us | copy+flag p50    4.28 p99    4.72 us | batched   9.77 GB/s,   1.68 us per copy | head ahead of data 0
+size    65536  submit p50  1.10 us | one copy p50    6.91 p99    7.66 us | copy+flag p50    7.71 p99    8.47 us | batched  12.12 GB/s,   5.41 us per copy | head ahead of data 0
+order: 2000 data+flag pairs, 2001 flags seen by the poller, 1 flags ahead of their data
+PTQ FAIL
+E5ACK FAILED: ptq_bench (module?)
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 13:54:38 RDMA image
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (13:55:57)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (13:55:57)
+== 13:55:59 RDMA (pull), host ranks, --acked
+rdmaack ag 1024: server ag 1024 B 5 runs, median [min max]): 7.89 [7.70 8.02] client ag 1024 B 5 runs, median [min max]): 7.78 [7.60 7.92]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 4096: server ag 4096 B 5 runs, median [min max]): 8.27 [8.20 8.35] client ag 4096 B 5 runs, median [min max]): 8.16 [8.10 8.25]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 16384: server ag 16384 B 5 runs, median [min max]): 9.27 [9.23 9.52] client ag 16384 B 5 runs, median [min max]): 9.16 [9.14 9.42]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 65536: server ag 65536 B 5 runs, median [min max]): 15.53 [15.52 15.67] client ag 65536 B 5 runs, median [min max]): 15.36 [15.33 15.47]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 262144: server ag 262144 B 5 runs, median [min max]): 39.17 [38.74 41.93] client ag 262144 B 5 runs, median [min max]): 38.82 [38.35 41.53]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 1048576: server ag 1048576 B 5 runs, median [min max]): 131.72 [131.27 138.84] client ag 1048576 B 5 runs, median [min max]): 131.14 [130.66 138.27]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 4194304: server ag 4194304 B 5 runs, median [min max]): 506.12 [505.12 524.58] client ag 4194304 B 5 runs, median [min max]): 502.80 [500.68 520.45]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ag 16777216: server ag 16777216 B 5 runs, median [min max]): 1982.33 [1959.69 1995.01] client ag 16777216 B 5 runs, median [min max]): 1978.71 [1957.29 1991.02]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 1024: server a2a 1024 B 5 runs, median [min max]): 7.90 [7.72 8.78] client a2a 1024 B 5 runs, median [min max]): 7.82 [7.60 8.68]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 4096: server a2a 4096 B 5 runs, median [min max]): 7.95 [7.92 8.04] client a2a 4096 B 5 runs, median [min max]): 7.84 [7.81 7.94]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 16384: server a2a 16384 B 5 runs, median [min max]): 8.70 [8.64 8.80] client a2a 16384 B 5 runs, median [min max]): 8.60 [8.54 8.71]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 65536: server a2a 65536 B 5 runs, median [min max]): 10.58 [10.54 11.67] client a2a 65536 B 5 runs, median [min max]): 10.51 [10.46 11.56]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 262144: server a2a 262144 B 5 runs, median [min max]): 23.50 [23.32 27.63] client a2a 262144 B 5 runs, median [min max]): 23.12 [22.92 27.25]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 1048576: server a2a 1048576 B 5 runs, median [min max]): 68.96 [68.79 69.08] client a2a 1048576 B 5 runs, median [min max]): 68.68 [68.44 68.82]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 4194304: server a2a 4194304 B 5 runs, median [min max]): 258.71 [257.50 285.09] client a2a 4194304 B 5 runs, median [min max]): 253.86 [252.42 281.02]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack a2a 16777216: server a2a 16777216 B 5 runs, median [min max]): 995.17 [987.71 995.54] client a2a 16777216 B 5 runs, median [min max]): 989.98 [981.38 991.53]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 1024: server rs 1024 B 5 runs, median [min max]): 7.63 [7.58 7.72] client rs 1024 B 5 runs, median [min max]): 7.50 [7.49 7.62]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 4096: server rs 4096 B 5 runs, median [min max]): 8.15 [8.03 8.18] client rs 4096 B 5 runs, median [min max]): 8.05 [7.92 8.09]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 16384: server rs 16384 B 5 runs, median [min max]): 9.24 [9.21 9.37] client rs 16384 B 5 runs, median [min max]): 9.13 [9.08 9.24]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 65536: server rs 65536 B 5 runs, median [min max]): 12.60 [12.46 14.53] client rs 65536 B 5 runs, median [min max]): 12.49 [12.35 14.40]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 262144: server rs 262144 B 5 runs, median [min max]): 31.63 [31.06 34.81] client rs 262144 B 5 runs, median [min max]): 30.68 [30.18 33.92]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 1048576: server rs 1048576 B 5 runs, median [min max]): 95.10 [95.05 102.08] client rs 1048576 B 5 runs, median [min max]): 94.42 [94.33 101.38]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 4194304: server rs 4194304 B 5 runs, median [min max]): 359.43 [357.09 390.29] client rs 4194304 B 5 runs, median [min max]): 353.40 [351.87 384.79]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack rs 16777216: server rs 16777216 B 5 runs, median [min max]): 1315.41 [1311.58 1483.51] client rs 16777216 B 5 runs, median [min max]): 1297.50 [1293.51 1459.53]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 1024: server ar_ring 1024 B 5 runs, median [min max]): 15.84 [15.62 15.89] client ar_ring 1024 B 5 runs, median [min max]): 15.63 [15.41 15.71]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 4096: server ar_ring 4096 B 5 runs, median [min max]): 16.06 [15.86 16.20] client ar_ring 4096 B 5 runs, median [min max]): 15.96 [15.75 16.07]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 16384: server ar_ring 16384 B 5 runs, median [min max]): 17.78 [17.72 17.90] client ar_ring 16384 B 5 runs, median [min max]): 17.67 [17.63 17.79]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 65536: server ar_ring 65536 B 5 runs, median [min max]): 23.90 [23.80 25.84] client ar_ring 65536 B 5 runs, median [min max]): 23.81 [23.70 25.75]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 262144: server ar_ring 262144 B 5 runs, median [min max]): 52.49 [52.42 56.52] client ar_ring 262144 B 5 runs, median [min max]): 52.02 [51.99 56.07]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 1048576: server ar_ring 1048576 B 5 runs, median [min max]): 166.25 [165.14 167.37] client ar_ring 1048576 B 5 runs, median [min max]): 165.88 [164.74 166.93]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 4194304: server ar_ring 4194304 B 5 runs, median [min max]): 595.12 [590.21 609.00] client ar_ring 4194304 B 5 runs, median [min max]): 592.31 [587.86 606.52]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_ring 16777216: server ar_ring 16777216 B 5 runs, median [min max]): 2288.52 [2241.18 2325.59] client ar_ring 16777216 B 5 runs, median [min max]): 2284.48 [2236.92 2321.32]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 1024: server ar_direct 1024 B 5 runs, median [min max]): 7.92 [7.83 8.01] client ar_direct 1024 B 5 runs, median [min max]): 7.82 [7.74 7.90]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 4096: server ar_direct 4096 B 5 runs, median [min max]): 8.50 [8.45 8.60] client ar_direct 4096 B 5 runs, median [min max]): 8.41 [8.35 8.51]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 16384: server ar_direct 16384 B 5 runs, median [min max]): 10.43 [10.27 10.56] client ar_direct 16384 B 5 runs, median [min max]): 10.31 [10.15 10.45]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 65536: server ar_direct 65536 B 5 runs, median [min max]): 18.68 [18.63 19.52] client ar_direct 65536 B 5 runs, median [min max]): 18.58 [18.52 19.42]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 262144: server ar_direct 262144 B 5 runs, median [min max]): 55.46 [55.32 57.67] client ar_direct 262144 B 5 runs, median [min max]): 54.88 [54.61 57.12]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 1048576: server ar_direct 1048576 B 5 runs, median [min max]): 184.05 [182.32 187.15] client ar_direct 1048576 B 5 runs, median [min max]): 183.23 [180.38 185.91]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 4194304: server ar_direct 4194304 B 5 runs, median [min max]): 700.80 [693.22 738.27] client ar_direct 4194304 B 5 runs, median [min max]): 689.64 [686.35 724.89]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack ar_direct 16777216: server ar_direct 16777216 B 5 runs, median [min max]): 2743.93 [2735.27 2777.85] client ar_direct 16777216 B 5 runs, median [min max]): 2734.32 [2722.54 2767.45]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 1024: server bc 1024 B 5 runs, median [min max]): 10.60 [10.55 10.68] client bc 1024 B 5 runs, median [min max]): 10.52 [10.46 10.59]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 4096: server bc 4096 B 5 runs, median [min max]): 10.83 [10.76 10.95] client bc 4096 B 5 runs, median [min max]): 10.76 [10.69 10.88]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 16384: server bc 16384 B 5 runs, median [min max]): 11.74 [11.69 11.87] client bc 16384 B 5 runs, median [min max]): 11.66 [11.61 11.78]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 65536: server bc 65536 B 5 runs, median [min max]): 15.67 [15.65 15.87] client bc 65536 B 5 runs, median [min max]): 15.60 [15.59 15.77]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 262144: server bc 262144 B 5 runs, median [min max]): 31.87 [31.81 35.89] client bc 262144 B 5 runs, median [min max]): 31.55 [31.48 35.55]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 1048576: server bc 1048576 B 5 runs, median [min max]): 96.01 [95.98 99.87] client bc 1048576 B 5 runs, median [min max]): 95.60 [95.58 99.47]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 4194304: server bc 4194304 B 5 runs, median [min max]): 352.58 [352.43 369.80] client bc 4194304 B 5 runs, median [min max]): 350.68 [349.88 367.01]  RDMA COLL PASS RDMA COLL PASS 
+rdmaack bc 16777216: server bc 16777216 B 5 runs, median [min max]): 1379.34 [1379.18 1380.17] client bc 16777216 B 5 runs, median [min max]): 1375.44 [1369.85 1378.00]  RDMA COLL PASS RDMA COLL PASS 
+rdmacolln ag 65536: rank 0 ag 65536 B 2 runs, median [min max]): 13.49 [12.60 13.49] rank 1 ag 65536 B 2 runs, median [min max]): 13.16 [12.26 13.16]  
+rdmacolln ar_ring 65536:  
+rdmacolln rs 4096:  
+rdmacolln bc 1048576:  
+== 14:13:37 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (14:14:56)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (14:14:57)
+E5ACK DONE 2026-10-19T14:15:04+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261019_1353_acked
+hosthog: released amy
+hosthog: released rose

@@ -1,0 +1,414 @@
+warning: commands will be executed using /bin/sh
+job 133 at Mon Oct 19 21:23:00 2026
+warning: commands will be executed using /bin/sh
+job 200 at Mon Oct 19 21:23:00 2026
+hosthog: claimed amy rose until 21:22
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2649/2646/2644 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2649/2649 online 0-47
+a833732115cf7fd21a8fc02b840011de  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+64a18dd586b19940a8e05eb8c30c5c73  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+6b6726f5724787c723fc9499f359070a  /home/harshanavkis/coyote-bitstreams/loom-ce-rawin/cyt_top.pdi
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 17:22:44 Loom image + V80 image
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:26:03)
+setup loom: SETUP FAILED rose: V80 programming failed
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:30:47)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:31:06)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+user ag 1024: server ag 1024 B 10 runs, median [min max]): 5.31 [5.28 5.34] client ag 1024 B 10 runs, median [min max]): 5.39 [5.35 5.43]  COLL PASS COLL PASS 
+useracked ag 1024: server ag 1024 B 10 runs, median [min max]): 5.34 [5.30 5.47] client ag 1024 B 10 runs, median [min max]): 5.43 [5.40 5.59]  COLL PASS COLL PASS 
+v80 ag 1024: server ag 1024 B 10 runs, median [min max]): 5.86 [5.85 5.88] client ag 1024 B 10 runs, median [min max]): 5.93 [5.93 5.96]  COLL PASS COLL PASS 
+useracked ag 4096: server ag 4096 B 10 runs, median [min max]): 6.03 [6.00 6.29] client ag 4096 B 10 runs, median [min max]): 6.13 [6.10 6.38]  COLL PASS COLL PASS 
+v80 ag 4096: server ag 4096 B 10 runs, median [min max]): 6.93 [6.92 6.94] client ag 4096 B 10 runs, median [min max]): 7.01 [7.00 7.03]  COLL PASS COLL PASS 
+user ag 4096: server ag 4096 B 10 runs, median [min max]): 6.03 [6.01 6.10] client ag 4096 B 10 runs, median [min max]): 6.11 [6.08 6.18]  COLL PASS COLL PASS 
+v80 ag 16384: server ag 16384 B 10 runs, median [min max]): 7.91 [7.88 9.99] client ag 16384 B 10 runs, median [min max]): 8.00 [7.97 10.13]  COLL PASS COLL PASS 
+user ag 16384: server ag 16384 B 10 runs, median [min max]): 7.04 [6.99 7.12] client ag 16384 B 10 runs, median [min max]): 7.14 [7.07 7.20]  COLL PASS COLL PASS 
+useracked ag 16384: server ag 16384 B 10 runs, median [min max]): 7.08 [7.04 7.93] client ag 16384 B 10 runs, median [min max]): 7.20 [7.14 8.04]  COLL PASS COLL PASS 
+user ag 65536: server ag 65536 B 10 runs, median [min max]): 11.47 [11.45 11.68] client ag 65536 B 10 runs, median [min max]): 11.55 [11.51 11.80]  COLL PASS COLL PASS 
+useracked ag 65536: server ag 65536 B 10 runs, median [min max]): 11.54 [11.48 12.42] client ag 65536 B 10 runs, median [min max]): 11.64 [11.57 12.51]  COLL PASS COLL PASS 
+v80 ag 65536: server ag 65536 B 10 runs, median [min max]): 12.21 [12.19 12.23] client ag 65536 B 10 runs, median [min max]): 12.29 [12.27 12.33]  COLL PASS COLL PASS 
+useracked ag 262144: server ag 262144 B 10 runs, median [min max]): 29.79 [29.69 33.42] client ag 262144 B 10 runs, median [min max]): 30.24 [29.98 33.72]  COLL PASS COLL PASS 
+v80 ag 262144: server ag 262144 B 10 runs, median [min max]): 30.54 [30.43 34.14] client ag 262144 B 10 runs, median [min max]): 30.85 [30.73 34.47]  COLL PASS COLL PASS 
+user ag 262144: server ag 262144 B 10 runs, median [min max]): 29.74 [29.68 37.24] client ag 262144 B 10 runs, median [min max]): 30.08 [29.98 37.63]  COLL PASS COLL PASS 
+v80 ag 1048576: server ag 1048576 B 10 runs, median [min max]): 103.51 [103.40 107.19] client ag 1048576 B 10 runs, median [min max]): 103.83 [103.71 107.61]  COLL PASS COLL PASS 
+user ag 1048576: server ag 1048576 B 10 runs, median [min max]): 102.75 [102.66 103.14] client ag 1048576 B 10 runs, median [min max]): 103.01 [102.90 103.40]  COLL PASS COLL PASS 
+useracked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 102.77 [102.66 103.16] client ag 1048576 B 10 runs, median [min max]): 103.20 [102.96 103.50]  COLL PASS COLL PASS 
+user ag 4194304: server ag 4194304 B 10 runs, median [min max]): 394.38 [394.32 395.16] client ag 4194304 B 10 runs, median [min max]): 396.07 [395.89 397.28]  COLL PASS COLL PASS 
+useracked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 394.35 [394.31 394.92] client ag 4194304 B 10 runs, median [min max]): 396.10 [395.83 397.77]  COLL PASS COLL PASS 
+v80 ag 4194304: server ag 4194304 B 10 runs, median [min max]): 395.28 [395.20 413.36] client ag 4194304 B 10 runs, median [min max]): 397.00 [396.75 415.09]  COLL PASS COLL PASS 
+useracked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1562.16 [1561.69 1593.46] client ag 16777216 B 10 runs, median [min max]): 1563.78 [1563.17 1595.16]  COLL PASS COLL PASS 
+v80 ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1562.78 [1562.60 1614.83] client ag 16777216 B 10 runs, median [min max]): 1563.95 [1563.73 1617.22]  COLL PASS COLL PASS 
+user ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1562.76 [1561.68 1563.56] client ag 16777216 B 10 runs, median [min max]): 1564.52 [1563.19 1565.23]  COLL PASS COLL PASS 
+v80 a2a 1024: server a2a 1024 B 10 runs, median [min max]): 5.82 [5.78 5.85] client a2a 1024 B 10 runs, median [min max]): 5.90 [5.86 5.94]  COLL PASS COLL PASS 
+user a2a 1024: server a2a 1024 B 10 runs, median [min max]): 5.36 [5.31 5.52] client a2a 1024 B 10 runs, median [min max]): 5.44 [5.37 5.59]  COLL PASS COLL PASS 
+useracked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 5.34 [5.28 5.49] client a2a 1024 B 10 runs, median [min max]): 5.43 [5.37 5.61]  COLL PASS COLL PASS 
+user a2a 4096: server a2a 4096 B 10 runs, median [min max]): 5.50 [5.48 5.56] client a2a 4096 B 10 runs, median [min max]): 5.60 [5.58 5.65]  COLL PASS COLL PASS 
+useracked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 5.53 [5.51 5.74] client a2a 4096 B 10 runs, median [min max]): 5.61 [5.59 5.85]  COLL PASS COLL PASS 
+v80 a2a 4096: server a2a 4096 B 10 runs, median [min max]): 6.15 [6.14 6.18] client a2a 4096 B 10 runs, median [min max]): 6.23 [6.22 6.26]  COLL PASS COLL PASS 
+useracked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 6.39 [6.32 7.30] client a2a 16384 B 10 runs, median [min max]): 6.48 [6.40 7.43]  COLL PASS COLL PASS 
+v80 a2a 16384: server a2a 16384 B 10 runs, median [min max]): 7.18 [7.16 7.23] client a2a 16384 B 10 runs, median [min max]): 7.25 [7.23 7.30]  COLL PASS COLL PASS 
+user a2a 16384: server a2a 16384 B 10 runs, median [min max]): 6.34 [6.29 7.30] client a2a 16384 B 10 runs, median [min max]): 6.43 [6.38 7.41]  COLL PASS COLL PASS 
+v80 a2a 65536: server a2a 65536 B 10 runs, median [min max]): 9.26 [9.25 9.27] client a2a 65536 B 10 runs, median [min max]): 9.32 [9.31 9.34]  COLL PASS COLL PASS 
+user a2a 65536: server a2a 65536 B 10 runs, median [min max]): 8.54 [8.47 9.42] client a2a 65536 B 10 runs, median [min max]): 8.62 [8.55 9.49]  COLL PASS COLL PASS 
+useracked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 8.52 [8.47 9.47] client a2a 65536 B 10 runs, median [min max]): 8.62 [8.59 9.60]  COLL PASS COLL PASS 
+user a2a 262144: server a2a 262144 B 10 runs, median [min max]): 17.70 [17.53 25.04] client a2a 262144 B 10 runs, median [min max]): 17.95 [17.80 25.32]  COLL PASS COLL PASS 
+useracked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 17.64 [17.61 25.30] client a2a 262144 B 10 runs, median [min max]): 17.92 [17.85 25.65]  COLL PASS COLL PASS 
+v80 a2a 262144: server a2a 262144 B 10 runs, median [min max]): 18.27 [18.24 18.28] client a2a 262144 B 10 runs, median [min max]): 18.54 [18.50 18.57]  COLL PASS COLL PASS 
+useracked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 54.11 [54.04 54.36] client a2a 1048576 B 10 runs, median [min max]): 54.61 [54.41 54.84]  COLL PASS COLL PASS 
+v80 a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 54.84 [54.76 58.84] client a2a 1048576 B 10 runs, median [min max]): 55.16 [55.04 59.21]  COLL PASS COLL PASS 
+user a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 54.08 [54.04 54.23] client a2a 1048576 B 10 runs, median [min max]): 54.43 [54.39 54.63]  COLL PASS COLL PASS 
+v80 a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 200.85 [200.56 201.08] client a2a 4194304 B 10 runs, median [min max]): 202.50 [202.23 203.22]  COLL PASS COLL PASS 
+user a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 200.07 [199.76 201.70] client a2a 4194304 B 10 runs, median [min max]): 201.65 [201.22 203.99]  COLL PASS COLL PASS 
+useracked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 199.86 [199.78 200.27] client a2a 4194304 B 10 runs, median [min max]): 201.02 [200.83 203.47]  COLL PASS COLL PASS 
+user a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 783.71 [783.45 784.86] client a2a 16777216 B 10 runs, median [min max]): 785.44 [784.94 786.12]  COLL PASS COLL PASS 
+useracked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 783.55 [783.40 784.41] client a2a 16777216 B 10 runs, median [min max]): 785.17 [784.93 786.08]  COLL PASS COLL PASS 
+v80 a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 784.41 [784.27 803.04] client a2a 16777216 B 10 runs, median [min max]): 786.05 [785.92 804.81]  COLL PASS COLL PASS 
+useracked rs 1024: server rs 1024 B 10 runs, median [min max]): 5.47 [5.44 5.61] client rs 1024 B 10 runs, median [min max]): 5.56 [5.52 5.69]  COLL PASS COLL PASS 
+v80 rs 1024: server rs 1024 B 10 runs, median [min max]): 6.51 [6.50 6.68] client rs 1024 B 10 runs, median [min max]): 6.59 [6.56 6.74]  COLL PASS COLL PASS 
+user rs 1024: server rs 1024 B 10 runs, median [min max]): 5.48 [5.38 6.46] client rs 1024 B 10 runs, median [min max]): 5.57 [5.50 6.56]  COLL PASS COLL PASS 
+v80 rs 4096: server rs 4096 B 10 runs, median [min max]): 7.77 [7.75 7.80] client rs 4096 B 10 runs, median [min max]): 7.86 [7.84 7.88]  COLL PASS COLL PASS 
+user rs 4096: server rs 4096 B 10 runs, median [min max]): 5.72 [5.67 5.85] client rs 4096 B 10 runs, median [min max]): 5.81 [5.78 5.94]  COLL PASS COLL PASS 
+useracked rs 4096: server rs 4096 B 10 runs, median [min max]): 5.74 [5.71 5.85] client rs 4096 B 10 runs, median [min max]): 5.85 [5.81 5.99]  COLL PASS COLL PASS 
+user rs 16384: server rs 16384 B 10 runs, median [min max]): 7.01 [6.95 7.99] client rs 16384 B 10 runs, median [min max]): 7.09 [7.04 8.06]  COLL PASS COLL PASS 
+useracked rs 16384: server rs 16384 B 10 runs, median [min max]): 7.02 [6.99 8.00] client rs 16384 B 10 runs, median [min max]): 7.14 [7.08 8.14]  COLL PASS COLL PASS 
+v80 rs 16384: server rs 16384 B 10 runs, median [min max]): 9.76 [9.75 9.76] client rs 16384 B 10 runs, median [min max]): 9.82 [9.81 9.83]  COLL PASS COLL PASS 
+useracked rs 65536: server rs 65536 B 10 runs, median [min max]): 10.17 [10.11 10.24] client rs 65536 B 10 runs, median [min max]): 10.27 [10.21 10.33]  COLL PASS COLL PASS 
+v80 rs 65536: server rs 65536 B 10 runs, median [min max]): 15.63 [15.61 15.66] client rs 65536 B 10 runs, median [min max]): 15.70 [15.67 15.72]  COLL PASS COLL PASS 
+user rs 65536: server rs 65536 B 10 runs, median [min max]): 10.22 [10.18 11.23] client rs 65536 B 10 runs, median [min max]): 10.33 [10.25 11.32]  COLL PASS COLL PASS 
+v80 rs 262144: server rs 262144 B 10 runs, median [min max]): 40.61 [40.57 40.66] client rs 262144 B 10 runs, median [min max]): 40.90 [40.89 40.95]  COLL PASS COLL PASS 
+user rs 262144: server rs 262144 B 10 runs, median [min max]): 23.15 [22.89 26.80] client rs 262144 B 10 runs, median [min max]): 23.49 [23.11 30.19]  COLL PASS COLL PASS 
+useracked rs 262144: server rs 262144 B 10 runs, median [min max]): 23.74 [23.41 27.56] client rs 262144 B 10 runs, median [min max]): 24.03 [23.84 27.89]  COLL PASS COLL PASS 
+user rs 1048576: server rs 1048576 B 10 runs, median [min max]): 76.72 [76.13 77.62] client rs 1048576 B 10 runs, median [min max]): 76.93 [76.07 77.90]  COLL PASS COLL PASS 
+useracked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 78.93 [78.71 79.35] client rs 1048576 B 10 runs, median [min max]): 79.42 [79.23 79.77]  COLL PASS COLL PASS 
+v80 rs 1048576: server rs 1048576 B 10 runs, median [min max]): 140.30 [140.11 140.56] client rs 1048576 B 10 runs, median [min max]): 140.54 [140.29 140.93]  COLL PASS COLL PASS 
+useracked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 299.14 [298.51 306.48] client rs 4194304 B 10 runs, median [min max]): 301.09 [299.99 308.82]  COLL PASS COLL PASS 
+v80 rs 4194304: server rs 4194304 B 10 runs, median [min max]): 539.01 [538.63 540.39] client rs 4194304 B 10 runs, median [min max]): 539.43 [538.81 540.61]  COLL PASS COLL PASS 
+user rs 4194304: server rs 4194304 B 10 runs, median [min max]): 297.15 [295.90 301.86] client rs 4194304 B 10 runs, median [min max]): 296.89 [295.39 298.54]  COLL PASS COLL PASS 
+v80 rs 16777216: server rs 16777216 B 10 runs, median [min max]): 2136.69 [2135.30 2150.52] client rs 16777216 B 10 runs, median [min max]): 2137.62 [2135.84 2151.53]  COLL PASS COLL PASS 
+user rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1196.77 [1191.50 1247.32] client rs 16777216 B 10 runs, median [min max]): 1203.54 [1182.27 1228.80]  COLL PASS COLL PASS 
+useracked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1202.36 [1190.12 1231.95] client rs 16777216 B 10 runs, median [min max]): 1205.89 [1198.03 1234.34]  COLL PASS COLL PASS 
+user ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 10.85 [10.79 10.98] client ar_ring 1024 B 10 runs, median [min max]): 10.96 [10.91 11.10]  COLL PASS COLL PASS 
+useracked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 10.85 [10.77 10.99] client ar_ring 1024 B 10 runs, median [min max]): 10.96 [10.88 11.06]  COLL PASS COLL PASS 
+v80 ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 12.22 [12.21 12.24] client ar_ring 1024 B 10 runs, median [min max]): 12.32 [12.30 12.34]  COLL PASS COLL PASS 
+useracked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 11.24 [11.20 11.48] client ar_ring 4096 B 10 runs, median [min max]): 11.33 [11.30 11.58]  COLL PASS COLL PASS 
+v80 ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 13.70 [13.68 13.71] client ar_ring 4096 B 10 runs, median [min max]): 13.79 [13.77 13.81]  COLL PASS COLL PASS 
+user ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 11.24 [11.18 11.84] client ar_ring 4096 B 10 runs, median [min max]): 11.32 [11.30 11.91]  COLL PASS COLL PASS 
+v80 ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 17.02 [16.99 17.04] client ar_ring 16384 B 10 runs, median [min max]): 17.11 [17.08 17.12]  COLL PASS COLL PASS 
+user ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 13.30 [13.23 13.38] client ar_ring 16384 B 10 runs, median [min max]): 13.40 [13.31 13.47]  COLL PASS COLL PASS 
+useracked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 13.30 [13.24 13.39] client ar_ring 16384 B 10 runs, median [min max]): 13.41 [13.31 13.46]  COLL PASS COLL PASS 
+user ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 18.82 [18.55 18.96] client ar_ring 65536 B 10 runs, median [min max]): 18.91 [18.69 19.05]  COLL PASS COLL PASS 
+useracked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 18.64 [18.61 18.70] client ar_ring 65536 B 10 runs, median [min max]): 18.74 [18.70 18.79]  COLL PASS COLL PASS 
+v80 ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 25.00 [24.97 25.01] client ar_ring 65536 B 10 runs, median [min max]): 25.08 [25.05 25.09]  COLL PASS COLL PASS 
+useracked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 41.42 [41.20 41.56] client ar_ring 262144 B 10 runs, median [min max]): 41.82 [41.49 42.05]  COLL PASS COLL PASS 
+v80 ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 58.84 [58.80 58.95] client ar_ring 262144 B 10 runs, median [min max]): 59.16 [59.10 59.29]  COLL PASS COLL PASS 
+user ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 41.05 [40.90 41.83] client ar_ring 262144 B 10 runs, median [min max]): 41.49 [41.22 42.11]  COLL PASS COLL PASS 
+v80 ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 195.78 [195.28 201.17] client ar_ring 1048576 B 10 runs, median [min max]): 196.30 [195.70 201.66]  COLL PASS COLL PASS 
+user ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 140.17 [140.03 140.39] client ar_ring 1048576 B 10 runs, median [min max]): 140.25 [140.10 140.41]  COLL PASS COLL PASS 
+useracked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 140.12 [140.01 140.23] client ar_ring 1048576 B 10 runs, median [min max]): 140.36 [140.23 140.46]  COLL PASS COLL PASS 
+user ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 502.02 [497.34 517.40] client ar_ring 4194304 B 10 runs, median [min max]): 504.87 [499.37 523.60]  COLL PASS COLL PASS 
+useracked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 498.17 [497.48 502.20] client ar_ring 4194304 B 10 runs, median [min max]): 499.67 [499.06 505.04]  COLL PASS COLL PASS 
+v80 ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 741.29 [740.45 742.16] client ar_ring 4194304 B 10 runs, median [min max]): 743.73 [743.29 744.64]  COLL PASS COLL PASS 
+useracked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 1982.92 [1977.71 2061.45] client ar_ring 16777216 B 10 runs, median [min max]): 1984.75 [1980.55 2062.74]  COLL PASS COLL PASS 
+v80 ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 2927.10 [2921.27 2959.65] client ar_ring 16777216 B 10 runs, median [min max]): 2930.00 [2924.52 2962.39]  COLL PASS COLL PASS 
+user ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 1963.80 [1960.97 1981.86] client ar_ring 16777216 B 10 runs, median [min max]): 1967.26 [1962.82 1984.60]  COLL PASS COLL PASS 
+v80 ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 6.83 [6.82 6.83] client ar_direct 1024 B 10 runs, median [min max]): 6.91 [6.90 6.92]  COLL PASS COLL PASS 
+user ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 5.39 [5.37 5.55] client ar_direct 1024 B 10 runs, median [min max]): 5.48 [5.45 5.64]  COLL PASS COLL PASS 
+useracked ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 5.45 [5.43 5.65] client ar_direct 1024 B 10 runs, median [min max]): 5.56 [5.53 5.77]  COLL PASS COLL PASS 
+user ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 6.41 [6.34 7.44] client ar_direct 4096 B 10 runs, median [min max]): 6.49 [6.45 7.53]  COLL PASS COLL PASS 
+useracked ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 6.49 [6.44 6.57] client ar_direct 4096 B 10 runs, median [min max]): 6.61 [6.56 6.69]  COLL PASS COLL PASS 
+v80 ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 8.74 [8.68 8.75] client ar_direct 4096 B 10 runs, median [min max]): 8.82 [8.78 8.83]  COLL PASS COLL PASS 
+useracked ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 7.86 [7.81 8.77] client ar_direct 16384 B 10 runs, median [min max]): 7.96 [7.89 8.89]  COLL PASS COLL PASS 
+v80 ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 11.72 [11.71 11.73] client ar_direct 16384 B 10 runs, median [min max]): 11.81 [11.80 11.83]  COLL PASS COLL PASS 
+user ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 7.89 [7.80 8.82] client ar_direct 16384 B 10 runs, median [min max]): 7.95 [7.85 8.93]  COLL PASS COLL PASS 
+v80 ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 23.96 [23.95 23.98] client ar_direct 65536 B 10 runs, median [min max]): 24.05 [24.03 24.08]  COLL PASS COLL PASS 
+user ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 14.40 [14.34 14.68] client ar_direct 65536 B 10 runs, median [min max]): 14.48 [14.38 14.75]  COLL PASS COLL PASS 
+useracked ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 14.73 [14.62 14.79] client ar_direct 65536 B 10 runs, median [min max]): 14.82 [14.75 14.92]  COLL PASS COLL PASS 
+user ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 42.52 [42.03 47.09] client ar_direct 262144 B 10 runs, median [min max]): 42.57 [42.25 47.83]  COLL PASS COLL PASS 
+useracked ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 42.88 [42.77 43.21] client ar_direct 262144 B 10 runs, median [min max]): 43.11 [42.98 43.74]  COLL PASS COLL PASS 
+v80 ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 73.85 [73.76 77.92] client ar_direct 262144 B 10 runs, median [min max]): 74.16 [74.04 78.50]  COLL PASS COLL PASS 
+useracked ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 152.49 [152.05 152.93] client ar_direct 1048576 B 10 runs, median [min max]): 152.86 [152.54 153.27]  COLL PASS COLL PASS 
+v80 ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 272.62 [272.57 276.61] client ar_direct 1048576 B 10 runs, median [min max]): 272.76 [272.68 277.26]  COLL PASS COLL PASS 
+user ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 151.65 [150.24 152.22] client ar_direct 1048576 B 10 runs, median [min max]): 151.93 [150.05 152.42]  COLL PASS COLL PASS 
+v80 ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 1071.53 [1070.65 1080.04] client ar_direct 4194304 B 10 runs, median [min max]): 1072.13 [1071.46 1084.01]  COLL PASS COLL PASS 
+user ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 590.87 [590.40 610.72] client ar_direct 4194304 B 10 runs, median [min max]): 591.30 [589.67 627.70]  COLL PASS COLL PASS 
+useracked ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 592.32 [591.24 599.21] client ar_direct 4194304 B 10 runs, median [min max]): 595.40 [593.13 602.49]  COLL PASS COLL PASS 
+user ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 2463.14 [2454.18 2476.46] client ar_direct 16777216 B 10 runs, median [min max]): 2458.44 [2454.87 2491.38]  COLL PASS COLL PASS 
+useracked ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 2463.97 [2453.16 2477.25] client ar_direct 16777216 B 10 runs, median [min max]): 2462.97 [2453.80 2477.97]  COLL PASS COLL PASS 
+v80 ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 4265.37 [4264.43 4284.46] client ar_direct 16777216 B 10 runs, median [min max]): 4269.89 [4267.72 4288.43]  COLL PASS COLL PASS 
+stamp bc 1024: server bc 1024 B 10 runs, median [min max]): 9.10 [9.07 9.18] client bc 1024 B 10 runs, median [min max]): 9.17 [9.14 9.26]  COLL PASS COLL PASS 
+stamp_acked bc 1024: server bc 1024 B 10 runs, median [min max]): 9.20 [9.12 9.30] client bc 1024 B 10 runs, median [min max]): 9.28 [9.19 9.37]  COLL PASS COLL PASS 
+user bc 1024: server bc 1024 B 10 runs, median [min max]): 10.61 [10.54 10.70] client bc 1024 B 10 runs, median [min max]): 10.68 [10.61 10.77]  COLL PASS COLL PASS 
+useracked bc 1024: server bc 1024 B 10 runs, median [min max]): 10.63 [10.52 10.80] client bc 1024 B 10 runs, median [min max]): 10.70 [10.59 10.87]  COLL PASS COLL PASS 
+v80 bc 1024: server bc 1024 B 10 runs, median [min max]): 11.13 [11.12 11.14] client bc 1024 B 10 runs, median [min max]): 11.22 [11.20 11.23]  COLL PASS COLL PASS 
+ackst bc 1024: server bc 1024 B 10 runs, median [min max]): 9.35 [9.34 9.52] client bc 1024 B 10 runs, median [min max]): 9.46 [9.44 9.61]  COLL PASS COLL PASS 
+ackst_acked bc 1024: server bc 1024 B 10 runs, median [min max]): 9.35 [9.31 9.51] client bc 1024 B 10 runs, median [min max]): 9.44 [9.40 9.59]  COLL PASS COLL PASS 
+stamp_acked bc 4096: server bc 4096 B 10 runs, median [min max]): 9.93 [9.88 10.03] client bc 4096 B 10 runs, median [min max]): 10.01 [9.96 10.11]  COLL PASS COLL PASS 
+user bc 4096: server bc 4096 B 10 runs, median [min max]): 10.77 [10.73 10.98] client bc 4096 B 10 runs, median [min max]): 10.86 [10.82 11.07]  COLL PASS COLL PASS 
+useracked bc 4096: server bc 4096 B 10 runs, median [min max]): 10.77 [10.73 10.86] client bc 4096 B 10 runs, median [min max]): 10.85 [10.81 10.96]  COLL PASS COLL PASS 
+v80 bc 4096: server bc 4096 B 10 runs, median [min max]): 11.76 [11.73 12.87] client bc 4096 B 10 runs, median [min max]): 11.84 [11.81 12.94]  COLL PASS COLL PASS 
+ackst bc 4096: server bc 4096 B 10 runs, median [min max]): 10.02 [9.99 10.13] client bc 4096 B 10 runs, median [min max]): 10.10 [10.08 10.23]  COLL PASS COLL PASS 
+ackst_acked bc 4096: server bc 4096 B 10 runs, median [min max]): 10.03 [9.99 10.46] client bc 4096 B 10 runs, median [min max]): 10.10 [10.06 10.53]  COLL PASS COLL PASS 
+stamp bc 4096: server bc 4096 B 10 runs, median [min max]): 10.06 [9.90 10.57] client bc 4096 B 10 runs, median [min max]): 10.13 [9.98 10.63]  COLL PASS COLL PASS 
+user bc 16384: server bc 16384 B 10 runs, median [min max]): 11.81 [11.75 12.00] client bc 16384 B 10 runs, median [min max]): 11.87 [11.81 12.07]  COLL PASS COLL PASS 
+useracked bc 16384: server bc 16384 B 10 runs, median [min max]): 11.92 [11.88 12.12] client bc 16384 B 10 runs, median [min max]): 12.00 [11.97 12.21]  COLL PASS COLL PASS 
+v80 bc 16384: server bc 16384 B 10 runs, median [min max]): 12.96 [12.95 12.97] client bc 16384 B 10 runs, median [min max]): 13.03 [13.02 13.04]  COLL PASS COLL PASS 
+ackst bc 16384: server bc 16384 B 10 runs, median [min max]): 11.06 [10.98 11.10] client bc 16384 B 10 runs, median [min max]): 11.13 [11.06 11.16]  COLL PASS COLL PASS 
+ackst_acked bc 16384: server bc 16384 B 10 runs, median [min max]): 11.07 [11.00 11.13] client bc 16384 B 10 runs, median [min max]): 11.15 [11.06 11.20]  COLL PASS COLL PASS 
+stamp bc 16384: server bc 16384 B 10 runs, median [min max]): 10.89 [10.85 10.96] client bc 16384 B 10 runs, median [min max]): 10.97 [10.93 11.04]  COLL PASS COLL PASS 
+stamp_acked bc 16384: server bc 16384 B 10 runs, median [min max]): 10.97 [10.88 11.07] client bc 16384 B 10 runs, median [min max]): 11.06 [10.97 11.17]  COLL PASS COLL PASS 
+useracked bc 65536: server bc 65536 B 10 runs, median [min max]): 15.90 [15.82 16.15] client bc 65536 B 10 runs, median [min max]): 15.97 [15.90 16.24]  COLL PASS COLL PASS 
+v80 bc 65536: server bc 65536 B 10 runs, median [min max]): 16.91 [16.90 17.03] client bc 65536 B 10 runs, median [min max]): 16.99 [16.99 17.00]  COLL PASS COLL PASS 
+ackst bc 65536: server bc 65536 B 10 runs, median [min max]): 14.97 [14.93 15.97] client bc 65536 B 10 runs, median [min max]): 15.04 [15.01 16.06]  COLL PASS COLL PASS 
+ackst_acked bc 65536: server bc 65536 B 10 runs, median [min max]): 15.08 [15.04 15.21] client bc 65536 B 10 runs, median [min max]): 15.16 [15.13 15.28]  COLL PASS COLL PASS 
+stamp bc 65536: server bc 65536 B 10 runs, median [min max]): 14.97 [14.90 15.73] client bc 65536 B 10 runs, median [min max]): 15.04 [14.97 15.80]  COLL PASS COLL PASS 
+stamp_acked bc 65536: server bc 65536 B 10 runs, median [min max]): 14.96 [14.92 15.13] client bc 65536 B 10 runs, median [min max]): 15.03 [14.99 15.20]  COLL PASS COLL PASS 
+user bc 65536: server bc 65536 B 10 runs, median [min max]): 15.88 [15.75 16.79] client bc 65536 B 10 runs, median [min max]): 15.96 [15.84 16.87]  COLL PASS COLL PASS 
+v80 bc 262144: server bc 262144 B 10 runs, median [min max]): 32.96 [32.93 33.05] client bc 262144 B 10 runs, median [min max]): 33.32 [33.27 33.52]  COLL PASS COLL PASS 
+ackst bc 262144: server bc 262144 B 10 runs, median [min max]): 31.26 [31.06 35.06] client bc 262144 B 10 runs, median [min max]): 31.56 [31.35 35.42]  COLL PASS COLL PASS 
+ackst_acked bc 262144: server bc 262144 B 10 runs, median [min max]): 31.24 [31.12 34.92] client bc 262144 B 10 runs, median [min max]): 31.54 [31.46 35.33]  COLL PASS COLL PASS 
+stamp bc 262144: server bc 262144 B 10 runs, median [min max]): 30.96 [30.89 34.77] client bc 262144 B 10 runs, median [min max]): 31.33 [31.27 35.20]  COLL PASS COLL PASS 
+stamp_acked bc 262144: server bc 262144 B 10 runs, median [min max]): 31.06 [30.89 38.42] client bc 262144 B 10 runs, median [min max]): 31.34 [31.18 38.77]  COLL PASS COLL PASS 
+user bc 262144: server bc 262144 B 10 runs, median [min max]): 31.95 [31.81 39.24] client bc 262144 B 10 runs, median [min max]): 32.24 [32.08 39.54]  COLL PASS COLL PASS 
+useracked bc 262144: server bc 262144 B 10 runs, median [min max]): 31.84 [31.79 39.43] client bc 262144 B 10 runs, median [min max]): 32.19 [32.12 39.78]  COLL PASS COLL PASS 
+ackst bc 1048576: server bc 1048576 B 10 runs, median [min max]): 95.49 [95.45 95.57] client bc 1048576 B 10 runs, median [min max]): 95.81 [95.78 95.92]  COLL PASS COLL PASS 
+ackst_acked bc 1048576: server bc 1048576 B 10 runs, median [min max]): 95.56 [95.43 95.98] client bc 1048576 B 10 runs, median [min max]): 95.92 [95.78 96.37]  COLL PASS COLL PASS 
+stamp bc 1048576: server bc 1048576 B 10 runs, median [min max]): 95.38 [95.33 95.99] client bc 1048576 B 10 runs, median [min max]): 95.74 [95.69 96.38]  COLL PASS COLL PASS 
+stamp_acked bc 1048576: server bc 1048576 B 10 runs, median [min max]): 95.48 [95.34 95.85] client bc 1048576 B 10 runs, median [min max]): 95.84 [95.67 96.21]  COLL PASS COLL PASS 
+user bc 1048576: server bc 1048576 B 10 runs, median [min max]): 96.36 [96.22 96.46] client bc 1048576 B 10 runs, median [min max]): 96.64 [96.50 96.75]  COLL PASS COLL PASS 
+useracked bc 1048576: server bc 1048576 B 10 runs, median [min max]): 96.22 [96.20 96.92] client bc 1048576 B 10 runs, median [min max]): 96.61 [96.56 97.32]  COLL PASS COLL PASS 
+v80 bc 1048576: server bc 1048576 B 10 runs, median [min max]): 97.54 [97.52 97.56] client bc 1048576 B 10 runs, median [min max]): 97.92 [97.85 98.03]  COLL PASS COLL PASS 
+ackst_acked bc 4194304: server bc 4194304 B 10 runs, median [min max]): 353.16 [353.12 353.29] client bc 4194304 B 10 runs, median [min max]): 354.60 [354.45 355.17]  COLL PASS COLL PASS 
+stamp bc 4194304: server bc 4194304 B 10 runs, median [min max]): 353.09 [353.07 353.42] client bc 4194304 B 10 runs, median [min max]): 354.95 [354.86 355.58]  COLL PASS COLL PASS 
+stamp_acked bc 4194304: server bc 4194304 B 10 runs, median [min max]): 353.11 [353.06 353.16] client bc 4194304 B 10 runs, median [min max]): 355.13 [354.86 355.66]  COLL PASS COLL PASS 
+user bc 4194304: server bc 4194304 B 10 runs, median [min max]): 353.99 [353.93 354.35] client bc 4194304 B 10 runs, median [min max]): 355.39 [355.27 355.78]  COLL PASS COLL PASS 
+useracked bc 4194304: server bc 4194304 B 10 runs, median [min max]): 353.96 [353.87 354.39] client bc 4194304 B 10 runs, median [min max]): 355.25 [355.16 356.48]  COLL PASS COLL PASS 
+v80 bc 4194304: server bc 4194304 B 10 runs, median [min max]): 355.19 [355.04 355.38] client bc 4194304 B 10 runs, median [min max]): 356.83 [356.60 356.95]  COLL PASS COLL PASS 
+ackst bc 4194304: server bc 4194304 B 10 runs, median [min max]): 353.14 [353.11 353.71] client bc 4194304 B 10 runs, median [min max]): 355.00 [354.84 355.39]  COLL PASS COLL PASS 
+stamp bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1383.85 [1383.81 1421.69] client bc 16777216 B 10 runs, median [min max]): 1385.52 [1385.46 1423.61]  COLL PASS COLL PASS 
+stamp_acked bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1383.83 [1383.79 1413.82] client bc 16777216 B 10 runs, median [min max]): 1385.82 [1385.53 1415.81]  COLL PASS COLL PASS 
+user bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1384.74 [1384.69 1453.76] client bc 16777216 B 10 runs, median [min max]): 1386.42 [1386.28 1455.51]  COLL PASS COLL PASS 
+useracked bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1384.78 [1384.72 1454.92] client bc 16777216 B 10 runs, median [min max]): 1386.65 [1386.36 1456.62]  COLL PASS COLL PASS 
+v80 bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1404.66 [1385.98 1419.17] client bc 16777216 B 10 runs, median [min max]): 1406.75 [1387.64 1420.86]  COLL PASS COLL PASS 
+ackst bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1383.91 [1383.86 1421.10] client bc 16777216 B 10 runs, median [min max]): 1385.28 [1385.11 1422.49]  COLL PASS COLL PASS 
+ackst_acked bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1383.91 [1383.86 1384.31] client bc 16777216 B 10 runs, median [min max]): 1385.78 [1385.50 1386.08]  COLL PASS COLL PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 17:44:40 RDMA image
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:45:57)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:46:03)
+host ag 1024: server ag 1024 B 10 runs, median [min max]): 5.43 [5.41 5.45] client ag 1024 B 10 runs, median [min max]): 5.34 [5.31 5.36]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 1024: server ag 1024 B 10 runs, median [min max]): 7.67 [7.61 7.85] client ag 1024 B 10 runs, median [min max]): 7.57 [7.50 7.75]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 1024: server ag 1024 B 10 runs, median [min max]): 7.95 [7.87 8.39] client ag 1024 B 10 runs, median [min max]): 7.84 [7.81 8.33]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 1024: server ag 1024 B 10 runs, median [min max]): 8.77 [8.71 8.96] client ag 1024 B 10 runs, median [min max]): 8.69 [8.63 8.87]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 4096: server ag 4096 B 10 runs, median [min max]): 8.08 [8.01 8.18] client ag 4096 B 10 runs, median [min max]): 7.99 [7.92 8.08]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 4096: server ag 4096 B 10 runs, median [min max]): 8.57 [8.55 8.66] client ag 4096 B 10 runs, median [min max]): 8.51 [8.48 8.53]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 4096: server ag 4096 B 10 runs, median [min max]): 9.27 [9.20 9.50] client ag 4096 B 10 runs, median [min max]): 9.19 [9.16 9.42]  RDMA COLL PASS RDMA COLL PASS 
+host ag 4096: server ag 4096 B 10 runs, median [min max]): 5.90 [5.86 5.95] client ag 4096 B 10 runs, median [min max]): 5.82 [5.79 5.87]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 16384: server ag 16384 B 10 runs, median [min max]): 10.07 [10.02 10.12] client ag 16384 B 10 runs, median [min max]): 10.01 [9.96 10.06]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 16384: server ag 16384 B 10 runs, median [min max]): 10.36 [10.32 10.55] client ag 16384 B 10 runs, median [min max]): 10.25 [10.22 10.42]  RDMA COLL PASS RDMA COLL PASS 
+host ag 16384: server ag 16384 B 10 runs, median [min max]): 6.98 [6.89 7.14] client ag 16384 B 10 runs, median [min max]): 6.87 [6.82 7.03]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 16384: server ag 16384 B 10 runs, median [min max]): 9.36 [9.27 9.49] client ag 16384 B 10 runs, median [min max]): 9.26 [9.17 9.38]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 65536: server ag 65536 B 10 runs, median [min max]): 20.90 [20.84 20.99] client ag 65536 B 10 runs, median [min max]): 20.80 [20.74 20.90]  RDMA COLL PASS RDMA COLL PASS 
+host ag 65536: server ag 65536 B 9 runs, median [min max]): 11.94 [11.28 12.26] client ag 65536 B 9 runs, median [min max]): 11.84 [11.22 12.16]  FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_host_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:52:27)
+setup rdma_after_host_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:52:31)
+host_try2 ag 65536: server ag 65536 B 5 runs, median [min max]): 12.32 [11.81 13.04] client ag 65536 B 5 runs, median [min max]): 12.26 [11.71 12.92]  FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_host_ag_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:54:28)
+setup rdma_after_host_ag_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:54:33)
+host_try3 ag 65536: server ag 65536 B 10 runs, median [min max]): 11.75 [11.20 12.60] client ag 65536 B 10 runs, median [min max]): 11.68 [11.13 12.49]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 65536: server ag 65536 B 10 runs, median [min max]): 15.34 [15.32 15.65] client ag 65536 B 10 runs, median [min max]): 15.23 [15.22 15.56]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 65536: server ag 65536 B 10 runs, median [min max]): 17.03 [16.97 19.53] client ag 65536 B 10 runs, median [min max]): 17.01 [16.96 19.45]  RDMA COLL PASS RDMA COLL PASS 
+host ag 262144: server ag 262144 B 10 runs, median [min max]): 36.52 [36.25 36.60] client ag 262144 B 10 runs, median [min max]): 36.17 [35.88 36.26]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 262144: server ag 262144 B 10 runs, median [min max]): 38.53 [38.30 38.90] client ag 262144 B 10 runs, median [min max]): 38.14 [37.88 38.48]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 262144: server ag 262144 B 10 runs, median [min max]): 57.75 [55.90 58.18] client ag 262144 B 10 runs, median [min max]): 57.50 [55.69 57.98]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 262144: server ag 262144 B 10 runs, median [min max]): 61.28 [60.58 64.87] client ag 262144 B 10 runs, median [min max]): 60.89 [60.15 64.53]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 130.87 [130.24 138.35] client ag 1048576 B 10 runs, median [min max]): 130.48 [129.85 137.96]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 1048576: server ag 1048576 B 10 runs, median [min max]): 254.84 [249.27 262.27] client ag 1048576 B 10 runs, median [min max]): 254.15 [249.08 262.20]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 260.16 [249.86 269.60] client ag 1048576 B 10 runs, median [min max]): 259.76 [249.43 269.11]  RDMA COLL PASS RDMA COLL PASS 
+host ag 1048576: server ag 1048576 B 10 runs, median [min max]): 129.46 [127.88 130.31] client ag 1048576 B 10 runs, median [min max]): 129.12 [127.49 129.91]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 4194304: server ag 4194304 B 10 runs, median [min max]): 1132.95 [1064.02 1168.57] client ag 4194304 B 10 runs, median [min max]): 1129.10 [1063.77 1165.97]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 1117.36 [1082.09 1167.33] client ag 4194304 B 10 runs, median [min max]): 1115.07 [1079.79 1165.25]  RDMA COLL PASS RDMA COLL PASS 
+host ag 4194304: server ag 4194304 B 10 runs, median [min max]): 484.10 [478.11 508.82] client ag 4194304 B 10 runs, median [min max]): 482.11 [476.11 506.47]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 502.57 [490.16 532.69] client ag 4194304 B 10 runs, median [min max]): 500.64 [488.19 531.43]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 4591.86 [4479.93 4669.98] client ag 16777216 B 10 runs, median [min max]): 4589.10 [4477.44 4667.34]  RDMA COLL PASS RDMA COLL PASS 
+host ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1928.42 [1907.85 1988.68] client ag 16777216 B 10 runs, median [min max]): 1926.37 [1905.98 1986.18]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1993.12 [1936.26 2008.68] client ag 16777216 B 10 runs, median [min max]): 1991.10 [1934.16 2006.60]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ag 16777216: server ag 16777216 B 10 runs, median [min max]): 4636.41 [4446.24 4793.97] client ag 16777216 B 10 runs, median [min max]): 4635.99 [4443.15 4790.87]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 1024: server a2a 1024 B 10 runs, median [min max]): 5.29 [5.23 5.36] client a2a 1024 B 10 runs, median [min max]): 5.21 [5.16 5.28]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 7.56 [7.51 7.86] client a2a 1024 B 10 runs, median [min max]): 7.48 [7.42 7.76]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 1024: server a2a 1024 B 10 runs, median [min max]): 7.78 [7.73 7.95] client a2a 1024 B 10 runs, median [min max]): 7.71 [7.66 7.82]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 8.76 [8.73 8.96] client a2a 1024 B 10 runs, median [min max]): 8.68 [8.64 8.88]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 7.92 [7.88 8.22] client a2a 4096 B 10 runs, median [min max]): 7.82 [7.77 8.14]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 4096: server a2a 4096 B 10 runs, median [min max]): 8.18 [8.13 8.30] client a2a 4096 B 10 runs, median [min max]): 8.10 [8.06 8.24]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 8.93 [8.87 9.16] client a2a 4096 B 10 runs, median [min max]): 8.83 [8.76 9.06]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 4096: server a2a 4096 B 10 runs, median [min max]): 5.50 [5.46 5.53] client a2a 4096 B 10 runs, median [min max]): 5.42 [5.39 5.45]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 16384: server a2a 16384 B 10 runs, median [min max]): 8.98 [8.94 9.18] client a2a 16384 B 10 runs, median [min max]): 8.91 [8.84 9.05]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 9.66 [9.61 9.85] client a2a 16384 B 10 runs, median [min max]): 9.56 [9.51 9.75]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 16384: server a2a 16384 B 10 runs, median [min max]): 6.22 [6.20 7.27] client a2a 16384 B 10 runs, median [min max]): 6.14 [6.11 7.15]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 8.62 [8.56 9.64] client a2a 16384 B 10 runs, median [min max]): 8.51 [8.45 9.52]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 11.72 [11.64 11.79] client a2a 65536 B 10 runs, median [min max]): 11.61 [11.53 11.69]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 65536: server a2a 65536 B 10 runs, median [min max]): 8.32 [8.22 10.19] client a2a 65536 B 10 runs, median [min max]): 8.23 [8.14 10.07]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 10.63 [10.56 11.62] client a2a 65536 B 10 runs, median [min max]): 10.52 [10.46 11.51]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 65536: server a2a 65536 B 10 runs, median [min max]): 12.38 [11.73 12.46] client a2a 65536 B 10 runs, median [min max]): 12.36 [11.61 12.44]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 262144: server a2a 262144 B 10 runs, median [min max]): 21.01 [20.96 28.22] client a2a 262144 B 10 runs, median [min max]): 20.66 [20.58 27.87]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 23.09 [23.01 26.91] client a2a 262144 B 10 runs, median [min max]): 22.68 [22.61 26.48]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 262144: server a2a 262144 B 10 runs, median [min max]): 32.44 [31.64 33.14] client a2a 262144 B 10 runs, median [min max]): 32.03 [31.28 32.76]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 34.68 [34.25 35.61] client a2a 262144 B 10 runs, median [min max]): 34.33 [33.86 35.27]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 69.30 [68.93 69.86] client a2a 1048576 B 10 runs, median [min max]): 68.88 [68.51 69.44]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 117.66 [116.57 122.50] client a2a 1048576 B 10 runs, median [min max]): 117.63 [116.32 122.05]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 121.83 [118.43 125.38] client a2a 1048576 B 10 runs, median [min max]): 121.40 [118.03 124.98]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 67.82 [67.15 67.84] client a2a 1048576 B 10 runs, median [min max]): 67.43 [66.76 67.47]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 531.42 [510.61 542.97] client a2a 4194304 B 10 runs, median [min max]): 528.93 [506.78 542.38]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 533.64 [478.59 586.21] client a2a 4194304 B 10 runs, median [min max]): 531.48 [476.57 584.21]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 243.78 [241.97 246.20] client a2a 4194304 B 10 runs, median [min max]): 241.77 [240.03 244.13]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 256.69 [255.73 256.94] client a2a 4194304 B 10 runs, median [min max]): 254.69 [253.64 254.78]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 2250.96 [2169.40 2338.79] client a2a 16777216 B 10 runs, median [min max]): 2248.69 [2167.15 2336.70]  RDMA COLL PASS RDMA COLL PASS 
+host a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 961.84 [951.77 990.20] client a2a 16777216 B 10 runs, median [min max]): 959.61 [949.10 988.02]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 995.46 [976.39 1018.81] client a2a 16777216 B 10 runs, median [min max]): 993.08 [974.32 1016.56]  RDMA COLL PASS RDMA COLL PASS 
+ra6 a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 2284.01 [2250.52 2359.01] client a2a 16777216 B 10 runs, median [min max]): 2281.04 [2250.08 2359.32]  RDMA COLL PASS RDMA COLL PASS 
+host rs 1024: server rs 1024 B 10 runs, median [min max]): 5.41 [5.36 5.54] client rs 1024 B 10 runs, median [min max]): 5.32 [5.27 5.46]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 1024: server rs 1024 B 10 runs, median [min max]): 7.59 [7.55 7.69] client rs 1024 B 10 runs, median [min max]): 7.47 [7.44 7.58]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 1024: server rs 1024 B 10 runs, median [min max]): 8.81 [8.78 9.08] client rs 1024 B 10 runs, median [min max]): 8.76 [8.73 9.04]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 1024: server rs 1024 B 10 runs, median [min max]): 9.00 [8.91 9.12] client rs 1024 B 10 runs, median [min max]): 8.89 [8.81 9.02]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 4096: server rs 4096 B 10 runs, median [min max]): 7.95 [7.88 8.09] client rs 4096 B 10 runs, median [min max]): 7.86 [7.80 8.00]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 4096: server rs 4096 B 10 runs, median [min max]): 9.55 [9.50 9.64] client rs 4096 B 10 runs, median [min max]): 9.51 [9.45 9.55]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 4096: server rs 4096 B 10 runs, median [min max]): 9.66 [9.59 9.88] client rs 4096 B 10 runs, median [min max]): 9.56 [9.49 9.78]  RDMA COLL PASS RDMA COLL PASS 
+host rs 4096: server rs 4096 B 10 runs, median [min max]): 5.76 [5.75 5.86] client rs 4096 B 10 runs, median [min max]): 5.69 [5.68 5.79]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 16384: server rs 16384 B 10 runs, median [min max]): 11.81 [11.47 11.99] client rs 16384 B 10 runs, median [min max]): 11.75 [11.39 11.92]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 16384: server rs 16384 B 10 runs, median [min max]): 11.53 [11.44 12.58] client rs 16384 B 10 runs, median [min max]): 11.42 [11.33 12.47]  RDMA COLL PASS RDMA COLL PASS 
+host rs 16384: server rs 16384 B 10 runs, median [min max]): 6.86 [6.81 7.77] client rs 16384 B 10 runs, median [min max]): 6.79 [6.72 7.70]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 16384: server rs 16384 B 10 runs, median [min max]): 9.00 [8.97 9.96] client rs 16384 B 10 runs, median [min max]): 8.90 [8.86 9.85]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 65536: server rs 65536 B 10 runs, median [min max]): 19.53 [19.12 19.60] client rs 65536 B 10 runs, median [min max]): 19.46 [19.02 19.55]  RDMA COLL PASS RDMA COLL PASS 
+host rs 65536: server rs 65536 B 10 runs, median [min max]): 9.94 [9.86 10.79] client rs 65536 B 10 runs, median [min max]): 9.83 [9.78 10.72]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 65536: server rs 65536 B 10 runs, median [min max]): 12.16 [12.09 12.46] client rs 65536 B 10 runs, median [min max]): 12.06 [11.99 12.37]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 65536: server rs 65536 B 10 runs, median [min max]): 18.82 [17.73 19.11] client rs 65536 B 10 runs, median [min max]): 18.75 [17.66 19.07]  RDMA COLL PASS RDMA COLL PASS 
+host rs 262144: server rs 262144 B 10 runs, median [min max]): 22.87 [22.47 27.54] client rs 262144 B 10 runs, median [min max]): 22.71 [22.25 27.10]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 262144: server rs 262144 B 10 runs, median [min max]): 28.99 [28.84 36.46] client rs 262144 B 10 runs, median [min max]): 28.56 [28.44 36.02]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 262144: server rs 262144 B 10 runs, median [min max]): 48.53 [48.36 49.94] client rs 262144 B 10 runs, median [min max]): 48.49 [48.35 49.56]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 262144: server rs 262144 B 10 runs, median [min max]): 48.48 [48.34 52.32] client rs 262144 B 10 runs, median [min max]): 48.38 [48.24 52.26]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 95.29 [95.09 102.70] client rs 1048576 B 10 runs, median [min max]): 95.15 [94.91 102.51]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 1048576: server rs 1048576 B 10 runs, median [min max]): 186.24 [174.49 203.31] client rs 1048576 B 10 runs, median [min max]): 185.94 [174.79 202.93]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 179.65 [174.05 202.29] client rs 1048576 B 10 runs, median [min max]): 179.72 [174.19 201.65]  RDMA COLL PASS RDMA COLL PASS 
+host rs 1048576: server rs 1048576 B 10 runs, median [min max]): 88.75 [83.20 90.65] client rs 1048576 B 10 runs, median [min max]): 88.30 [83.20 90.21]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 4194304: server rs 4194304 B 10 runs, median [min max]): 829.18 [699.31 860.33] client rs 4194304 B 10 runs, median [min max]): 830.18 [706.98 860.06]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 846.33 [819.00 899.01] client rs 4194304 B 10 runs, median [min max]): 845.84 [818.16 897.93]  RDMA COLL PASS RDMA COLL PASS 
+host rs 4194304: server rs 4194304 B 10 runs, median [min max]): 333.82 [330.65 344.41] client rs 4194304 B 10 runs, median [min max]): 333.11 [330.46 342.86]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 349.21 [336.21 382.50] client rs 4194304 B 10 runs, median [min max]): 347.70 [334.94 383.30]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 3588.50 [3518.17 3675.13] client rs 16777216 B 10 runs, median [min max]): 3589.23 [3519.47 3676.98]  RDMA COLL PASS RDMA COLL PASS 
+host rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1327.83 [1288.52 1376.11] client rs 16777216 B 10 runs, median [min max]): 1326.64 [1300.41 1367.95]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1411.81 [1405.08 1458.39] client rs 16777216 B 10 runs, median [min max]): 1422.08 [1414.15 1458.02]  RDMA COLL PASS RDMA COLL PASS 
+ra6 rs 16777216: server rs 16777216 B 10 runs, median [min max]): 3587.47 [3523.38 3634.91] client rs 16777216 B 10 runs, median [min max]): 3590.48 [3519.48 3633.43]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 10.52 [10.46 10.63] client ar_ring 1024 B 10 runs, median [min max]): 10.43 [10.41 10.50]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 15.07 [15.01 15.28] client ar_ring 1024 B 10 runs, median [min max]): 14.95 [14.90 15.19]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 16.19 [16.15 17.39] client ar_ring 1024 B 10 runs, median [min max]): 16.12 [16.03 17.25]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 17.17 [17.09 18.25] client ar_ring 1024 B 10 runs, median [min max]): 17.06 [16.98 18.21]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 15.71 [15.68 15.93] client ar_ring 4096 B 10 runs, median [min max]): 15.62 [15.58 15.83]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 17.67 [17.60 17.85] client ar_ring 4096 B 10 runs, median [min max]): 17.59 [17.54 17.72]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 18.50 [18.44 19.54] client ar_ring 4096 B 10 runs, median [min max]): 18.39 [18.35 19.44]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 11.29 [11.20 11.43] client ar_ring 4096 B 10 runs, median [min max]): 11.16 [11.11 11.30]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 20.78 [20.54 21.80] client ar_ring 16384 B 10 runs, median [min max]): 20.68 [20.43 21.75]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 20.98 [20.91 21.15] client ar_ring 16384 B 10 runs, median [min max]): 20.88 [20.81 21.05]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 13.13 [13.04 13.33] client ar_ring 16384 B 10 runs, median [min max]): 13.03 [12.96 13.25]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 17.73 [17.64 17.88] client ar_ring 16384 B 10 runs, median [min max]): 17.61 [17.53 17.78]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 29.09 [29.02 30.16] client ar_ring 65536 B 10 runs, median [min max]): 28.99 [28.92 30.06]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 65536: server ar_ring 65536 B 6 runs, median [min max]): 18.26 [18.07 18.82] client ar_ring 65536 B 6 runs, median [min max]): 18.16 [17.97 18.72]  FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_host_ar_ring_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (18:29:28)
+setup rdma_after_host_ar_ring_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (18:29:33)
+host_try2 ar_ring 65536: server ar_ring 65536 B 6 runs, median [min max]): 18.34 [18.10 18.96] client ar_ring 65536 B 6 runs, median [min max]): 18.10 [18.01 18.89]  FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_host_ar_ring_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (18:31:40)
+setup rdma_after_host_ar_ring_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (18:31:46)
+host_try3 ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 18.15 [18.09 18.40] client ar_ring 65536 B 10 runs, median [min max]): 18.06 [17.99 18.33]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 22.71 [22.61 22.77] client ar_ring 65536 B 10 runs, median [min max]): 22.61 [22.50 22.67]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 31.22 [28.92 32.08] client ar_ring 65536 B 10 runs, median [min max]): 31.15 [28.82 32.03]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 47.35 [46.97 51.53] client ar_ring 262144 B 10 runs, median [min max]): 46.93 [46.59 51.10]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 51.98 [51.69 52.79] client ar_ring 262144 B 10 runs, median [min max]): 51.55 [51.26 52.37]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 87.08 [85.15 87.74] client ar_ring 262144 B 10 runs, median [min max]): 86.79 [84.88 87.45]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 91.16 [90.56 92.52] client ar_ring 262144 B 10 runs, median [min max]): 90.78 [90.16 92.16]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 162.77 [159.95 163.77] client ar_ring 1048576 B 10 runs, median [min max]): 162.40 [159.56 163.33]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 323.45 [317.04 327.46] client ar_ring 1048576 B 10 runs, median [min max]): 322.93 [316.52 327.35]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 325.76 [324.34 334.45] client ar_ring 1048576 B 10 runs, median [min max]): 325.24 [323.87 333.98]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 158.53 [156.98 159.05] client ar_ring 1048576 B 10 runs, median [min max]): 158.21 [156.69 158.94]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 1423.88 [1377.64 1448.87] client ar_ring 4194304 B 10 runs, median [min max]): 1422.99 [1373.92 1448.23]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 1422.03 [1396.47 1444.42] client ar_ring 4194304 B 10 runs, median [min max]): 1419.40 [1394.07 1441.93]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 594.05 [592.85 598.15] client ar_ring 4194304 B 10 runs, median [min max]): 588.52 [587.41 592.70]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 595.35 [591.16 601.93] client ar_ring 4194304 B 10 runs, median [min max]): 593.60 [589.48 600.10]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 5946.78 [5786.70 5988.28] client ar_ring 16777216 B 10 runs, median [min max]): 5943.39 [5784.06 5985.58]  RDMA COLL PASS RDMA COLL PASS 
+host ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 2287.75 [2257.70 2310.89] client ar_ring 16777216 B 10 runs, median [min max]): 2284.95 [2254.39 2307.65]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 2294.47 [2255.76 2338.97] client ar_ring 16777216 B 10 runs, median [min max]): 2291.72 [2253.52 2336.22]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 5875.35 [5818.39 6084.62] client ar_ring 16777216 B 10 runs, median [min max]): 5872.80 [5814.58 6081.72]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 5.51 [5.47 5.54] client ar_direct 1024 B 10 runs, median [min max]): 5.42 [5.39 5.45]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 7.66 [7.61 8.59] client ar_direct 1024 B 10 runs, median [min max]): 7.58 [7.52 8.49]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 8.95 [8.87 9.08] client ar_direct 1024 B 10 runs, median [min max]): 8.89 [8.81 8.98]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 1024: server ar_direct 1024 B 10 runs, median [min max]): 9.03 [8.91 9.19] client ar_direct 1024 B 10 runs, median [min max]): 8.94 [8.82 9.10]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 8.41 [8.38 8.82] client ar_direct 4096 B 10 runs, median [min max]): 8.32 [8.28 8.72]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 10.56 [10.53 10.72] client ar_direct 4096 B 10 runs, median [min max]): 10.47 [10.42 10.51]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 10.53 [10.46 10.61] client ar_direct 4096 B 10 runs, median [min max]): 10.44 [10.37 10.51]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 4096: server ar_direct 4096 B 10 runs, median [min max]): 6.25 [6.20 6.36] client ar_direct 4096 B 10 runs, median [min max]): 6.15 [6.12 6.29]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 14.17 [13.73 14.43] client ar_direct 16384 B 10 runs, median [min max]): 14.12 [13.65 14.37]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 13.51 [13.41 13.60] client ar_direct 16384 B 10 runs, median [min max]): 13.40 [13.33 13.48]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 7.84 [7.75 9.51] client ar_direct 16384 B 10 runs, median [min max]): 7.70 [7.66 9.40]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 16384: server ar_direct 16384 B 10 runs, median [min max]): 10.08 [9.94 11.00] client ar_direct 16384 B 10 runs, median [min max]): 9.98 [9.83 10.85]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 28.87 [28.62 31.01] client ar_direct 65536 B 10 runs, median [min max]): 28.82 [28.57 30.91]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 14.83 [13.88 15.32] client ar_direct 65536 B 10 runs, median [min max]): 14.73 [13.81 15.21]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 18.20 [18.11 18.35] client ar_direct 65536 B 10 runs, median [min max]): 18.10 [18.01 18.26]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 65536: server ar_direct 65536 B 10 runs, median [min max]): 28.73 [28.63 31.28] client ar_direct 65536 B 10 runs, median [min max]): 28.68 [28.58 31.18]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 49.50 [48.31 50.93] client ar_direct 262144 B 10 runs, median [min max]): 48.91 [47.92 50.55]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 51.54 [51.28 51.77] client ar_direct 262144 B 10 runs, median [min max]): 51.16 [50.86 51.39]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 89.56 [87.63 89.85] client ar_direct 262144 B 10 runs, median [min max]): 89.38 [87.72 89.74]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 262144: server ar_direct 262144 B 10 runs, median [min max]): 89.62 [87.68 96.44] client ar_direct 262144 B 10 runs, median [min max]): 89.51 [87.78 95.89]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 175.64 [173.94 182.07] client ar_direct 1048576 B 10 runs, median [min max]): 175.32 [173.58 181.67]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 386.73 [367.01 417.19] client ar_direct 1048576 B 10 runs, median [min max]): 386.78 [367.52 416.94]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 384.96 [360.77 409.71] client ar_direct 1048576 B 10 runs, median [min max]): 385.09 [361.46 409.73]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 1048576: server ar_direct 1048576 B 10 runs, median [min max]): 170.80 [167.26 177.66] client ar_direct 1048576 B 10 runs, median [min max]): 170.36 [167.12 176.36]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 1769.81 [1717.97 1849.10] client ar_direct 4194304 B 10 runs, median [min max]): 1768.78 [1718.93 1848.94]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 1773.34 [1714.39 1816.09] client ar_direct 4194304 B 10 runs, median [min max]): 1772.24 [1712.59 1817.35]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 664.72 [663.64 669.05] client ar_direct 4194304 B 10 runs, median [min max]): 663.26 [661.38 668.73]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 4194304: server ar_direct 4194304 B 10 runs, median [min max]): 687.61 [675.17 741.18] client ar_direct 4194304 B 10 runs, median [min max]): 686.20 [673.02 737.92]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 7258.50 [6993.15 7489.43] client ar_direct 16777216 B 10 runs, median [min max]): 7259.48 [6996.35 7484.05]  RDMA COLL PASS RDMA COLL PASS 
+host ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 2760.90 [2740.78 2769.98] client ar_direct 16777216 B 10 runs, median [min max]): 2757.34 [2732.55 2763.48]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 2785.58 [2744.51 2815.62] client ar_direct 16777216 B 10 runs, median [min max]): 2783.79 [2741.09 2813.97]  RDMA COLL PASS RDMA COLL PASS 
+ra6 ar_direct 16777216: server ar_direct 16777216 B 10 runs, median [min max]): 7296.58 [7071.96 7428.83] client ar_direct 16777216 B 10 runs, median [min max]): 7299.50 [7072.44 7429.00]  RDMA COLL PASS RDMA COLL PASS 
+host bc 1024: server bc 1024 B 10 runs, median [min max]): 10.72 [10.67 10.82] client bc 1024 B 10 runs, median [min max]): 10.60 [10.56 10.70]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 1024: server bc 1024 B 10 runs, median [min max]): 10.76 [10.71 10.90] client bc 1024 B 10 runs, median [min max]): 10.68 [10.62 10.82]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 1024: server bc 1024 B 10 runs, median [min max]): 14.77 [14.71 15.75] client bc 1024 B 10 runs, median [min max]): 14.65 [14.58 15.62]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 1024: server bc 1024 B 10 runs, median [min max]): 14.77 [14.69 14.91] client bc 1024 B 10 runs, median [min max]): 14.67 [14.59 14.81]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 4096: server bc 4096 B 10 runs, median [min max]): 10.65 [10.58 10.75] client bc 4096 B 10 runs, median [min max]): 10.57 [10.49 10.67]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 4096: server bc 4096 B 10 runs, median [min max]): 14.87 [14.80 15.14] client bc 4096 B 10 runs, median [min max]): 14.75 [14.66 15.01]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 4096: server bc 4096 B 10 runs, median [min max]): 14.95 [14.90 16.09] client bc 4096 B 10 runs, median [min max]): 14.86 [14.81 15.99]  RDMA COLL PASS RDMA COLL PASS 
+host bc 4096: server bc 4096 B 10 runs, median [min max]): 10.62 [10.56 10.72] client bc 4096 B 10 runs, median [min max]): 10.49 [10.44 10.59]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 16384: server bc 16384 B 10 runs, median [min max]): 15.89 [15.81 17.02] client bc 16384 B 10 runs, median [min max]): 15.76 [15.68 16.89]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 16384: server bc 16384 B 10 runs, median [min max]): 15.85 [15.79 16.92] client bc 16384 B 10 runs, median [min max]): 15.77 [15.67 16.83]  RDMA COLL PASS RDMA COLL PASS 
+host bc 16384: server bc 16384 B 10 runs, median [min max]): 11.87 [11.82 11.99] client bc 16384 B 10 runs, median [min max]): 11.74 [11.69 11.85]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 16384: server bc 16384 B 10 runs, median [min max]): 11.95 [11.88 12.36] client bc 16384 B 10 runs, median [min max]): 11.85 [11.79 12.27]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 65536: server bc 65536 B 10 runs, median [min max]): 19.77 [19.65 19.93] client bc 65536 B 10 runs, median [min max]): 19.68 [19.56 19.84]  RDMA COLL PASS RDMA COLL PASS 
+host bc 65536: server bc 65536 B 10 runs, median [min max]): 15.95 [15.84 16.15] client bc 65536 B 10 runs, median [min max]): 15.82 [15.72 16.03]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 65536: server bc 65536 B 10 runs, median [min max]): 15.81 [15.72 16.72] client bc 65536 B 10 runs, median [min max]): 15.73 [15.64 16.64]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 65536: server bc 65536 B 10 runs, median [min max]): 19.80 [19.68 20.90] client bc 65536 B 10 runs, median [min max]): 19.65 [19.57 20.78]  RDMA COLL PASS RDMA COLL PASS 
+host bc 262144: server bc 262144 B 10 runs, median [min max]): 31.86 [31.74 35.63] client bc 262144 B 10 runs, median [min max]): 31.35 [31.27 35.14]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 262144: server bc 262144 B 10 runs, median [min max]): 31.80 [31.72 35.63] client bc 262144 B 10 runs, median [min max]): 31.44 [31.38 35.26]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 262144: server bc 262144 B 10 runs, median [min max]): 36.19 [36.01 37.11] client bc 262144 B 10 runs, median [min max]): 35.75 [35.56 36.69]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 262144: server bc 262144 B 10 runs, median [min max]): 36.09 [35.98 36.42] client bc 262144 B 10 runs, median [min max]): 35.69 [35.56 36.01]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 1048576: server bc 1048576 B 10 runs, median [min max]): 96.08 [95.96 103.60] client bc 1048576 B 10 runs, median [min max]): 95.80 [95.68 103.33]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 1048576: server bc 1048576 B 10 runs, median [min max]): 100.15 [100.08 100.16] client bc 1048576 B 10 runs, median [min max]): 99.62 [99.55 99.65]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 1048576: server bc 1048576 B 10 runs, median [min max]): 100.15 [100.07 103.98] client bc 1048576 B 10 runs, median [min max]): 99.80 [99.68 103.63]  RDMA COLL PASS RDMA COLL PASS 
+host bc 1048576: server bc 1048576 B 10 runs, median [min max]): 95.87 [95.85 96.30] client bc 1048576 B 10 runs, median [min max]): 95.40 [95.24 95.81]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 4194304: server bc 4194304 B 10 runs, median [min max]): 356.77 [356.63 377.93] client bc 4194304 B 10 runs, median [min max]): 354.27 [354.13 375.52]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 4194304: server bc 4194304 B 10 runs, median [min max]): 356.80 [356.63 357.33] client bc 4194304 B 10 runs, median [min max]): 354.77 [354.56 355.33]  RDMA COLL PASS RDMA COLL PASS 
+host bc 4194304: server bc 4194304 B 10 runs, median [min max]): 352.63 [352.59 354.79] client bc 4194304 B 10 runs, median [min max]): 350.26 [350.15 352.33]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 4194304: server bc 4194304 B 10 runs, median [min max]): 352.42 [352.36 352.58] client bc 4194304 B 10 runs, median [min max]): 350.61 [347.86 350.82]  RDMA COLL PASS RDMA COLL PASS 
+ra6acked bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1383.97 [1383.42 1404.77] client bc 16777216 B 10 runs, median [min max]): 1382.31 [1381.74 1403.14]  RDMA COLL PASS RDMA COLL PASS 
+host bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1379.31 [1379.27 1414.55] client bc 16777216 B 10 runs, median [min max]): 1376.78 [1375.48 1411.67]  RDMA COLL PASS RDMA COLL PASS 
+hostacked bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1379.43 [1379.33 1413.97] client bc 16777216 B 10 runs, median [min max]): 1377.47 [1377.14 1412.05]  RDMA COLL PASS RDMA COLL PASS 
+ra6 bc 16777216: server bc 16777216 B 10 runs, median [min max]): 1383.64 [1383.41 1403.81] client bc 16777216 B 10 runs, median [min max]): 1381.37 [1381.10 1401.47]  RDMA COLL PASS RDMA COLL PASS 
+== 19:00:20 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:01:37)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:01:42)
+SESSION DONE 2026-10-19T19:02:05+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261019_1722_session
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2650/1498/1497/1495 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3617/2650/1500/1500 online 0-95
+hosthog: released amy
+hosthog: released rose

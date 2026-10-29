@@ -1,0 +1,73 @@
+GCHAIN step 1 2026-10-25T12:12:13+00:00
+step ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 7.61 [7.54 7.71] rank 1 ag 1024 B 10 runs, median [min max]): 7.54 [7.46 7.62]  RDMA COLLN PASS RDMA COLLN PASS 
+stepg ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 7.79 [7.75 7.84] rank 1 ag 1024 B 10 runs, median [min max]): 7.72 [7.68 7.76]  RDMA COLLN PASS RDMA COLLN PASS 
+stepg ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 15.52 [14.48 15.55] rank 1 ag 65536 B 10 runs, median [min max]): 15.39 [14.35 15.42]  RDMA COLLN PASS RDMA COLLN PASS 
+step ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 15.30 [14.21 15.32] rank 1 ag 65536 B 10 runs, median [min max]): 15.19 [14.11 15.22]  RDMA COLLN PASS RDMA COLLN PASS 
+step ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 1535.57 [1514.03 1586.55] rank 1 ag 16777216 B 10 runs, median [min max]): 1533.70 [1512.64 1584.69]  RDMA COLLN PASS RDMA COLLN PASS
+stepg ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 1550.41 [1525.94 1567.34] rank 1 ag 16777216 B 10 runs, median [min max]): 1548.95 [1524.42 1565.86]  RDMA COLLN PASS RDMA COLLN PAS
+CAP2 DONE 2026-10-25T12:24:19+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_1212_cap2
+GCHAIN step 2 2026-10-25T12:24:28+00:00
+== 12:24:46 RDMA, 3 ranks, a fresh setup per point and variant
+hoststepg ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_65536_1 on amy: ROCE RX pkgs: 52511 ROCE TX pkgs: 52704 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_65536_1 on rose: ROCE RX pkgs: 52270 ROCE TX pkgs: 52495 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+LOSS at rdma_hoststepg_ag_65536_1 on clara: ROCE RX pkgs: 52275 ROCE TX pkgs: 52483 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+== hoststepg ag 65536 failed or lost packets -> one fresh setup + redo
+hoststepg_try2 ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_65536_2 on amy: ROCE RX pkgs: 54757 ROCE TX pkgs: 54965 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_65536_2 on rose: ROCE RX pkgs: 54784 ROCE TX pkgs: 54977 PSN drop cnt: 27 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_65536_2 on clara: ROCE RX pkgs: 54749 ROCE TX pkgs: 54768 PSN drop cnt: 0 Retrans cnt: 28 STRM down: 1 
+COLL3 WARN: RDMA hoststepg ag 65536 failed again, going on
+hoststepg ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_1048576_1 on amy: ROCE RX pkgs: 68449 ROCE TX pkgs: 68657 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_1048576_1 on rose: ROCE RX pkgs: 68646 ROCE TX pkgs: 68632 PSN drop cnt: 191 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_ag_1048576_1 on clara: ROCE RX pkgs: 68202 ROCE TX pkgs: 68400 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+== hoststepg ag 1048576 failed or lost packets -> one fresh setup + redo
+hoststepg_try2 ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_1048576_2 on amy: ROCE RX pkgs: 57338 ROCE TX pkgs: 57324 PSN drop cnt: 191 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_ag_1048576_2 on rose: ROCE RX pkgs: 56884 ROCE TX pkgs: 57082 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststepg_ag_1048576_2 on clara: ROCE RX pkgs: 57131 ROCE TX pkgs: 57339 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststepg ag 1048576 failed again, going on
+hoststepg ag 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_16777216_1 on amy: ROCE RX pkgs: 237548 ROCE TX pkgs: 237746 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststepg_ag_16777216_1 on rose: ROCE RX pkgs: 237626 ROCE TX pkgs: 237834 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_16777216_1 on clara: ROCE RX pkgs: 237745 ROCE TX pkgs: 237939 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+== hoststepg ag 16777216 failed or lost packets -> one fresh setup + redo
+hoststepg_try2 ag 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_16777216_2 on amy: ROCE RX pkgs: 334962 ROCE TX pkgs: 335189 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+LOSS at rdma_hoststepg_ag_16777216_2 on rose: ROCE RX pkgs: 335954 ROCE TX pkgs: 336162 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_16777216_2 on clara: ROCE RX pkgs: 335188 ROCE TX pkgs: 335381 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststepg ag 16777216 failed again, going on
+hoststepg a2a 65536: rank 0 a2a 65536 B 6 runs, median [min max]): 12.19 [12.15 12.21] rank 1 a2a 65536 B 6 runs, median [min max]): 12.12 [12.10 12.15] rank 2 a2a 65536 B 6 runs, median [min max]): 12.04 [12.02 12.07]  
+LOSS at rdma_hoststepg_a2a_65536_1 on amy: ROCE RX pkgs: 91231 ROCE TX pkgs: 91304 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 1 
+LOSS at rdma_hoststepg_a2a_65536_1 on rose: ROCE RX pkgs: 91234 ROCE TX pkgs: 91325 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_65536_1 on clara: ROCE RX pkgs: 91317 ROCE TX pkgs: 91403 PSN drop cnt: 83 Retrans cnt: 84 STRM down: 0 
+== hoststepg a2a 65536 failed or lost packets -> one fresh setup + redo
+hoststepg_try2 a2a 65536: rank 0 a2a 65536 B 2 runs, median [min max]): 12.19 [12.17 12.19] rank 1 a2a 65536 B 2 runs, median [min max]): 12.13 [12.11 12.13] rank 2 a2a 65536 B 2 runs, median [min max]): 12.06 [12.06 12.
+LOSS at rdma_hoststepg_a2a_65536_2 on amy: ROCE RX pkgs: 67042 ROCE TX pkgs: 67133 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_65536_2 on rose: ROCE RX pkgs: 67125 ROCE TX pkgs: 67211 PSN drop cnt: 83 Retrans cnt: 84 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_65536_2 on clara: ROCE RX pkgs: 67040 ROCE TX pkgs: 67112 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 1 
+COLL3 WARN: RDMA hoststepg a2a 65536 failed again, going on
+hoststepg a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_1048576_1 on amy: ROCE RX pkgs: 55430 ROCE TX pkgs: 55560 PSN drop cnt: 12 Retrans cnt: 120 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_1 on rose: ROCE RX pkgs: 55577 ROCE TX pkgs: 55562 PSN drop cnt: 219 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_1 on clara: ROCE RX pkgs: 55366 ROCE TX pkgs: 55580 PSN drop cnt: 0 Retrans cnt: 232 STRM down: 1 
+== hoststepg a2a 1048576 failed or lost packets -> one fresh setup + redo
+hoststepg_try2 a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_1048576_2 on amy: ROCE RX pkgs: 50485 ROCE TX pkgs: 50693 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_2 on rose: ROCE RX pkgs: 50705 ROCE TX pkgs: 50690 PSN drop cnt: 219 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_2 on clara: ROCE RX pkgs: 50413 ROCE TX pkgs: 50635 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+COLL3 WARN: RDMA hoststepg a2a 1048576 failed again, going on
+hoststepg a2a 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_16777216_1 on amy: ROCE RX pkgs: 52076 ROCE TX pkgs: 52270 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_16777216_1 on rose: ROCE RX pkgs: 51879 ROCE TX pkgs: 52077 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststepg_a2a_16777216_1 on clara: ROCE RX pkgs: 51898 ROCE TX pkgs: 52106 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+== hoststepg a2a 16777216 failed or lost packets -> one fresh setup + redo
+hoststepg_try2 a2a 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_16777216_2 on amy: ROCE RX pkgs: 117460 ROCE TX pkgs: 117687 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+LOSS at rdma_hoststepg_a2a_16777216_2 on rose: ROCE RX pkgs: 117579 ROCE TX pkgs: 117787 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_16777216_2 on clara: ROCE RX pkgs: 117621 ROCE TX pkgs: 117814 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststepg a2a 16777216 failed again, going on
+== 12:57:50 back to the Loom image
+COLL3 DONE 2026-10-25T12:59:47+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_1224_coll3
+GCHAIN DONE 2026-10-25T13:00:14+00:00

@@ -1,0 +1,21 @@
+client: QP exchange on port 21902 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x984835, VADDR 000077048ac00000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x67febb, VADDR 0000725fde600000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x50118100000), window 2 (flag) = [0x50118100000, 0x50118101000); mapped at 0x77048aaff000
+PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+INSMOD: insmod /home/harshanavkis/loom-experiments/ptdma_bw/ptdma_bw.ko dst_phys=0x50118000000 size=1048576 flag_off=1048576 nchan=1 allow_write=1 numa=1 iters=5
+client: waiting for /tmp/uwin_ptdma_done (up to 420 s)
+ingress counters moved:
+    bursts            20485
+    rdma packets      4998
+    stores            5
+    idle flushes      4733
+    W wait: no aw     69979
+    bursts 1 beat     5
+    bursts 2-4        20480
+UWIN PTDMA CLIENT DONE
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server

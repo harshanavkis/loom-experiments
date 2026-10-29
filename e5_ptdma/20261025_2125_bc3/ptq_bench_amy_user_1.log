@@ -1,0 +1,8 @@
+ptq_bench /dev/ptq_0000_e8_00_2: ring 128, src 1 DMA pieces, dst 1, 2000 iterations, batch 16, USER MODE (descriptors + tail from user space)
+size       64  submit p50  0.30 us | one copy p50    1.45 p99    1.78 us | copy+flag p50    1.79 p99    2.18 us | batched   0.12 GB/s,   0.54 us per copy | head ahead of data 0
+size     1024  submit p50  0.30 us | one copy p50    1.49 p99    1.83 us | copy+flag p50    1.85 p99    2.25 us | batched   1.93 GB/s,   0.53 us per copy | head ahead of data 0
+size     4096  submit p50  0.30 us | one copy p50    1.53 p99    1.90 us | copy+flag p50    2.21 p99    2.55 us | batched   6.19 GB/s,   0.66 us per copy | head ahead of data 0
+size    16384  submit p50  0.29 us | one copy p50    2.33 p99    2.65 us | copy+flag p50    2.68 p99    3.02 us | batched  13.65 GB/s,   1.20 us per copy | head ahead of data 0
+size    65536  submit p50  0.30 us | one copy p50    4.30 p99    4.82 us | copy+flag p50    4.71 p99    5.12 us | batched  19.55 GB/s,   3.35 us per copy | head ahead of data 0
+order: 2000 data+flag pairs, 2000 flags seen by the poller, 0 flags ahead of their data
+PTQ PASS

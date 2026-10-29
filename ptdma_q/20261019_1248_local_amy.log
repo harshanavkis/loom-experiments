@@ -1,0 +1,22 @@
+warning: commands will be executed using /bin/sh
+job 122 at Mon Oct 19 13:09:00 2026
+hosthog: claimed amy until 13:08
+== 12:48:41 amy claim 0000:e8:00.2
+claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 12:48:41 bench
+ptq_bench /dev/ptq_0000_e8_00_2: ring 128, src 1 DMA pieces, dst 1, 2000 iterations, batch 16
+size       64  one copy p50    2.99 p99    3.03 us | copy+flag p50    2.76 p99    4.02 us | batched   0.13 GB/s,   0.49 us per copy | head ahead of data 0
+size     1024  one copy p50    2.03 p99    2.55 us | copy+flag p50    3.12 p99    3.19 us | batched   1.95 GB/s,   0.52 us per copy | head ahead of data 0
+size     4096  one copy p50    2.40 p99    2.49 us | copy+flag p50    3.14 p99    3.58 us | batched   6.21 GB/s,   0.66 us per copy | head ahead of data 0
+size    16384  one copy p50    2.95 p99    3.28 us | copy+flag p50    3.69 p99    4.07 us | batched  14.14 GB/s,   1.16 us per copy | head ahead of data 0
+size    65536  one copy p50    4.95 p99    5.28 us | copy+flag p50    5.61 p99    6.33 us | batched  19.86 GB/s,   3.30 us per copy | head ahead of data 0
+size   262144  one copy p50   13.41 p99   17.66 us | copy+flag p50   14.28 p99   14.74 us | batched  22.31 GB/s,  11.75 us per copy | head ahead of data 0
+size  1048576  one copy p50   47.50 p99   48.02 us | copy+flag p50   48.30 p99   50.27 us | batched  22.90 GB/s,  45.80 us per copy | head ahead of data 0
+size  4194304  one copy p50  183.55 p99  184.13 us | copy+flag p50  184.32 p99  185.22 us | batched  23.03 GB/s, 182.13 us per copy | head ahead of data 0
+order: 2000 data+flag pairs, 2000 flags seen by the poller, 0 flags ahead of their data
+PTQ PASS
+== 12:48:43 bench rc=0; release
+released 0000:e8:00.2 -> ptdma
+[12955.670446] ptdma_q 0000:e8:00.2: /dev/ptq_0000_e8_00_2: ring 128 x 32 B at dma 0x00000000ffffe000, numa node 1
+PTQ RUN DONE rc=0
+hosthog: released amy

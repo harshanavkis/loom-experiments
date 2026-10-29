@@ -1,0 +1,39 @@
+warning: commands will be executed using /bin/sh
+job 158 at Tue Oct 20 19:30:00 2026
+warning: commands will be executed using /bin/sh
+job 224 at Tue Oct 20 19:30:00 2026
+hosthog: claimed amy rose until 19:29
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2645/2649/2649 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2647/2649 online 0-47
+hugepages amy: 768000
+hugepages rose: 768000
+amy: users anubhav harshanavkis patrick
+top: unknown option 'CPU'
+rose: users ilgaz
+top: unknown option 'CPU'
+b5a2fb0358808ac621e99aca9540b102  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll
+3d5335166bf85adbb29eb3685b63c0e6  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 18:29:42 RDMA image
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:31:00)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:31:05)
+== 18:31:13 B16
+B16: into amy GB/s | into rose 
+B16: amy completions us 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | rose 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 
+FAIL run 0: incoming 16777216 B first chunk seen to all present in 0.0 us = inf GB/s, 0 words wrong
+FAIL out run 0: 1 x 16777216 B, after the barrier: posts done 111.6 us, completions 0.0 us, receiver
+FAIL run 1: incoming 16777216 B first chunk seen to all present in -1000000000000000000.0 us = -0.00
+RCHECK: B16 failed once -> one fresh RDMA setup, one retry
+setup rdma_after_B16: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:34:26)
+setup rdma_after_B16: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:34:31)
+B16_try2: into amy GB/s | into rose 
+B16_try2: amy completions us 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | rose 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 
+FAIL run 0: incoming 16777216 B first chunk seen to all present in 0.0 us = inf GB/s, 0 words wrong
+FAIL out run 0: 1 x 16777216 B, after the barrier: posts done 114.2 us, completions 0.0 us, receiver
+FAIL run 1: incoming 16777216 B first chunk seen to all present in -1000000000000000000.0 us = -0.00
+RCHECK FAILED: B16 failed again after a fresh setup (stopping)
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2118/1497/1497/1567 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2900/1498/1500 online 0-95
+hosthog: released amy
+hosthog: released rose

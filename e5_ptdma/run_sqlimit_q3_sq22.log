@@ -1,0 +1,25 @@
+rdma_mqp extra args: --sq 22
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2645/2648/2650/2645 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2647/2649 online 0-47
+e64b00a4fa1b8e985b0d0cce9cd47602  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_lock/rdma_mqp
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+setup start: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:16:32)
+setup start: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:16:36)
+oneway 1048576 B, 3 QPs: FAIL | server: received 3 QPs x 20 reps, 0 words wrong|client: posted 3 QPs x 20 x 1048576 B in 2958.3 us (posting only), TIMED OUT waiting for c|RDMA MQP FAIL|
+    server: QP 0 ctid 0: posted 0, completions written back 0, status register 0
+    server: QP 1 ctid 1: posted 0, completions written back 0, status register 0
+    server: QP 2 ctid 2: posted 0, completions written back 0, status register 0
+    client: QP 0 ctid 0: posted 40, completions written back 35, status register 35
+    client: QP 1 ctid 1: posted 40, completions written back 36, status register 36
+    client: QP 2 ctid 2: posted 40, completions written back 35, status register 35
+setup after_oneway_1048576_q3: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:18:23)
+setup after_oneway_1048576_q3: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:18:26)
+== 11:18:36 back to the Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:19:53)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:19:56)
+MQP DONE 2026-10-25T11:19:58+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_1115_mqpcap
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1628/2119/2117/2118 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3623/2736/1499/1498 online 0-95

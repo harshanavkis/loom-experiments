@@ -1,0 +1,9 @@
+system	bar	stage	category	start_ns	end_ns	source
+loom	receiver	PCIe + CPU (both ends)	PCIe and CPU	0	1497	one-way - card stages - network, per round (computed)
+loom	receiver	Loom pipeline (send)	Loom pipeline	1497	1525	stamps 0 -> 2 (measured)
+loom	receiver	network stack, wire, switch	network	1525	3955	((A_rx - A_tx) - (B_tx - B_rx)) / 2 from stamps (computed)
+loom	receiver	Loom pipeline (receive)	Loom pipeline	3955	4035	stamps 4 -> 7 (measured)
+rdma	receiver	PCIe + CPU (both ends)	PCIe and CPU	0	2704	one-way - card stages - network, per round (computed)
+rdma	receiver	perf_rdma vFPGA (send)	perf_rdma vFPGA	2704	2704	stamps 0 -> 2 (measured)
+rdma	receiver	network stack, wire, switch	network	2704	5024	((A_rx - A_tx) - (B_tx - B_rx)) / 2 from stamps (computed)
+rdma	receiver	perf_rdma vFPGA (receive)	perf_rdma vFPGA	5024	5084	stamps 4 -> 7 (measured)

@@ -1,0 +1,46 @@
+warning: commands will be executed using /bin/sh
+job 189 at Sat Oct 24 01:05:00 2026
+warning: commands will be executed using /bin/sh
+job 257 at Sat Oct 24 01:05:00 2026
+hosthog: claimed amy rose until 01:04
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2649/2649/2649 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2647 online 0-47
+685ca4bc4f82eb4f2ce2c98e6dc43bce  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_pingpong
+137e0f62d81bcb58788e62a160f45a06  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll.pre_window_20261020
+b4a71614fb5aeb2630a243121b9b568b  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/landing_client
+e838ae144de7e68882c6d728e1d478c4  /home/harshanavkis/loom-experiments/perf_rdma_landing/build/land_server
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+45a9e78a34028da774758f7277469f33  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/stamps
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 23:35:08 old: fbcf760e
+setup old: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:36:25)
+setup old: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:36:30)
+old E2 0: one-way 0 B (ns, 4000 samples): p0 5074  p1 5084  p10 5090  p50 5095  p90 5210  p99 6285  p99.9 8930  max 22530
+old E2 1024: one-way 1024 B (ns, 4000 samples): p0 5114  p1 5120  p10 5126  p50 5135  p90 5256  p99 6315  p99.9 11140  max 81344
+old E2 65536: one-way 65536 B (ns, 4000 samples): p0 10754  p1 10765  p10 10775  p50 10790  p90 10920  p99 12405  p99.9 15270  max 103
+old E1 67108864/4096: ok   run 9: first to last 8 B landed in 5670.8 us = 11.83 GB/s at t=501.8 ms (idle before: 50.1 ms)|ok   run 10: first to last 8 B landed in 5884.9 us = 11.40 GB/s at t=557.5 ms (idle before: 50.1 ms)|
+old E1 16777216/16777216: ok   run 9: first to last 8 B landed in 1369.0 us = 12.26 GB/s at t=463.6 ms (idle before: 50.1 ms)|ok   run 10: first to last 8 B landed in 1369.0 us = 12.26 GB/s at t=515.1 ms (idle before: 50.1 ms)|
+old E5 ag 65536: client ag 65536 B (us per collective, 10 runs, median [min max]): 15.40 [15.32 16.40]
+old E5 ag 16777216: client ag 16777216 B (us per collective, 10 runs, median [min max]): 1976.78 [1921.60 2012.39]
+== 23:37:26 new: df2fc502
+setup new: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:38:44)
+setup new: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:38:47)
+new E2 0: one-way 0 B (ns, 4000 samples): p0 5010  p1 5020  p10 5025  p50 5045  p90 5180  p99 6990  p99.9 11810  max 22230
+new E2 1024: one-way 1024 B (ns, 4000 samples): p0 5060  p1 5070  p10 5075  p50 5085  p90 5330  p99 6970  p99.9 14810  max 81249
+new E2 65536: one-way 65536 B (ns, 4000 samples): p0 10664  p1 10675  p10 10694  p50 10814  p90 10964  p99 12610  p99.9 23044  max 106
+new stamps amy (after E2 64 KiB): 0 data_in    0 1 post       0 2 to_stack   0 3 ack        0 4 rq_wr      0 5 from_stack 0 6 land_wr    0 7 land_beat  0 8 land_done  0 cycles since the arm 1392186394 
+new stamps rose (after E2 64 KiB): 0 data_in    0 1 post       0 2 to_stack   0 3 ack        0 4 rq_wr      0 5 from_stack 0 6 land_wr    0 7 land_beat  0 8 land_done  0 cycles since the arm 520401788 
+new E1 67108864/4096: ok   run 9: first to last 8 B landed in 5497.1 us = 12.21 GB/s at t=501.0 ms (idle before: 50.1 ms)|ok   run 10: first to last 8 B landed in 5676.2 us = 11.82 GB/s at t=556.6 ms (idle before: 50.1 ms)|
+new E1 16777216/16777216: ok   run 9: first to last 8 B landed in 1369.0 us = 12.26 GB/s at t=463.0 ms (idle before: 50.1 ms)|ok   run 10: first to last 8 B landed in 1550.6 us = 10.82 GB/s at t=514.4 ms (idle before: 50.1 ms)|
+new E5 ag 65536: client ag 65536 B (us per collective, 10 runs, median [min max]): 15.43 [15.34 15.54]
+new E5 ag 16777216: client ag 16777216 B (us per collective, 10 runs, median [min max]): 1975.13 [1929.43 1993.95]
+== 23:39:44 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:41:00)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:41:06)
+RSMOKE DONE 2026-10-23T23:41:16+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261023_2334_rsmoke
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2115/2649/2108/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2896/1496/1500 online 0-95
+hosthog: released amy
+hosthog: released rose

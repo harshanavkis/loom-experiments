@@ -1,0 +1,38 @@
+build build_oct07_rd64 ended 2026-10-07T20:27:50+00:00
+commit:     56af55a4824cfe2e971dfd70cca260b897234b59 (loom-v80)
+post-route: WNS=0.058  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/hw/build_oct07_rd64/bitstreams/cyt_top.pdi md5 2ce52c51
+NOT staged: ~/coyote-bitstreams/loom-ce-rd64 exists (pick a new stage name)
+regress.sh: 5327fbbd uwin_pingpong: one-way latency of CPU stores through Loom, host to host (E2), 2026-10-07
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce-clean/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-rd64/cyt_top.pdi (20:27:50)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (20:30:17)
+SETUP FAILED rose: V80 programming failed
+SETUP FAILED, see /home/harshanavkis/loom-experiments/regress/20261007_loom-ce-rd64/setup.log
+TEST: regress.sh exit 1
+=== ce_prog on amy (20:39:23)
+ok   REDUCE 64 KiB in HBM, copied to host memory, every int32
+ok   STAMP before and after
+     REDUCE + COPY 64 KiB: 4371 cycles between the stamps, run 4377 cycles
+ok   WAIT, RUN_BASE 0
+ok   WAIT, RUN_BASE 1000
+ok   ABORT ends a WAIT
+     polls so far 51287
+rates, GB/s, HBM -> host memory:
+        size copies      program host-started   BUSY reads
+         256   2048         2.31         0.09         1.44
+        1024   2048         8.60         0.28         2.00
+        4096   2048        12.39         1.11         2.00
+       12288   2048        12.42         3.36         2.00
+       16384   2048        12.44         3.24         2.99
+       20480   2048        12.42         3.90         3.00
+       65536   1024        12.43         8.21         5.07
+      262144    256        12.42        10.81        16.39
+     1048576     64        12.43        11.96        60.56
+     4194304     16        12.43        12.30       237.00
+ce_prog: all passed
+=== ce_prog on rose (20:39:24)
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ERROR: cThread instance could not be obtained, vfid: 0
+timeout: the monitored command dumped core
+TEST: done 2026-10-07T20:39:25+00:00, results in /home/harshanavkis/loom-experiments/regress/20261007_loom-ce-rd64

@@ -1,0 +1,112 @@
+# ASTRA-sim (AstraSim_Analytical_Loom md5 0b714281, LoomNet.hh md5 3f9a7ffd) vs prototype, 2026-10-27 14:48
+# fitted: link delay 1678 ns per link, so that Loom 8 B one-way = 4.05 us measured (sim with 0 delay 0.69 us -> 4.05 us); collectives: two-way 11.08 GB/s, 3 ranks 9.86 / 9.13 (Loom / RDMA), bc the link 12.25; Loom engine 700 ns + submits {'user': 300, 'ioctl': 880}; reductions /home/harshanavkis/loom-experiments/reduce_bench/20261027_amy; 10 collectives per run; configs + system json in /home/harshanavkis/loom-experiments/val_model/runs_astra/20261027_1448
+
+E2 one-way, us (measured median of 4,000; ASTRA-sim)
+     0  stores    4.05 PTDMA    5.22 Loom sim    4.05 ( -0.0% / -22.5%) | RDMA    5.03 sim    4.61 ( -8.3%)
+    64  stores    4.41 PTDMA    5.20 Loom sim    4.06 ( -7.9% / -21.9%) | RDMA    5.13 sim    4.62 ( -9.9%)
+   256  stores    4.32 PTDMA    5.26 Loom sim    4.12 ( -4.7% / -21.8%) | RDMA    5.22 sim    4.68 (-10.4%)
+  1024  stores    4.91 PTDMA    5.07 Loom sim    4.34 (-11.6% / -14.4%) | RDMA    5.16 sim    4.90 ( -4.9%)
+  4096  stores   18.66 PTDMA    5.91 Loom sim    5.24 (-71.9% / -11.3%) | RDMA    5.64 sim    5.80 ( +2.8%)
+ 16384  stores   74.19 PTDMA    6.93 Loom sim    6.24 (-91.6% /  -9.9%) | RDMA    6.75 sim    6.80 ( +0.9%)
+ 65536  stores  274.99 PTDMA   10.90 Loom sim   10.25 (-96.3% /  -6.0%) | RDMA   10.69 sim   10.82 ( +1.2%)
+
+E1 GB/s up to the receiver's ack (measured median of 10 runs; ASTRA-sim)
+     4096  Loom   6.31 sim  11.70 (+85.4%)   RDMA  11.82 sim  11.66 ( -1.4%)
+     8192  Loom   9.73 sim  11.97 (+23.0%)   RDMA  12.03 sim  11.95 ( -0.7%)
+    16384  Loom  12.11 sim  12.11 ( +0.0%)   RDMA  12.14 sim  12.10 ( -0.4%)
+    65536  Loom  12.18 sim  12.22 ( +0.3%)   RDMA  11.99 sim  12.22 ( +1.9%)
+   262144  Loom  12.18 sim  12.23 ( +0.4%)   RDMA  12.02 sim  12.23 ( +1.7%)
+  1048576  Loom  12.18 sim  12.23 ( +0.4%)   RDMA  11.85 sim  12.23 ( +3.2%)
+  4194304  Loom  12.19 sim  12.23 ( +0.4%)   RDMA  12.03 sim  12.23 ( +1.7%)
+ 16777216  Loom  12.19 sim  12.23 ( +0.4%)   RDMA  11.87 sim  12.23 ( +3.1%)
+ 67108864  Loom  12.18 sim  12.23 ( +0.4%)   RDMA  11.87 sim  12.23 ( +3.1%)
+
+E4 us (measured median of 21 runs; ASTRA-sim); measured delivered = ack back - flag one-way (4.75 / 5.13)
+dispatch   1 (6 x 7168 B): Loom free     9.1/    2.9 deliv    12.5/    8.4 (-32.9%) | RDMA free    11.2/   12.1 deliv     9.4/    9.0 ( -4.7%)
+dispatch  16 (90 x 7168 B): Loom free    76.0/   42.9 deliv    79.5/   58.3 (-26.7%) | RDMA free    61.2/   62.0 deliv    59.3/   58.9 ( -0.7%)
+dispatch 128 (683 x 7168 B): Loom free   564.2/  325.9 deliv   567.9/  410.4 (-27.7%) | RDMA free   414.6/  414.1 deliv   412.5/  411.0 ( -0.4%)
+combine   1 (6 x 14336 B): Loom free    10.8/    5.7 deliv    14.7/   11.8 (-19.2%) | RDMA free    14.8/   15.6 deliv    12.8/   12.4 ( -2.9%)
+combine  16 (90 x 14336 B): Loom free   116.0/   85.8 deliv   119.8/  111.0 ( -7.4%) | RDMA free   115.6/  114.8 deliv   113.4/  111.6 ( -1.6%)
+combine 128 (683 x 14336 B): Loom free   803.0/  651.4 deliv   808.4/  810.9 ( +0.3%) | RDMA free   821.3/  814.7 deliv   819.0/  811.5 ( -0.9%)
+
+E5 us per collective (measured median of 10 runs, slowest rank; ASTRA-sim)
+2      ag      1024  Loom     5.26 sim     5.06 ( -3.8%)   RDMA     7.58 sim     8.23 ( +8.6%)   ratio meas 1.44 sim 1.63
+2      ag      4096  Loom     6.17 sim     6.01 ( -2.7%)   RDMA     8.05 sim     8.98 (+11.6%)   ratio meas 1.30 sim 1.49
+2      ag     16384  Loom     7.21 sim     7.12 ( -1.2%)   RDMA     9.25 sim    10.09 ( +9.1%)   ratio meas 1.28 sim 1.42
+2      ag     65536  Loom    11.69 sim    11.56 ( -1.1%)   RDMA    13.27 sim    14.53 ( +9.5%)   ratio meas 1.13 sim 1.26
+2      ag    262144  Loom    30.12 sim    29.30 ( -2.7%)   RDMA    31.60 sim    32.27 ( +2.1%)   ratio meas 1.05 sim 1.10
+2      ag   1048576  Loom   102.99 sim   100.28 ( -2.6%)   RDMA   105.32 sim   103.25 ( -2.0%)   ratio meas 1.02 sim 1.03
+2      ag   4194304  Loom   395.58 sim   384.19 ( -2.9%)   RDMA   398.31 sim   387.16 ( -2.8%)   ratio meas 1.01 sim 1.01
+2      ag  16777216  Loom  1563.17 sim  1519.83 ( -2.8%)   RDMA  1566.31 sim  1522.80 ( -2.8%)   ratio meas 1.00 sim 1.00
+2     a2a      1024  Loom     5.09 sim     4.90 ( -3.7%)   RDMA     7.88 sim     8.11 ( +2.9%)   ratio meas 1.55 sim 1.65
+2     a2a      4096  Loom     5.61 sim     5.38 ( -4.2%)   RDMA     7.89 sim     8.48 ( +7.5%)   ratio meas 1.41 sim 1.58
+2     a2a     16384  Loom     6.45 sim     6.38 ( -1.1%)   RDMA     8.57 sim     9.35 ( +9.2%)   ratio meas 1.33 sim 1.47
+2     a2a     65536  Loom     8.73 sim     8.60 ( -1.4%)   RDMA    10.59 sim    11.57 ( +9.2%)   ratio meas 1.21 sim 1.35
+2     a2a    262144  Loom    17.85 sim    17.47 ( -2.1%)   RDMA    19.66 sim    20.44 ( +4.0%)   ratio meas 1.10 sim 1.17
+2     a2a   1048576  Loom    54.29 sim    52.96 ( -2.4%)   RDMA    55.97 sim    55.93 ( -0.1%)   ratio meas 1.03 sim 1.06
+2     a2a   4194304  Loom   200.92 sim   194.91 ( -3.0%)   RDMA   201.97 sim   197.88 ( -2.0%)   ratio meas 1.01 sim 1.02
+2     a2a  16777216  Loom   784.66 sim   762.74 ( -2.8%)   RDMA   781.23 sim   765.71 ( -2.0%)   ratio meas 1.00 sim 1.00
+2      rs      1024  Loom     5.18 sim     5.03 ( -2.9%)   RDMA     7.92 sim     8.24 ( +4.0%)   ratio meas 1.53 sim 1.64
+2      rs      4096  Loom     5.89 sim     5.63 ( -4.5%)   RDMA     7.91 sim     8.73 (+10.5%)   ratio meas 1.34 sim 1.55
+2      rs     16384  Loom     7.08 sim     7.09 ( +0.1%)   RDMA     9.10 sim    10.06 (+10.6%)   ratio meas 1.28 sim 1.42
+2      rs     65536  Loom    10.45 sim    10.67 ( +2.2%)   RDMA    12.23 sim    13.64 (+11.5%)   ratio meas 1.17 sim 1.28
+2      rs    262144  Loom    23.80 sim    23.32 ( -2.0%)   RDMA    25.73 sim    26.29 ( +2.2%)   ratio meas 1.08 sim 1.13
+2      rs   1048576  Loom    84.01 sim    77.18 ( -8.1%)   RDMA    86.31 sim    80.15 ( -7.1%)   ratio meas 1.03 sim 1.04
+2      rs   4194304  Loom   301.45 sim   292.26 ( -3.0%)   RDMA   299.20 sim   295.23 ( -1.3%)   ratio meas 0.99 sim 1.01
+2      rs  16777216  Loom  1250.75 sim  1153.59 ( -7.8%)   RDMA  1154.93 sim  1156.56 ( +0.1%)   ratio meas 0.92 sim 1.00
+2 ar_ring      1024  Loom    10.29 sim     9.93 ( -3.5%)   RDMA    15.78 sim    16.35 ( +3.6%)   ratio meas 1.53 sim 1.65
+2 ar_ring      4096  Loom    11.34 sim    11.00 ( -3.0%)   RDMA    15.82 sim    17.22 ( +8.8%)   ratio meas 1.39 sim 1.56
+2 ar_ring     16384  Loom    13.60 sim    13.47 ( -0.9%)   RDMA    17.57 sim    19.41 (+10.5%)   ratio meas 1.29 sim 1.44
+2 ar_ring     65536  Loom    18.95 sim    19.27 ( +1.7%)   RDMA    22.57 sim    25.21 (+11.7%)   ratio meas 1.19 sim 1.31
+2 ar_ring    262144  Loom    41.55 sim    40.79 ( -1.8%)   RDMA    44.78 sim    46.73 ( +4.3%)   ratio meas 1.08 sim 1.15
+2 ar_ring   1048576  Loom   133.63 sim   130.14 ( -2.6%)   RDMA   136.18 sim   136.08 ( -0.1%)   ratio meas 1.02 sim 1.05
+2 ar_ring   4194304  Loom   502.85 sim   487.18 ( -3.1%)   RDMA   503.38 sim   493.12 ( -2.0%)   ratio meas 1.00 sim 1.01
+2 ar_ring  16777216  Loom  1991.15 sim  1916.32 ( -3.8%)   RDMA  1991.80 sim  1922.26 ( -3.5%)   ratio meas 1.00 sim 1.00
+2      bc      1024  Loom     9.35 sim     9.09 ( -2.8%)   RDMA    11.03 sim     9.85 (-10.7%)   ratio meas 1.18 sim 1.08
+2      bc      4096  Loom    10.18 sim     9.99 ( -1.9%)   RDMA    11.33 sim    10.75 ( -5.1%)   ratio meas 1.11 sim 1.08
+2      bc     16384  Loom    11.33 sim    10.99 ( -3.0%)   RDMA    12.43 sim    11.75 ( -5.4%)   ratio meas 1.10 sim 1.07
+2      bc     65536  Loom    15.35 sim    15.00 ( -2.3%)   RDMA    16.43 sim    15.76 ( -4.1%)   ratio meas 1.07 sim 1.05
+2      bc    262144  Loom    31.34 sim    31.05 ( -0.9%)   RDMA    32.41 sim    31.81 ( -1.9%)   ratio meas 1.03 sim 1.02
+2      bc   1048576  Loom    95.66 sim    95.22 ( -0.5%)   RDMA    96.47 sim    95.98 ( -0.5%)   ratio meas 1.01 sim 1.01
+2      bc   4194304  Loom   353.40 sim   351.92 ( -0.4%)   RDMA   353.24 sim   352.68 ( -0.2%)   ratio meas 1.00 sim 1.00
+2      bc  16777216  Loom  1384.38 sim  1378.70 ( -0.4%)   RDMA  1380.13 sim  1379.46 ( -0.0%)   ratio meas 1.00 sim 1.00
+3      ag      1024  Loom     6.24 sim     5.88 ( -5.6%)   RDMA     8.25 sim     8.41 ( +2.0%)   ratio meas 1.32 sim 1.43
+3      ag      4096  Loom     7.30 sim     7.04 ( -3.5%)   RDMA     8.92 sim     9.60 ( +7.7%)   ratio meas 1.22 sim 1.36
+3      ag     16384  Loom     9.05 sim     9.31 ( +2.8%)   RDMA    10.88 sim    12.30 (+13.0%)   ratio meas 1.20 sim 1.32
+3      ag     65536  Loom    20.02 sim    19.28 ( -3.7%)   RDMA    19.39 sim    23.07 (+19.0%)   ratio meas 0.97 sim 1.20
+3      ag    262144  Loom    57.52 sim    59.15 ( +2.8%)   RDMA    62.30 sim    66.16 ( +6.2%)   ratio meas 1.08 sim 1.12
+3      ag   1048576  Loom   214.75 sim   218.62 ( +1.8%)   RDMA   236.86 sim   238.52 ( +0.7%)   ratio meas 1.10 sim 1.09
+3      ag   4194304  Loom   853.97 sim   856.53 ( +0.3%)   RDMA   928.22 sim   927.98 ( -0.0%)   ratio meas 1.09 sim 1.08
+3      ag  16777216  Loom  3402.72 sim  3408.16 ( +0.2%)   RDMA  3743.35 sim  3685.81 ( -1.5%)   ratio meas 1.10 sim 1.08
+3     a2a      1024  Loom     5.98 sim     5.65 ( -5.6%)   RDMA     8.09 sim     8.16 ( +0.9%)   ratio meas 1.35 sim 1.44
+3     a2a      4096  Loom     6.34 sim     6.00 ( -5.5%)   RDMA     8.36 sim     8.56 ( +2.4%)   ratio meas 1.32 sim 1.43
+3     a2a     16384  Loom     7.55 sim     7.20 ( -4.6%)   RDMA     9.41 sim     9.92 ( +5.5%)   ratio meas 1.25 sim 1.38
+3     a2a     65536  Loom    10.17 sim    10.25 ( +0.8%)   RDMA    11.92 sim    13.51 (+13.4%)   ratio meas 1.17 sim 1.32
+3     a2a    262144  Loom    23.32 sim    23.54 ( +0.9%)   RDMA    25.93 sim    27.88 ( +7.5%)   ratio meas 1.11 sim 1.18
+3     a2a   1048576  Loom    75.21 sim    76.70 ( +2.0%)   RDMA    81.80 sim    85.33 ( +4.3%)   ratio meas 1.09 sim 1.11
+3     a2a   4194304  Loom   289.54 sim   289.33 ( -0.1%)   RDMA   312.42 sim   315.15 ( +0.9%)   ratio meas 1.08 sim 1.09
+3     a2a  16777216  Loom  1136.50 sim  1139.88 ( +0.3%)   RDMA  1227.22 sim  1234.43 ( +0.6%)   ratio meas 1.08 sim 1.08
+3      rs      1024  Loom     6.04 sim     5.90 ( -2.4%)   RDMA     8.22 sim     8.40 ( +2.2%)   ratio meas 1.36 sim 1.42
+3      rs      4096  Loom     6.59 sim     6.30 ( -4.4%)   RDMA     8.59 sim     8.86 ( +3.1%)   ratio meas 1.30 sim 1.41
+3      rs     16384  Loom     8.18 sim     8.18 ( -0.0%)   RDMA    10.05 sim    10.90 ( +8.5%)   ratio meas 1.23 sim 1.33
+3      rs     65536  Loom    12.46 sim    13.86 (+11.2%)   RDMA    14.41 sim    17.12 (+18.9%)   ratio meas 1.16 sim 1.24
+3      rs    262144  Loom    31.73 sim    31.62 ( -0.3%)   RDMA    34.84 sim    35.97 ( +3.2%)   ratio meas 1.10 sim 1.14
+3      rs   1048576  Loom   113.93 sim   108.14 ( -5.1%)   RDMA   132.06 sim   116.80 (-11.6%)   ratio meas 1.16 sim 1.08
+3      rs   4194304  Loom   481.62 sim   418.72 (-13.1%)   RDMA   476.35 sim   444.57 ( -6.7%)   ratio meas 0.99 sim 1.06
+3      rs  16777216  Loom  1963.30 sim  1660.19 (-15.4%)   RDMA  1986.22 sim  1754.73 (-11.7%)   ratio meas 1.01 sim 1.06
+3 ar_ring      1024  Loom    20.36 sim    20.48 ( +0.6%)   RDMA    31.52 sim    32.61 ( +3.5%)   ratio meas 1.55 sim 1.59
+3 ar_ring      4096  Loom    22.16 sim    21.88 ( -1.2%)   RDMA    31.55 sim    33.82 ( +7.2%)   ratio meas 1.42 sim 1.55
+3 ar_ring     16384  Loom    26.37 sim    26.56 ( +0.7%)   RDMA    35.00 sim    38.18 ( +9.1%)   ratio meas 1.33 sim 1.44
+3 ar_ring     65536  Loom    33.50 sim    35.32 ( +5.4%)   RDMA    42.12 sim    48.00 (+14.0%)   ratio meas 1.26 sim 1.36
+3 ar_ring    262144  Loom    65.37 sim    66.37 ( +1.5%)   RDMA    73.28 sim    81.20 (+10.8%)   ratio meas 1.12 sim 1.22
+3 ar_ring   1048576  Loom   195.07 sim   196.05 ( +0.5%)   RDMA   210.27 sim   219.49 ( +4.4%)   ratio meas 1.08 sim 1.12
+3 ar_ring   4194304  Loom   737.24 sim   719.26 ( -2.4%)   RDMA   768.28 sim   777.05 ( +1.1%)   ratio meas 1.04 sim 1.08
+3 ar_ring  16777216  Loom  2904.07 sim  2811.28 ( -3.2%)   RDMA  3000.51 sim  3006.52 ( +0.2%)   ratio meas 1.03 sim 1.07
+3      bc      1024  Loom     9.97 sim     9.39 ( -5.8%)   RDMA    10.98 sim     9.95 ( -9.4%)   ratio meas 1.10 sim 1.06
+3      bc      4096  Loom    10.95 sim    10.33 ( -5.6%)   RDMA    11.82 sim    11.09 ( -6.2%)   ratio meas 1.08 sim 1.07
+3      bc     16384  Loom    12.73 sim    12.34 ( -3.1%)   RDMA    13.73 sim    13.10 ( -4.6%)   ratio meas 1.08 sim 1.06
+3      bc     65536  Loom    20.51 sim    20.36 ( -0.7%)   RDMA    21.66 sim    21.12 ( -2.5%)   ratio meas 1.06 sim 1.04
+3      bc    262144  Loom    52.77 sim    52.45 ( -0.6%)   RDMA    53.70 sim    53.21 ( -0.9%)   ratio meas 1.02 sim 1.01
+3      bc   1048576  Loom   181.86 sim   180.79 ( -0.6%)   RDMA   182.16 sim   181.55 ( -0.3%)   ratio meas 1.00 sim 1.00
+3      bc   4194304  Loom   696.97 sim   694.19 ( -0.4%)   RDMA   695.49 sim   694.95 ( -0.1%)   ratio meas 1.00 sim 1.00
+3      bc  16777216  Loom  2765.91 sim  2747.76 ( -0.7%)   RDMA  2763.76 sim  2748.52 ( -0.6%)   ratio meas 1.00 sim 1.00

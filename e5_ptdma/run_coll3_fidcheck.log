@@ -1,0 +1,47 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2648/2650/2650/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2647/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2646/2648 online 0-47
+996a36070802aef7227ef7ca3ca0bd14  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+9edf88367dd2e03222c1328d5dff3630  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+362d257a301d1c3eb0748fe54e95c49c  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 14:37:04 RDMA, 3 ranks, a fresh setup per point and variant
+setup rdma_hoststepf_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:38:22)
+setup rdma_hoststepf_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:38:25)
+setup rdma_hoststepf_ag_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:38:20)
+hoststepf ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 19.37 [19.31 19.45] rank 1 ag 65536 B 10 runs, median [min max]): 19.31 [19.25 19.40] rank 2 ag 65536 B 10 runs, median [min max]): 19.25 [19.19 19.33]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:40:25)
+setup rdma_hoststepf_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:40:29)
+setup rdma_hoststepf_ag_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:40:23)
+hoststepf ag 1048576: rank 0 ag 1048576 B 10 runs, median [min max]): 235.85 [234.77 237.44] rank 1 ag 1048576 B 10 runs, median [min max]): 235.60 [234.56 237.23] rank 2 ag 1048576 B 10 runs, median [min max]): 235.45 [234.36 236.79]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:42:28)
+setup rdma_hoststepf_ag_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:42:32)
+setup rdma_hoststepf_ag_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:42:26)
+hoststepf ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 3748.89 [3642.56 3788.10] rank 1 ag 16777216 B 10 runs, median [min max]): 3747.47 [3641.23 3786.33] rank 2 ag 16777216 B 10 runs, median [min max]): 3746.59 [3640.58 3785.32]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:44:32)
+setup rdma_hoststepf_a2a_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:44:36)
+setup rdma_hoststepf_a2a_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:44:30)
+hoststepf a2a 65536: rank 0 a2a 65536 B 10 runs, median [min max]): 12.01 [11.97 12.21] rank 1 a2a 65536 B 10 runs, median [min max]): 11.96 [11.93 12.17] rank 2 a2a 65536 B 10 runs, median [min max]): 11.90 [11.86 12.10]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:46:35)
+setup rdma_hoststepf_a2a_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:46:39)
+setup rdma_hoststepf_a2a_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:46:33)
+hoststepf a2a 1048576: rank 0 a2a 1048576 B 10 runs, median [min max]): 82.17 [81.73 86.12] rank 1 a2a 1048576 B 10 runs, median [min max]): 81.94 [81.48 85.83] rank 2 a2a 1048576 B 10 runs, median [min max]): 81.78 [81.37 85.69]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:48:50)
+setup rdma_hoststepf_a2a_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:48:52)
+setup rdma_hoststepf_a2a_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:48:47)
+hoststepf a2a 16777216: rank 0 a2a 16777216 B 10 runs, median [min max]): 1229.19 [1221.48 1243.54] rank 1 a2a 16777216 B 10 runs, median [min max]): 1227.26 [1220.16 1242.36] rank 2 a2a 16777216 B 10 runs, median [min max]): 1226.61 [1219.17 1241.41]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+== 14:49:34 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:50:53)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:50:55)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:50:49)
+COLL3 DONE 2026-10-25T14:50:59+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_1436_coll3
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/2649/2420/2649 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3597/2879/1917/2880 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2117/2083/1500/1861 online 0-47

@@ -1,0 +1,483 @@
+warning: commands will be executed using /bin/sh
+job 166 at Wed Oct 21 01:19:00 2026
+warning: commands will be executed using /bin/sh
+job 232 at Wed Oct 21 01:19:00 2026
+hosthog: claimed amy rose until 01:18
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2648/2646/2648 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+hugepages amy: 768000
+node0 384000 node1 384000 
+hugepages rose: 768000
+node0 384000 node1 384000 
+a833732115cf7fd21a8fc02b840011de  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+53b8ce8fa322edc33e325b8c2eb80ee7  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll.pre_window_20261020
+3d5335166bf85adbb29eb3685b63c0e6  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+state start: amy 7.2.6 up 891.50 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state start:   modules: coyote_driver ptdma 
+state start:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state start:   other users' top CPU: systemd-resolve 3.1 systemd-resolve;telegraf 2.5 telegraf;nscd 0.5 nsncd;
+state start: rose 7.2.6 up 81.06 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state start:   modules: ptdma 
+state start:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state start:   other users' top CPU: systemd-resolve 3.5 systemd-resolve;nscd 3.5 nsncd;fluent-bit 2.5 fluent-bit;
+== 22:18:40 Loom block: one setup
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:19:56)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:20:04)
+state after setup loom: amy 7.2.6 up 983.64 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup loom:   modules: coyote_driver ptdma 
+state after setup loom:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup loom:   other users' top CPU: systemd-resolve 3.1 systemd-resolve;telegraf 2.6 telegraf;nscd 0.5 nsncd;
+state after setup loom: rose 7.2.6 up 173.24 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup loom:   modules: coyote_driver ptdma 
+state after setup loom:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup loom:   other users' top CPU: telegraf 4.7 telegraf;systemd-resolve 2.8 systemd-resolve;nscd 1.3 nsncd;
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+useracked ag 1024: server ag 1024 B 10 runs, median [min max]): 5.26 [5.22 5.32] client ag 1024 B 10 runs, median [min max]): 5.36 [5.31 5.43]  COLL PASS COLL PASS 
+useracked ag 4096: server ag 4096 B 10 runs, median [min max]): 6.00 [5.97 6.15] client ag 4096 B 10 runs, median [min max]): 6.09 [6.04 6.23]  COLL PASS COLL PASS 
+useracked ag 16384: server ag 16384 B 10 runs, median [min max]): 7.05 [6.99 7.92] client ag 16384 B 10 runs, median [min max]): 7.13 [7.06 8.05]  COLL PASS COLL PASS 
+useracked ag 65536: server ag 65536 B 10 runs, median [min max]): 11.61 [11.56 11.70] client ag 65536 B 10 runs, median [min max]): 11.70 [11.66 11.78]  COLL PASS COLL PASS 
+useracked ag 262144: server ag 262144 B 10 runs, median [min max]): 29.79 [29.66 37.44] client ag 262144 B 10 runs, median [min max]): 30.06 [29.96 37.88]  COLL PASS COLL PASS 
+useracked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 102.80 [102.62 102.96] client ag 1048576 B 10 runs, median [min max]): 103.09 [102.91 103.31]  COLL PASS COLL PASS 
+useracked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 394.55 [394.28 396.07] client ag 4194304 B 10 runs, median [min max]): 396.14 [395.83 397.80]  COLL PASS COLL PASS 
+useracked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1562.28 [1561.63 1642.51] client ag 16777216 B 10 runs, median [min max]): 1563.92 [1563.18 1644.16]  COLL PASS COLL PASS 
+useracked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 5.35 [5.31 5.47] client a2a 1024 B 10 runs, median [min max]): 5.44 [5.42 5.58]  COLL PASS COLL PASS 
+useracked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 5.46 [5.42 5.57] client a2a 4096 B 10 runs, median [min max]): 5.54 [5.49 5.65]  COLL PASS COLL PASS 
+useracked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 6.35 [6.30 7.29] client a2a 16384 B 10 runs, median [min max]): 6.46 [6.39 7.38]  COLL PASS COLL PASS 
+useracked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 8.53 [8.47 10.43] client a2a 65536 B 10 runs, median [min max]): 8.62 [8.57 10.51]  COLL PASS COLL PASS 
+useracked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 17.65 [17.54 21.38] client a2a 262144 B 10 runs, median [min max]): 17.96 [17.82 21.83]  COLL PASS COLL PASS 
+useracked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 54.09 [54.01 57.98] client a2a 1048576 B 10 runs, median [min max]): 54.40 [54.25 58.27]  COLL PASS COLL PASS 
+useracked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 199.87 [199.80 200.45] client a2a 4194304 B 10 runs, median [min max]): 200.99 [200.94 201.50]  COLL PASS COLL PASS 
+useracked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 784.28 [783.52 802.98] client a2a 16777216 B 10 runs, median [min max]): 785.60 [784.72 804.24]  COLL PASS COLL PASS 
+useracked rs 1024: server rs 1024 B 10 runs, median [min max]): 5.50 [5.44 5.62] client rs 1024 B 10 runs, median [min max]): 5.61 [5.56 5.74]  COLL PASS COLL PASS 
+useracked rs 4096: server rs 4096 B 10 runs, median [min max]): 5.71 [5.70 5.76] client rs 4096 B 10 runs, median [min max]): 5.83 [5.79 5.90]  COLL PASS COLL PASS 
+useracked rs 16384: server rs 16384 B 10 runs, median [min max]): 7.09 [6.91 7.99] client rs 16384 B 10 runs, median [min max]): 7.16 [7.01 8.06]  COLL PASS COLL PASS 
+useracked rs 65536: server rs 65536 B 10 runs, median [min max]): 10.20 [10.13 11.25] client rs 65536 B 10 runs, median [min max]): 10.29 [10.22 11.34]  COLL PASS COLL PASS 
+useracked rs 262144: server rs 262144 B 10 runs, median [min max]): 23.62 [23.54 32.40] client rs 262144 B 10 runs, median [min max]): 24.09 [23.96 32.73]  COLL PASS COLL PASS 
+useracked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 79.26 [79.00 79.70] client rs 1048576 B 10 runs, median [min max]): 79.65 [79.40 80.18]  COLL PASS COLL PASS 
+useracked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 299.30 [298.11 300.70] client rs 4194304 B 10 runs, median [min max]): 301.11 [299.68 303.19]  COLL PASS COLL PASS 
+useracked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1304.28 [1276.71 1318.90] client rs 16777216 B 10 runs, median [min max]): 1309.89 [1290.86 1332.65]  COLL PASS COLL PASS 
+useracked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 10.79 [10.67 10.95] client ar_ring 1024 B 10 runs, median [min max]): 10.89 [10.78 11.03]  COLL PASS COLL PASS 
+useracked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 11.29 [11.22 11.33] client ar_ring 4096 B 10 runs, median [min max]): 11.39 [11.33 11.41]  COLL PASS COLL PASS 
+useracked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 13.46 [13.40 13.73] client ar_ring 16384 B 10 runs, median [min max]): 13.57 [13.49 13.86]  COLL PASS COLL PASS 
+useracked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 18.80 [18.64 19.00] client ar_ring 65536 B 10 runs, median [min max]): 18.87 [18.72 19.11]  COLL PASS COLL PASS 
+useracked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 41.34 [41.05 48.86] client ar_ring 262144 B 10 runs, median [min max]): 41.68 [41.53 49.43]  COLL PASS COLL PASS 
+useracked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 134.54 [134.08 139.72] client ar_ring 1048576 B 10 runs, median [min max]): 134.91 [134.34 139.97]  COLL PASS COLL PASS 
+useracked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 503.96 [498.30 507.45] client ar_ring 4194304 B 10 runs, median [min max]): 505.30 [499.82 509.98]  COLL PASS COLL PASS 
+useracked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 1997.43 [1974.13 2090.41] client ar_ring 16777216 B 10 runs, median [min max]): 2000.06 [1976.14 2092.85]  COLL PASS COLL PASS 
+nstats loom_block amy: ROCE RX pkgs: 4853580 ROCE TX pkgs: 4853580 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats loom_block rose: ROCE RX pkgs: 4853580 ROCE TX pkgs: 4853580 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 22:22:38 RDMA point ag 262144
+setup rdma_ag_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:23:54)
+setup rdma_ag_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:23:59)
+state after setup rdma_ag_262144_1: amy 7.2.6 up 1211.72 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_262144_1:   other users' top CPU: systemd-resolve 3.1 systemd-resolve;telegraf 2.4 telegraf;fluent-bit 0.7 fluent-bit;
+state after setup rdma_ag_262144_1: rose 7.2.6 up 401.30 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_262144_1:   other users' top CPU: telegraf 2.6 telegraf;systemd-resolve 2.6 systemd-resolve;fluent-bit 1.7 fluent-bit;
+hostacked ag 262144: server ag 262144 B 10 runs, median [min max]): 36.02 [32.67 38.16] client ag 262144 B 10 runs, median [min max]): 35.71 [32.34 37.83]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ag_262144_1 amy: ROCE RX pkgs: 96082 ROCE TX pkgs: 96082 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ag_262144_1 rose: ROCE RX pkgs: 96082 ROCE TX pkgs: 96082 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:24:30 RDMA point ag 1048576
+setup rdma_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:25:46)
+setup rdma_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:25:52)
+state after setup rdma_ag_1048576_1: amy 7.2.6 up 1324.14 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_1048576_1:   other users' top CPU: systemd-resolve 3.1 systemd-resolve;telegraf 2.3 telegraf;fluent-bit 0.7 fluent-bit;
+state after setup rdma_ag_1048576_1: rose 7.2.6 up 513.69 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_1048576_1:   other users' top CPU: systemd-resolve 2.6 systemd-resolve;telegraf 2.3 telegraf;fluent-bit 1.3 fluent-bit;
+hostacked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 116.73 [104.83 129.93] client ag 1048576 B 10 runs, median [min max]): 116.31 [104.46 129.51]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ag_1048576_1 amy: ROCE RX pkgs: 307282 ROCE TX pkgs: 307282 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ag_1048576_1 rose: ROCE RX pkgs: 307282 ROCE TX pkgs: 307282 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:26:23 RDMA point ag 4194304
+setup rdma_ag_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:27:39)
+setup rdma_ag_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:27:44)
+state after setup rdma_ag_4194304_1: amy 7.2.6 up 1446.69 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_4194304_1:   other users' top CPU: systemd-resolve 3.1 systemd-resolve;telegraf 2.3 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_ag_4194304_1: rose 7.2.6 up 636.28 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_4194304_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 1.1 fluent-bit;
+hostacked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 388.43 [384.72 396.51] client ag 4194304 B 10 runs, median [min max]): 386.57 [382.71 394.73]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ag_4194304_1 amy: ROCE RX pkgs: 250082 ROCE TX pkgs: 250082 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ag_4194304_1 rose: ROCE RX pkgs: 250082 ROCE TX pkgs: 250082 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:28:25 RDMA point ag 16777216
+setup rdma_ag_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:29:42)
+setup rdma_ag_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:29:47)
+state after setup rdma_ag_16777216_1: amy 7.2.6 up 1559.36 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_16777216_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.3 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_ag_16777216_1: rose 7.2.6 up 748.96 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ag_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_ag_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ag_16777216_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 1.0 fluent-bit;
+hostacked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1532.95 [1511.27 1632.96] client ag 16777216 B 10 runs, median [min max]): 1530.78 [1508.84 1635.28]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ag_16777216_1 amy: ROCE RX pkgs: 925922 ROCE TX pkgs: 925922 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ag_16777216_1 rose: ROCE RX pkgs: 925922 ROCE TX pkgs: 925922 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:30:18 RDMA point a2a 1024
+setup rdma_a2a_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:31:35)
+setup rdma_a2a_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:31:41)
+state after setup rdma_a2a_1024_1: amy 7.2.6 up 1682.25 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_1024_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_1024_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_1024_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.3 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_a2a_1024_1: rose 7.2.6 up 871.85 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_1024_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_1024_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_1024_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.9 fluent-bit;
+hostacked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 7.61 [7.59 7.70] client a2a 1024 B 10 runs, median [min max]): 7.51 [7.49 7.60]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_1024_1 amy: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_1024_1 rose: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:32:21 RDMA point a2a 4096
+setup rdma_a2a_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:33:38)
+setup rdma_a2a_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:33:43)
+state after setup rdma_a2a_4096_1: amy 7.2.6 up 1804.77 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_4096_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_4096_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_4096_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_a2a_4096_1: rose 7.2.6 up 994.36 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_4096_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_4096_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_4096_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.8 fluent-bit;
+hostacked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 7.93 [7.87 8.04] client a2a 4096 B 10 runs, median [min max]): 7.83 [7.78 7.96]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_4096_1 amy: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_4096_1 rose: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:34:23 RDMA point a2a 16384
+setup rdma_a2a_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:35:41)
+setup rdma_a2a_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:35:46)
+state after setup rdma_a2a_16384_1: amy 7.2.6 up 1927.36 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_16384_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_16384_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_16384_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_a2a_16384_1: rose 7.2.6 up 1116.92 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_16384_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_16384_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_16384_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.8 fluent-bit;
+hostacked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 8.64 [8.57 9.52] client a2a 16384 B 10 runs, median [min max]): 8.54 [8.47 9.42]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_16384_1 amy: ROCE RX pkgs: 37782 ROCE TX pkgs: 37782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_16384_1 rose: ROCE RX pkgs: 37782 ROCE TX pkgs: 37782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:36:26 RDMA point a2a 65536
+setup rdma_a2a_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:37:43)
+setup rdma_a2a_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:37:49)
+state after setup rdma_a2a_65536_1: amy 7.2.6 up 2050.05 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_65536_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_65536_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_65536_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_a2a_65536_1: rose 7.2.6 up 1239.64 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_65536_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_65536_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_65536_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.8 fluent-bit;
+hostacked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 10.55 [10.46 11.47] client a2a 65536 B 10 runs, median [min max]): 10.45 [10.36 11.37]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_65536_1 amy: ROCE RX pkgs: 64182 ROCE TX pkgs: 64182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_65536_1 rose: ROCE RX pkgs: 64182 ROCE TX pkgs: 64182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:38:29 RDMA point a2a 262144
+setup rdma_a2a_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:39:46)
+setup rdma_a2a_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:39:51)
+state after setup rdma_a2a_262144_1: amy 7.2.6 up 2172.76 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_262144_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_a2a_262144_1: rose 7.2.6 up 1362.35 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_262144_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.7 fluent-bit;
+hostacked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 22.00 [20.41 23.62] client a2a 262144 B 10 runs, median [min max]): 21.69 [20.06 23.25]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_262144_1 amy: ROCE RX pkgs: 60882 ROCE TX pkgs: 60882 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_262144_1 rose: ROCE RX pkgs: 60882 ROCE TX pkgs: 60882 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:40:31 RDMA point a2a 1048576
+setup rdma_a2a_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:41:48)
+setup rdma_a2a_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:41:54)
+state after setup rdma_a2a_1048576_1: amy 7.2.6 up 2295.47 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_1048576_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.6 fluent-bit;
+state after setup rdma_a2a_1048576_1: rose 7.2.6 up 1485.06 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_1048576_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.7 fluent-bit;
+hostacked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 61.73 [55.66 68.23] client a2a 1048576 B 10 runs, median [min max]): 61.38 [55.32 67.86]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_1048576_1 amy: ROCE RX pkgs: 166482 ROCE TX pkgs: 166482 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_1048576_1 rose: ROCE RX pkgs: 166482 ROCE TX pkgs: 166482 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:42:34 RDMA point a2a 4194304
+setup rdma_a2a_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:43:51)
+setup rdma_a2a_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:43:56)
+state after setup rdma_a2a_4194304_1: amy 7.2.6 up 2418.27 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_4194304_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.5 fluent-bit;
+state after setup rdma_a2a_4194304_1: rose 7.2.6 up 1607.87 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_4194304_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.7 fluent-bit;
+hostacked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 202.11 [199.21 206.78] client a2a 4194304 B 10 runs, median [min max]): 200.59 [197.63 205.13]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_4194304_1 amy: ROCE RX pkgs: 137442 ROCE TX pkgs: 137442 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_4194304_1 rose: ROCE RX pkgs: 137442 ROCE TX pkgs: 137442 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:44:37 RDMA point a2a 16777216
+setup rdma_a2a_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:45:54)
+setup rdma_a2a_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:45:59)
+state after setup rdma_a2a_16777216_1: amy 7.2.6 up 2541.04 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_16777216_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.2 telegraf;fluent-bit 0.5 fluent-bit;
+state after setup rdma_a2a_16777216_1: rose 7.2.6 up 1730.65 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_a2a_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_a2a_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_a2a_16777216_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.6 fluent-bit;
+hostacked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 777.94 [765.13 835.16] client a2a 16777216 B 10 runs, median [min max]): 776.41 [763.64 833.75]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_a2a_16777216_1 amy: ROCE RX pkgs: 475362 ROCE TX pkgs: 475362 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_a2a_16777216_1 rose: ROCE RX pkgs: 475362 ROCE TX pkgs: 475362 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:46:40 RDMA point rs 1024
+setup rdma_rs_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:47:58)
+setup rdma_rs_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:48:03)
+state after setup rdma_rs_1024_1: amy 7.2.6 up 2664.09 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_1024_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_1024_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_1024_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.5 fluent-bit;
+state after setup rdma_rs_1024_1: rose 7.2.6 up 1853.68 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_1024_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_1024_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_1024_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.6 fluent-bit;
+hostacked rs 1024: server rs 1024 B 10 runs, median [min max]): 7.64 [7.58 7.80] client rs 1024 B 10 runs, median [min max]): 7.55 [7.49 7.70]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_1024_1 amy: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_1024_1 rose: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:48:43 RDMA point rs 4096
+setup rdma_rs_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:50:00)
+setup rdma_rs_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:50:05)
+state after setup rdma_rs_4096_1: amy 7.2.6 up 2786.87 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_4096_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_4096_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_4096_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.5 fluent-bit;
+state after setup rdma_rs_4096_1: rose 7.2.6 up 1976.47 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_4096_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_4096_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_4096_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;fluent-bit 0.6 fluent-bit;
+hostacked rs 4096: server rs 4096 B 10 runs, median [min max]): 7.96 [7.93 8.19] client rs 4096 B 10 runs, median [min max]): 7.87 [7.83 8.10]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_4096_1 amy: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_4096_1 rose: ROCE RX pkgs: 33382 ROCE TX pkgs: 33382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:50:46 RDMA point rs 16384
+setup rdma_rs_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:52:03)
+setup rdma_rs_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:52:08)
+state after setup rdma_rs_16384_1: amy 7.2.6 up 2909.57 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_16384_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_16384_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_16384_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;fluent-bit 0.5 fluent-bit;
+state after setup rdma_rs_16384_1: rose 7.2.6 up 2099.14 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_16384_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_16384_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_16384_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;fluent-bit 0.6 fluent-bit;
+hostacked rs 16384: server rs 16384 B 10 runs, median [min max]): 9.13 [9.03 10.12] client rs 16384 B 10 runs, median [min max]): 9.04 [8.95 10.01]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_16384_1 amy: ROCE RX pkgs: 37782 ROCE TX pkgs: 37782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_16384_1 rose: ROCE RX pkgs: 37782 ROCE TX pkgs: 37782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:52:48 RDMA point rs 65536
+setup rdma_rs_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:54:05)
+setup rdma_rs_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:54:11)
+state after setup rdma_rs_65536_1: amy 7.2.6 up 3032.33 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_65536_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_65536_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_65536_1:   other users' top CPU: ilya 17.0 systemd;systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;
+state after setup rdma_rs_65536_1: rose 7.2.6 up 2221.91 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_65536_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_65536_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_65536_1:   other users' top CPU: ilya 14.1 systemd;systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;
+hostacked rs 65536: server rs 65536 B 10 runs, median [min max]): 12.05 [12.00 13.08] client rs 65536 B 10 runs, median [min max]): 11.95 [11.91 12.97]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_65536_1 amy: ROCE RX pkgs: 64182 ROCE TX pkgs: 64182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_65536_1 rose: ROCE RX pkgs: 64182 ROCE TX pkgs: 64182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:54:51 RDMA point rs 262144
+setup rdma_rs_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:56:08)
+setup rdma_rs_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:56:13)
+state after setup rdma_rs_262144_1: amy 7.2.6 up 3154.96 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_262144_1:   other users' top CPU: ilya 5.7 systemd;systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;
+state after setup rdma_rs_262144_1: rose 7.2.6 up 2344.53 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_262144_1:   other users' top CPU: ilya 5.3 systemd;systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;
+hostacked rs 262144: server rs 262144 B 10 runs, median [min max]): 27.55 [25.80 33.46] client rs 262144 B 10 runs, median [min max]): 27.19 [25.36 33.01]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_262144_1 amy: ROCE RX pkgs: 60882 ROCE TX pkgs: 60882 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_262144_1 rose: ROCE RX pkgs: 60882 ROCE TX pkgs: 60882 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:56:54 RDMA point rs 1048576
+setup rdma_rs_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:58:11)
+setup rdma_rs_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:58:16)
+state after setup rdma_rs_1048576_1: amy 7.2.6 up 3277.51 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_1048576_1:   other users' top CPU: ilya 3.3 systemd;systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;
+state after setup rdma_rs_1048576_1: rose 7.2.6 up 2467.10 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_1048576_1:   other users' top CPU: ilya 3.4 systemd;systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;
+hostacked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 85.96 [80.43 90.95] client rs 1048576 B 10 runs, median [min max]): 85.59 [80.07 90.54]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_1048576_1 amy: ROCE RX pkgs: 166482 ROCE TX pkgs: 166482 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_1048576_1 rose: ROCE RX pkgs: 166482 ROCE TX pkgs: 166482 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 22:58:56 RDMA point rs 4194304
+setup rdma_rs_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:00:13)
+setup rdma_rs_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:00:19)
+state after setup rdma_rs_4194304_1: amy 7.2.6 up 3400.21 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_4194304_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;ilya 2.4 systemd;telegraf 2.1 telegraf;
+state after setup rdma_rs_4194304_1: rose 7.2.6 up 2589.77 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_4194304_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;ilya 2.5 systemd;telegraf 2.0 telegraf;
+hostacked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 299.88 [295.25 301.74] client rs 4194304 B 10 runs, median [min max]): 297.27 [293.60 299.90]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_4194304_1 amy: ROCE RX pkgs: 137442 ROCE TX pkgs: 137442 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_4194304_1 rose: ROCE RX pkgs: 137442 ROCE TX pkgs: 137442 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:00:59 RDMA point rs 16777216
+setup rdma_rs_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:02:15)
+setup rdma_rs_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:02:21)
+state after setup rdma_rs_16777216_1: amy 7.2.6 up 3522.76 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_16777216_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;ilya 1.8 systemd;
+state after setup rdma_rs_16777216_1: rose 7.2.6 up 2712.34 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_rs_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_rs_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_rs_16777216_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;ilya 1.8 systemd;
+hostacked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1223.02 [1185.65 1247.44] client rs 16777216 B 10 runs, median [min max]): 1214.31 [1182.79 1254.50]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_rs_16777216_1 amy: ROCE RX pkgs: 475362 ROCE TX pkgs: 475362 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_rs_16777216_1 rose: ROCE RX pkgs: 475362 ROCE TX pkgs: 475362 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:03:01 RDMA point ar_ring 1024
+setup rdma_ar_ring_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:04:19)
+setup rdma_ar_ring_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:04:24)
+state after setup rdma_ar_ring_1024_1: amy 7.2.6 up 3645.41 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_1024_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_1024_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_1024_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_1024_1: rose 7.2.6 up 2834.99 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_1024_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_1024_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_1024_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 15.06 [15.04 15.21] client ar_ring 1024 B 10 runs, median [min max]): 14.98 [14.92 15.13]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_1024_1 amy: ROCE RX pkgs: 42182 ROCE TX pkgs: 42182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_1024_1 rose: ROCE RX pkgs: 42182 ROCE TX pkgs: 42182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:05:04 RDMA point ar_ring 4096
+setup rdma_ar_ring_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:06:21)
+setup rdma_ar_ring_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:06:27)
+state after setup rdma_ar_ring_4096_1: amy 7.2.6 up 3767.94 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_4096_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_4096_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_4096_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_4096_1: rose 7.2.6 up 2957.52 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_4096_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_4096_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_4096_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 15.75 [15.69 16.01] client ar_ring 4096 B 10 runs, median [min max]): 15.66 [15.59 15.92]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_4096_1 amy: ROCE RX pkgs: 42182 ROCE TX pkgs: 42182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_4096_1 rose: ROCE RX pkgs: 42182 ROCE TX pkgs: 42182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:07:07 RDMA point ar_ring 16384
+setup rdma_ar_ring_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:08:24)
+setup rdma_ar_ring_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:08:29)
+state after setup rdma_ar_ring_16384_1: amy 7.2.6 up 3890.53 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_16384_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_16384_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_16384_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_16384_1: rose 7.2.6 up 3080.12 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_16384_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_16384_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_16384_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 17.74 [17.69 18.01] client ar_ring 16384 B 10 runs, median [min max]): 17.65 [17.58 17.84]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_16384_1 amy: ROCE RX pkgs: 50982 ROCE TX pkgs: 50982 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_16384_1 rose: ROCE RX pkgs: 50982 ROCE TX pkgs: 50982 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:09:09 RDMA point ar_ring 65536
+setup rdma_ar_ring_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:10:27)
+setup rdma_ar_ring_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:10:31)
+state after setup rdma_ar_ring_65536_1: amy 7.2.6 up 4013.18 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_65536_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_65536_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_65536_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_65536_1: rose 7.2.6 up 3202.76 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_65536_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_65536_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_65536_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 22.60 [22.50 22.84] client ar_ring 65536 B 10 runs, median [min max]): 22.50 [22.40 22.73]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_65536_1 amy: ROCE RX pkgs: 103782 ROCE TX pkgs: 103782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_65536_1 rose: ROCE RX pkgs: 103782 ROCE TX pkgs: 103782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:11:12 RDMA point ar_ring 262144
+setup rdma_ar_ring_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:12:29)
+setup rdma_ar_ring_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:12:34)
+state after setup rdma_ar_ring_262144_1: amy 7.2.6 up 4135.93 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_262144_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_262144_1: rose 7.2.6 up 3325.52 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_262144_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_262144_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_262144_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 52.10 [46.26 52.51] client ar_ring 262144 B 10 runs, median [min max]): 51.80 [45.90 52.20]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_262144_1 amy: ROCE RX pkgs: 97182 ROCE TX pkgs: 97182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_262144_1 rose: ROCE RX pkgs: 97182 ROCE TX pkgs: 97182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:13:15 RDMA point ar_ring 1048576
+setup rdma_ar_ring_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:14:32)
+setup rdma_ar_ring_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:14:38)
+state after setup rdma_ar_ring_1048576_1: amy 7.2.6 up 4258.71 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_1048576_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.1 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_1048576_1: rose 7.2.6 up 3448.31 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_1048576_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_1048576_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_1048576_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 160.07 [140.37 160.99] client ar_ring 1048576 B 10 runs, median [min max]): 159.72 [139.97 160.65]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_1048576_1 amy: ROCE RX pkgs: 308382 ROCE TX pkgs: 308382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_1048576_1 rose: ROCE RX pkgs: 308382 ROCE TX pkgs: 308382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:15:17 RDMA point ar_ring 4194304
+setup rdma_ar_ring_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:16:35)
+setup rdma_ar_ring_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:16:40)
+state after setup rdma_ar_ring_4194304_1: amy 7.2.6 up 4381.35 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_4194304_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_4194304_1: rose 7.2.6 up 3570.92 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_4194304_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_4194304_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_4194304_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 509.55 [497.95 523.26] client ar_ring 4194304 B 10 runs, median [min max]): 507.67 [496.18 521.51]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_4194304_1 amy: ROCE RX pkgs: 250302 ROCE TX pkgs: 250302 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_4194304_1 rose: ROCE RX pkgs: 250302 ROCE TX pkgs: 250302 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:17:20 RDMA point ar_ring 16777216
+setup rdma_ar_ring_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:18:37)
+setup rdma_ar_ring_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:18:42)
+state after setup rdma_ar_ring_16777216_1: amy 7.2.6 up 4503.89 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_16777216_1:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+state after setup rdma_ar_ring_16777216_1: rose 7.2.6 up 3693.46 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma_ar_ring_16777216_1:   modules: coyote_driver ptdma 
+state after setup rdma_ar_ring_16777216_1:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup rdma_ar_ring_16777216_1:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+hostacked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 1996.19 [1954.49 2028.31] client ar_ring 16777216 B 10 runs, median [min max]): 1993.89 [1952.59 2025.91]  RDMA COLL PASS RDMA COLL PASS 
+nstats rdma_ar_ring_16777216_1 amy: ROCE RX pkgs: 926142 ROCE TX pkgs: 926142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_ar_ring_16777216_1 rose: ROCE RX pkgs: 926142 ROCE TX pkgs: 926142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:19:23 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:20:40)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:20:45)
+state after setup back: amy 7.2.6 up 4626.81 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup back:   modules: coyote_driver ptdma 
+state after setup back:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup back:   other users' top CPU: systemd-resolve 3.0 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+state after setup back: rose 7.2.6 up 3816.43 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup back:   modules: coyote_driver ptdma 
+state after setup back:   Xilinx PCI functions besides the U280 (V80): 1; users: 
+state after setup back:   other users' top CPU: systemd-resolve 2.5 systemd-resolve;telegraf 2.0 telegraf;nscd 0.5 nsncd;
+SESSION DONE 2026-10-20T23:20:58+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261020_2218_e5fin
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2118/1500/1749/1497 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1498/3612/2879/1500 online 0-95
+hosthog: released amy
+hosthog: released rose

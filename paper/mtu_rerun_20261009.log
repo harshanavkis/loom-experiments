@@ -1,0 +1,92 @@
+links (CX-7 port0 <-> port1 loopback cable):
+  mlx5_0 state                                 4: ACTIVE 200 Gb/sec (4X HDR)
+  mlx5_1 state                                 4: ACTIVE 200 Gb/sec (4X HDR)
+  mlx5_0 GID 3                                 0000:0000:0000:0000:0000:ffff:a9fe:bac8
+  mlx5_1 GID 3                                 0000:0000:0000:0000:0000:ffff:a9fe:daa0
+IOMMU groups (want: identity for all three):
+  0000:3b:00.0 group 42                        identity
+  0000:3b:00.1 group 43                        identity
+  0000:15:00.0 group 56                        identity
+NVIDIA driver (want: PeerMappingOverride=1):
+  RegistryDwords                               "PeerMappingOverride=1;"
+  GPU                                          NVIDIA H200 NVL, 595.71.05
+  GPU compute processes                        0
+limits:
+  memlock (ulimit -l, KiB)                     8192  (NVSHMEM needs unlimited -> its runner uses sudo)
+built artifacts:
+  gpu-interference/interfere                   present
+  perftest-cuda/install/bin/ib_write_bw        present
+  nvshmem-3.6.5/bin/perftest/device/pt-to-pt/shmem_put_bw present
+== 22:16:57 dispatch local
+== 22:16:59 combine local
+== 22:17:02 dispatch ordered-destL3
+== 22:17:05 combine ordered-destL3
+== 22:17:07 dispatch flush-warpL
+== 22:17:10 combine flush-warpL
+== 22:17:13 dispatch ordered, completions collected
+== 22:17:15 combine ordered, completions collected
+== 22:17:18 done (fig3); on the repo host: scripts/collect_results.sh <host>
+links (CX-7 port0 <-> port1 loopback cable):
+  mlx5_0 state                                 4: ACTIVE 200 Gb/sec (4X HDR)
+  mlx5_1 state                                 4: ACTIVE 200 Gb/sec (4X HDR)
+  mlx5_0 GID 3                                 0000:0000:0000:0000:0000:ffff:a9fe:bac8
+  mlx5_1 GID 3                                 0000:0000:0000:0000:0000:ffff:a9fe:daa0
+IOMMU groups (want: identity for all three):
+  0000:3b:00.0 group 42                        identity
+  0000:3b:00.1 group 43                        identity
+  0000:15:00.0 group 56                        identity
+NVIDIA driver (want: PeerMappingOverride=1):
+  RegistryDwords                               "PeerMappingOverride=1;"
+  GPU                                          NVIDIA H200 NVL, 595.71.05
+  GPU compute processes                        0
+limits:
+  memlock (ulimit -l, KiB)                     8192  (NVSHMEM needs unlimited -> its runner uses sudo)
+built artifacts:
+  gpu-interference/interfere                   present
+  perftest-cuda/install/bin/ib_write_bw        present
+  nvshmem-3.6.5/bin/perftest/device/pt-to-pt/shmem_put_bw present
+== 22:17:18 RDMA loopback link check (perftest, GPU->GPU)
+== 22:17:47 message rate, GPU-initiated vs CPU proxy
+exit=0  output: /home/harshanavkis/loom-experiments/nvshmem-loopback/msgrate_steve.csv
+== 22:18:26 DeepEP post path vs NVSHMEM put
+lat exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/deepep_post_lat.csv
+dispatch H=1024 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/deepep_post_dispatch_H1024.csv
+dispatch H=7168 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/deepep_post_dispatch_H7168.csv
+== 22:18:49 NVSHMEM put latency idle and beside a GEMM
+exit=0  output: /home/harshanavkis/loom-experiments/nvshmem-loopback/put_lat_steve.txt
+exit=0  output: /home/harshanavkis/loom-experiments/nvshmem-loopback/put_lat_steve_load.txt
+== 22:19:50 dispatch, GPU-initiated vs CPU proxy (+ the NIC -> HBM rate)
+H=1024 load=0 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_H1024_load0.csv
+H=1024 load=1 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_H1024_load1.csv
+H=7168 load=0 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_H7168_load0.csv
+H=7168 load=1 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_H7168_load1.csv
+H=1024 load=0 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_block_H1024_load0.csv
+H=1024 load=1 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_block_H1024_load1.csv
+H=7168 load=0 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_block_H7168_load0.csv
+H=7168 load=1 exit=0  output: /home/harshanavkis/loom-experiments/gpu-posted/dispatch_ibgda_block_H7168_load1.csv
+H=1024 load=0 exit=0
+H=1024 load=1 exit=0
+H=7168 load=0 exit=0
+H=7168 load=1 exit=0
+== 22:20:29 CPU proxy single put, fences, NIC post
+src,bf,size,post_med_us,cqe_med_us,cqe_p99_us
+gpu,on,8,0.022,3.37,3.78
+host,on,8,0.022,2.68,2.82
+inline,on,8,0.024,2.02,2.20
+gpu,off,8,0.020,4.05,4.43
+host,off,8,0.020,3.39,3.61
+inline,off,8,0.021,2.71,2.89
+gpu,on,8,0.022,3.29,3.71
+host,on,8,0.023,2.65,2.77
+inline,on,8,0.023,2.03,2.16
+gpu,off,8,0.020,4.05,4.38
+host,off,8,0.019,3.41,3.62
+inline,off,8,0.022,2.73,2.95
+gpu,on,8,0.022,3.37,3.76
+host,on,8,0.022,2.76,2.89
+inline,on,8,0.024,2.03,2.16
+gpu,off,8,0.020,4.05,4.37
+host,off,8,0.020,3.43,3.60
+inline,off,8,0.022,2.73,2.95
+== 22:20:48 dispatch at the training size (4096 x 7 KiB, 20 CTAs)
+== 22:20:56 done (nic); on the repo host: scripts/collect_results.sh <host>

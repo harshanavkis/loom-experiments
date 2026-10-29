@@ -1,0 +1,50 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2646/2650/2650/2647 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2650/2650 online 0-47
+c9c0adfd688d58ad94c08f9f2f092409  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_ackstep/ce_colln
+bb7fb6c542739a28f7112add93c4eaa2  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/csrs
+45a9e78a34028da774758f7277469f33  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/stamps
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+0d2976e3aa3080f3866a228fb8ef3a60  /home/harshanavkis/coyote-bitstreams/loom-switch-w32/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 07:54:55 Loom image on amy, rose (/home/harshanavkis/coyote-bitstreams/loom-switch-w32/hw/bitstreams/cyt_top.bit)
+setup loom: SETUP FAILED amy: U280 programming failed
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (07:56:22)
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (07:57:43)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (07:57:47)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 07:57:50 warm-up (ascending, window 16)
+warm_bc_4096 bc 4096 window 16: rank 0 bc 4096 B: 11.20 [11.13 11.28] rank 1 bc 4096 B: 11.09 [11.02 11.17]  COLLN PASS COLLN PASS 
+warm_bc_65536 bc 65536 window 16: rank 0 bc 65536 B: 16.05 [16.00 16.10] rank 1 bc 65536 B: 15.93 [15.89 15.99]  COLLN PASS COLLN PASS 
+warm_bc_1048576 bc 1048576 window 16: rank 0 bc 1048576 B: 96.41 [96.37 96.63] rank 1 bc 1048576 B: 95.95 [95.89 96.15]  COLLN PASS COLLN PASS 
+warm_ag_4096 ag 4096 window 16: rank 0 ag 4096 B: 6.21 [6.18 6.53] rank 1 ag 4096 B: 6.11 [6.08 6.41]  COLLN PASS COLLN PASS 
+warm_ag_65536 ag 65536 window 16: rank 0 ag 65536 B: 11.72 [11.62 13.58] rank 1 ag 65536 B: 11.62 [11.55 13.51]  COLLN PASS COLLN PASS 
+warm_ag_1048576 ag 1048576 window 16: rank 0 ag 1048576 B: 102.98 [102.93 103.07] rank 1 ag 1048576 B: 102.71 [102.64 102.86]  COLLN PASS COLLN PASS 
+warm_ag_4194304 ag 4194304 window 16: rank 0 ag 4194304 B: 395.64 [395.41 396.33] rank 1 ag 4194304 B: 394.44 [394.33 395.01]  COLLN PASS COLLN PASS 
+== 07:58:46 round 1
+ag_w32_r1 ag 16777216 window 32: rank 0 ag 16777216 B: 1562.90 [1562.79 1631.03] rank 1 ag 16777216 B: 1561.70 [1561.64 1629.81]  COLLN PASS COLLN PASS 
+bc_w32_r1 bc 16777216 window 32: rank 0 bc 16777216 B: 1384.95 [1384.89 1410.07] rank 1 bc 16777216 B: 1382.63 [1382.21 1407.60]  COLLN PASS COLLN PASS 
+ag_w16_r1 ag 16777216 window 16: rank 0 ag 16777216 B: 1563.45 [1563.12 1621.69] rank 1 ag 16777216 B: 1561.71 [1561.58 1620.19]  COLLN PASS COLLN PASS 
+== 07:59:11 round 2
+bc_w32_r2 bc 16777216 window 32: rank 0 bc 16777216 B: 1385.01 [1384.92 1418.22] rank 1 bc 16777216 B: 1382.59 [1382.43 1415.82]  COLLN PASS COLLN PASS 
+ag_w16_r2 ag 16777216 window 16: rank 0 ag 16777216 B: 1563.38 [1563.16 1605.21] rank 1 ag 16777216 B: 1561.91 [1561.71 1602.64]  COLLN PASS COLLN PASS 
+ag_w32_r2 ag 16777216 window 32: rank 0 ag 16777216 B: 1562.95 [1562.86 1608.29] rank 1 ag 16777216 B: 1561.71 [1561.59 1605.70]  COLLN PASS COLLN PASS 
+== 07:59:36 window 64 (above rdma_flow's 32)
+ag_w64_late ag 16777216 window 64: rank 0 ag 16777216 B: 1563.14 [1562.90 1615.36] rank 1 ag 16777216 B: 1561.69 [1561.59 1613.60]  COLLN PASS COLLN PASS 
+== 07:59:44 window 0 (above rdma_flow's 32)
+ag_w0_late ag 16777216 window 0: rank 0 ag 16777216 B: 1563.03 [1562.90 1632.96] rank 1 ag 16777216 B: 1561.67 [1561.55 1630.33]  COLLN PASS COLLN PASS 
+== 07:59:52 done, 0 points failed twice
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+kernel amy: Oct 28 07:59:50 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 28 07:59:50 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 28 07:59:50 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 28 07:59:50 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 28 07:59:08 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 28 07:59:08 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 28 07:59:08 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 28 07:59:08 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+LWIN DONE 2026-10-28T07:59:55+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261028_0754_lwin
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1499/1500/1801/1494 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2887/1500/2650 online 0-95

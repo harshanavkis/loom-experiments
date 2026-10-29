@@ -1,0 +1,49 @@
+warning: commands will be executed using /bin/sh
+job 146 at Tue Oct 20 09:32:00 2026
+warning: commands will be executed using /bin/sh
+job 212 at Tue Oct 20 09:32:00 2026
+hosthog: claimed amy rose until 09:31
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2643/2648/2650/2646 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2647/2649 online 0-47
+d2b6bf28388dc00aedf447c59859f7bc  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_remote
+3d5335166bf85adbb29eb3685b63c0e6  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 07:32:05 Loom image
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:33:24)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:33:28)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+loom_amy_only_1048576: into amy | into rose 14.53 14.20 14.41 14.47 14.74 4.31 14.29 14.26 14.30 14.28 14.47 | BIDIR PASS BIDIR PASS 
+loom_rose_only_1048576: into amy 12.22 12.04 12.21 12.21 12.22 12.21 12.21 12.22 12.21 12.21 12.22 | into rose | BIDIR PASS BIDIR PASS 
+loom_both_1048576: into amy 12.57 11.26 11.84 11.79 11.80 11.75 11.83 11.84 12.29 11.81 11.97 | into rose 10.85 10.55 10.80 10.78 10.64 10.80 10.78 11.35 10.98 10.93 10.95 | BIDIR PASS BIDIR PASS 
+loom_rose_only_16777216: into amy 12.28 12.35 12.32 12.32 12.34 12.35 12.33 12.33 12.34 12.35 12.33 | into rose | BIDIR PASS BIDIR PASS 
+loom_both_16777216: into amy 10.91 10.91 10.91 9.56 10.85 10.90 10.90 10.84 10.91 10.80 10.87 | into rose 10.79 10.80 10.79 9.28 10.78 10.79 10.80 10.75 10.80 10.78 10.78 | BIDIR PASS BIDIR PASS 
+loom_amy_only_16777216: into amy | into rose 12.26 12.32 12.32 12.32 12.30 12.32 12.32 12.32 12.31 12.32 12.31 | BIDIR PASS BIDIR PASS 
+loom_both_67108864: into amy 10.71 10.78 10.78 10.78 10.78 10.78 10.78 10.78 10.78 10.78 10.78 | into rose 10.74 10.78 10.79 10.79 10.79 10.82 10.79 10.80 10.80 10.78 10.80 | BIDIR PASS BIDIR PASS 
+loom_amy_only_67108864: into amy | into rose 12.24 12.23 12.24 11.18 12.24 12.24 12.24 11.52 12.24 12.24 12.24 | BIDIR PASS BIDIR PASS 
+loom_rose_only_67108864: into amy 12.24 12.27 12.28 12.26 12.25 12.27 12.27 12.25 12.25 12.27 12.26 | into rose | BIDIR PASS BIDIR PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 07:34:20 RDMA image
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:35:37)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:35:42)
+rdma_amy_only_1048576: into amy | into rose 12.31 12.26 12.26 12.22 12.27 12.26 12.26 12.25 12.27 12.27 12.26 | 
+rdma_rose_only_1048576: into amy 12.33 12.28 12.26 12.27 11.26 12.26 12.26 12.26 12.27 12.26 12.27 | into rose | 
+rdma_both_1048576: into amy 30.45 11.51 11.56 11.40 11.35 11.40 11.44 11.41 11.07 11.43 11.99 | into rose 12.28 11.99 13.41 11.41 11.41 11.43 11.43 11.38 11.09 11.43 18.51 | 
+rdma_rose_only_16777216: into amy 12.26 12.26 12.26 12.26 12.26 12.26 12.25 12.26 12.26 12.26 12.26 | into rose | 
+rdma_both_16777216: into amy 11.24 11.34 11.66 11.34 11.34 11.34 11.34 11.34 11.35 11.34 11.34 | into rose 11.08 11.33 11.70 11.44 11.42 11.42 11.39 11.34 11.43 11.40 11.34 | 
+rdma_amy_only_16777216: into amy | into rose 12.26 12.25 12.25 12.25 12.25 12.25 12.25 12.25 12.25 12.25 12.25 | 
+rdma_both_67108864: into amy 11.02 9.54 11.35 10.53 11.33 10.54 10.46 11.33 10.60 10.61 11.34 | into rose 11.02 9.54 11.34 10.51 11.33 10.56 10.44 11.35 10.61 10.63 11.34 | 
+rdma_amy_only_67108864: into amy | into rose 12.26 11.53 12.25 11.52 12.25 11.51 12.25 12.25 11.52 12.25 11.89 | 
+rdma_rose_only_67108864: into amy 11.89 11.87 11.89 12.25 11.53 12.25 11.89 11.87 11.89 12.25 11.53 | into rose | 
+== 07:36:37 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:37:53)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:37:59)
+BIDIR DONE 2026-10-20T07:38:10+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261020_0731_bidir
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1530/2647/1896 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3600/3154/2876/3600 online 0-95
+hosthog: released amy
+hosthog: released rose

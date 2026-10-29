@@ -1,0 +1,131 @@
+warning: commands will be executed using /bin/sh
+job 155 at Tue Oct 20 17:17:00 2026
+warning: commands will be executed using /bin/sh
+job 221 at Tue Oct 20 17:17:00 2026
+hosthog: claimed amy rose until 17:16
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2645/2642/2654 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2647/2647 online 0-47
+hugepages amy: 768000
+node0 384000 node1 384000 
+hugepages rose: 768000
+node0 384000 node1 384000 
+a833732115cf7fd21a8fc02b840011de  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+53b8ce8fa322edc33e325b8c2eb80ee7  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+state start: amy 7.2.6 up 24820.16 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state start:   modules: coyote_driver_versal ptdma 
+state start:   Xilinx PCI functions besides the U280 (V80): 0; users: anubhav harshanavkis patrick 
+state start:   other users' top CPU: patrick 870 .qemu-system-x8;anubhav 267 vivado;patrick 5.9 .claude-wrapped;
+state start: rose 7.2.6 up 72276.69 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state start:   modules: coyote_driver ptdma 
+state start:   Xilinx PCI functions besides the U280 (V80): 1; users: ilgaz 
+state start:   other users' top CPU: systemd-resolve 4.1 systemd-resolve;telegraf 2.0 telegraf;anubhav 0.4 cpptools;
+== 16:19:59 Loom image (V80 none)
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:21:19)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:21:22)
+state after setup loom: amy 7.2.6 up 24912.58 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup loom:   modules: coyote_driver ptdma 
+state after setup loom:   Xilinx PCI functions besides the U280 (V80): 0; users: anubhav harshanavkis patrick 
+state after setup loom:   other users' top CPU: patrick 875 .qemu-system-x8;anubhav 266 vivado;patrick 5.9 .claude-wrapped;
+state after setup loom: rose 7.2.6 up 72369.12 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup loom:   modules: coyote_driver ptdma 
+state after setup loom:   Xilinx PCI functions besides the U280 (V80): 1; users: ilgaz 
+state after setup loom:   other users' top CPU: systemd-resolve 4.1 systemd-resolve;telegraf 2.0 telegraf;anubhav 0.4 cpptools;
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+useracked ag 1024: server ag 1024 B 10 runs, median [min max]): 5.32 [5.24 6.20] client ag 1024 B 10 runs, median [min max]): 5.42 [5.32 6.27]  COLL PASS COLL PASS 
+useracked ag 4096: server ag 4096 B 10 runs, median [min max]): 6.03 [6.01 6.15] client ag 4096 B 10 runs, median [min max]): 6.13 [6.09 6.23]  COLL PASS COLL PASS 
+useracked ag 16384: server ag 16384 B 10 runs, median [min max]): 6.94 [6.92 7.05] client ag 16384 B 10 runs, median [min max]): 7.05 [7.01 7.16]  COLL PASS COLL PASS 
+useracked ag 65536: server ag 65536 B 10 runs, median [min max]): 11.49 [11.45 12.42] client ag 65536 B 10 runs, median [min max]): 11.58 [11.56 12.50]  COLL PASS COLL PASS 
+useracked ag 262144: server ag 262144 B 10 runs, median [min max]): 29.72 [29.69 33.85] client ag 262144 B 10 runs, median [min max]): 30.00 [29.97 34.13]  COLL PASS COLL PASS 
+useracked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 102.75 [102.63 102.83] client ag 1048576 B 10 runs, median [min max]): 103.01 [102.90 103.23]  COLL PASS COLL PASS 
+useracked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 394.65 [394.37 395.34] client ag 4194304 B 10 runs, median [min max]): 396.36 [395.84 397.86]  COLL PASS COLL PASS 
+useracked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1562.06 [1561.76 1606.02] client ag 16777216 B 10 runs, median [min max]): 1563.28 [1562.98 1608.31]  COLL PASS COLL PASS 
+useracked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 5.31 [5.28 5.44] client a2a 1024 B 10 runs, median [min max]): 5.41 [5.40 5.52]  COLL PASS COLL PASS 
+useracked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 5.46 [5.42 5.52] client a2a 4096 B 10 runs, median [min max]): 5.54 [5.52 5.64]  COLL PASS COLL PASS 
+useracked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 6.30 [6.26 6.44] client a2a 16384 B 10 runs, median [min max]): 6.40 [6.33 6.51]  COLL PASS COLL PASS 
+useracked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 8.50 [8.46 9.42] client a2a 65536 B 10 runs, median [min max]): 8.61 [8.54 9.51]  COLL PASS COLL PASS 
+useracked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 17.69 [17.56 21.51] client a2a 262144 B 10 runs, median [min max]): 17.91 [17.80 21.83]  COLL PASS COLL PASS 
+useracked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 54.12 [54.04 58.03] client a2a 1048576 B 10 runs, median [min max]): 54.35 [54.12 58.49]  COLL PASS COLL PASS 
+useracked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 200.08 [199.80 200.38] client a2a 4194304 B 10 runs, median [min max]): 201.74 [201.04 202.45]  COLL PASS COLL PASS 
+useracked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 783.60 [783.52 786.28] client a2a 16777216 B 10 runs, median [min max]): 784.98 [784.59 787.59]  COLL PASS COLL PASS 
+useracked rs 1024: server rs 1024 B 10 runs, median [min max]): 5.38 [5.33 5.65] client rs 1024 B 10 runs, median [min max]): 5.46 [5.40 5.76]  COLL PASS COLL PASS 
+useracked rs 4096: server rs 4096 B 10 runs, median [min max]): 5.66 [5.63 6.59] client rs 4096 B 10 runs, median [min max]): 5.76 [5.73 6.68]  COLL PASS COLL PASS 
+useracked rs 16384: server rs 16384 B 10 runs, median [min max]): 6.99 [6.94 7.04] client rs 16384 B 10 runs, median [min max]): 7.09 [7.04 7.15]  COLL PASS COLL PASS 
+useracked rs 65536: server rs 65536 B 10 runs, median [min max]): 10.24 [10.19 10.57] client rs 65536 B 10 runs, median [min max]): 10.32 [10.26 10.68]  COLL PASS COLL PASS 
+useracked rs 262144: server rs 262144 B 10 runs, median [min max]): 23.69 [23.49 27.82] client rs 262144 B 10 runs, median [min max]): 24.18 [24.00 28.30]  COLL PASS COLL PASS 
+useracked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 78.93 [78.72 79.34] client rs 1048576 B 10 runs, median [min max]): 79.38 [79.06 79.87]  COLL PASS COLL PASS 
+useracked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 298.43 [297.75 299.33] client rs 4194304 B 10 runs, median [min max]): 300.31 [299.93 301.53]  COLL PASS COLL PASS 
+useracked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1263.00 [1211.35 1305.67] client rs 16777216 B 10 runs, median [min max]): 1252.31 [1213.93 1308.70]  COLL PASS COLL PASS 
+useracked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 10.59 [10.55 10.65] client ar_ring 1024 B 10 runs, median [min max]): 10.68 [10.63 10.74]  COLL PASS COLL PASS 
+useracked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 11.17 [11.08 12.16] client ar_ring 4096 B 10 runs, median [min max]): 11.24 [11.17 12.24]  COLL PASS COLL PASS 
+useracked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 13.25 [13.16 13.36] client ar_ring 16384 B 10 runs, median [min max]): 13.37 [13.27 13.48]  COLL PASS COLL PASS 
+useracked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 18.71 [18.64 18.85] client ar_ring 65536 B 10 runs, median [min max]): 18.81 [18.75 18.93]  COLL PASS COLL PASS 
+useracked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 41.17 [41.06 42.23] client ar_ring 262144 B 10 runs, median [min max]): 41.60 [41.44 42.76]  COLL PASS COLL PASS 
+useracked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 134.23 [133.06 134.79] client ar_ring 1048576 B 10 runs, median [min max]): 134.72 [133.54 135.27]  COLL PASS COLL PASS 
+useracked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 500.95 [498.10 541.05] client ar_ring 4194304 B 10 runs, median [min max]): 503.13 [499.58 542.55]  COLL PASS COLL PASS 
+useracked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 1985.65 [1961.75 2067.83] client ar_ring 16777216 B 10 runs, median [min max]): 1987.16 [1963.86 2069.42]  COLL PASS COLL PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 16:23:58 RDMA image (V80 none)
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:25:15)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:25:21)
+state after setup rdma: amy 7.2.6 up 25150.89 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma:   modules: coyote_driver ptdma 
+state after setup rdma:   Xilinx PCI functions besides the U280 (V80): 0; users: anubhav harshanavkis patrick 
+state after setup rdma:   other users' top CPU: patrick 803 .qemu-system-x8;anubhav 266 vivado;patrick 5.9 .claude-wrapped;
+state after setup rdma: rose 7.2.6 up 72607.40 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup rdma:   modules: coyote_driver ptdma 
+state after setup rdma:   Xilinx PCI functions besides the U280 (V80): 1; users: ilgaz 
+state after setup rdma:   other users' top CPU: systemd-resolve 4.1 systemd-resolve;telegraf 2.0 telegraf;anubhav 0.4 cpptools;
+hostacked ag 1024: server ag 1024 B 10 runs, median [min max]): 7.87 [7.81 8.03] client ag 1024 B 10 runs, median [min max]): 7.80 [7.73 7.95]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 4096: server ag 4096 B 10 runs, median [min max]): 8.20 [8.16 8.40] client ag 4096 B 10 runs, median [min max]): 8.11 [8.06 8.31]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 16384: server ag 16384 B 10 runs, median [min max]): 9.31 [9.28 9.47] client ag 16384 B 10 runs, median [min max]): 9.21 [9.19 9.37]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 65536: server ag 65536 B 10 runs, median [min max]): 15.47 [15.43 15.54] client ag 65536 B 10 runs, median [min max]): 15.37 [15.31 15.44]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 262144: server ag 262144 B 10 runs, median [min max]): 39.06 [38.76 42.56] client ag 262144 B 10 runs, median [min max]): 38.67 [38.41 42.17]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 1048576: server ag 1048576 B 10 runs, median [min max]): 132.78 [131.58 135.23] client ag 1048576 B 10 runs, median [min max]): 132.37 [131.20 134.86]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 4194304: server ag 4194304 B 10 runs, median [min max]): 498.73 [494.26 504.32] client ag 4194304 B 10 runs, median [min max]): 497.03 [492.57 502.51]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ag 16777216: server ag 16777216 B 10 runs, median [min max]): 1983.70 [1944.54 2007.21] client ag 16777216 B 10 runs, median [min max]): 1982.10 [1942.83 2005.52]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 1024: server a2a 1024 B 10 runs, median [min max]): 7.65 [7.59 7.79] client a2a 1024 B 10 runs, median [min max]): 7.57 [7.51 7.70]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 4096: server a2a 4096 B 10 runs, median [min max]): 7.92 [7.88 8.02] client a2a 4096 B 10 runs, median [min max]): 7.81 [7.79 7.94]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 16384: server a2a 16384 B 10 runs, median [min max]): 8.67 [8.64 9.66] client a2a 16384 B 10 runs, median [min max]): 8.57 [8.54 9.56]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 65536: server a2a 65536 B 10 runs, median [min max]): 10.61 [10.59 11.03] client a2a 65536 B 10 runs, median [min max]): 10.52 [10.50 10.94]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 262144: server a2a 262144 B 10 runs, median [min max]): 23.43 [23.33 27.18] client a2a 262144 B 10 runs, median [min max]): 23.10 [22.97 26.78]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 1048576: server a2a 1048576 B 10 runs, median [min max]): 70.19 [69.51 70.39] client a2a 1048576 B 10 runs, median [min max]): 69.84 [69.12 70.01]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 4194304: server a2a 4194304 B 10 runs, median [min max]): 253.23 [249.16 264.95] client a2a 4194304 B 10 runs, median [min max]): 251.34 [247.31 263.08]  RDMA COLL PASS RDMA COLL PASS 
+hostacked a2a 16777216: server a2a 16777216 B 10 runs, median [min max]): 992.18 [981.88 1029.12] client a2a 16777216 B 10 runs, median [min max]): 990.51 [980.09 1027.52]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 1024: server rs 1024 B 10 runs, median [min max]): 7.63 [7.54 8.54] client rs 1024 B 10 runs, median [min max]): 7.54 [7.45 8.45]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 4096: server rs 4096 B 10 runs, median [min max]): 7.96 [7.92 8.08] client rs 4096 B 10 runs, median [min max]): 7.87 [7.82 7.99]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 16384: server rs 16384 B 10 runs, median [min max]): 9.21 [9.17 9.32] client rs 16384 B 10 runs, median [min max]): 9.12 [9.06 9.22]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 65536: server rs 65536 B 10 runs, median [min max]): 12.14 [12.06 13.01] client rs 65536 B 10 runs, median [min max]): 12.05 [11.97 12.94]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 262144: server rs 262144 B 10 runs, median [min max]): 28.96 [28.81 32.74] client rs 262144 B 10 runs, median [min max]): 28.59 [28.44 32.34]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 1048576: server rs 1048576 B 10 runs, median [min max]): 94.15 [93.57 103.67] client rs 1048576 B 10 runs, median [min max]): 93.72 [93.12 103.22]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 4194304: server rs 4194304 B 10 runs, median [min max]): 343.48 [335.95 353.38] client rs 4194304 B 10 runs, median [min max]): 341.43 [334.11 351.41]  RDMA COLL PASS RDMA COLL PASS 
+hostacked rs 16777216: server rs 16777216 B 10 runs, median [min max]): 1411.61 [1405.72 1449.07] client rs 16777216 B 10 runs, median [min max]): 1419.80 [1414.91 1457.99]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 1024: server ar_ring 1024 B 10 runs, median [min max]): 15.07 [15.01 15.22] client ar_ring 1024 B 10 runs, median [min max]): 14.97 [14.91 15.13]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 4096: server ar_ring 4096 B 10 runs, median [min max]): 15.76 [15.67 16.25] client ar_ring 4096 B 10 runs, median [min max]): 15.66 [15.58 16.15]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 16384: server ar_ring 16384 B 10 runs, median [min max]): 17.58 [17.51 17.67] client ar_ring 16384 B 10 runs, median [min max]): 17.47 [17.41 17.56]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 65536: server ar_ring 65536 B 10 runs, median [min max]): 22.66 [22.59 22.88] client ar_ring 65536 B 10 runs, median [min max]): 22.56 [22.47 22.77]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 262144: server ar_ring 262144 B 10 runs, median [min max]): 52.28 [52.23 52.83] client ar_ring 262144 B 10 runs, median [min max]): 51.93 [51.86 52.49]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 1048576: server ar_ring 1048576 B 10 runs, median [min max]): 164.62 [159.93 165.36] client ar_ring 1048576 B 10 runs, median [min max]): 164.24 [159.54 164.98]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 4194304: server ar_ring 4194304 B 10 runs, median [min max]): 596.01 [593.71 596.58] client ar_ring 4194304 B 10 runs, median [min max]): 594.33 [592.03 594.81]  RDMA COLL PASS RDMA COLL PASS 
+hostacked ar_ring 16777216: server ar_ring 16777216 B 10 runs, median [min max]): 2292.27 [2266.50 2310.31] client ar_ring 16777216 B 10 runs, median [min max]): 2289.81 [2263.03 2307.39]  RDMA COLL PASS RDMA COLL PASS 
+== 16:36:25 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:37:43)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:37:48)
+state after setup back: amy 7.2.6 up 25898.23 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup back:   modules: coyote_driver ptdma 
+state after setup back:   Xilinx PCI functions besides the U280 (V80): 0; users: anubhav harshanavkis patrick 
+state after setup back:   other users' top CPU: anubhav 268 vivado;patrick 5.9 .claude-wrapped;systemd-resolve 3.4 systemd-resolve;
+state after setup back: rose 7.2.6 up 73354.78 s; hugepages 2M (nr/free) node0 384000/384000 node1 384000/384000 
+state after setup back:   modules: coyote_driver ptdma 
+state after setup back:   Xilinx PCI functions besides the U280 (V80): 1; users: ilgaz 
+state after setup back:   other users' top CPU: systemd-resolve 4.1 systemd-resolve;telegraf 2.0 telegraf;anubhav 0.4 cpptools;
+SESSION DONE 2026-10-20T16:37:59+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261020_1616_e5rerun
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2649/2649/1886 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/3593/3591/3211 online 0-95
+hosthog: released amy
+hosthog: released rose

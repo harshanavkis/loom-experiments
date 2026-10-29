@@ -1,0 +1,437 @@
+CHAIN start 2026-10-25T23:27:23+00:00
+build build_oct25_reads2 ended 2026-10-26T08:05:29+00:00
+commit:     28ccdeb900581d21cbf6ebd0dfcf0d8601d40859 (loom-v80)
+post-route: WNS=-0.684 | TNS=-1330.304| WHS=0.006  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/hw/build_oct25_reads2/bitstreams/cyt_top.bit md5 cceb3e88
+staged: /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+hosthog: under the parent's claim (off (NO_HOG))
+TEST: no live ssh agent; waiting for one (reconnect VS Code or log in with ssh -A)
+hosthog: under the parent's claim (off (NO_HOG))
+regress.sh: 28ccdeb9 loom tools: flag in the data; get_bench PTDMA window reads, 2026-10-26
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit / none (08:27:36)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:28:54)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:28:57)
+
+=== software: rebuild on clara, copy to amy and rose (08:28:58)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+these 2 derivations will be built:
+  /nix/store/8y4vn0r0jwxxh6hclxq6nra10bxrjab1-builder.pl.drv
+  /nix/store/akman60b30ln890birg4cwsb6f08xl88-python3-3.13.9-env.drv
+these 34 paths will be fetched (59.0 MiB download, 208.8 MiB unpacked):
+  /nix/store/8idis3j5l13c3x74jl8xly0k4qyk9mx6-curl-8.17.0
+  /nix/store/1nqqjacc6dnj61jlpgz5hk9zdjbfidbr-elfutils-0.194
+  /nix/store/4qhdhmi7pzgad0zfd7c5lsg235mbf9hv-git-2.51.2
+  /nix/store/9k6ivrdddy9s3z1hiwgavl0kfr2czgav-git-2.51.2-doc
+  /nix/store/byarqbqnlz7pvm1vv135mlcc2x1mw0lf-kmod-31-lib
+  /nix/store/rjx1wlyy4idi7sjqma91pmvak594d1bc-libbpf-1.6.2
+  /nix/store/l486byj55nq10ys3jbgszd2hywkxbq7l-libcap-2.77-lib
+  /nix/store/d3fj7k3aya8slkgm72gn5izyvnlkgx73-libpsl-0.21.5
+  /nix/store/00s3yaabi3v8y64qq5jwgg5g4dlnmcpq-libusb-1.0.29
+  /nix/store/raccc8a5gpaiysyn6dfi4xjscbkdyyjq-pahole-1.30
+  /nix/store/5z6c8xqc8xsmvv9kkfvsbm9qzl25gc7z-pciutils-3.14.0
+  /nix/store/jhpzjrqaf34k8zqjlzniqhfc5qk2fcmy-perl5.40.0-Authen-SASL-2.1900
+  /nix/store/fcjxpmr2a6znnd1wj1f5s1lkjshgiv6i-perl5.40.0-CGI-4.59
+  /nix/store/3gw5nz4r3ng6b9nz027dv15xqsmxrbyv-perl5.40.0-CGI-Fast-2.16
+  /nix/store/ibm7023ifv4am8d3g99fz64d0gczdnf7-perl5.40.0-Crypt-URandom-0.54
+  /nix/store/xgr0gawyyjv6jmk25022b1z53zxqhi4j-perl5.40.0-Digest-HMAC-1.05
+  /nix/store/di5yf2kfx8czs15zla36sjjjs4m4jl7y-perl5.40.0-FCGI-0.82
+  /nix/store/6p281mkvcl13fsxwvjrmnn0wldk0ksdc-perl5.40.0-FCGI-ProcManager-0.28
+  /nix/store/ciy069c2g7wsifsmvcw7rd7n587hj0d8-perl5.40.0-HTML-TagCloud-0.38
+  /nix/store/snc06zyambwrnbgzsn0hxzq6rlgwcqj2-perl5.40.0-IO-Socket-SSL-2.083
+  /nix/store/bkr35ng0r718kd7fi5dfhmff4z7nj6j8-perl5.40.0-Mozilla-CA-20230821
+  /nix/store/z255fkvmkg7gg4lkk1vjpbmnss6g5fgc-perl5.40.0-Net-SMTP-SSL-1.04
+  /nix/store/6jxip9xbk0nvpqkx8xl1g6k1xc5p7qz8-perl5.40.0-Net-SSLeay-1.92
+  /nix/store/4i062f0h4w7r6yx3hq7cdg0i3lg23p8b-perl5.40.0-TermReadKey-2.38
+  /nix/store/axjv75lrhcwvqqyfxspfpjjzzgsm3p7a-perl5.40.0-libnet-3.15
+  /nix/store/3lll9y925zz9393sa59h653xik66srjb-python3-3.13.9
+  /nix/store/b1s12hvv9nsynn6w0pvid8g4gfv5yak7-python3.13-jinja2-3.1.6
+  /nix/store/2qvdyrzmm8ziilrxfq0adbqq7ijzz1i6-python3.13-markupsafe-3.0.3
+  /nix/store/n0fz6zphr45nwzfp935yz6qpsyhdg1h8-scc-3.5.0
+  /nix/store/q5fmjr9s9968bkv5bm3al5517x27bm19-systemd-minimal-libs-258.2
+  /nix/store/dy3lml65a65pqkwin2shpl3l4mni4apm-usbutils-018
+  /nix/store/mzl19fy0j4fl395z3pbkwxcmkxi1733v-util-linux-minimal-2.41.2-lib
+  /nix/store/s768cxanwwpx5pc27c8mvhcgpls1sfg5-util-linux-minimal-2.41.2-login
+  /nix/store/00xpncfcvafhr6vx9q05hkhazm70zw5g-zlib-ng-2.2.5
+building '/nix/store/8y4vn0r0jwxxh6hclxq6nra10bxrjab1-builder.pl.drv'...
+copying path '/nix/store/n0fz6zphr45nwzfp935yz6qpsyhdg1h8-scc-3.5.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/9k6ivrdddy9s3z1hiwgavl0kfr2czgav-git-2.51.2-doc' from 'https://cache.nixos.org'...
+copying path '/nix/store/xgr0gawyyjv6jmk25022b1z53zxqhi4j-perl5.40.0-Digest-HMAC-1.05' from 'https://cache.nixos.org'...
+copying path '/nix/store/6p281mkvcl13fsxwvjrmnn0wldk0ksdc-perl5.40.0-FCGI-ProcManager-0.28' from 'https://cache.nixos.org'...
+copying path '/nix/store/ciy069c2g7wsifsmvcw7rd7n587hj0d8-perl5.40.0-HTML-TagCloud-0.38' from 'https://cache.nixos.org'...
+copying path '/nix/store/axjv75lrhcwvqqyfxspfpjjzzgsm3p7a-perl5.40.0-libnet-3.15' from 'https://cache.nixos.org'...
+copying path '/nix/store/byarqbqnlz7pvm1vv135mlcc2x1mw0lf-kmod-31-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/fcjxpmr2a6znnd1wj1f5s1lkjshgiv6i-perl5.40.0-CGI-4.59' from 'https://cache.nixos.org'...
+copying path '/nix/store/di5yf2kfx8czs15zla36sjjjs4m4jl7y-perl5.40.0-FCGI-0.82' from 'https://cache.nixos.org'...
+copying path '/nix/store/6jxip9xbk0nvpqkx8xl1g6k1xc5p7qz8-perl5.40.0-Net-SSLeay-1.92' from 'https://cache.nixos.org'...
+copying path '/nix/store/00xpncfcvafhr6vx9q05hkhazm70zw5g-zlib-ng-2.2.5' from 'https://cache.nixos.org'...
+copying path '/nix/store/mzl19fy0j4fl395z3pbkwxcmkxi1733v-util-linux-minimal-2.41.2-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/4i062f0h4w7r6yx3hq7cdg0i3lg23p8b-perl5.40.0-TermReadKey-2.38' from 'https://cache.nixos.org'...
+copying path '/nix/store/bkr35ng0r718kd7fi5dfhmff4z7nj6j8-perl5.40.0-Mozilla-CA-20230821' from 'https://cache.nixos.org'...
+copying path '/nix/store/l486byj55nq10ys3jbgszd2hywkxbq7l-libcap-2.77-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/d3fj7k3aya8slkgm72gn5izyvnlkgx73-libpsl-0.21.5' from 'https://cache.nixos.org'...
+Running phase: patchPhase
+copying path '/nix/store/s768cxanwwpx5pc27c8mvhcgpls1sfg5-util-linux-minimal-2.41.2-login' from 'https://cache.nixos.org'...
+copying path '/nix/store/ibm7023ifv4am8d3g99fz64d0gczdnf7-perl5.40.0-Crypt-URandom-0.54' from 'https://cache.nixos.org'...
+Running phase: updateAutotoolsGnuConfigScriptsPhase
+copying path '/nix/store/5z6c8xqc8xsmvv9kkfvsbm9qzl25gc7z-pciutils-3.14.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/8idis3j5l13c3x74jl8xly0k4qyk9mx6-curl-8.17.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/jhpzjrqaf34k8zqjlzniqhfc5qk2fcmy-perl5.40.0-Authen-SASL-2.1900' from 'https://cache.nixos.org'...
+copying path '/nix/store/q5fmjr9s9968bkv5bm3al5517x27bm19-systemd-minimal-libs-258.2' from 'https://cache.nixos.org'...
+Running phase: configurePhase
+copying path '/nix/store/3gw5nz4r3ng6b9nz027dv15xqsmxrbyv-perl5.40.0-CGI-Fast-2.16' from 'https://cache.nixos.org'...
+no configure script, doing nothing
+Running phase: buildPhase
+copying path '/nix/store/snc06zyambwrnbgzsn0hxzq6rlgwcqj2-perl5.40.0-IO-Socket-SSL-2.083' from 'https://cache.nixos.org'...
+copying path '/nix/store/3lll9y925zz9393sa59h653xik66srjb-python3-3.13.9' from 'https://cache.nixos.org'...
+Running phase: checkPhase
+copying path '/nix/store/1nqqjacc6dnj61jlpgz5hk9zdjbfidbr-elfutils-0.194' from 'https://cache.nixos.org'...
+Running phase: installPhase
+copying path '/nix/store/z255fkvmkg7gg4lkk1vjpbmnss6g5fgc-perl5.40.0-Net-SMTP-SSL-1.04' from 'https://cache.nixos.org'...
+no Makefile or custom installPhase, doing nothing
+Running phase: fixupPhase
+copying path '/nix/store/00s3yaabi3v8y64qq5jwgg5g4dlnmcpq-libusb-1.0.29' from 'https://cache.nixos.org'...
+shrinking RPATHs of ELF executables and libraries in /nix/store/4z0grds97rmripxps6b0kby1fr3g35cp-builder.pl
+checking for references to /build/ in /nix/store/4z0grds97rmripxps6b0kby1fr3g35cp-builder.pl...
+copying path '/nix/store/dy3lml65a65pqkwin2shpl3l4mni4apm-usbutils-018' from 'https://cache.nixos.org'...
+patching script interpreter paths in /nix/store/4z0grds97rmripxps6b0kby1fr3g35cp-builder.pl
+copying path '/nix/store/rjx1wlyy4idi7sjqma91pmvak594d1bc-libbpf-1.6.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/raccc8a5gpaiysyn6dfi4xjscbkdyyjq-pahole-1.30' from 'https://cache.nixos.org'...
+copying path '/nix/store/4qhdhmi7pzgad0zfd7c5lsg235mbf9hv-git-2.51.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/2qvdyrzmm8ziilrxfq0adbqq7ijzz1i6-python3.13-markupsafe-3.0.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/b1s12hvv9nsynn6w0pvid8g4gfv5yak7-python3.13-jinja2-3.1.6' from 'https://cache.nixos.org'...
+building '/nix/store/akman60b30ln890birg4cwsb6f08xl88-python3-3.13.9-env.drv'...
+created 219 symlinks in user environment
+[100%] Built target ce_colln
+[100%] Built target read_probe
+
+=== health (08:29:18)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 5 days 10:24,  8 users,  load average: 4.55, 3.49, 3.40 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 3 days 12:13,  0 users,  load average: 24.21, 9.67, 3.65 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (08:29:19)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 983.8 us (1.07 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 970.8 us (1.08 GB/s) G2 PASS 
+
+=== G. CPU gets (get_bench, rose reads amy) (08:29:19)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.47 us, p99 7.83 us, min 7.33 us;  ok 16384 B: median 113.26 us, 0.145 GB/s, 313.6 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (08:29:24)
+-- 0 B: one-way p50 4080 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4320 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 15555 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (08:29:37)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (08:29:38)
+-- 4096 B x 1024: landed 4.89 7.08 7.27 7.22 7.25 7.14 7.10 7.31 7.36 7.36 7.54 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 11.40 12.40 12.39 12.39 12.39 12.39 12.39 12.39 12.39 12.39 12.38 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 12.53 12.42 12.44 12.42 12.42 12.41 12.40 12.41 12.39 12.01 12.38 | G4 PASS G4 PASS 
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (08:29:51)
+-- PTDMA reads: 4 KiB 9.69 us, 64 KiB 2.495 GB/s, 16 MiB 10.632 GB/s; read-ahead reads 527662, blocks 41876, streams 3522
+   GET BENCH PASS
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (08:29:56)
+-- ag 65536 verify: 12.05 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 9.05 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 16.30 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 149.89 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 106.48 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 19.97 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (08:30:22)
+-- amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+-- rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+
+=== PTDMA engines back to the stock driver (08:30:28)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (08:30:29)
+amy: up 5 days 10:26,  8 users,  load average: 4.41, 3.70, 3.48 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1809295 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 3 days 12:14,  0 users,  load average: 25.38, 13.10, 5.28 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1809295 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261023_ab_stamp_2/metrics.tsv (08:30:32)
+uwin_probe_amy                             1.04       1.07    +2.9%  
+uwin_probe_rose                            1.29       1.08   -16.3%  
+cpuget_load8_us                            7.54       7.47    -0.9%  
+cpuget_16K                                0.150      0.145    -3.3%  
+pingpong_0_p50_ns                          4120       4080    -1.0%  
+pingpong_64_p50_ns                         4380       4320    -1.4%  
+pingpong_4096_p50_ns                      17754      15555   -12.4%  CHECK
+ptdma_put_4096_landed                     6.585       7.26   +10.3%  CHECK
+ptdma_put_1048576_landed                  12.38      12.39    +0.1%  
+ptdma_put_16777216_landed                 12.39      12.41    +0.2%  
+ptdma_read_4096_us                           NA       9.69           (new)
+ptdma_read_65536                             NA      2.495           (new)
+ptdma_read_16777216                          NA     10.632           (new)
+coll_ag_1048576_us                       103.30     106.48    +3.1%  
+coll_ar_ring_65536_us                     20.41      19.97    -2.2%  
+stamps_points_off_amy                         0          0           
+stamps_points_off_rose                        0          0           
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261025_loom-switch-reads)
+TEST: regress.sh exit 0
+TEST: done 2026-10-26T08:30:32+00:00, results in /home/harshanavkis/loom-experiments/regress/20261025_loom-switch-reads
+CHAIN regression done 2026-10-26T08:30:32+00:00
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2650/2650/2648 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2649/2647/2649 online 0-47
+02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+f58daaf167b772d417dc14e09795f575  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/read_probe
+3ee57e7dc689463b31a15a4012c6abd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/stamps
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+cceb3e8816a13b99c9e5fcb1c94cbcac  /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+amy: 02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+amy: f58daaf167b772d417dc14e09795f575  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/read_probe
+amy: 3ee57e7dc689463b31a15a4012c6abd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/stamps
+rose: 02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+rose: f58daaf167b772d417dc14e09795f575  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/read_probe
+rose: 3ee57e7dc689463b31a15a4012c6abd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/stamps
+== 08:30:44 Loom image /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:32:01)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:32:05)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+dma_1024_ra: ok   dma 1024 B x1: median 9.910 us, p10 9.190, p90 10.160, 0.103 GB/s; head register: median 10.410 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 95, answered 95, lines 1470, slot-wait cycles 0, failed 0, gets sent 40, acks 40, window-wait 0, sq-wait 0, read-ahead reads 35, blocks 20, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 47, errors 0, packets 47, completions 0, cycles waiting to send 0, cycles waiting for data 8526
+dma_1024_noRA: ok   dma 1024 B x1: median 9.170 us, p10 9.140, p90 9.240, 0.112 GB/s; head register: median 9.670 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 95, answered 95, lines 320, slot-wait cycles 0, failed 0, gets sent 20, acks 20, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 23, errors 0, packets 23, completions 0, cycles waiting to send 0, cycles waiting for data 7654
+dma_4096_ra: ok   dma 4096 B x1: median 10.130 us, p10 9.900, p90 10.380, 0.404 GB/s; head register: median 10.620 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 335, answered 335, lines 3870, slot-wait cycles 0, failed 0, gets sent 80, acks 80, window-wait 0, sq-wait 0, read-ahead reads 155, blocks 50, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 91, errors 0, packets 91, completions 0, cycles waiting to send 0, cycles waiting for data 9062
+dma_4096_noRA: ok   dma 4096 B x1: median 10.000 us, p10 9.810, p90 10.100, 0.410 GB/s; head register: median 10.480 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 335, answered 335, lines 1280, slot-wait cycles 0, failed 0, gets sent 40, acks 40, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 45, errors 0, packets 45, completions 0, cycles waiting to send 0, cycles waiting for data 8629
+dma_16384_ra: ok   dma 16384 B x1: median 18.130 us, p10 17.400, p90 18.289, 0.904 GB/s; head register: median 18.620 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 1295, answered 1295, lines 15330, slot-wait cycles 0, failed 0, gets sent 259, acks 259, window-wait 0, sq-wait 0, read-ahead reads 655, blocks 200, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 294, errors 0, packets 294, completions 0, cycles waiting to send 0, cycles waiting for data 19657
+dma_16384_noRA: ok   dma 16384 B x1: median 23.660 us, p10 18.510, p90 24.660, 0.692 GB/s; head register: median 24.020 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 1295, answered 1295, lines 5120, slot-wait cycles 0, failed 0, gets sent 133, acks 133, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 149, errors 0, packets 149, completions 0, cycles waiting to send 0, cycles waiting for data 24136
+dma_65536_ra: ok   dma 65536 B x1: median 26.451 us, p10 26.111, p90 27.140, 2.478 GB/s; head register: median 26.820 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 61410, slot-wait cycles 0, failed 0, gets sent 979, acks 979, window-wait 41148, sq-wait 0, read-ahead reads 4495, blocks 920, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1137, errors 0, packets 1137, completions 0, cycles waiting to send 15216, cycles waiting for data 30571
+dma_65536_noRA: ok   dma 65536 B x1: median 69.540 us, p10 65.850, p90 72.250, 0.942 GB/s; head register: median 69.960 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 20480, slot-wait cycles 0, failed 0, gets sent 487, acks 487, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 547, errors 0, packets 547, completions 0, cycles waiting to send 0, cycles waiting for data 104901
+dma_262144_ra: ok   dma 262144 B x1: median 44.660 us, p10 44.420, p90 46.570, 5.870 GB/s; head register: median 45.030 us (flag missed 0)| READ PROBE PASS
+    counters (10 transfers): reads 10247, answered 10247, lines 61425, slot-wait cycles 0, failed 0, gets sent 969, acks 969, window-wait 53092, sq-wait 0, read-ahead reads 9927, blocks 940, streams 10, drops by a read 10, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1271, errors 0, packets 1271, completions 0, cycles waiting to send 25968, cycles waiting for data 17810
+dma_262144_noRA: ok   dma 262144 B x1: median 257.380 us, p10 256.849, p90 264.829, 1.019 GB/s; head register: median 257.770 us (flag missed 0)| READ PROBE PASS
+    counters (10 transfers): reads 10247, answered 10247, lines 40960, slot-wait cycles 0, failed 0, gets sent 935, acks 935, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1150, errors 0, packets 1150, completions 0, cycles waiting to send 0, cycles waiting for data 245130
+dma_65536_gap0_d0: ok   dma 65536 B x1: median 26.870 us, p10 26.540, p90 27.329, 2.439 GB/s; head register: median 27.340 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 61410, slot-wait cycles 0, failed 0, gets sent 979, acks 979, window-wait 41099, sq-wait 0, read-ahead reads 4495, blocks 920, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1137, errors 0, packets 1137, completions 0, cycles waiting to send 14425, cycles waiting for data 31247
+dma_65536_gap0_d8: ok   dma 65536 B x1: median 26.810 us, p10 26.660, p90 27.470, 2.444 GB/s; head register: median 27.300 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 30690, slot-wait cycles 0, failed 0, gets sent 499, acks 499, window-wait 0, sq-wait 0, read-ahead reads 4495, blocks 440, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 582, errors 0, packets 582, completions 0, cycles waiting to send 0, cycles waiting for data 39938
+dma_65536_gap0_d16: ok   dma 65536 B x1: median 26.870 us, p10 26.329, p90 27.400, 2.439 GB/s; head register: median 27.250 us (flag missed 0)| READ PROBE PASS
+    counters (20 transfers): reads 5135, answered 5135, lines 40930, slot-wait cycles 0, failed 0, gets sent 659, acks 659, window-wait 10124, sq-wait 0, read-ahead reads 4495, blocks 600, streams 20, drops by a read 20, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 765, errors 0, packets 765, completions 0, cycles waiting to send 3207, cycles waiting for data 39896
+dma_1048576_gap0_d0: ok   dma 1048576 B x1: median 117.640 us, p10 117.450, p90 119.390, 8.913 GB/s; head register: median 118.000 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 92151, slot-wait cycles 0, failed 0, gets sent 1444, acks 1444, window-wait 91582, sq-wait 0, read-ahead reads 20324, blocks 1430, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2319, errors 0, packets 2319, completions 0, cycles waiting to send 58923, cycles waiting for data 11279
+dma_1048576_gap0_d8: ok   dma 1048576 B x1: median 232.870 us, p10 232.400, p90 235.649, 4.503 GB/s; head register: median 233.250 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 84471, slot-wait cycles 0, failed 0, gets sent 1324, acks 1324, window-wait 0, sq-wait 0, read-ahead reads 20324, blocks 1310, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2126, errors 0, packets 2126, completions 0, cycles waiting to send 0, cycles waiting for data 154138
+dma_1048576_gap0_d16: ok   dma 1048576 B x1: median 135.160 us, p10 134.820, p90 137.220, 7.758 GB/s; head register: median 135.530 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 87031, slot-wait cycles 0, failed 0, gets sent 1364, acks 1364, window-wait 2775, sq-wait 0, read-ahead reads 20324, blocks 1350, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2191, errors 0, packets 2191, completions 0, cycles waiting to send 1255, cycles waiting for data 101649
+dma_1048576_ra: ok   dma 1048576 B x1: median 117.779 us, p10 117.460, p90 119.590, 8.903 GB/s; head register: median 118.139 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 92151, slot-wait cycles 0, failed 0, gets sent 1444, acks 1444, window-wait 90367, sq-wait 0, read-ahead reads 20324, blocks 1430, streams 5, drops by a read 5, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2319, errors 0, packets 2319, completions 0, cycles waiting to send 59055, cycles waiting for data 11206
+dma_1048576_noRA: ok   dma 1048576 B x1: median 1021.268 us, p10 1020.678, p90 1027.938, 1.027 GB/s; head register: median 1021.628 us (flag missed 0)| READ PROBE PASS
+    counters (5 transfers): reads 20484, answered 20484, lines 81920, slot-wait cycles 0, failed 0, gets sent 1628, acks 1628, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2414, errors 0, packets 2414, completions 0, cycles waiting to send 0, cycles waiting for data 492272
+dma_16777216_ra: ok   dma 16777216 B x1: median 1577.786 us, p10 1577.766, p90 1577.787, 10.633 GB/s; head register: median 1578.156 us (flag missed 0)| READ PROBE PASS
+    counters (3 transfers): reads 196608, answered 196608, lines 786432, slot-wait cycles 0, failed 0, gets sent 12288, acks 12288, window-wait 1044477, sq-wait 0, read-ahead reads 196512, blocks 12282, streams 3, drops by a read 3, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 24591, errors 0, packets 24591, completions 0, cycles waiting to send 684173, cycles waiting for data 9704
+dma_16777216_noRA: ok   dma 16777216 B x1: median 16512.366 us, p10 16318.387, p90 16696.386, 1.016 GB/s; head register: median 16512.736 us (flag missed 0)| READ PROBE PASS
+    counters (3 transfers): reads 196608, answered 196608, lines 786432, slot-wait cycles 0, failed 0, gets sent 12288, acks 12288, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 24596, errors 0, packets 24596, completions 0, cycles waiting to send 0, cycles waiting for data 5862454
+cpu_1024_ra: ok   cpu 1024 B x1: median 8.911 us, p10 8.849, p90 11.980, 0.115 GB/s| READ PROBE PASS
+    counters (20 transfers): reads 320, answered 320, lines 1335, slot-wait cycles 0, failed 0, gets sent 324, acks 324, window-wait 6449, sq-wait 0, read-ahead reads 9, blocks 16, streams 8, drops by a read 9, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 367, errors 0, packets 367, completions 0, cycles waiting to send 74, cycles waiting for data 45130
+cpu_1024_noRA: ok   cpu 1024 B x1: median 8.850 us, p10 8.760, p90 9.130, 0.116 GB/s| READ PROBE PASS
+    counters (20 transfers): reads 320, answered 320, lines 320, slot-wait cycles 0, failed 0, gets sent 304, acks 304, window-wait 0, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 336, errors 0, packets 336, completions 0, cycles waiting to send 0, cycles waiting for data 14157
+cpu_4096_ra: ok   cpu 4096 B x1: median 32.949 us, p10 24.670, p90 48.431, 0.124 GB/s| READ PROBE PASS
+    counters (20 transfers): reads 1501, answered 1501, lines 10466, slot-wait cycles 0, failed 0, gets sent 798, acks 798, window-wait 18640, sq-wait 0, read-ahead reads 507, blocks 148, streams 53, drops by a read 54, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 886, errors 0, packets 886, completions 0, cycles waiting to send 1733, cycles waiting for data 62538
+cpu_4096_noRA: ok   cpu 4096 B x1: median 41.880 us, p10 30.000, p90 86.540, 0.098 GB/s| READ PROBE PASS
+    counters (20 transfers): reads 1647, answered 1647, lines 1647, slot-wait cycles 0, failed 0, gets sent 934, acks 934, window-wait 22758, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 1064, errors 0, packets 1064, completions 0, cycles waiting to send 859, cycles waiting for data 93096
+cpu_65536_ra: ok   cpu 65536 B x1: median 503.539 us, p10 444.699, p90 503.539, 0.130 GB/s| READ PROBE PASS
+    counters (2 transfers): reads 3423, answered 3423, lines 12666, slot-wait cycles 0, failed 0, gets sent 628, acks 628, window-wait 2317, sq-wait 0, read-ahead reads 2149, blocks 178, streams 83, drops by a read 82, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 2052, errors 0, packets 2052, completions 0, cycles waiting to send 1657, cycles waiting for data 179295
+cpu_65536_noRA: ok   cpu 65536 B x1: median 640.318 us, p10 578.549, p90 640.318, 0.102 GB/s| READ PROBE PASS
+    counters (2 transfers): reads 3545, answered 3545, lines 3545, slot-wait cycles 0, failed 0, gets sent 1657, acks 1657, window-wait 6676, sq-wait 0, read-ahead reads 0, blocks 0, streams 0, drops by a read 0, by a store 0, by a packet 0, by a write 0
+    server server: responder: requests 4130, errors 0, packets 4130, completions 0, cycles waiting to send 761, cycles waiting for data 456867
+amy: released 0000:e8:00.2 -> ptdma
+== 08:34:32 back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:35:48)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:35:52)
+RDPROBE DONE 2026-10-26T08:35:53+00:00 /home/harshanavkis/loom-experiments/e2/20261026_0830_rdprobe_ra
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1895/2115/2119/2116 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/3597/3035/1498 online 0-95
+CHAIN probe done 2026-10-26T08:36:04+00:00
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2647/2648/2649 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2647 online 0-47
+02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+f07e50117ec6c594c739b94877f7bd4e  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/rdma_pingpong
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+cceb3e8816a13b99c9e5fcb1c94cbcac  /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+amy: 02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+rose: 02ce94110014d402d197b7a686edda5a  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+== 08:36:16 Loom: get_bench (loads + PTDMA reads), rose serves, amy reads
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:37:32)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:37:36)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+run 1: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.46 us, p99    7.75 us, min    7.31 us
+      ok   32 B load: median    7.45 us, p99   14.80 us, min    7.30 us
+      ok        64 B: median      7.45 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.51 us,  0.034 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      9.57 us,  0.107 GB/s, 16.7 reads per transfer
+      ok      4096 B: median     31.55 us,  0.130 GB/s, 76.4 reads per transfer
+      ok     16384 B: median     64.68 us,  0.253 GB/s, 279.2 reads per transfer
+      ok     65536 B: median    504.76 us,  0.130 GB/s, 1704.6 reads per transfer
+      ok    262144 B: median   2013.52 us,  0.130 GB/s, 6790.2 reads per transfer
+      ok   1048576 B: median   8067.61 us,  0.130 GB/s, 25861.6 reads per transfer
+      ok   4194304 B: median  32219.88 us,  0.130 GB/s, 109946.2 reads per transfer
+      ok   16777216 B: median 284113.02 us,  0.059 GB/s, 485006.0 reads per transfer
+      ok         64 B: median      8.06 us,  0.008 GB/s (head register 8.43 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      9.19 us,  0.028 GB/s (head register 9.55 us), 1.8 reads per transfer (2451 B each), 0 cycles waiting for a slot, 0.5 from read-ahead
+      ok       1024 B: median      9.24 us,  0.111 GB/s (head register 9.61 us), 4.8 reads per transfer (1139 B each), 0 cycles waiting for a slot, 2.0 from read-ahead
+      ok       4096 B: median      9.60 us,  0.427 GB/s (head register 9.97 us), 16.8 reads per transfer (708 B each), 0 cycles waiting for a slot, 8.0 from read-ahead
+      ok      16384 B: median     17.38 us,  0.943 GB/s (head register 17.76 us), 64.8 reads per transfer (758 B each), 0 cycles waiting for a slot, 32.8 from read-ahead
+      ok      65536 B: median     25.78 us,  2.542 GB/s (head register 26.16 us), 256.8 reads per transfer (763 B each), 0 cycles waiting for a slot, 224.8 from read-ahead
+      ok     262144 B: median     44.41 us,  5.903 GB/s (head register 44.79 us), 1024.8 reads per transfer (383 B each), 0 cycles waiting for a slot, 992.8 from read-ahead
+      ok    1048576 B: median    117.23 us,  8.945 GB/s (head register 117.60 us), 4096.8 reads per transfer (288 B each), 0 cycles waiting for a slot, 4064.8 from read-ahead
+      ok    4194304 B: median    408.82 us, 10.260 GB/s (head register 409.20 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16352.8 from read-ahead
+      ok   16777216 B: median   1577.93 us, 10.632 GB/s (head register 1578.31 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65504.0 from read-ahead
+      ok    1 threads:     784.9 us,  0.083 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     849.7 us,  0.154 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1614.1 us,  0.162 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3380.4 us,  0.155 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6604.5 us,  0.159 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   14408.4 us,  0.146 GB/s, 0 cycles a read waited for a slot
+run 2: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.41 us, p99    7.75 us, min    7.26 us
+      ok   32 B load: median    7.39 us, p99    7.74 us, min    7.25 us
+      ok        64 B: median      7.39 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.45 us,  0.034 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      8.86 us,  0.116 GB/s, 16.4 reads per transfer
+      ok      4096 B: median     26.74 us,  0.153 GB/s, 72.8 reads per transfer
+      ok     16384 B: median     81.66 us,  0.201 GB/s, 298.4 reads per transfer
+      ok     65536 B: median    539.97 us,  0.121 GB/s, 1787.4 reads per transfer
+      ok    262144 B: median   2157.92 us,  0.121 GB/s, 6929.0 reads per transfer
+      ok   1048576 B: median   8209.22 us,  0.128 GB/s, 25993.0 reads per transfer
+      ok   4194304 B: median  34936.19 us,  0.120 GB/s, 110371.6 reads per transfer
+      ok   16777216 B: median 306785.55 us,  0.055 GB/s, 487490.2 reads per transfer
+      ok         64 B: median      8.06 us,  0.008 GB/s (head register 8.44 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      9.14 us,  0.028 GB/s (head register 9.51 us), 1.8 reads per transfer (2451 B each), 0 cycles waiting for a slot, 0.5 from read-ahead
+      ok       1024 B: median      9.22 us,  0.111 GB/s (head register 9.59 us), 4.8 reads per transfer (1139 B each), 0 cycles waiting for a slot, 2.0 from read-ahead
+      ok       4096 B: median      9.56 us,  0.428 GB/s (head register 9.93 us), 16.8 reads per transfer (708 B each), 0 cycles waiting for a slot, 8.0 from read-ahead
+      ok      16384 B: median     17.33 us,  0.945 GB/s (head register 17.69 us), 64.8 reads per transfer (758 B each), 0 cycles waiting for a slot, 32.8 from read-ahead
+      ok      65536 B: median     25.70 us,  2.550 GB/s (head register 26.07 us), 256.8 reads per transfer (765 B each), 0 cycles waiting for a slot, 224.8 from read-ahead
+      ok     262144 B: median     44.33 us,  5.913 GB/s (head register 44.70 us), 1024.8 reads per transfer (383 B each), 0 cycles waiting for a slot, 992.8 from read-ahead
+      ok    1048576 B: median    117.24 us,  8.944 GB/s (head register 117.61 us), 4096.8 reads per transfer (288 B each), 0 cycles waiting for a slot, 4064.8 from read-ahead
+      ok    4194304 B: median    408.84 us, 10.259 GB/s (head register 409.21 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16352.8 from read-ahead
+      ok   16777216 B: median   1577.81 us, 10.633 GB/s (head register 1578.19 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65504.0 from read-ahead
+      ok    1 threads:     722.6 us,  0.091 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     900.8 us,  0.146 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1836.5 us,  0.143 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3464.5 us,  0.151 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6700.8 us,  0.156 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   14780.6 us,  0.142 GB/s, 0 cycles a read waited for a slot
+run 3: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.40 us, p99    7.72 us, min    7.26 us
+      ok   32 B load: median    7.39 us, p99    7.51 us, min    7.24 us
+      ok        64 B: median      7.39 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.45 us,  0.034 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      9.36 us,  0.109 GB/s, 16.2 reads per transfer
+      ok      4096 B: median     26.52 us,  0.154 GB/s, 73.4 reads per transfer
+      ok     16384 B: median     82.06 us,  0.200 GB/s, 288.6 reads per transfer
+      ok     65536 B: median    529.36 us,  0.124 GB/s, 1714.6 reads per transfer
+      ok    262144 B: median   2005.11 us,  0.131 GB/s, 6843.6 reads per transfer
+      ok   1048576 B: median   8358.45 us,  0.125 GB/s, 27463.8 reads per transfer
+      ok   4194304 B: median  34202.80 us,  0.123 GB/s, 110114.2 reads per transfer
+      ok   16777216 B: median 297985.74 us,  0.056 GB/s, 486844.6 reads per transfer
+      ok         64 B: median      8.07 us,  0.008 GB/s (head register 8.45 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      9.20 us,  0.028 GB/s (head register 9.58 us), 1.8 reads per transfer (2451 B each), 0 cycles waiting for a slot, 0.5 from read-ahead
+      ok       1024 B: median      9.28 us,  0.110 GB/s (head register 9.66 us), 4.8 reads per transfer (1139 B each), 0 cycles waiting for a slot, 2.0 from read-ahead
+      ok       4096 B: median      9.68 us,  0.423 GB/s (head register 10.07 us), 16.8 reads per transfer (708 B each), 0 cycles waiting for a slot, 8.0 from read-ahead
+      ok      16384 B: median     17.45 us,  0.939 GB/s (head register 17.84 us), 64.8 reads per transfer (758 B each), 0 cycles waiting for a slot, 32.8 from read-ahead
+      ok      65536 B: median     25.91 us,  2.529 GB/s (head register 26.28 us), 256.8 reads per transfer (765 B each), 0 cycles waiting for a slot, 224.8 from read-ahead
+      ok     262144 B: median     44.43 us,  5.900 GB/s (head register 44.80 us), 1024.8 reads per transfer (383 B each), 0 cycles waiting for a slot, 992.8 from read-ahead
+      ok    1048576 B: median    117.42 us,  8.930 GB/s (head register 117.79 us), 4096.8 reads per transfer (288 B each), 0 cycles waiting for a slot, 4064.8 from read-ahead
+      ok    4194304 B: median    409.14 us, 10.252 GB/s (head register 409.51 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16352.8 from read-ahead
+      ok   16777216 B: median   1577.71 us, 10.634 GB/s (head register 1578.10 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65504.0 from read-ahead
+      ok    1 threads:     709.2 us,  0.092 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     842.2 us,  0.156 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1986.0 us,  0.132 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3571.5 us,  0.147 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6816.1 us,  0.154 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   14057.9 us,  0.149 GB/s, 0 cycles a read waited for a slot
+amy: released 0000:e8:00.2 -> ptdma
+== 08:37:59 RDMA: rdma_pingpong --read, amy reads rose
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:39:16)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:39:20)
+run 1 8 B: PASS read 8 B round trip (ns, 2000 samples): p0 7510  p1 7520  p10 7530  p50 7550  p90 7570  p99 8530  max 189769  (p50 0.001 GB/s) 
+run 1 64 B: PASS read 64 B round trip (ns, 2000 samples): p0 7500  p1 7509  p10 7520  p50 7530  p90 7560  p99 8520  max 41590  (p50 0.008 GB/s) 
+run 1 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7600  p1 7620  p10 7630  p50 7650  p90 7690  p99 8640  max 54949  (p50 0.033 GB/s) 
+run 1 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7810  p1 7820  p10 7840  p50 7850  p90 7890  p99 8860  max 63670  (p50 0.130 GB/s) 
+run 1 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8049  p1 8060  p10 8070  p50 8091  p90 8270  p99 12220  max 51170  (p50 0.506 GB/s) 
+run 1 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9150  p1 9190  p10 9230  p50 9280  p90 9330  p99 10220  max 202810  (p50 1.766 GB/s) 
+run 1 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13170  p1 13210  p10 13240  p50 13280  p90 13330  p99 14380  max 22460  (p50 4.935 GB/s) 
+run 1 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29229  p1 29250  p10 29291  p50 29330  p90 29380  p99 30220  max 225330  (p50 8.938 GB/s) 
+run 1 1048576 B: PASS read 1048576 B round trip (ns, 2000 samples): p0 93410  p1 93470  p10 93510  p50 93540  p90 93599  p99 97890  max 289999  (p50 11.210 GB/s) 
+run 1 4194304 B: PASS read 4194304 B round trip (ns, 2000 samples): p0 350189  p1 350199  p10 350209  p50 350229  p90 350269  p99 484279  max 538029  (p50 11.976 GB/s) 
+run 1 16777216 B: PASS read 16777216 B round trip (ns, 2000 samples): p0 1377077  p1 1377107  p10 1377128  p50 1377167  p90 1377447  p99 1565936  max 3358553  (p50 12.182 GB/s) 
+run 2 64 B: PASS read 64 B round trip (ns, 2000 samples): p0 7500  p1 7500  p10 7520  p50 7530  p90 7571  p99 8540  max 82810  (p50 0.008 GB/s) 
+run 2 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7660  p1 7670  p10 7689  p50 7700  p90 7711  p99 8710  max 42311  (p50 0.033 GB/s) 
+run 2 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7780  p1 7809  p10 7811  p50 7840  p90 7870  p99 8840  max 46569  (p50 0.131 GB/s) 
+run 2 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8050  p1 8060  p10 8080  p50 8090  p90 8130  p99 8960  max 65269  (p50 0.506 GB/s) 
+run 2 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9060  p1 9130  p10 9150  p50 9160  p90 9210  p99 10051  max 40250  (p50 1.789 GB/s) 
+run 2 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13149  p1 13159  p10 13160  p50 13180  p90 13220  p99 14389  max 198270  (p50 4.972 GB/s) 
+run 2 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29180  p1 29200  p10 29210  p50 29240  p90 29550  p99 36230  max 166670  (p50 8.965 GB/s) 
+run 2 1048576 B: PASS read 1048576 B round trip (ns, 2000 samples): p0 93330  p1 93399  p10 93410  p50 93430  p90 93500  p99 100240  max 284609  (p50 11.223 GB/s) 
+run 2 4194304 B: PASS read 4194304 B round trip (ns, 2000 samples): p0 350049  p1 350069  p10 350089  p50 350189  p90 350340  p99 405829  max 535399  (p50 11.977 GB/s) 
+run 2 16777216 B: PASS read 16777216 B round trip (ns, 2000 samples): p0 1377086  p1 1377097  p10 1377107  p50 1377137  p90 1377397  p99 1559267  max 1741667  (p50 12.183 GB/s) 
+run 2 8 B: PASS read 8 B round trip (ns, 2000 samples): p0 7540  p1 7550  p10 7560  p50 7580  p90 7600  p99 9340  max 155449  (p50 0.001 GB/s) 
+run 3 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7649  p1 7650  p10 7660  p50 7690  p90 7700  p99 8660  max 39500  (p50 0.033 GB/s) 
+run 3 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7820  p1 7830  p10 7840  p50 7860  p90 7880  p99 8850  max 38130  (p50 0.130 GB/s) 
+run 3 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8040  p1 8050  p10 8069  p50 8080  p90 8120  p99 8960  max 40970  (p50 0.507 GB/s) 
+run 3 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9080  p1 9110  p10 9120  p50 9160  p90 9190  p99 10040  max 83820  (p50 1.789 GB/s) 
+run 3 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13050  p1 13080  p10 13110  p50 13130  p90 13160  p99 18460  max 159930  (p50 4.991 GB/s) 
+run 3 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29100  p1 29130  p10 29160  p50 29170  p90 29210  p99 33540  max 49960  (p50 8.987 GB/s) 
+run 3 1048576 B: PASS read 1048576 B round trip (ns, 2000 samples): p0 93300  p1 93310  p10 93330  p50 93370  p90 93400  p99 97090  max 272660  (p50 11.230 GB/s) 
+run 3 4194304 B: PASS read 4194304 B round trip (ns, 2000 samples): p0 350149  p1 350179  p10 350189  p50 350210  p90 350269  p99 357090  max 539049  (p50 11.977 GB/s) 
+run 3 16777216 B: PASS read 16777216 B round trip (ns, 2000 samples): p0 1377107  p1 1377158  p10 1377197  p50 1377237  p90 1377427  p99 1559667  max 1743166  (p50 12.182 GB/s) 
+run 3 8 B: PASS read 8 B round trip (ns, 2000 samples): p0 7529  p1 7540  p10 7540  p50 7551  p90 7580  p99 8550  max 202990  (p50 0.001 GB/s) 
+run 3 64 B: PASS read 64 B round trip (ns, 2000 samples): p0 7520  p1 7520  p10 7540  p50 7550  p90 7580  p99 8530  max 56839  (p50 0.008 GB/s) 
+== 08:42:22 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:43:37)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:43:42)
+READS DONE 2026-10-26T08:43:43+00:00 /home/harshanavkis/loom-experiments/e2/20261026_0836_reads
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/1500/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3549/3542/3549/3525 online 0-95
+CHAIN DONE 2026-10-26T08:43:53+00:00

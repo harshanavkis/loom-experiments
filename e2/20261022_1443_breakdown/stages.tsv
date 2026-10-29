@@ -1,0 +1,18 @@
+system	bar	stage	category	start_ns	end_ns	source
+rdma	receiver	CPU posts	CPU	0	60	measured
+rdma	receiver	doorbell	PCIe write	60	720	as Loom's store write (assumption)
+rdma	receiver	NIC reads payload	NIC read	720	1820	one-way - other stages (computed)
+rdma	receiver	network stack, wire, switch	network	1820	4377	READ - WRITE (computed from measured)
+rdma	receiver	write visible	PCIe write	4377	5038	half of Loom's store write + landing (assumption)
+rdma	sender	CPU posts	CPU	0	60	measured
+rdma	sender	doorbell	PCIe write	60	720	as Loom's store write (assumption)
+rdma	sender	NIC reads payload	NIC read	720	1820	one-way - other stages (computed)
+rdma	sender	network stack, wire, switch	network	1820	4377	READ - WRITE (computed from measured)
+rdma	sender	ACK back, completion written	ACK and completion	4377	7170	post -> completion - other stages (computed)
+loom	receiver	CPU stores	CPU	0	40	measured
+loom	receiver	stores reach the switch	PCIe write	40	700	half (assumption)
+loom	receiver	Loom pipeline (send)	Loom pipeline	700	784	RTL cycles x 4 ns
+loom	receiver	network stack, wire, switch	network	784	3342	as RDMA (READ - WRITE)
+loom	receiver	Loom pipeline (receive)	Loom pipeline	3342	3370	RTL cycles x 4 ns
+loom	receiver	write visible	PCIe write	3370	4030	half (assumption)
+loom	sender	CPU stores	CPU	0	40	measured

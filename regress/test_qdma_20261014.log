@@ -1,0 +1,21 @@
+build build_oct13_qdma ended 2026-10-14T07:55:27+00:00
+commit:     e7fac40c07b2f7437e9793940f7ba25357dac993 (loom-v80)
+post-route: WNS=-0.398 | TNS=-762.625| WHS=0.005  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/hw/build_oct13_qdma/bitstreams/cyt_top.bit md5 e2122c8e
+NOT staged: ~/coyote-bitstreams/loom-switch-qdma exists (pick a new stage name)
+regress.sh: e7fac40c driver: DMA=qdma builds the U280 driver for the soft-QDMA static, 2026-10-14
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-qdma/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-sc32/cyt_top.pdi (07:55:27)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:57:50)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:58:00)
+
+=== software: rebuild on clara, copy to amy and rose (07:58:08)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target ce_dispatch
+[100%] Built target uwin_pingpong
+
+=== health (07:58:26)
+amy: up 1 day 15:03,  0 users,  load average: 0.46, 0.35, 0.19 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 2 days 16:40,  0 users,  load average: 0.53, 0.39, 0.25 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (07:58:28)

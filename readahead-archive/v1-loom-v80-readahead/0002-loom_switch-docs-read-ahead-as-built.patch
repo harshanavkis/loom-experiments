@@ -1,0 +1,83 @@
+From cdbb3b6162e6ffe6ef57396f83813695f096ff57 Mon Sep 17 00:00:00 2001
+From: Harshavardhan Unnibhavi <harshanavkis@gmail.com>
+Date: Mon, 5 Oct 2026 20:45:32 +0000
+Subject: [PATCH 2/2] loom_switch docs: read-ahead as built
+
+Signed-off-by: Harshavardhan Unnibhavi <harshanavkis@gmail.com>
+---
+ examples/loom_switch/DESIGN.md   | 34 +++++++++++++++++++++++++++++++-
+ examples/loom_switch/WORKFLOW.md |  6 ++++++
+ 2 files changed, 39 insertions(+), 1 deletion(-)
+
+diff --git a/examples/loom_switch/DESIGN.md b/examples/loom_switch/DESIGN.md
+index 797f77c5..ae690152 100644
+--- a/examples/loom_switch/DESIGN.md
++++ b/examples/loom_switch/DESIGN.md
+@@ -94,7 +94,7 @@ nothing.
+ Even at 32, gets stay ~10x below puts: 32 x 256 B in flight cannot cover a
+ 6.6 us round trip at line rate (that needs ~84 KiB in flight).
+ 
+-## 6. Read-ahead (Phase 1', in progress)
++## 6. Read-ahead (Phase 1')
+ 
+ To go further the switch has to have data before the reads ask for it: on
+ consecutive reads it fetches the window ahead in 4 KiB blocks (up to 32
+@@ -143,6 +143,38 @@ Blocks fetched earlier still serve reads that arrived before the drop
+   performance rule, not a correctness one).
+ - No software change: no opt-in, no window flag; the switch alone decides.
+ 
++As built (`loom_read`, branch loom-v80-readahead, ef27a383; not yet on
++hardware):
++
++- "Consecutive" is byte-exact: a read continues a stream only if it starts
++  at the byte where the previous one ended (INCR bursts only). Reading the
++  same bytes again always drops the stream and fetches fresh, so a CPU
++  polling a remote flag through a window is never served a held copy. Two
++  32 B CPU loads of one line still chain (the second starts where the first
++  ended).
++- A stream starts on the second of two consecutive reads in the same rdma
++  window, if the window starts page-aligned in the uwin, the previous
++  stream's blocks have drained, and nothing dropped a stream for RA_QUIET
++  (512) cycles. The quiet time also follows drops by reads: two readers
++  interleaving would otherwise restart a stream every round trip and fetch
++  128 KiB each time for nothing.
++- Blocks are pages: 32 of them (N_BLK), a ring indexed by page number; the
++  answer buffer holds 64 read slots then the 32 blocks (96 x 4 KiB). A block
++  is given back once its answer is in, no read attached to it is
++  unanswered, and the stream has moved past it. A read further ahead than
++  the ring holds waits for that.
++- After a drop the prefetcher stops fetching ahead but still fetches the
++  pages that reads attached before the drop need (fetched after the drop,
++  so fresh); those reads are answered from them.
++- Counters (CSR words): 199 reads answered from read-ahead, 200 blocks
++  requested, 201 streams started, drops by 202 a read, 203 an inline store
++  landing, 204 a packet landing, 205 a write into the uwin.
++- Tests: tb_loom_switch_top T17-T24 (a stream to the window's end; each
++  drop; the same bytes again; a rejected block and a partial last page; the
++  ring wrapping with 256 B reads and a reader ahead of it with 4 KiB reads;
++  pages wanted after a drop); 8 of 8 mutations caught. OOC at 250 MHz:
++  +1.22 ns, 2228 LUTs, 16 URAMs (was 8).
++
+ Rejected:
+ 
+ - Opt-in per window (software marks read-ahead windows): needs software to
+diff --git a/examples/loom_switch/WORKFLOW.md b/examples/loom_switch/WORKFLOW.md
+index 5b4f11ce..ce3ce2f0 100644
+--- a/examples/loom_switch/WORKFLOW.md
++++ b/examples/loom_switch/WORKFLOW.md
+@@ -439,6 +439,12 @@ on the wire a get is two writes.
+   card stream). BUSY drops, and the fence is written, only once that HBM
+   write has completed.
+ 
++- **Read-ahead (DESIGN.md 6).** Consecutive reads of an rdma window (each
++  starting at the byte where the last ended) make a stream: `loom_read`
++  fetches the window ahead in pages (up to 32) and answers from them. Any
++  other read, any write landing on this host, and any write into the uwin
++  drop the stream; reads issued after that are fetched fresh.
++
+ Order: rose's read is not ordered after rose's own earlier landings to the
+ same bytes, so a get after a put to the same place needs the put's
+ completion first.
+-- 
+2.54.0
+

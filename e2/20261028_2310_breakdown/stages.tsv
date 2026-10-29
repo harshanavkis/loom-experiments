@@ -1,0 +1,29 @@
+system	bar	stage	category	start_ns	end_ns	source
+rdma	receiver	CPU posts	CPU	0	60	measured
+rdma	receiver	doorbell	PCIe write	60	712	as Loom's store write (assumption)
+rdma	receiver	NIC reads payload	NIC read	712	1898	one-way - other stages (computed)
+rdma	receiver	network stack, wire, switch	network	1898	4442	READ - WRITE (computed from measured)
+rdma	receiver	write visible	PCIe write	4442	5095	half of Loom's store write + landing (assumption)
+rdma	sender	CPU posts	CPU	0	60	measured
+rdma	sender	doorbell	PCIe write	60	712	as Loom's store write (assumption)
+rdma	sender	NIC reads payload	NIC read	712	1898	one-way - other stages (computed)
+rdma	sender	network stack, wire, switch	network	1898	4442	READ - WRITE (computed from measured)
+rdma	sender	ACK back, completion written	ACK and completion	4442	7260	post -> completion - other stages (computed)
+loom	receiver	CPU stores	CPU	0	40	measured
+loom	receiver	stores reach the switch	PCIe write	40	692	half (assumption)
+loom	receiver	Loom pipeline (send)	Loom pipeline	692	776	RTL cycles x 4 ns
+loom	receiver	network stack, wire, switch	network	776	3322	as RDMA (READ - WRITE)
+loom	receiver	Loom pipeline (receive)	Loom pipeline	3322	3350	RTL cycles x 4 ns
+loom	receiver	write visible	PCIe write	3350	4002	half (assumption)
+loom	sender	CPU stores	CPU	0	40	measured
+rdma	read	CPU posts	CPU	0	60	measured
+rdma	read	doorbell	PCIe write	60	712	as Loom's store write (assumption)
+rdma	read	READ request: network	network	712	3258	READ - WRITE (computed from measured)
+rdma	read	far side reads the payload	NIC read	3258	4442	as the WRITE's payload read (computed)
+rdma	read	response: network	network	4442	6988	READ - WRITE (computed from measured)
+rdma	read	response visible	PCIe write	6988	7640	as the WRITE's landing (assumption)
+loom	read	load reaches the switch	PCIe write	0	705	half the CSR read round trip (measured; split: assumption)
+loom	read	get request: network	network	705	3250	as RDMA (READ - WRITE)
+loom	read	far switch reads host memory, get handling	NIC read	3250	4090	8 B load - other stages (computed)
+loom	read	response: network	network	4090	6635	as RDMA (READ - WRITE)
+loom	read	load answered	PCIe write	6635	7340	half the CSR read round trip (measured; split: assumption)

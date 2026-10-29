@@ -1,0 +1,21 @@
+regress.sh: ec24d376 loom_switch PLAN: the suite after rose's power cycle, 2026-10-06
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-get/cyt_top.pdi (16:40:10)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (16:42:34)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (16:42:44)
+
+=== software: rebuild on clara, copy to amy and rose (16:42:52)
+[100%] Built target v80_bisect
+[100%] Built target get_bench
+
+=== health (16:42:58)
+amy: up   4:36,  1 user,  load average: 0.74, 0.53, 0.46 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:52,  0 users,  load average: 0.49, 0.71, 0.79 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. put sizes: rose's V80 -> amy's V80 HBM, bursts of 64 MiB (landed | issued by the copy engine) (16:42:59)
+-- 4096 B x 16384: landed 1.22 1.21 1.22 | issued 1.22 1.21 1.22 
+-- 16384 B x 4096: landed 4.35 4.56 4.55 | issued 4.32 4.53 4.52 
+-- 65536 B x 1024: landed 7.89 8.19 7.58 | issued 7.49 8.08 7.50 
+-- 262144 B x 256: landed 9.58 10.17 10.14 | issued 8.79 10.00 9.96 
+
+ABORT: /home/harshanavkis/loom-experiments/regress/20261006_putsize_retry/putsize_1048576.client failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/regress/20261006_putsize_retry)

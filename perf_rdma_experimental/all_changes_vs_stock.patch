@@ -1,0 +1,293 @@
+diff --git a/examples/09_perf_rdma/sw/src/client/main.cpp b/examples/09_perf_rdma/sw/src/client/main.cpp
+index 3e7522e2..0ea0a057 100644
+--- a/examples/09_perf_rdma/sw/src/client/main.cpp
++++ b/examples/09_perf_rdma/sw/src/client/main.cpp
+@@ -28,6 +28,10 @@
+ #include <cstdlib>
+ 
+ // External library for easier parsing of CLI arguments by the executable
++#include <chrono>
++#include <unistd.h>
++#include <memory>
++#include <cstdlib>
+ #include <boost/program_options.hpp>
+ 
+ // Coyote-specific includes
+@@ -41,8 +45,11 @@ constexpr bool const IS_CLIENT = true;
+ // the thread object which can lead to undefined behaviour and bugs. 
+ double run_bench(
+     coyote::cThread &coyote_thread, coyote::rdmaSg &sg, 
+-    int *mem, uint transfers, uint n_runs, bool operation
++    int *mem, uint transfers, uint n_runs, bool operation,
++    coyote::cThread *in_thread_p = nullptr      // PERF_RDMA_2QP: the QP the server writes to us on
+ ) {
++    // the incoming writes land on the second QP when there is one
++    coyote::cThread &in_thread = in_thread_p ? *in_thread_p : coyote_thread;
+     // When writing, the server asserts the written payload is correct (which the client sets)
+     // When reading, the client asserts the read payload is correct (which the server sets)
+     for (int i = 0; i < sg.len / sizeof(int); i++) {
+@@ -53,6 +60,7 @@ double run_bench(
+     // Sync is in a way equivalent to MPI_Barrier()
+     auto prep_fn = [&]() {
+         coyote_thread.clearCompleted();
++        if (in_thread_p) in_thread_p->clearCompleted();
+         coyote_thread.connSync(IS_CLIENT);
+     };
+     
+@@ -62,12 +70,42 @@ double run_bench(
+      * In boths cases, that means there will be n_transfers completed writes to local memory (LOCAL_WRITE)
+      */
+     coyote::CoyoteOper coyote_operation = operation ? coyote::CoyoteOper::REMOTE_RDMA_WRITE : coyote::CoyoteOper::REMOTE_RDMA_READ;
++    const bool bidir = operation && getenv("PERF_RDMA_BIDIR") != nullptr;
++    // with two QPs the incoming writes land on the second one
+     auto bench_fn = [&]() {        
++        const auto t0 = std::chrono::steady_clock::now();
+         for (int i = 0; i < transfers; i++) {
+             coyote_thread.invoke(coyote_operation, sg);
+         }
+ 
+-        while (coyote_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE) != transfers) {}
++        if (operation && getenv("PERF_RDMA_ONEWAY")) {
++            // PERF_RDMA_ONEWAY=1: nothing comes back; the server times the
++            // landings and the next connSync holds us until it has
++            return;
++        }
++        if (bidir) {
++            // PERF_RDMA_BIDIR=1: the server writes back without waiting, so
++            // both directions are in flight; time each from the first post
++            bool in_done = false, out_done = false;
++            double t_in = 0, t_out = 0;
++            while (!(in_done && out_done)) {
++                const double now = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
++                if (!in_done  && in_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE) >= transfers)             { in_done = true;  t_in = now; }
++                if (!out_done && coyote_thread.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE) >= transfers) { out_done = true; t_out = now; }
++                if (now > 3e6) {
++                    std::cout << "bidir client: TIMEOUT after 3 s: LOCAL_WRITE completed " << in_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE)
++                              << ", REMOTE_RDMA_WRITE completed " << coyote_thread.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE)
++                              << " of " << transfers << std::endl;
++                    break;
++                }
++            }
++            const double bytes = (double) transfers * sg.len;
++            std::cout << "bidir client: " << transfers << " x " << sg.len << " B: incoming landed " << t_in
++                      << " us (" << bytes / t_in / 1e3 << " GB/s), outgoing acked " << t_out
++                      << " us (" << bytes / t_out / 1e3 << " GB/s)" << std::endl;
++            return;
++        }
++        while (in_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE) != transfers) {}
+     };
+ 
+     // Execute benchmark
+@@ -103,10 +141,19 @@ int main(int argc, char *argv[])  {
+     boost::program_options::store(boost::program_options::parse_command_line(argc, argv, runtime_options), command_line_arguments);
+     boost::program_options::notify(command_line_arguments);
+ 
++    // PERF_RDMA_REPS: transfers posted back-to-back per timed run. The
++    // default 32 x 4 MiB per direction with no flow control (this example has
++    // no ACK window, and the CMAC has no PAUSE) overruns the receive path in
++    // bidirectional mode: measured PSN drops and 192 retransmissions. A
++    // smaller number finds an operating point where the ONE-QP control is
++    // loss-free, which is what the two-QP comparison needs.
++    unsigned int reps = N_THROUGHPUT_REPS;
++    if (const char *e = getenv("PERF_RDMA_REPS")) reps = (unsigned) strtoul(e, nullptr, 0);
++
+     HEADER("CLI PARAMETERS:");
+     std::cout << "Server's TCP address: " << server_ip << std::endl;
+     std::cout << "Benchmark operation: " << (operation ? "WRITE" : "READ") << std::endl;
+-    std::cout << "Number of test runs: " << n_runs << std::endl;
++    std::cout << "Number of test runs: " << n_runs << ", transfers per run: " << reps << std::endl;
+     std::cout << "Starting transfer size: " << min_size << std::endl;
+     std::cout << "Ending transfer size: " << max_size << std::endl << std::endl;
+ 
+@@ -119,6 +166,33 @@ int main(int argc, char *argv[])  {
+     int *mem = (int *) coyote_thread.initRDMA(max_size, coyote::DEF_PORT, server_ip.c_str());
+     if (!mem) { throw std::runtime_error("Could not allocate memory; exiting..."); }
+ 
++    /* PERF_RDMA_2QP=1 (with PERF_RDMA_BIDIR=1): a SECOND QP, on its own port
++     * and its own cThread, carrying the server's writes to us. The first QP
++     * then carries only our writes to the server, so each direction has its
++     * own QP instead of both sharing one.
++     *
++     * Why: every per-QP table in the RoCE stack (state_table, msn_table,
++     * read_req_table) is a single II=1 process that serves the receive path
++     * and the transmit path through a strict-priority chain with rx first.
++     * With one QP doing both directions at once, transmit contends with
++     * receive for that per-QP state; with two QPs it does not. Both Loom and
++     * this example run one QP both ways and both halve (Loom 5.9 + 5.9,
++     * this 4.1 + 6.3), which is what this tests.
++     */
++    const bool two_qp = getenv("PERF_RDMA_2QP") != nullptr;
++    std::unique_ptr<coyote::cThread> qp_in;
++    int *mem_in = nullptr;
++    if (two_qp) {
++        // the server opens the second port only after the first QP is up;
++        // dialling it straight away races that and throws (seen: exit 134)
++        sleep(3);
++        qp_in = std::make_unique<coyote::cThread>(DEFAULT_VFPGA_ID, getpid(), 0);
++        mem_in = (int *) qp_in->initRDMA(max_size, coyote::DEF_PORT + 1, server_ip.c_str());
++        if (!mem_in) { throw std::runtime_error("Could not allocate the second QP's memory"); }
++        std::cout << "Two QPs: ours out on port " << coyote::DEF_PORT
++                  << ", theirs in on port " << (coyote::DEF_PORT + 1) << std::endl;
++    }
++
+     // Benchmark sweep of latency and throughput
+     HEADER("RDMA BENCHMARK: CLIENT");
+     unsigned int curr_size = min_size;
+@@ -127,11 +201,11 @@ int main(int argc, char *argv[])  {
+         
+         coyote::rdmaSg sg = { .len = curr_size };
+     
+-        double throughput_time = run_bench(coyote_thread, sg, mem, N_THROUGHPUT_REPS, n_runs, operation);
+-        double throughput = ((double) N_THROUGHPUT_REPS * (double) curr_size) / (1024.0 * 1024.0 * throughput_time * 1e-9);
++        double throughput_time = run_bench(coyote_thread, sg, mem, reps, n_runs, operation, qp_in.get());
++        double throughput = ((double) reps * (double) curr_size) / (1024.0 * 1024.0 * throughput_time * 1e-9);
+         std::cout << "Average throughput: " << std::setw(8) << throughput << " MB/s; ";
+         
+-        double latency_time = run_bench(coyote_thread, sg, mem, N_LATENCY_REPS, n_runs, operation);
++        double latency_time = run_bench(coyote_thread, sg, mem, N_LATENCY_REPS, n_runs, operation, qp_in.get());
+         std::cout << "Average latency: " << std::setw(8) << latency_time / 1e3 << " us" << std::endl;
+ 
+         curr_size *= 2;
+diff --git a/examples/09_perf_rdma/sw/src/server/main.cpp b/examples/09_perf_rdma/sw/src/server/main.cpp
+index 1c086f8c..58068548 100644
+--- a/examples/09_perf_rdma/sw/src/server/main.cpp
++++ b/examples/09_perf_rdma/sw/src/server/main.cpp
+@@ -25,6 +25,8 @@
+  */
+ 
+ #include <iostream>
++#include <chrono>
++#include <memory>
+ #include <cstdlib>
+ 
+ // External library for easier parsing of CLI arguments by the executable
+@@ -40,8 +42,11 @@ constexpr bool const IS_CLIENT = false;
+ // the thread object which can lead to undefined behaviour and bugs. 
+ void run_bench(
+     coyote::cThread &coyote_thread, coyote::rdmaSg &sg, 
+-    int *mem, uint transfers, uint n_runs, bool operation
++    int *mem, uint transfers, uint n_runs, bool operation,
++    coyote::cThread *out_thread_p = nullptr     // PERF_RDMA_2QP: the QP we write back on
+ ) {
++    // we transmit on the second QP when there is one
++    coyote::cThread &out_thread = out_thread_p ? *out_thread_p : coyote_thread;
+     // When writing, the server asserts the written payload is correct (which the client sets)
+     // When reading, the client asserts the read payload is correct (which the server sets)
+     for (int i = 0; i < sg.len / sizeof(int); i++) {
+@@ -51,15 +56,59 @@ void run_bench(
+     for (int i = 0; i < n_runs; i++) {
+         // Clear previous completion flags and sync with client
+         coyote_thread.clearCompleted();
++        if (out_thread_p) out_thread_p->clearCompleted();
+         coyote_thread.connSync(IS_CLIENT);
+ 
+         // For writes, wait until client has written the targer number of messages; then write them back
+-        if (operation) {
++        if (operation && getenv("PERF_RDMA_ONEWAY")) {
++            // PERF_RDMA_ONEWAY=1: one QP, one direction. Time the client's
++            // writes landing here and write nothing back. Run one instance
++            // per direction (server on each host) to get two QPs carrying
++            // one direction each, in separate processes.
++            const auto t0 = std::chrono::steady_clock::now();
+             while (coyote_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE) != transfers) {}
+-
+-            for (int i = 0; i < transfers; i++) {
+-                coyote_thread.invoke(coyote::CoyoteOper::REMOTE_RDMA_WRITE, sg);
++            const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
++            std::cout << "oneway server: " << transfers << " x " << sg.len << " B landed in " << us
++                      << " us (" << (double) transfers * sg.len / us / 1e3 << " GB/s)" << std::endl;
++        } else if (operation) {
++            // PERF_RDMA_BIDIR=1: write back IMMEDIATELY, without waiting for the
++            // client's writes to land, so both sides transmit at the same time
++            // (a test of the stack under bidirectional traffic; the echoed
++            // payload is then not meaningful and the client does not check it)
++            const bool bidir = getenv("PERF_RDMA_BIDIR") != nullptr;
++            // with two QPs we transmit on the second one; incoming stays on the first
++            if (bidir) {
++                // Time both directions from the moment the writes are posted:
++                // the incoming ones landing here, and our own being acked
++                const auto t0 = std::chrono::steady_clock::now();
++                for (int i = 0; i < transfers; i++) {
++                    out_thread.invoke(coyote::CoyoteOper::REMOTE_RDMA_WRITE, sg);
++                }
++                bool in_done = false, out_done = false;
++                double t_in = 0, t_out = 0;
++                while (!(in_done && out_done)) {
++                    const double now = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
++                    if (!in_done  && coyote_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE) >= transfers)       { in_done = true;  t_in = now; }
++                    if (!out_done && out_thread.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE) >= transfers) { out_done = true; t_out = now; }
++                    if (now > 3e6) {
++                        std::cout << "bidir server: TIMEOUT after 3 s: LOCAL_WRITE completed " << coyote_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE)
++                                  << ", REMOTE_RDMA_WRITE completed " << coyote_thread.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE)
++                                  << " of " << transfers << std::endl;
++                        break;
++                    }
++                }
++                const double bytes = (double) transfers * sg.len;
++                std::cout << "bidir server: " << transfers << " x " << sg.len << " B: incoming landed " << t_in
++                          << " us (" << bytes / t_in / 1e3 << " GB/s), outgoing acked " << t_out
++                          << " us (" << bytes / t_out / 1e3 << " GB/s)" << std::endl;
+             }
++
++            while (coyote_thread.checkCompleted(coyote::CoyoteOper::LOCAL_WRITE) != transfers) {}
++
++            if (!bidir)
++                for (int i = 0; i < transfers; i++) {
++                    out_thread.invoke(coyote::CoyoteOper::REMOTE_RDMA_WRITE, sg);
++                }
+         // For reads, the server is completely passive 
+         } else { 
+ 
+@@ -89,9 +138,18 @@ int main(int argc, char *argv[])  {
+     boost::program_options::store(boost::program_options::parse_command_line(argc, argv, runtime_options), command_line_arguments);
+     boost::program_options::notify(command_line_arguments);
+ 
++    // PERF_RDMA_REPS: transfers posted back-to-back per timed run. The
++    // default 32 x 4 MiB per direction with no flow control (this example has
++    // no ACK window, and the CMAC has no PAUSE) overruns the receive path in
++    // bidirectional mode: measured PSN drops and 192 retransmissions. A
++    // smaller number finds an operating point where the ONE-QP control is
++    // loss-free, which is what the two-QP comparison needs.
++    unsigned int reps = N_THROUGHPUT_REPS;
++    if (const char *e = getenv("PERF_RDMA_REPS")) reps = (unsigned) strtoul(e, nullptr, 0);
++
+     HEADER("CLI PARAMETERS:");
+     std::cout << "Benchmark operation: " << (operation ? "WRITE" : "READ") << std::endl;
+-    std::cout << "Number of test runs: " << n_runs << std::endl;
++    std::cout << "Number of test runs: " << n_runs << ", transfers per run: " << reps << std::endl;
+     std::cout << "Starting transfer size: " << min_size << std::endl;
+     std::cout << "Ending transfer size: " << max_size << std::endl << std::endl;
+ 
+@@ -99,6 +157,21 @@ int main(int argc, char *argv[])  {
+     // initRDMA is explained in more detail in client/main.cpp
+     coyote::cThread coyote_thread(DEFAULT_VFPGA_ID, getpid());
+     int *mem = (int *) coyote_thread.initRDMA(max_size, coyote::DEF_PORT);
++
++    // PERF_RDMA_2QP=1: the mirror of the client's second QP. The first QP
++    // carries the client's writes to us; this one carries ours to them, so
++    // neither QP does both directions at once. See client/main.cpp.
++    const bool two_qp = getenv("PERF_RDMA_2QP") != nullptr;
++    std::unique_ptr<coyote::cThread> qp_out;
++    int *mem_out = nullptr;
++    if (two_qp) {
++        qp_out = std::make_unique<coyote::cThread>(DEFAULT_VFPGA_ID, getpid());
++        mem_out = (int *) qp_out->initRDMA(max_size, coyote::DEF_PORT + 1);
++        if (!mem_out) { throw std::runtime_error("Could not allocate the second QP's memory"); }
++        for (int i = 0; i < max_size / sizeof(int); i++) mem_out[i] = i;
++        std::cout << "Two QPs: theirs in on port " << coyote::DEF_PORT
++                  << ", ours out on port " << (coyote::DEF_PORT + 1) << std::endl;
++    }
+     if (!mem) { throw std::runtime_error("Could not allocate memory; exiting..."); }
+ 
+     // Benchmark sweep; exactly like done in the client code
+@@ -106,8 +179,8 @@ int main(int argc, char *argv[])  {
+     unsigned int curr_size = min_size;
+     while(curr_size <= max_size) {
+         coyote::rdmaSg sg = { .len = curr_size };
+-        run_bench(coyote_thread, sg, mem, N_THROUGHPUT_REPS, n_runs, operation);
+-        run_bench(coyote_thread, sg, mem, N_LATENCY_REPS, n_runs, operation);
++        run_bench(coyote_thread, sg, mem, reps, n_runs, operation, qp_out.get());
++        run_bench(coyote_thread, sg, mem, N_LATENCY_REPS, n_runs, operation, qp_out.get());
+         curr_size *= 2;
+     }
+ 

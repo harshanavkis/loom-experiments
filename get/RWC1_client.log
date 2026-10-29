@@ -1,0 +1,27 @@
+client: QP exchange with 131.159.102.20 on port 18540 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x55f58d, VADDR 0000738560600000, SIZE 0000000000100000, IP 0x0a000003
+Remote: : QPN 0x000001, PSN 0xb9892e, VADDR 0000758a6d800000, SIZE 0000000000100000, IP 0x0a000001
+Client registered
+latency (one load at a time, 1000 reps; us from issue to data):
+  ok    8 B load: median    7.33 us, p99    7.66 us, min    7.29 us
+  ok   32 B load: median    7.33 us, p99    7.64 us, min    7.27 us
+bulk (32 B streaming loads, one transfer at a time):
+  ok        64 B: median      7.32 us,  0.009 GB/s, 1.1 reads per transfer
+  ok       256 B: median      7.74 us,  0.033 GB/s, 4.1 reads per transfer
+  ok      1024 B: median     15.88 us,  0.064 GB/s, 16.3 reads per transfer
+  ok      4096 B: median     56.08 us,  0.073 GB/s, 67.5 reads per transfer
+  ok     16384 B: median    215.48 us,  0.076 GB/s, 303.0 reads per transfer
+  ok     65536 B: median   1502.62 us,  0.044 GB/s, 1733.6 reads per transfer
+  ok    262144 B: median   5945.94 us,  0.044 GB/s, 6783.6 reads per transfer
+  ok   1048576 B: median  21597.72 us,  0.049 GB/s, 24957.8 reads per transfer
+parallel (k threads at once, each 64 KiB with 32 B streaming loads):
+  ok    1 threads:    1724.0 us,  0.038 GB/s, 0 cycles a read waited for a slot
+  ok    2 threads:    2898.0 us,  0.045 GB/s, 0 cycles a read waited for a slot
+  ok    4 threads:    5875.2 us,  0.045 GB/s, 0 cycles a read waited for a slot
+  ok    8 threads:   13501.2 us,  0.039 GB/s, 0 cycles a read waited for a slot
+  ok   16 threads:   30320.0 us,  0.035 GB/s, 0 cycles a read waited for a slot
+ok   error: a load past the server's export returned ffffffffffffffff, 1 rejected
+client: reader: reads 244942, answered 244942, failed 1, rejected by the server 1, cycles waiting for a slot 0, stray completions 0, lines 244941
+GET BENCH PASS
+Successfully closed connection to the server

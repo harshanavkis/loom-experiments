@@ -1,0 +1,30 @@
+2ce52c51224543e32c5a2cb704cf3795  /home/harshanavkis/coyote-bitstreams/loom-ce-rd64/cyt_top.pdi
+04fdbab59f6767e97c56b4609488c3ca  /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce-clean/hw/bitstreams/cyt_top.bit
+== 07:04:50 setup: amy U280 Loom + V80 rd64 (standard); rose U280 Loom + V80 driver only
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:07:16)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:08:42)
+regress.sh: 3fec7da4 ptdma README: Loom packets are full 4 KiB (the 407 B figure missed the 10 iterations); uwin_ra fixes V80 reads, 2026-10-12
+
+=== software: rebuild on clara, copy to amy and rose (07:08:42)
+[100%] Built target ce_local
+[100%] Built target uwin_ptdma
+
+=== health (07:08:48)
+amy: up  15:51,  0 users,  load average: 0.41, 0.48, 0.35 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  15:50,  0 users,  load average: 0.47, 0.28, 0.17 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (07:08:49)
+
+ABORT: /home/harshanavkis/loom-experiments/regress/20261012_ab_rd64_step1/hbm_rose_to_amy_16777216.client failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/regress/20261012_ab_rd64_step1)
+
+=== health after (07:13:33)
+amy: up  15:56,  0 users,  load average: 0.18, 0.32, 0.32 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 10 | ROCE TX pkgs: 4098 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  15:55,  0 users,  load average: 0.98, 0.74, 0.41 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 12 | ROCE TX pkgs: 4098 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261007_loom-ce-rd64/metrics.tsv (07:13:35)
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+AB: regress.sh exit 3 2026-10-12T07:13:35+00:00
+FAIL copy 0: 16777216 B, fence 1493162472570848064 (expected 1), 2097152 of 2097152 words wrong, fence 5000001.2 us after the announce (0.00 GB/s), first data 0.3 us after the announce, at t=0.0 ms
+FAIL copy 1: 16777216 B, fence 0 (expected 2), 2097152 of 2097152 words wrong, fence 5000001.2 us after the announce (0.00 GB/s), first data 0.2 us after the announce, at t=5035.0 ms

@@ -1,0 +1,29 @@
+client: QP exchange with 131.159.102.21 on port 18488 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xd51bd5, VADDR 00007637f9400000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xe42e08, VADDR 00007e4bb0c00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+latency (one get at a time, 1000 reps; us from the store to the completion):
+  ok        64 B: median    7.88 us, p99    9.20 us, min    7.82 us
+  ok       256 B: median    7.97 us, p99    8.37 us, min    7.92 us
+  ok      1024 B: median    8.25 us, p99    8.61 us, min    8.17 us
+  ok      4096 B: median    8.79 us, p99    9.72 us, min    8.73 us
+  ok     16384 B: median    9.81 us, p99   10.22 us, min    9.68 us
+  ok     65536 B: median   13.89 us, p99   15.59 us, min   13.76 us
+bandwidth (one get):
+  ok     65536 B:     15.7 us,  4.17 GB/s
+  ok    262144 B:     30.1 us,  8.71 GB/s
+  ok   1048576 B:     94.4 us, 11.10 GB/s
+  ok   4194240 B:    360.2 us, 11.65 GB/s
+pipelined (gets of 256 KiB in flight, 101 rounds each):
+  ok    1 in flight:  8.70 GB/s
+  ok    2 in flight:  9.38 GB/s
+  ok    4 in flight: 10.52 GB/s
+  ok    8 in flight: 11.28 GB/s
+  ok   16 in flight: 11.57 GB/s
+ok   error: a get past the export's end completed with ffffffffffffffff, data untouched
+client: 9136 get requests sent
+GET BENCH PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server

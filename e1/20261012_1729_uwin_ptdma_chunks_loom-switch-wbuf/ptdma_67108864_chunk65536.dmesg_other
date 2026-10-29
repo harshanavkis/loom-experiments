@@ -1,0 +1,47 @@
+[ 2216.416843] amd_iommu_report_page_fault: 32762 callbacks suppressed
+[ 2216.416856] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2216.427337] WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#29: uwin_ptdma/86204
+[ 2216.427352] Modules linked in: coyote_driver_versal(O)
+[ 2216.427356] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2216.427357]  coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat joydev wmi_bmof evdev igb rndis_host bnxt_en ipmi_ssif input_leds cdc_ether mousedev dca ast sp5100_tco ptp usbnet fat led_class aesni_intel watchdog gf128mul aead mac_hid mii acpi_cpufreq ftdi_sio pps_core 8250_pci i2c_algo_bit rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 virt_dma wmi k10temp button i2c_smbus kvm_amd ccp kvm br_netfilter xt_nat x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 stp nf_defrag_ipv6 serio tun veth loop uio nf_defrag_ipv4 llc irqbypass vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata scsi_mod nvme scsi_common
+[ 2216.438012]  xhci_pci nvme_core xhci_hcd nvme_keyring nvme_auth zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 2216.438039] CPU: 29 UID: 0 PID: 86204 Comm: uwin_ptdma Tainted: P        W  O        7.2.2 #1-NixOS PREEMPT(lazy) 
+[ 2216.438104]  mmu_handler_gup+0x83/0x120 [coyote_driver]
+[ 2216.438130]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 2216.438351] WARNING: include/linux/rwsem.h:81 at __gup_longterm_locked+0x48d/0x880, CPU#29: uwin_ptdma/86204
+[ 2216.438358] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat joydev wmi_bmof evdev igb rndis_host bnxt_en ipmi_ssif input_leds cdc_ether mousedev dca ast sp5100_tco ptp usbnet fat led_class aesni_intel watchdog gf128mul aead mac_hid mii acpi_cpufreq ftdi_sio pps_core 8250_pci i2c_algo_bit rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 virt_dma wmi k10temp button i2c_smbus kvm_amd ccp kvm br_netfilter xt_nat x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 stp nf_defrag_ipv6 serio tun veth loop uio nf_defrag_ipv4 llc irqbypass vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 2216.438497]  libahci libata scsi_mod nvme scsi_common xhci_pci nvme_core xhci_hcd nvme_keyring nvme_auth zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 2216.438521] CPU: 29 UID: 0 PID: 86204 Comm: uwin_ptdma Tainted: P        W  O        7.2.2 #1-NixOS PREEMPT(lazy) 
+[ 2216.438596]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 2216.438609]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 2216.438620]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 2216.438766] WARNING: include/linux/rwsem.h:81 at __get_user_pages+0x7c9/0x1130, CPU#29: uwin_ptdma/86204
+[ 2216.438774] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat joydev wmi_bmof evdev igb rndis_host bnxt_en ipmi_ssif input_leds cdc_ether mousedev dca ast sp5100_tco ptp usbnet fat led_class aesni_intel watchdog gf128mul aead mac_hid mii acpi_cpufreq ftdi_sio pps_core 8250_pci i2c_algo_bit rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 virt_dma wmi k10temp button i2c_smbus kvm_amd ccp kvm br_netfilter xt_nat x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 stp nf_defrag_ipv6 serio tun veth loop uio nf_defrag_ipv4 llc irqbypass vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 2216.438913]  libahci libata scsi_mod nvme scsi_common xhci_pci nvme_core xhci_hcd nvme_keyring nvme_auth zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 2216.438938] CPU: 29 UID: 0 PID: 86204 Comm: uwin_ptdma Tainted: P        W  O        7.2.2 #1-NixOS PREEMPT(lazy) 
+[ 2216.439006]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 2216.439018]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 2216.439029]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 2216.439159] WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#29: uwin_ptdma/86204
+[ 2216.439164] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat joydev wmi_bmof evdev igb rndis_host bnxt_en ipmi_ssif input_leds cdc_ether mousedev dca ast sp5100_tco ptp usbnet fat led_class aesni_intel watchdog gf128mul aead mac_hid mii acpi_cpufreq ftdi_sio pps_core 8250_pci i2c_algo_bit rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 virt_dma wmi k10temp button i2c_smbus kvm_amd ccp kvm br_netfilter xt_nat x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 stp nf_defrag_ipv6 serio tun veth loop uio nf_defrag_ipv4 llc irqbypass vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 2216.439305]  libahci libata scsi_mod nvme scsi_common xhci_pci nvme_core xhci_hcd nvme_keyring nvme_auth zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 2216.439330] CPU: 29 UID: 0 PID: 86204 Comm: uwin_ptdma Tainted: P        W  O        7.2.2 #1-NixOS PREEMPT(lazy) 
+[ 2216.439407]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 2216.439418]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 2216.439429]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 2216.439563] WARNING: include/linux/rwsem.h:81 at __anon_vma_prepare+0x1ba/0x220, CPU#29: uwin_ptdma/86204
+[ 2216.439570] Modules linked in: coyote_driver_versal(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core sch_fq_codel amd_atl intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat joydev wmi_bmof evdev igb rndis_host bnxt_en ipmi_ssif input_leds cdc_ether mousedev dca ast sp5100_tco ptp usbnet fat led_class aesni_intel watchdog gf128mul aead mac_hid mii acpi_cpufreq ftdi_sio pps_core 8250_pci i2c_algo_bit rapl acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 virt_dma wmi k10temp button i2c_smbus kvm_amd ccp kvm br_netfilter xt_nat x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 stp nf_defrag_ipv6 serio tun veth loop uio nf_defrag_ipv4 llc irqbypass vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[ 2216.439724]  libahci libata scsi_mod nvme scsi_common xhci_pci nvme_core xhci_hcd nvme_keyring nvme_auth zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: coyote_driver_versal(O)]
+[ 2216.439748] CPU: 29 UID: 0 PID: 86204 Comm: uwin_ptdma Tainted: P        W  O        7.2.2 #1-NixOS PREEMPT(lazy) 
+[ 2216.439855]  tlb_get_user_pages.cold+0x59/0x57b [coyote_driver]
+[ 2216.439866]  mmu_handler_gup.cold+0x2c/0x1b4 [coyote_driver]
+[ 2216.439877]  vfpga_dev_ioctl+0xb27/0xc80 [coyote_driver]
+[ 2217.517530] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.528023] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.538496] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.548975] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.559448] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.569915] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.580388] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2217.590860] coyote_driver 0000:e1:00.0: AMD-Vi: Event logged [IO_PAGE_FAULT domain=0x0051 address=0x0 flags=0x0020]
+[ 2218.863960] AMD-Vi: IOMMU Event log restarting

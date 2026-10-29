@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""PREVIEW (2026-10-25, owner: "the lines seem very close to each other and this doesn't show the benefits of loom wrt
+rdma, is there another way?"): the same data as plot_coll_stage.py (both rows flag in the data, new image pair), drawn as
+RDMA's time over Loom's per collective and size (> 1: Loom faster), linear axis, one row per rank count:
+  RDMA registered   / Loom   MEASURED / MEASURED (computed ratio)
+  RDMA CPU-staged   / Loom   MEASURED / MEASURED
+  RDMA GPU-staged   / Loom   (registered + the model's staging cost, COMPUTED) / MEASURED
+  nix-shell /scratch/harshanavkis/loom-proj/e8-astrasim/shell.nix --run "python3 -I plot_coll_ratio.py <out dir>" """
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, '/scratch/harshanavkis/loom-proj/e8-astrasim/tools')
+os.chdir(HERE)
+import plot_coll_stage as P
+import plot_strips as ps
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+from matplotlib.lines import Line2D
+
+STG = dict(marker='v', linestyle='-.')
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    # 2026-10-26 (owner: every evaluation plot shorter, consistent): rows as high as the strips' panels (ps.PANEL_H, was
+    # 0.84 in at 3.05 in), the same 0.49 in above and 0.52 in below as before
+    # later (owner: "reduce vertical spacing between subplots and legends"): 0.34 in above (was 0.49), 0.43 below (was 0.52), rows 0.15 apart (was 0.42)
+    h = 0.34 + 0.43 + (2 + 0.15) * ps.PANEL_H
+    fig, axes = plt.subplots(2, 5, figsize=(ps.W, h), sharey=True)
+    fig.subplots_adjust(left=0.085, right=0.995, top=1 - 0.34 / h, bottom=0.43 / h, wspace=0.12, hspace=0.15)
+    xs = list(range(len(P.SIZES)))
+    for row, n in enumerate((2, 3)):
+        for col, (c, name) in enumerate(P.COLLS):
+            ax = axes[row][col]
+            loom = {s: P.med(P.SESS[n], P.loom_v(n, c), c, s) for s in P.SIZES}
+            reg = {s: P.med(P.SESS[n], P.REG_V[n], c, s) for s in P.SIZES}
+            stg = {s: P.med(P.SESS[n], P.STG_V[n], c, s) for s in P.SIZES}
+            q = lambda d, s: d[s] / loom[s] if d.get(s) and loom.get(s) else float('nan')
+            gpu = {s: reg[s] + P.gpu_add(n, c, s) for s in P.SIZES if reg.get(s)}
+            ax.axhline(1.0, color='k', linewidth=0.6)
+            ax.plot(xs, [q(reg, s) for s in P.SIZES], color=ps.RDMA, marker='^', **ps.LN)
+            ax.plot(xs, [q(stg, s) for s in P.SIZES], color=ps.RDMA, **STG, **ps.LN)
+            ax.plot(xs, [q(gpu, s) for s in P.SIZES], color='0.35', marker='o', **ps.MODEL_LN)
+            ax.set_ylim(0.8, 2.6)
+            ps.finish(ax)
+            ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f'{v:g}×'))
+            ps.size_ticks(ax, P.SIZES)
+            if row == 0:
+                ax.set_xticklabels([])
+                ax.set_title(name, fontsize=ps.FONT['title'], color='navy', fontweight='bold', pad=2.5)
+            if col == 0:
+                ax.set_ylabel(f'{n} ranks\nRDMA / Loom',   # owner 2026-10-26: no "time"
+                               fontsize=ps.FONT['label'])
+    fig.text(0.53, 0.015, 'Data per rank', ha='center', fontsize=ps.FONT['label'])
+    h = [Line2D([0], [0], color=ps.RDMA, marker='^', **ps.LN), Line2D([0], [0], color=ps.RDMA, **STG, **ps.LN),
+         Line2D([0], [0], color='0.35', marker='o', **ps.MODEL_LN)]
+    lab = ['RDMA, registered buffer', 'RDMA, staged by the CPU', 'RDMA, staged by a GPU (computed)']
+    fig.legend(h, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=3, frameon=False, fontsize=ps.FONT['legend'],
+               columnspacing=1.2, handletextpad=0.4)
+    ps.save(fig, out, 'coll-ratio')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

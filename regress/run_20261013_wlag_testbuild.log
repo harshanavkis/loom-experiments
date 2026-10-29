@@ -1,0 +1,225 @@
+build build_oct12_wlag ended 2026-10-13T08:10:33+00:00
+commit:     f8853cfecb1386e63dce1d5870305a6a290cb89f (loom-v80)
+post-route: WNS=0.058  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/hw/build_oct12_wlag/bitstreams/cyt_top.pdi md5 b830e76b
+NOT staged: ~/coyote-bitstreams/loom-ce-wlag exists (pick a new stage name)
+regress.sh: a107084c p2p_pf: U280 <-> V80 peer-to-peer writes with perf_fpga on both cards, 2026-10-13
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce-clean/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-wlag/cyt_top.pdi (08:10:33)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (08:12:58)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (08:13:08)
+
+=== software: rebuild on clara, copy to amy and rose (08:13:15)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target p2p_bw
+[100%] Built target uwin_wc64
+
+=== health (08:13:22)
+amy: up  15:18,  0 users,  load average: 0.60, 0.38, 0.19 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 16:55,  0 users,  load average: 0.56, 0.40, 0.21 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (08:13:23)
+-- rose -> amy V80 HBM, 16 MiB x 8: CE 6.34 10.71 10.71 10.71 10.71 10.71 10.71 10.71 (all byte-exact)
+-- rose -> amy V80 HBM, 64 MiB x 4: CE 9.19 10.13 10.36 10.37 (all byte-exact)
+-- amy -> rose V80 HBM, 16 MiB x 8: CE 5.97 10.71 10.71 10.71 10.71 10.71 10.71 9.54 (all byte-exact)
+-- amy -> rose V80 HBM, 64 MiB x 4: CE 9.25 10.44 10.43 10.43 (all byte-exact)
+
+=== 2. puts, V80 HBM -> network -> peer host (ce_remote --bidir) (08:13:43)
+-- both: into rose 10.04 10.81 10.80 11.02 11.01 9.81 11.10 11.28  | into amy 9.99 10.67 10.66 10.67 10.67 9.76 10.67 10.67 
+-- rose_to_amy: into rose none | into amy 9.67 10.83 10.91 11.02 10.86 10.86 10.84 10.91 
+-- amy_to_rose: into rose 10.21 11.03 11.07 11.11 11.11 11.12 11.13 11.13  | into amy none
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (08:13:54)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 1117.3 us (0.94 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 978.5 us (1.07 GB/s) G2 PASS 
+
+=== 4. gets (08:13:54)
+-- amy ce_get --local: 1048576:6.02 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose ce_get --local: 1048576:6.02 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.38 ok 16384:0.82 ok 65536:0.92 ok 262144:0.97 ok 1048576:0.98 ok 4194304:0.98 ok 16777216:0.98 CE GET PASS
+   reads 262128, gets answered 16383, reads per get 16.0; cycles waiting for data 3577836
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.40 us, p99 7.76 us, min 7.24 us;  ok 16384 B: median 105.00 us, 0.156 GB/s, 280.6 reads per transfer
+    ok 1 threads: 979.5 us, 0.067 GB/s, 24157 cycles a read waited for a slot
+    ok 2 threads: 1245.7 us, 0.105 GB/s, 64218 cycles a read waited for a slot
+    ok 4 threads: 2361.6 us, 0.111 GB/s, 112110 cycles a read waited for a slot
+    ok 8 threads: 5087.7 us, 0.103 GB/s, 279946 cycles a read waited for a slot
+    ok 16 threads: 15781.5 us, 0.066 GB/s, 948043 cycles a read waited for a slot
+    ok 32 threads: 36995.1 us, 0.057 GB/s, 2193123 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 327742 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 875178 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 327742 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 875178 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. local puts (ce_local, 16 MiB x 7) (08:14:05)
+-- amy ce_local --self: 10.92 10.94 10.92 10.93 10.91 10.94 10.92 PASS
+-- amy ce_local --host: 12.56 12.58 12.58 12.57 12.56 12.57 12.57 PASS
+-- amy ce_local (V80 -> U280 -> host): 9.74 10.64 10.64 10.64 10.64 9.46 10.63 PASS
+-- amy ce_local --land-v80: 10.62 10.62 10.62 10.62 10.63 10.62 10.63 PASS
+-- rose ce_local --self: 10.91 10.92 10.92 10.93 10.92 10.93 10.92 PASS
+-- rose ce_local --host: 12.57 12.58 12.57 12.57 12.57 12.58 12.55 PASS
+-- rose ce_local (V80 -> U280 -> host): 10.13 8.59 10.64 10.64 10.63 10.64 10.64 PASS
+-- rose ce_local --land-v80: 10.63 10.63 9.50 10.63 10.63 10.63 10.63 PASS
+
+=== 6. put sizes: rose's V80 -> amy's host memory, bursts of 64 MiB (landed | issued by the copy engine) (08:14:09)
+-- 4096 B x 16384: landed 1.24 1.24 1.24 | issued 1.24 1.24 1.23 | BUSY reads a copy 2.00 2.00 2.00 
+-- 16384 B x 4096: landed 4.87 4.87 4.87 | issued 4.83 4.84 4.84 | BUSY reads a copy 2.01 2.02 2.01 
+-- 65536 B x 1024: landed 8.02 8.45 8.40 | issued 7.90 8.34 8.31 | BUSY reads a copy 5.00 5.00 4.99 
+-- 262144 B x 256: landed 9.29 10.12 10.10 | issued 9.16 9.97 9.97 | BUSY reads a copy 10.76 11.11 11.00 
+-- 1048576 B x 64: landed 10.05 10.83 10.81 | issued 9.83 10.66 10.66 | BUSY reads a copy 17.17 17.40 17.84 
+-- 4194304 B x 16: landed 10.80 10.82 10.86 | issued 10.35 10.67 10.67 | BUSY reads a copy 61.93 61.93 60.20 
+-- 16777216 B x 4: landed 10.52 10.84 10.55 | issued 10.09 10.67 10.36 | BUSY reads a copy 238.00 237.33 236.00 
+-- 67108864 B x 1: landed 10.31 10.83 10.53 | issued 9.88 10.67 10.36 | BUSY reads a copy 0.00 0.00 0.00 
+
+=== 7. program puts (ce_remote --prog): rose's V80 -> amy's host memory | amy's V80 HBM, one program run (<= 1024 copies, <= 64 MiB) (08:14:46)
+-- -> host, 4096 B x 1024: landed 7.79 10.63 10.64 | engine 8.00 10.97 10.97 (all byte-exact)
+-- -> host, 16384 B x 1024: landed 17.39 10.66 10.66 | engine 10.74 10.74 10.74 (all byte-exact)
+-- -> host, 65536 B x 1024: landed 10.10 10.66 10.66 | engine 10.12 10.69 10.69 (all byte-exact)
+-- -> host, 262144 B x 256: landed 10.11 10.66 10.66 | engine 10.13 10.69 10.69 (all byte-exact)
+-- -> host, 1048576 B x 64: landed 10.15 10.67 10.13 | engine 10.17 10.69 10.15 (all byte-exact)
+-- -> host, 4194304 B x 16: landed 10.40 10.66 10.36 | engine 10.42 10.69 10.38 (all byte-exact)
+-- -> host, 16777216 B x 4: landed 10.44 10.66 10.67 | engine 10.46 10.69 10.69 (all byte-exact)
+-- -> host, 67108864 B x 1: landed 10.35 10.66 10.66 | engine 10.37 10.69 10.69 (all byte-exact)
+-- -> v80, 4096 B x 1024: landed 4.56 4.56 10.62 | engine 4.69 10.98 10.97 (all byte-exact)
+-- -> v80, 16384 B x 1024: landed 6.40 7.59 7.59 | engine 6.43 7.93 8.41 (all byte-exact)
+-- -> v80, 65536 B x 1024: landed 9.08 9.48 9.45 | engine 9.10 9.50 9.47 (all byte-exact)
+-- -> v80, 262144 B x 256: landed 9.16 9.71 9.72 | engine 9.18 9.72 9.74 (all byte-exact)
+-- -> v80, 1048576 B x 64: landed 9.20 9.71 9.47 | engine 9.22 9.73 9.49 (all byte-exact)
+-- -> v80, 4194304 B x 16: landed 9.48 9.70 9.71 | engine 9.50 9.72 9.73 (all byte-exact)
+-- -> v80, 16777216 B x 4: landed 9.20 9.22 9.69 | engine 9.22 9.24 9.71 (all byte-exact)
+-- -> v80, 67108864 B x 1: landed 8.89 9.23 9.21 | engine 8.91 9.25 9.23 (all byte-exact)
+
+=== health after (08:15:59)
+amy: up  15:21,  0 users,  load average: 0.55, 0.46, 0.25 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 270 | ROCE TX pkgs: 1979669 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 16:57,  0 users,  load average: 0.36, 0.36, 0.22 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 205 | ROCE TX pkgs: 1979669 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261012_loom-ce-uwinra/metrics.tsv (08:16:03)
+hbm_rose_to_amy_16M_ce                    10.71      10.71    +0.0%  
+hbm_rose_to_amy_64M_ce                    10.37      10.36    -0.1%  
+hbm_amy_to_rose_16M_ce                    10.71      10.71    +0.0%  
+hbm_amy_to_rose_64M_ce                    10.44      10.43    -0.1%  
+pair_both_into_rose                       11.11      11.01    -0.9%  
+pair_both_into_amy                        10.67      10.67    +0.0%  
+pair_rose_to_amy_into_amy                 10.86      10.86    +0.0%  
+pair_amy_to_rose_into_rose                11.06      11.11    +0.5%  
+uwin_probe_amy                             0.88       0.94    +6.8%  
+uwin_probe_rose                            1.21       1.07   -11.6%  
+ceget_local_amy_16M                        6.09       6.09    +0.0%  
+ceget_local_rose_16M                       6.09       6.09    +0.0%  
+ceget_net_16M                              0.98       0.98    +0.0%  
+ceget_net_reads_per_get                    16.0       16.0    +0.0%  
+cpuget_load8_us                            7.41       7.40    -0.1%  
+cpuget_16K_reads_per_transfer             320.8      280.6   -12.5%  
+cpuget_16K                                0.153      0.156    +2.0%  
+cpuget_4threads                           0.125      0.111   -11.2%  
+ce_local_amy--self                       10.935     10.925    -0.1%  
+ce_local_amy--host                       12.525      12.57    +0.4%  
+ce_local_amy_u280host                     10.64      10.64    +0.0%  
+ce_local_amy--land-v80                   10.625      10.62    -0.0%  
+ce_local_rose--self                       10.93      10.92    -0.1%  
+ce_local_rose--host                       12.42      12.57    +1.2%  
+ce_local_rose_u280host                    10.64      10.64    +0.0%  
+ce_local_rose--land-v80                   10.63      10.63    +0.0%  
+putsize_4096_landed                        1.23       1.24    +0.8%  
+putsize_4096_issued                        1.23       1.24    +0.8%  
+putsize_4096_busy_reads                    2.00       2.00    +0.0%  
+putsize_16384_landed                       4.60       4.87    +5.9%  CHECK
+putsize_16384_issued                       4.58       4.84    +5.7%  CHECK
+putsize_16384_busy_reads                   2.16       2.01    -6.9%  CHECK
+putsize_65536_landed                       8.35       8.40    +0.6%  
+putsize_65536_issued                       8.28       8.31    +0.4%  
+putsize_65536_busy_reads                   5.02       5.00    -0.4%  
+putsize_262144_landed                      9.81      10.10    +3.0%  
+putsize_262144_issued                      9.71       9.97    +2.7%  
+putsize_262144_busy_reads                 10.89      11.00    +1.0%  
+putsize_1048576_landed                    10.97      10.81    -1.5%  
+putsize_1048576_issued                    10.64      10.66    +0.2%  
+putsize_1048576_busy_reads                16.73      17.40    +4.0%  CHECK
+putsize_4194304_landed                    10.77      10.82    +0.5%  
+putsize_4194304_issued                    10.67      10.67    +0.0%  
+putsize_4194304_busy_reads                60.20      61.93    +2.9%  
+putsize_16777216_landed                   10.78      10.55    -2.1%  
+putsize_16777216_issued                   10.67      10.36    -2.9%  
+putsize_16777216_busy_reads              237.00     237.33    +0.1%  
+putsize_67108864_landed                   10.54      10.53    -0.1%  
+putsize_67108864_issued                   10.35      10.36    +0.1%  
+putsize_67108864_busy_reads                0.00       0.00           
+progput_host_4096_engine                  10.97      10.97    +0.0%  
+progput_host_4096_landed                  10.64     10.635    -0.0%  
+progput_host_16384_engine                 10.74      10.74    +0.0%  
+progput_host_16384_landed                 10.66      10.66    +0.0%  
+progput_host_65536_engine                 10.69      10.69    +0.0%  
+progput_host_65536_landed                 10.66      10.66    +0.0%  
+progput_host_262144_engine                10.69      10.69    +0.0%  
+progput_host_262144_landed                10.66      10.66    +0.0%  
+progput_host_1048576_engine               10.17      10.17    +0.0%  
+progput_host_1048576_landed               10.41       10.4    -0.1%  
+progput_host_4194304_engine               10.69      10.42    -2.5%  
+progput_host_4194304_landed               10.66      10.51    -1.4%  
+progput_host_16777216_engine              10.38      10.69    +3.0%  
+progput_host_16777216_landed              10.51     10.665    +1.5%  
+progput_host_67108864_engine              10.47      10.69    +2.1%  
+progput_host_67108864_landed              10.55      10.66    +1.0%  
+progput_v80_4096_engine                   10.97      10.97    +0.0%  
+progput_v80_4096_landed                   6.995       7.59    +8.5%  CHECK
+progput_v80_16384_engine                  10.74       7.93   -26.2%  CHECK
+progput_v80_16384_landed                   9.12       7.59   -16.8%  CHECK
+progput_v80_65536_engine                   9.15       9.47    +3.5%  
+progput_v80_65536_landed                  9.425      9.465    +0.4%  
+progput_v80_262144_engine                  9.73       9.72    -0.1%  
+progput_v80_262144_landed                  9.71      9.715    +0.1%  
+progput_v80_1048576_engine                 9.30       9.49    +2.0%  
+progput_v80_1048576_landed                 9.52       9.59    +0.7%  
+progput_v80_4194304_engine                 9.73       9.72    -0.1%  
+progput_v80_4194304_landed                 9.73      9.705    -0.3%  
+progput_v80_16777216_engine                9.51       9.24    -2.8%  
+progput_v80_16777216_landed                 9.6      9.455    -1.5%  
+progput_v80_67108864_engine                9.48       9.23    -2.6%  
+progput_v80_67108864_landed               9.595       9.22    -3.9%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+7 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261013_loom-ce-wlag)
+TEST: regress.sh exit 0
+=== ce_prog on amy (08:16:03)
+ok   REDUCE 64 KiB in HBM, copied to host memory, every int32
+ok   STAMP before and after
+     REDUCE + COPY 64 KiB: 4441 cycles between the stamps, run 4447 cycles
+ok   WAIT, RUN_BASE 0
+ok   WAIT, RUN_BASE 1000
+ok   ABORT ends a WAIT
+     polls so far 407717
+rates, GB/s, HBM -> host memory:
+        size copies      program host-started   BUSY reads
+         256   2048         2.37         0.09         1.43
+        1024   2048         8.68         0.28         2.00
+        4096   2048        12.58         1.11         2.00
+       12288   2048        12.60         3.34         2.00
+       16384   2048        12.60         3.68         2.58
+       20480   2048        12.60         3.88         3.00
+       65536   1024        12.60         8.24         5.01
+      262144    256        12.60        11.00        16.07
+     1048576     64        12.60        12.12        59.53
+     4194304     16        12.60        12.48       232.25
+ce_prog: all passed
+=== ce_prog on rose (08:16:03)
+ok   REDUCE 64 KiB in HBM, copied to host memory, every int32
+ok   STAMP before and after
+     REDUCE + COPY 64 KiB: 4430 cycles between the stamps, run 4436 cycles
+ok   WAIT, RUN_BASE 0
+ok   WAIT, RUN_BASE 1000
+ok   ABORT ends a WAIT
+     polls so far 51285
+rates, GB/s, HBM -> host memory:
+        size copies      program host-started   BUSY reads
+         256   2048         2.41         0.09         1.44
+        1024   2048         9.15         0.29         2.00
+        4096   2048        12.59         1.13         2.00
+       12288   2048        11.55         3.28         2.00
+       16384   2048        12.59         3.34         2.99
+       20480   2048        12.58         4.15         3.00
+       65536   1024        12.60         8.19         5.14
+      262144    256        12.59        10.83        16.73
+     1048576     64        12.60        12.12        61.11
+     4194304     16        12.58        12.48       238.94
+ce_prog: all passed
+TEST: done 2026-10-13T08:16:04+00:00, results in /home/harshanavkis/loom-experiments/regress/20261013_loom-ce-wlag
+TEST_BUILD_EXIT 0

@@ -1,0 +1,14 @@
+server: waiting for the QP exchange on port 19728 ...
+Server registered
+server: V80 uwin imported at 0x707efd800000, landing at card VA 0x707f05a00000
+server: QP up; staging 0x707f05c00000, dst 0x707efd800000, fence 0x707efd900000, data ctid 1
+FAIL copy 0: 67108864 B, fence 65349 (expected 65412), 131072 of 131072 words wrong, fence 5000001.5 us after the first data (0.01 GB/s), first data 1.3 us after the announce, at t=0.0 ms
+     loom_rx over 1250340196 cycles: 11636 moving, 108 starved (nothing arrived), 2846729 stalled (host write not ready), rx FIFO full 13532
+     shell: MMU entry wait 30969 (longest 42330), data waited on MMU 2836276 (longest 2812845 NEW), MMU completion wait 14034 (longest 42407), 77 completions; credit stage: data 0, downstream 0; rx post wait 0, 39 packets
+            MMU write FSM: DMA port wait 0, mutex wait 1, miss/invalidate/locked 2812829 (longest 2812829 NEW); writebacks 1
+     V80 window over 1250022614 cycles: 2113 W beats, 11 stalled (HBM side), 279 starved (PCIe side), AW stalled 0; 529 bursts (4.0 beats), 1 partial beats; B 529, stalled 0; writes outstanding 3141 cycles, mean 9.4, AW->B 56 cycles, max since reset 16
+     axi_main (static -> shell, xclk) over 1665029632 cycles: 2113 W beats, 1928 stalled (shell not ready), 33 starved (static side), 529 AW, AW stalled 3329, B 529 (snapshots every 256 cycles)
+server: loom_rx landed 448805 writes, dropped 0 packets
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ERROR: Could not read ack
+

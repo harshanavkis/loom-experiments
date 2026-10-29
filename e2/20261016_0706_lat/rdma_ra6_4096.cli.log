@@ -1,0 +1,18 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xcffd83, VADDR 00007c8019600000, SIZE 0000000000005000, IP 0x0a000003
+Remote: : QPN 0x000000, PSN 0xb14b9a, VADDR 0000795b14200000, SIZE 0000000000005000, IP 0x0a000001
+Client registered
+source = the V80's HBM window (card VA 0x7c8021800000, imported at 0x7c8019600000); receive half and flag source in host memory
+V80 read-ahead: uwin_hbm off, uwin_ra ON, streams WINDOW
+client: last message 0 of 512 words wrong, flag 4100 (want 4100)
+client: 8200 WRITEs posted, completed 8200 (written back) / 0 (status register), 0 waits
+one-way 4096 B (ns, 4000 samples): p0 6745  p1 6764  p10 6780  p50 6810  p90 6880  p99 10025  p99.9 14804  max 29380
+post 4096 B (ns, 4000 samples): p0 259  p50 270  p90 271  p99 1170  max 10720  (CPU time to post a round)
+     V80 window over 14770130 cycles: 0 W beats, 0 stalled (HBM side), 0 starved (PCIe side), AW stalled 0; 0 bursts (0.0 beats), 0 partial beats; B 0, stalled 0; writes outstanding 0 cycles, mean 0.0, AW->B 0 cycles, max since reset 0
+     axi_main (static -> shell, xclk) over 19673856 cycles: 0 W beats, 0 stalled (shell not ready), 0 starved (static side), 0 AW, AW stalled 0, B 0 (snapshots every 256 cycles)
+     V80 window (aclk) reads over 14770130 cycles: 86173 AR (15.2 beats), 86173 completed; outstanding 2076311 cycles, mean 11.2, AR->last R 271 cycles (1083 ns), max since reset 19; AR stalled 18558, R stalled 0
+     axi_main (xclk) reads over 19673856 cycles: 65673 AR (4.0 beats), 65673 completed; outstanding 1243273 cycles, mean 6.2, AR->last R 117 cycles (352 ns), max since reset 8; AR stalled 0, R stalled 0
+     axi_main read-ahead (now on): 61500 stream reads, 57103 hits, 4397 late; 4100 passed through; 82000 ARs (out 1293 ns each), 1295600 lines read ahead, 246000 served; 4100 streams, ended by a jump 0, a write 0, idle 4100; 0 ARs with a nonzero ID
+     axi_main streams WINDOW: 0 out-of-order reads, 0 taken; by first line - stream end (lines): <-192 0, -192..-65 0, -64..-17 0, -16..-1 0, 1..16 0, 17..64 0, 65..256 0, >256 0
+RDMA PINGPONG PASS
+Successfully closed connection to the server

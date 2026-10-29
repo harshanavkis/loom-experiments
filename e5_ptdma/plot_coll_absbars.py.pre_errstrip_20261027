@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Fig 9 PREVIEW (2026-10-27 evening, owner: "what if we keep absolute values but on log scales?"): per collective and rank
+count, grouped bars at every size, each system's MEASURED time per collective (us, log axis), Loom and RDMA side by side; a
+hollow marker on each bar = that system's MODEL time (diamond Loom, triangle RDMA).
+  Loom, RDMA registered  MEASURED (as plot_coll_stage.py / plot_coll_abs.py)
+  Loom, RDMA             MODEL     ~/loom-experiments/val_model/runs_astra/current/compare.tsv (run_val_astra.py)
+  nix-shell /scratch/harshanavkis/loom-proj/e8-astrasim/shell.nix --run "python3 -I plot_coll_absbars.py <out dir>" """
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, '/scratch/harshanavkis/loom-proj/e8-astrasim/tools')
+os.chdir(HERE)
+import plot_coll_stage as P
+import plot_coll_ratio as R
+import plot_strips as ps
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+BOTTOM = 1.0   # us, the bars' base on the log axis
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    h = 0.34 + 0.43 + (2 + 0.15) * ps.PANEL_H
+    fig, axes = plt.subplots(2, 5, figsize=(ps.W, h), sharey='row')
+    fig.subplots_adjust(left=0.085, right=0.995, top=1 - 0.34 / h, bottom=0.43 / h, wspace=0.12, hspace=0.15)
+    M = R.model()
+    w = 0.4
+    for row, n in enumerate((2, 3)):
+        for col, (c, name) in enumerate(P.COLLS):
+            ax = axes[row][col]
+            for i, s in enumerate(P.SIZES):
+                for dx, sy, v, color, mk in ((-w / 2, 'loom', P.med(P.SESS[n], P.loom_v(n, c), c, s), ps.LOOM, 'D'),
+                                             (w / 2, 'rdma', P.med(P.SESS[n], P.REG_V[n], c, s), ps.RDMA, '^')):
+                    ax.bar(i + dx, v - BOTTOM, w, bottom=BOTTOM, color=color, edgecolor='k', linewidth=0.3, zorder=2)
+                    mo = M.get((n, sy, c, s))
+                    if mo:
+                        ax.plot(i + dx, mo, marker=mk, color='white', markeredgecolor='k', markersize=3.0,
+                                markeredgewidth=0.7, zorder=4, linestyle='none')
+            ax.set_yscale('log')
+            ax.set_ylim(BOTTOM, 1e4)
+            ps.finish(ax)
+            ax.set_yticks([1, 10, 100, 1000, 10000])
+            ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f'{v:g}'))
+            ax.yaxis.set_minor_formatter(mticker.NullFormatter())
+            ps.size_ticks(ax, P.SIZES)
+            if row == 0:
+                ax.set_xticklabels([])
+                ax.set_title(name, fontsize=ps.FONT['title'], color='navy', fontweight='bold', pad=2.5)
+            if col == 0:
+                ax.set_ylabel(f'{n} ranks\nTime [µs]', fontsize=ps.FONT['label'])
+    fig.text(0.53, 0.015, 'Data per rank', ha='center', fontsize=ps.FONT['label'])
+    hd = [Patch(facecolor=ps.RDMA, edgecolor='k', linewidth=0.3), Patch(facecolor=ps.LOOM, edgecolor='k', linewidth=0.3),
+          Line2D([0], [0], marker='^', color='white', markeredgecolor='k', markersize=3.0, markeredgewidth=0.7, linestyle='none'),
+          Line2D([0], [0], marker='D', color='white', markeredgecolor='k', markersize=3.0, markeredgewidth=0.7, linestyle='none')]
+    lab = ['RDMA (measured)', 'Loom (measured)', 'RDMA (model)', 'Loom (model)']
+    fig.legend(hd, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=4, frameon=False, fontsize=ps.FONT['legend'],
+               columnspacing=1.2, handletextpad=0.4)
+    ps.save(fig, out, 'coll-absbars')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

@@ -1,0 +1,44 @@
+
+=== health (04:51:24)
+amy.dos.cit.tum.de:  04:51:24  up   9:46,  0 users,  load average: 0.54, 0.30, 0.23
+2
+0 | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose.dos.cit.tum.de:  04:51:25  up  15:18,  0 users,  load average: 0.15, 0.21, 0.23
+2
+0 | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== puts: ce_local on rose (self, host, V80->U280->host, V80 HBM) and amy (V80->U280->host) (04:51:25)
+-- rose ce_local --self
+ok   copy 0: 16777216 bytes, fence seen after 1537.0 us (10.92 GB/s), 0 of 2097152 words wrong; CE 381202 cycles (11.00 GB/s)
+ok   copy 1: 16777216 bytes, fence seen after 1535.3 us (10.93 GB/s), 0 of 2097152 words wrong; CE 381061 cycles (11.01 GB/s)
+ok   copy 2: 16777216 bytes, fence seen after 1537.0 us (10.92 GB/s), 0 of 2097152 words wrong; CE 381222 cycles (11.00 GB/s)
+SELF PASS
+-- rose ce_local --host
+ok   copy 0: 16777216 bytes, fence seen after 1334.3 us (12.57 GB/s), 0 of 2097152 words wrong; CE 333068 cycles (12.59 GB/s)
+ok   copy 1: 16777216 bytes, fence seen after 1334.9 us (12.57 GB/s), 0 of 2097152 words wrong; CE 333164 cycles (12.59 GB/s)
+ok   copy 2: 16777216 bytes, fence seen after 1334.0 us (12.58 GB/s), 0 of 2097152 words wrong; CE 332959 cycles (12.60 GB/s)
+HOST PASS
+-- rose ce_local 
+ok   copy 0: 16777216 bytes, fence after 1663.1 us (10.09 GB/s), CE 413218 cycles to the data write's completion
+ok   copy 1: 16777216 bytes, fence after 1577.2 us (10.64 GB/s), CE 391645 cycles to the data write's completion
+ok   copy 2: 16777216 bytes, fence after 1576.6 us (10.64 GB/s), CE 391717 cycles to the data write's completion
+G4-local PASS
+-- rose ce_local --land-v80
+ok   copy 0: 16777216 bytes, fence after 1579.4 us (10.62 GB/s), CE 391800 cycles to the data write's completion
+ok   copy 1: 16777216 bytes, fence after 1579.1 us (10.62 GB/s), CE 391714 cycles to the data write's completion
+ok   copy 2: 16777216 bytes, fence after 1591.0 us (10.55 GB/s), CE 391685 cycles to the data write's completion
+G4-local PASS
+-- amy ce_local
+ok   copy 0: 16777216 bytes, fence after 1637.5 us (10.25 GB/s), CE 406855 cycles to the data write's completion
+ok   copy 1: 16777216 bytes, fence after 1576.6 us (10.64 GB/s), CE 391688 cycles to the data write's completion
+ok   copy 2: 16777216 bytes, fence after 1577.0 us (10.64 GB/s), CE 391686 cycles to the data write's completion
+G4-local PASS
+-- amy.dos.cit.tum.de uwin_probe
+ok   bulk: 1048576 bytes, flag seen after 1140.7 us (0.92 GB/s)
+G2 PASS
+-- rose.dos.cit.tum.de uwin_probe
+ok   bulk: 1048576 bytes, flag seen after 992.8 us (1.06 GB/s)
+G2 PASS
+
+=== puts: loom_pair rose<->amy (both ways, one way each) (04:51:28)
+  counters: rose sent 0 RoCE pkts, retrans 0, PSN drops 0; amy sent 0, retrans 0, PSN drops 0

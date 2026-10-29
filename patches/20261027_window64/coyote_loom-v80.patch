@@ -1,0 +1,152 @@
+diff --git a/cmake/FindCoyoteHW.cmake b/cmake/FindCoyoteHW.cmake
+index 6a02c91b..438b892c 100644
+--- a/cmake/FindCoyoteHW.cmake
++++ b/cmake/FindCoyoteHW.cmake
+@@ -254,6 +254,12 @@ set(COMP_CORES 8 CACHE STRING "Number of compilation cores")
+ 
+ # Run implementation with optimization, can help close timing but significantly longer compilation time
+ set(BUILD_OPT 0 CACHE STRING "Build optimizations (significantly longer compilation times)")
++# With BUILD_OPT, also run the shell's post-route phys_opt_design (AggressiveExplore); 0 skips it (saves 1-3 h on the U280)
++set(BUILD_OPT_POSTROUTE 1 CACHE STRING "Post-route phys_opt_design of the shell when BUILD_OPT is set")
++# The shell's place_design directive with BUILD_OPT (UltraScale+), and an optional routed shell checkpoint of an earlier
++# build to place and route incrementally from (unchanged logic keeps its placement and routing; empty = none)
++set(SHELL_PLACE_DIRECTIVE Auto_1 CACHE STRING "Shell place_design directive with BUILD_OPT (UltraScale+)")
++set(SHELL_INCR_DCP "" CACHE STRING "Routed shell checkpoint to implement the shell incrementally from")
+ 
+ ##
+ ## DESIGN CHECKPOINTS
+diff --git a/examples/loom_switch/DESIGN.md b/examples/loom_switch/DESIGN.md
+index 36465395..9e46ae70 100644
+--- a/examples/loom_switch/DESIGN.md
++++ b/examples/loom_switch/DESIGN.md
+@@ -646,3 +646,36 @@ limit, the round trip in front of every 32 reads is.
+   x 256 B per 7.3 us is ~9 GB/s, computed); bigger PTDMA reads (P2P reads
+   arrive in 256 B pieces whatever MRRS, section 3); a larger card-wide ack
+   window (32 costs the collectives, 10-25 lwin).
++
++## 18. rdma_flow's window per QP: 16 -> 64 packets (shell + HLS, 2026-10-26)
++
++- Why: Loom answers every get with its own WRITE request, so rdma_flow's 16
++  outstanding requests per QP bound a reader at 16 x 4 KiB per ack round trip.
++  With the round trip measured under two-way load (~6.1 us, e2/
++  20261026_0843_rdprobe_tune) that is 10.7 GB/s (computed), and read build 3
++  measures 10.7 GB/s at 16 MiB (e2/20261026_1855_reads); a 64 KiB transfer
++  takes 48 gets (read_probe counters), three windows. RDMA's own results are
++  not window-bound: its 4 KiB+ WRITEs reach line rate (5.2 us round trip ->
++  12.5 GB/s allowed), READ responses bypass rdma_flow, and 256 B READs are
++  post-bound (0.24 GB/s, half of what 16 would allow).
++- Change: RDMA_N_WR_OUTSTANDING 64 (hw/templates/common/lynx_pkg_tmplt.txt).
++  The slot index travels in OFFS_BITS = 6 everywhere in the RTL and in the
++  HLS memCmd / txMeta, but the HLS retransmitter kept it in 4 bits
++  (retransAddrLen, retransEntry, its meta table, retransEvent): with more than
++  16 slots a retransmission would resend slot n mod 16, and the receiver would
++  accept it (the ICRC covers what is sent). Widened to 6 bits (hw/services/
++  network, ib_transport_protocol.hpp, retransmitter.hpp). rdma_flow's pointer
++  RAM (16 bits) holds the 13 it needs; the retransmitter's table has 2,000
++  entries.
++- TB (examples/09_perf_rdma/hw/tb/roce2, run_window_lossless.sh): every
++  landed byte checked against its address; lossless traffic as on the testbed
++  (no 64 B-multiple packets, the icrc.sv bug). Window 16 vs 64: 1 QP over a
++  2,000-cycle link 34,306 -> 9,916 cycles (16 -> 64 outstanding); 2 QPs x 64 KiB
++  both ways 8,400 -> 7,092; 4 QPs x 4 KiB both ways 15,760 -> 13,450; all PASS,
++  0 wrong bytes, 0 drops. A corrupted landed byte fails the check (control).
++- Not testable yet: a retransmission. After any loss the stack freezes at
++  every window (HLS D1/D2, 2026-10-25), so the 6-bit slot cannot be shown
++  working under loss until D1/D2 are fixed. Also open (code reading,
++  unconfirmed): rdma_mux_retrans shifts the buffer address left by
++  RDMA_MEM_SHIFT (27), which puts the slot at bit 39+, while the U280's HBM
++  port takes ARADDR[32:0]: every slot may alias.
+diff --git a/hw/services/network b/hw/services/network
+--- a/hw/services/network
++++ b/hw/services/network
+@@ -1 +1 @@
+-Subproject commit 1197a9dfa172b34c50ad5ee0a418a53fdddff146
++Subproject commit 1197a9dfa172b34c50ad5ee0a418a53fdddff146-dirty
+diff --git a/hw/templates/common/lynx_pkg_tmplt.txt b/hw/templates/common/lynx_pkg_tmplt.txt
+index 37e98487..0db7d204 100644
+--- a/hw/templates/common/lynx_pkg_tmplt.txt
++++ b/hw/templates/common/lynx_pkg_tmplt.txt
+@@ -299,7 +299,7 @@ package lynxTypes;
+     localparam integer RDMA_MSN_BITS = 24;
+     localparam integer RDMA_SNDRM_BITS = 8;
+     localparam integer RDMA_N_RD_OUTSTANDING = 8;
+-    localparam integer RDMA_N_WR_OUTSTANDING = 16;
++    localparam integer RDMA_N_WR_OUTSTANDING = 64;   // rdma_flow: outstanding requests per QP (was 16; 2026-10-26, the HLS retransmitter carries 6-bit slots)
+     localparam integer RDMA_MAX_SINGLE_READ = 32 * 1024;
+     localparam integer RDMA_MODE_PARSE = 0;
+     localparam integer RDMA_MODE_RAW = 1;
+diff --git a/scripts/base.tcl.in b/scripts/base.tcl.in
+index 50be772e..56f0273d 100644
+--- a/scripts/base.tcl.in
++++ b/scripts/base.tcl.in
+@@ -113,6 +113,9 @@ set cfg(ack_gap)                ${ACK_GAP_CYCLES}
+ set cfg(static_dma)             ${STATIC_DMA}
+ set cfg(cores)                  ${COMP_CORES}
+ set cfg(build_opt)              ${BUILD_OPT}
++set cfg(build_opt_postroute)    ${BUILD_OPT_POSTROUTE}
++set cfg(shell_place_dir)       ${SHELL_PLACE_DIRECTIVE}
++set cfg(shell_incr_dcp)        "${SHELL_INCR_DCP}"
+ set cfg(stat_probe)             ${STATIC_PROBE}
+ set cfg(shell_probe)            ${SHELL_PROBE}
+ set cfg(en_nclk)                ${EN_NCLK}
+diff --git a/scripts/fpga/build_loom.sh b/scripts/fpga/build_loom.sh
+index 896fcc3d..bddb2a10 100755
+--- a/scripts/fpga/build_loom.sh
++++ b/scripts/fpga/build_loom.sh
+@@ -16,13 +16,17 @@ WHAT=$1 NAME=$2; shift 2
+ case $WHAT in
+     # Both U280 images link into the QDMA static of loom-switch-qdma64 (the
+     # standard images since 2026-10-15; examples/loom_switch/hw/static is the
+-    # older XDMA static)
++    # older XDMA static). No post-route phys_opt (2026-10-26): it took 1-3.4 h
++    # per build and only moved WNS from about -0.6 to -0.5 ns, never closing
++    # (the locked static's QDMA path stays at -0.46 ns in every build).
+     switch) DEV=u280; HW=examples/loom_switch/hw
+             STD=(-DACK_GAP_CYCLES=16 -DBUILD_SHELL=1 -DBUILD_STATIC=0
+-                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma) ;;
++                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma
++                 -DBUILD_OPT_POSTROUTE=0) ;;
+     rdma)   DEV=u280; HW=examples/09_perf_rdma/hw
+             STD=(-DACK_GAP_CYCLES=16 -DBUILD_SHELL=1 -DBUILD_STATIC=0
+-                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma) ;;
++                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma
++                 -DBUILD_OPT_POSTROUTE=0) ;;
+     ce)     DEV=v80;  HW=examples/loom_ce/hw
+             STD=(-DBUILD_SHELL=1 -DBUILD_STATIC=0
+                  -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-ce-static_ot16/static -DBUILD_OPT=1) ;;
+diff --git a/scripts/impl/pnr_shell.tcl.in b/scripts/impl/pnr_shell.tcl.in
+index dce46d7a..2e0d5da0 100644
+--- a/scripts/impl/pnr_shell.tcl.in
++++ b/scripts/impl/pnr_shell.tcl.in
+@@ -49,6 +49,13 @@ if {$cfg(build_opt) eq 1} {
+ }
+ write_checkpoint -force "$dcp_dir/shell_opted.dcp"
+ puts "[color $clr_flow "** Shell opt_design completed"]"
++if {$cfg(shell_incr_dcp) ne ""} {
++    if {[catch {read_checkpoint -incremental $cfg(shell_incr_dcp)} err]} {
++        puts "[color $clr_flow "** Shell incremental reference refused, implementing from scratch: $err"]"
++    } else {
++        puts "[color $clr_flow "** Shell incremental from $cfg(shell_incr_dcp)"]"
++    }
++}
+ puts "[color $clr_flow "**"]"
+ 
+ if {$cfg(build_opt) eq 1} {
+@@ -63,7 +70,7 @@ if {$cfg(build_opt) eq 1} {
+             place_design -directive Auto_1
+         } 
+     } else {
+-        place_design -directive Auto_1
++        place_design -directive $cfg(shell_place_dir)
+     } 
+ } else {
+     place_design
+@@ -89,7 +96,7 @@ if {$cfg(build_opt) eq 1} {
+ puts "[color $clr_flow "** Shell route_design completed"]"
+ puts "[color $clr_flow "**"]"
+ 
+-if {$cfg(build_opt) eq 1} {
++if {$cfg(build_opt) eq 1 && $cfg(build_opt_postroute) eq 1} {
+     phys_opt_design -directive AggressiveExplore
+ }
+ puts "[color $clr_flow "** Shell post route phys_opt_design completed"]"

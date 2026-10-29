@@ -1,0 +1,62 @@
+regress.sh: e542de22 DESIGN, PLAN: the 16 KiB put A/B, the V80 image with programs is the standard one, 2026-10-07
+
+=== software: rebuild on clara, copy to amy and rose (15:59:30)
+[100%] Built target p2p_bw
+[100%] Built target uwin_probe
+
+=== health (15:59:36)
+amy: up 1 day  3:53,  1 user,  load average: 0.08, 0.17, 0.35 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day  0:08,  1 user,  load average: 0.03, 0.23, 0.35 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 7. program puts (ce_remote --prog): rose's V80 -> amy's host memory | amy's V80 HBM, bursts of 64 MiB (15:59:38)
+-- -> host, 4096 B x 16384: engine 9.99 10.97 10.98 | landed 9.81 10.72 10.68 (all byte-exact)
+-- -> host, 16384 B x 4096: engine 10.42 10.75 10.75 | landed 10.59 10.75 10.77 (all byte-exact)
+-- -> host, 65536 B x 1024: engine 10.07 10.69 10.69 | landed 10.28 10.80 10.77 (all byte-exact)
+-- -> host, 262144 B x 256: engine 10.28 10.69 10.69 | landed 10.50 10.78 10.78 (all byte-exact)
+-- -> host, 1048576 B x 64: engine 10.12 10.69 10.69 | landed 10.33 10.78 10.77 (all byte-exact)
+-- -> host, 4194304 B x 16: engine 10.38 10.69 10.69 | landed 10.63 10.77 10.78 (all byte-exact)
+-- -> host, 16777216 B x 4: engine 10.27 10.69 10.69 | landed 10.62 10.78 10.77 (all byte-exact)
+-- -> host, 67108864 B x 1: engine 10.26 10.69 10.69 | landed 10.50 10.78 10.80 (all byte-exact)
+-- -> v80, 4096 B x 16384: engine 10.02 10.72 10.98 (all byte-exact)
+-- -> v80, 16384 B x 4096: engine 9.08 10.75 10.75 (all byte-exact)
+-- -> v80, 65536 B x 1024: engine 8.93 10.69 10.69 (all byte-exact)
+-- -> v80, 262144 B x 256: engine 8.74 10.69 10.69 (all byte-exact)
+-- -> v80, 1048576 B x 64: engine 9.03 10.69 10.69 (all byte-exact)
+-- -> v80, 4194304 B x 16: engine 9.03 10.69 10.69 (all byte-exact)
+-- -> v80, 16777216 B x 4: engine 8.96 10.69 10.37 (all byte-exact)
+-- -> v80, 67108864 B x 1: engine 9.10 10.37 10.69 (all byte-exact)
+
+=== health after (16:00:52)
+amy: up 1 day  3:54,  1 user,  load average: 0.53, 0.29, 0.38 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 130 | ROCE TX pkgs: 786640 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day  0:10,  1 user,  load average: 0.26, 0.26, 0.35 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 90 | ROCE TX pkgs: 786640 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261007_busy_old/metrics.tsv (16:00:55)
+progput_host_4096_engine                     NA      10.97           (new)
+progput_host_4096_landed                     NA      10.68           (new)
+progput_host_16384_engine                    NA      10.75           (new)
+progput_host_16384_landed                    NA      10.75           (new)
+progput_host_65536_engine                    NA      10.69           (new)
+progput_host_65536_landed                    NA      10.77           (new)
+progput_host_262144_engine                   NA      10.69           (new)
+progput_host_262144_landed                   NA      10.78           (new)
+progput_host_1048576_engine                  NA      10.69           (new)
+progput_host_1048576_landed                  NA      10.77           (new)
+progput_host_4194304_engine                  NA      10.69           (new)
+progput_host_4194304_landed                  NA      10.77           (new)
+progput_host_16777216_engine                 NA      10.69           (new)
+progput_host_16777216_landed                 NA      10.77           (new)
+progput_host_67108864_engine                 NA      10.69           (new)
+progput_host_67108864_landed                 NA      10.78           (new)
+progput_v80_4096_engine                      NA      10.72           (new)
+progput_v80_16384_engine                     NA      10.75           (new)
+progput_v80_65536_engine                     NA      10.69           (new)
+progput_v80_262144_engine                    NA      10.69           (new)
+progput_v80_1048576_engine                   NA      10.69           (new)
+progput_v80_4194304_engine                   NA      10.69           (new)
+progput_v80_16777216_engine                  NA      10.37           (new)
+progput_v80_67108864_engine                  NA      10.37           (new)
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261007_progput)

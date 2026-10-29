@@ -1,0 +1,80 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2643/2649 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2647 online 0-47
+7027263057a867ba654f3f7809ac1d3c  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_rdchunk/rdma_pingpong
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 12:37:16 RDMA image /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:38:35)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:38:39)
+  LOSS read_256_run1 amy: ROCE RX pkgs: 26682 ROCE TX pkgs: 26682 PSN drop cnt: 0 Retrans cnt: 1 STRM down: 0 
+run 1 read 256 B: FAIL read 256 B round trip (ns, 2000 samples): p0 7720  p1 7730  p10 7750  p50 7760  p90 8560  p99 10850  max 73000  (p50 0.033 GB/s) 
+== loss or failure -> fresh setup
+setup rdma_after_read_256_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:40:22)
+setup rdma_after_read_256_1: SETUP FAILED rose: U280 programming failed
+setup rdma_after_read_256_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:41:44)
+setup rdma_after_read_256_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:41:48)
+  LOSS chunk4096_256_run1 amy: ROCE RX pkgs: 26682 ROCE TX pkgs: 26682 PSN drop cnt: 0 Retrans cnt: 1 STRM down: 0 
+run 1 chunk4096 256 B: FAIL read 256 B in 4096 B READs round trip (ns, 2000 samples): p0 7710  p1 7720  p10 7720  p50 7731  p90 7760  p99 8740  max 35140  (p50 0.033 GB/s) 
+== loss or failure -> fresh setup
+setup rdma_after_chunk4096_256_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:43:29)
+setup rdma_after_chunk4096_256_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:43:34)
+run 1 read 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7969  p1 7970  p10 7980  p50 8010  p90 8130  p99 9011  max 28130  (p50 0.128 GB/s) 
+run 1 chunk4096 1024 B: PASS read 1024 B in 4096 B READs round trip (ns, 2000 samples): p0 7960  p1 7970  p10 7980  p50 8010  p90 8020  p99 8990  max 59580  (p50 0.128 GB/s) 
+run 1 read 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8360  p1 8389  p10 8390  p50 8420  p90 8460  p99 9310  max 55390  (p50 0.486 GB/s) 
+run 1 chunk4096 4096 B: PASS read 4096 B in 4096 B READs round trip (ns, 2000 samples): p0 8360  p1 8380  p10 8391  p50 8420  p90 8650  p99 9460  max 44650  (p50 0.486 GB/s) 
+run 1 read 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9389  p1 9411  p10 9430  p50 9460  p90 9500  p99 10370  max 48210  (p50 1.732 GB/s) 
+run 1 chunk4096 16384 B: PASS read 16384 B in 4096 B READs round trip (ns, 2000 samples): p0 9400  p1 9410  p10 9420  p50 9440  p90 10189  p99 11620  max 43611  (p50 1.736 GB/s) 
+run 1 read 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13389  p1 13410  p10 13429  p50 13451  p90 13510  p99 14430  max 206550  (p50 4.872 GB/s) 
+run 1 chunk4096 65536 B: PASS read 65536 B in 4096 B READs round trip (ns, 2000 samples): p0 17420  p1 17440  p10 17460  p50 17490  p90 18220  p99 24550  max 205210  (p50 3.747 GB/s) 
+run 1 read 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29420  p1 29430  p10 29460  p50 29490  p90 29520  p99 30380  max 213449  (p50 8.889 GB/s) 
+run 1 chunk4096 262144 B: PASS read 262144 B in 4096 B READs round trip (ns, 2000 samples): p0 57420  p1 57700  p10 57769  p50 58190  p90 58310  p99 65880  max 377629  (p50 4.505 GB/s) 
+run 1 read 1048576 B: PASS read 1048576 B round trip (ns, 100 samples): p0 93619  p1 93620  p10 93649  p50 93660  p90 93710  p99 94550  max 94550  (p50 11.196 GB/s) 
+run 1 chunk4096 1048576 B: PASS read 1048576 B in 4096 B READs round trip (ns, 100 samples): p0 254480  p1 254549  p10 267770  p50 276949  p90 279920  p99 355530  max 355530  (p50 3.786 GB/s) 
+run 1 read 4194304 B: PASS read 4194304 B round trip (ns, 100 samples): p0 350399  p1 350399  p10 350419  p50 350439  p90 350490  p99 356659  max 356659  (p50 11.969 GB/s) 
+run 1 chunk4096 4194304 B: PASS read 4194304 B in 4096 B READs round trip (ns, 100 samples): p0 1100318  p1 1100809  p10 1107388  p50 1121898  p90 1138378  p99 1319638  max 1319638  (p50 3.739 GB/s) 
+run 1 read 16777216 B: PASS read 16777216 B round trip (ns, 100 samples): p0 1377438  p1 1377448  p10 1377478  p50 1377497  p90 1377538  p99 1380958  max 1380958  (p50 12.179 GB/s) 
+run 1 chunk4096 16777216 B: PASS read 16777216 B in 4096 B READs round trip (ns, 100 samples): p0 4425614  p1 4428293  p10 4488472  p50 4517653  p90 4670822  p99 4866292  max 4866292  (p50 3.714 GB/s) 
+run 2 read 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7950  p1 7969  p10 7979  p50 8000  p90 8400  p99 9450  max 43780  (p50 0.128 GB/s) 
+run 2 chunk4096 1024 B: PASS read 1024 B in 4096 B READs round trip (ns, 2000 samples): p0 7969  p1 7980  p10 7989  p50 8010  p90 8030  p99 9011  max 159950  (p50 0.128 GB/s) 
+run 2 read 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8320  p1 8340  p10 8350  p50 8380  p90 8520  p99 9340  max 47340  (p50 0.489 GB/s) 
+run 2 chunk4096 4096 B: PASS read 4096 B in 4096 B READs round trip (ns, 2000 samples): p0 8370  p1 8399  p10 8400  p50 8430  p90 8470  p99 9320  max 46409  (p50 0.486 GB/s) 
+run 2 read 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9409  p1 9420  p10 9430  p50 9480  p90 9520  p99 10390  max 32299  (p50 1.728 GB/s) 
+run 2 chunk4096 16384 B: PASS read 16384 B in 4096 B READs round trip (ns, 2000 samples): p0 9410  p1 9440  p10 9440  p50 9470  p90 10120  p99 10370  max 84800  (p50 1.730 GB/s) 
+run 2 read 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13379  p1 13400  p10 13430  p50 13480  p90 13520  p99 20740  max 197680  (p50 4.862 GB/s) 
+run 2 chunk4096 65536 B: PASS read 65536 B in 4096 B READs round trip (ns, 2000 samples): p0 17420  p1 17430  p10 17449  p50 17500  p90 18220  p99 21570  max 202080  (p50 3.745 GB/s) 
+run 2 read 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29460  p1 29470  p10 29489  p50 29500  p90 29549  p99 30430  max 57600  (p50 8.886 GB/s) 
+run 2 chunk4096 262144 B: PASS read 262144 B in 4096 B READs round trip (ns, 2000 samples): p0 57360  p1 57620  p10 57710  p50 58110  p90 58330  p99 65740  max 251220  (p50 4.511 GB/s) 
+run 2 read 1048576 B: PASS read 1048576 B round trip (ns, 100 samples): p0 93630  p1 93640  p10 93649  p50 93660  p90 93699  p99 94560  max 94560  (p50 11.196 GB/s) 
+run 2 chunk4096 1048576 B: PASS read 1048576 B in 4096 B READs round trip (ns, 100 samples): p0 255329  p1 255519  p10 274490  p50 276359  p90 279360  p99 460019  max 460019  (p50 3.794 GB/s) 
+run 2 read 4194304 B: PASS read 4194304 B round trip (ns, 100 samples): p0 350380  p1 350399  p10 350419  p50 350439  p90 350480  p99 354059  max 354059  (p50 11.969 GB/s) 
+run 2 chunk4096 4194304 B: PASS read 4194304 B in 4096 B READs round trip (ns, 100 samples): p0 1100028  p1 1106958  p10 1118969  p50 1127058  p90 1148439  p99 1306638  max 1306638  (p50 3.721 GB/s) 
+run 2 read 16777216 B: PASS read 16777216 B round trip (ns, 100 samples): p0 1377468  p1 1377477  p10 1377478  p50 1377498  p90 1378358  p99 1907997  max 1907997  (p50 12.179 GB/s) 
+run 2 chunk4096 16777216 B: PASS read 16777216 B in 4096 B READs round trip (ns, 100 samples): p0 4432993  p1 4435822  p10 4450693  p50 4495123  p90 4614543  p99 4874893  max 4874893  (p50 3.732 GB/s) 
+run 2 read 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7710  p1 7720  p10 7730  p50 7760  p90 7771  p99 8820  max 198159  (p50 0.033 GB/s) 
+run 2 chunk4096 256 B: PASS read 256 B in 4096 B READs round trip (ns, 2000 samples): p0 7719  p1 7720  p10 7730  p50 7760  p90 7770  p99 8730  max 53350  (p50 0.033 GB/s) 
+run 3 read 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8380  p1 8390  p10 8400  p50 8420  p90 8570  p99 10310  max 62840  (p50 0.486 GB/s) 
+run 3 chunk4096 4096 B: PASS read 4096 B in 4096 B READs round trip (ns, 2000 samples): p0 8340  p1 8360  p10 8360  p50 8390  p90 8460  p99 9300  max 46720  (p50 0.488 GB/s) 
+run 3 read 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9420  p1 9429  p10 9450  p50 9460  p90 9490  p99 10350  max 27440  (p50 1.732 GB/s) 
+run 3 chunk4096 16384 B: PASS read 16384 B in 4096 B READs round trip (ns, 2000 samples): p0 9400  p1 9409  p10 9410  p50 9430  p90 10120  p99 10331  max 57400  (p50 1.737 GB/s) 
+run 3 read 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13390  p1 13410  p10 13420  p50 13451  p90 13490  p99 14350  max 206490  (p50 4.872 GB/s) 
+run 3 chunk4096 65536 B: PASS read 65536 B in 4096 B READs round trip (ns, 2000 samples): p0 17400  p1 17410  p10 17430  p50 17460  p90 18200  p99 22530  max 206239  (p50 3.753 GB/s) 
+run 3 read 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29429  p1 29449  p10 29460  p50 29491  p90 29530  p99 32080  max 58109  (p50 8.889 GB/s) 
+run 3 chunk4096 262144 B: PASS read 262144 B in 4096 B READs round trip (ns, 2000 samples): p0 57370  p1 57670  p10 58110  p50 58150  p90 58200  p99 61939  max 250759  (p50 4.508 GB/s) 
+run 3 read 1048576 B: PASS read 1048576 B round trip (ns, 100 samples): p0 93630  p1 93639  p10 93650  p50 93660  p90 93690  p99 98730  max 98730  (p50 11.196 GB/s) 
+run 3 chunk4096 1048576 B: PASS read 1048576 B in 4096 B READs round trip (ns, 100 samples): p0 255829  p1 255850  p10 270600  p50 276460  p90 278520  p99 310629  max 310629  (p50 3.793 GB/s) 
+run 3 read 4194304 B: PASS read 4194304 B round trip (ns, 100 samples): p0 350379  p1 350389  p10 350409  p50 350430  p90 350460  p99 357789  max 357789  (p50 11.969 GB/s) 
+run 3 chunk4096 4194304 B: PASS read 4194304 B in 4096 B READs round trip (ns, 100 samples): p0 1097168  p1 1098178  p10 1108469  p50 1121028  p90 1142188  p99 1297628  max 1297628  (p50 3.741 GB/s) 
+run 3 read 16777216 B: PASS read 16777216 B round trip (ns, 100 samples): p0 1377458  p1 1377468  p10 1377478  p50 1377498  p90 1377538  p99 1534668  max 1534668  (p50 12.179 GB/s) 
+run 3 chunk4096 16777216 B: PASS read 16777216 B in 4096 B READs round trip (ns, 100 samples): p0 4398082  p1 4406373  p10 4462833  p50 4548852  p90 4725232  p99 5170981  max 5170981  (p50 3.688 GB/s) 
+run 3 read 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7729  p1 7730  p10 7740  p50 7750  p90 7780  p99 8770  max 194830  (p50 0.033 GB/s) 
+run 3 chunk4096 256 B: PASS read 256 B in 4096 B READs round trip (ns, 2000 samples): p0 7720  p1 7729  p10 7740  p50 7760  p90 7770  p99 8740  max 65630  (p50 0.033 GB/s) 
+run 3 read 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7960  p1 7970  p10 7980  p50 7990  p90 8020  p99 9000  max 49370  (p50 0.128 GB/s) 
+run 3 chunk4096 1024 B: PASS read 1024 B in 4096 B READs round trip (ns, 2000 samples): p0 7960  p1 7970  p10 7980  p50 8000  p90 8020  p99 8980  max 50430  (p50 0.128 GB/s) 
+== 12:48:12 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:49:29)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:49:34)
+RDCHUNK DONE 2026-10-27T12:49:35+00:00 /home/harshanavkis/loom-experiments/e2/20261027_1237_rdchunk4k
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2120/2649/1719/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3572/3574/3581/3570 online 0-95

@@ -1,0 +1,62 @@
+regress.sh: ec24d376 loom_switch PLAN: the suite after rose's power cycle, 2026-10-06
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce-clean/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-get/cyt_top.pdi (17:51:09)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:53:34)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (17:53:45)
+
+=== software: rebuild on clara, copy to amy and rose (17:53:51)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target ce_get
+[100%] Built target get_bench
+
+=== health (17:53:58)
+amy: up   5:47,  1 user,  load average: 0.80, 0.50, 0.28 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   2:03,  0 users,  load average: 0.42, 0.34, 0.18 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (17:53:59)
+-- rose -> amy V80 HBM, 16 MiB x 8: landed 8.68 11.66 11.61 11.47 11.50 11.49 11.46 11.43 | CE 6.50 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- rose -> amy V80 HBM, 64 MiB x 4: landed 10.78 10.85 10.37 10.60 | CE 9.80 10.68 10.22 10.44 
+-- amy -> rose V80 HBM, 16 MiB x 8: landed 7.57 11.89 11.88 11.81 11.87 11.86 11.85 11.85 | CE 5.45 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- amy -> rose V80 HBM, 64 MiB x 4: landed 10.27 10.69 10.71 10.96 | CE 9.31 10.44 10.44 10.68 
+
+=== 2. puts, V80 HBM -> network -> peer host (ce_remote --bidir) (17:54:19)
+-- both: into rose 10.12 11.08 11.07 11.07 11.07 11.08 11.09 11.07  | into amy 9.78 10.67 10.67 10.67 10.67 10.67 10.67 10.67 
+-- rose_to_amy: into rose none | into amy 10.76 10.84 10.92 10.85 10.84 10.83 10.86 10.87 
+-- amy_to_rose: into rose 10.40 11.30 11.15 11.13 11.11 11.16 11.13 10.01  | into amy none
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (17:54:30)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 1005.7 us (1.04 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 1133.2 us (0.93 GB/s) G2 PASS 
+
+=== 4. gets (17:54:31)
+-- amy ce_get --local: 1048576:6.01 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose ce_get --local: 1048576:6.02 4194304:6.08 16777216:6.09 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.38 ok 16384:0.82 ok 65536:0.92 ok 262144:0.96 ok 1048576:0.97 ok 4194304:0.97 ok 16777216:0.98 CE GET PASS
+   reads 262128, gets answered 16383, reads per get 16.0; cycles waiting for data 3581161
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.40 us, p99 7.70 us, min 7.25 us;  ok 16384 B: median 546.96 us, 0.030 GB/s, 917.2 reads per transfer
+    ok 1 threads: 928.7 us, 0.071 GB/s, 25164 cycles a read waited for a slot
+    ok 2 threads: 1162.8 us, 0.113 GB/s, 42223 cycles a read waited for a slot
+    ok 4 threads: 2132.8 us, 0.123 GB/s, 110342 cycles a read waited for a slot
+    ok 8 threads: 5062.9 us, 0.104 GB/s, 290146 cycles a read waited for a slot
+    ok 16 threads: 17308.1 us, 0.061 GB/s, 1044608 cycles a read waited for a slot
+    ok 32 threads: 40255.9 us, 0.052 GB/s, 2350156 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 327738 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 936110 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 327738 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 936110 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. local puts (ce_local, 16 MiB x 3) (17:54:42)
+-- amy ce_local --self: 10.91 10.92 10.92 PASS
+-- amy ce_local --host: 12.57 9.96 12.56 PASS
+-- amy ce_local (V80 -> U280 -> host): 8.58 10.64 10.63 PASS
+-- amy ce_local --land-v80: 10.63 10.62 9.46 PASS
+-- rose ce_local --self: 10.91 10.92 10.91 PASS
+-- rose ce_local --host: 12.57 12.58 12.56 PASS
+-- rose ce_local (V80 -> U280 -> host): 10.05 10.64 10.64 PASS
+-- rose ce_local --land-v80: 10.63 10.63 10.63 PASS
+
+=== 6. put sizes: rose's V80 -> amy's V80 HBM, bursts of 64 MiB (landed | issued by the copy engine) (17:54:45)
+-- 4096 B x 16384: landed 1.22 1.22 1.23 | issued 1.22 1.21 1.23 
+-- 16384 B x 4096: landed 4.73 4.55 4.60 | issued 4.53 4.53 4.57 
+-- 65536 B x 1024: landed 7.85 8.40 8.40 | issued 7.64 8.28 8.29 
+-- 262144 B x 256: landed 10.17 10.17 10.17 | issued 9.27 10.00 9.99 
+
+ABORT: /home/harshanavkis/loom-experiments/regress/20261006_coalesce_clean/putsize_1048576.client failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/regress/20261006_coalesce_clean)

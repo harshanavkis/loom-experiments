@@ -1,0 +1,13 @@
+WARN: device irdma0 is not enumerated as an mlx5 device. Skipping...
+
+WARN: device irdma1 is not enumerated as an mlx5 device. Skipping...
+
+WARN: device irdma0 is not enumerated as an mlx5 device. Skipping...
+
+WARN: device irdma1 is not enumerated as an mlx5 device. Skipping...
+
+# combine breakdown, path=flush H=14336 E=256 R=8 topk=8 load=0, 256-thread CTAs, QPs: per warp (24), 8 signals; times in us from the sender's first CTA start
+path,qp,nqp,H,load,tokens,ctas,run,msgs,event_us,loop_end_us,post_last_us,arr_first_us,arr_last_us,drain_end_us,signal_us,seen_us,oneway_med_us,oneway_p90_us,missing,cta_loop_us,cta_drain_us,cta_tail_us,w_route_us,w_load_us,w_smem_us,w_stage_us,w_post_us,w_store_us
+c-flush,warpL,24,14336,0,1,20,0,6,29.86,4.35,3.84,12.80,15.62,20.99,25.34,29.18,10.24,11.78,0,31.78,338.53,18.18,2.43,2.53,0.06,3.36,11.78,0.00
+c-flush,warpL,24,14336,0,16,20,0,90,76.16,6.66,6.40,13.57,65.79,66.56,70.91,75.52,36.86,57.09,0,120.48,1208.80,18.24,38.62,72.51,0.58,123.74,185.50,0.00
+c-flush,warpL,24,14336,0,128,20,0,683,438.75,60.42,59.90,28.42,428.54,429.31,433.66,437.76,217.34,362.50,0,730.88,7851.46,18.37,262.66,920.80,5.25,1331.46,2169.15,0.00

@@ -1,0 +1,28 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2646/2249 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2648/2650/2650 online 0-47
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+77ed15cc1edfb851afe21d388ec9108d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_mqp
+d0db9959ea41be187564903df6ec635b  /home/harshanavkis/coyote-bitstreams/perf_rdma-w32/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (03:16:17)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (03:16:22)
+point 1: ok 11.97 11.98 
+point 2: ok 11.98 11.97 
+point 3: ok 11.93 11.46 
+point 4: ok 11.97 11.97 
+point 5: ok 11.98 11.98 
+point 6: ok 11.98 11.98 
+point 7: ok 11.98 11.97 
+point 8: ok 11.98 11.97 
+point 9: ok 11.98 11.97 
+point 10: ok 11.57 
+point 11: LOSS ()
+full p11 amy: RX pkgs: 353175 TX pkgs: 353681 ARP RX pkgs: 2 ARP TX pkgs: 2 ICMP RX pkgs: 0 ICMP TX pkgs: 0 TCP RX pkgs: 0 TCP TX pkgs: 0 ROCE RX pkgs: 353167 ROCE TX pkgs: 353679 IBV RX pkgs: 353167 IBV TX pkgs: 353679 PSN drop cnt: 480 Retrans cnt: 480 TCP session cnt: 0 STRM down: 0 
+full p11 rose: RX pkgs: 352682 TX pkgs: 353169 ARP RX pkgs: 2 ARP TX pkgs: 2 ICMP RX pkgs: 0 ICMP TX pkgs: 0 TCP RX pkgs: 0 TCP TX pkgs: 0 ROCE RX pkgs: 352672 ROCE TX pkgs: 353167 IBV RX pkgs: 352659 IBV TX pkgs: 353167 PSN drop cnt: 17 Retrans cnt: 480 TCP session cnt: 0 STRM down: 1 
+setup rdma11: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (03:21:06)
+setup rdma11: SETUP FAILED rose: cannot unload loom_coyote (in use? )
+setup rdma11: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (03:22:28)
+setup rdma11: SETUP FAILED rose: cannot unload loom_coyote (in use? )
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/1499/1500/2642 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2650/1500/3596/1500 online 0-95

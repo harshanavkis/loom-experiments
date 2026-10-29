@@ -1,0 +1,163 @@
+W_STAGED 17:32 55c12dbb
+build build_oct28_icrc ended 2026-10-28T17:31:48+00:00
+commit:     5b97226c869162adbd2d4f2906ec7795a243570a (icrc-fast)
+post-route: WNS=-0.946 | TNS=-6103.069| WHS=0.006  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/hw/build_oct28_icrc/bitstreams/cyt_top.bit md5 55c12dbb
+staged: /home/harshanavkis/coyote-bitstreams/loom-switch-icrc/hw/bitstreams/cyt_top.bit
+== 17:32 1. regression of /home/harshanavkis/coyote-bitstreams/loom-switch-icrc/hw/bitstreams/cyt_top.bit
+=== software: rebuild on clara, copy to amy and rose (17:34:21)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target ce_coll
+[100%] Built target read_probe
+
+=== health (17:34:28)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up   9:40,  4 users,  load average: 17.61, 16.05, 14.33 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up   9:40,  4 users,  load average: 66.12, 63.52, 57.65 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (17:34:29)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 905.1 us (1.16 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 737.3 us (1.42 GB/s) G2 PASS 
+
+=== G. CPU gets (get_bench, rose reads amy) (17:34:35)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.38 us, p99 7.74 us, min 7.23 us;  ok 16384 B: median 88.62 us, 0.185 GB/s, 306.6 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (17:34:41)
+-- 0 B: one-way p50 4030 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4220 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 9445 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (17:35:16)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (17:35:17)
+-- 4096 B x 1024: landed 4.97 6.94 7.22 7.20 7.29 7.25 7.33 7.23 7.26 7.15 7.22 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 12.49 12.39 12.39 12.37 12.37 12.37 12.37 12.12 12.34 11.52 12.38 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 12.50 12.39 12.38 12.39 12.39 12.40 12.38 12.38 12.38 12.00 12.38 | G4 PASS G4 PASS 
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (17:35:58)
+-- PTDMA reads: 4 KiB 9.49 us, 64 KiB 3.064 GB/s, 16 MiB 11.850 GB/s; read-ahead reads 515907, blocks 34930, streams 91
+   GET BENCH PASS
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (17:36:08)
+-- ag 65536 verify: 11.49 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 8.55 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 15.95 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 131.84 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 99.41 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 19.24 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (17:37:15)
+-- amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+-- rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+
+=== PTDMA engines back to the stock driver (17:37:28)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (17:37:29)
+amy: up   9:43,  4 users,  load average: 17.15, 16.46, 14.79 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1905463 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   9:43,  4 users,  load average: 67.96, 65.51, 59.49 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1905463 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261028_loom-switch-w32/metrics.tsv (17:37:32)
+uwin_probe_amy                             1.05       1.16   +10.5%  
+uwin_probe_rose                            1.08       1.42   +31.5%  
+cpuget_load8_us                            7.47       7.38    -1.2%  
+cpuget_16K                                0.170      0.185    +8.8%  
+pingpong_0_p50_ns                          4110       4030    -1.9%  
+pingpong_64_p50_ns                         4400       4220    -4.1%  
+pingpong_4096_p50_ns                       9850       9445    -4.1%  
+ptdma_put_4096_landed                      7.11      7.225    +1.6%  
+ptdma_put_1048576_landed                   12.4      12.37    -0.2%  
+ptdma_put_16777216_landed                  12.4      12.38    -0.2%  
+ptdma_read_4096_us                         9.31       9.49    +1.9%  
+ptdma_read_65536                          2.990      3.064    +2.5%  
+ptdma_read_16777216                      10.712     11.850   +10.6%  CHECK
+coll_ag_1048576_us                       103.20      99.41    -3.7%  
+coll_ar_ring_65536_us                     20.54      19.24    -6.3%  
+stamps_points_off_amy                         0          0           
+stamps_points_off_rose                        0          0           
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+1 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261028_loom-switch-icrc)
+REG_DONE 17:37
+== 17:37 2. Loom Fig 9, 2 ranks, window 32
+== 17:37:49 Loom image on amy, rose, clara (/home/harshanavkis/coyote-bitstreams/loom-switch-icrc/hw/bitstreams/cyt_top.bit)
+== 17:39:22 verify, 2 ranks: --verify --flag-in-data --acked-step (bc also --ack-store)
+verify2_stepfid ag 4096 [amy rose]: rank 0: verify: 0 ahead rank 0 ag 4096 B: 6.41 [6.36 6.47] rank 1: verify: 0 ahead rank 1 ag 4096 B: 6.34 [6.30 6.41]  COLLN PASS COLLN PASS 
+verify2_stepfid ag 65536 [amy rose]: rank 0: verify: 0 ahead rank 0 ag 65536 B: 11.47 [11.45 11.83] rank 1: verify: 0 ahead rank 1 ag 65536 B: 11.40 [11.38 11.76]  COLLN PASS COLLN PASS 
+verify2_stepfid ag 1048576 [amy rose]: rank 0: verify: 0 ahead rank 0 ag 1048576 B: 93.99 [93.70 94.08] rank 1: verify: 0 ahead rank 1 ag 1048576 B: 93.79 [93.57 93.86]  COLLN PASS COLLN PASS 
+verify2_stepfid a2a 4096 [amy rose]: rank 0: verify: 0 ahead rank 0 a2a 4096 B: 5.73 [5.69 5.76] rank 1: verify: 0 ahead rank 1 a2a 4096 B: 5.64 [5.62 5.67]  COLLN PASS COLLN PASS 
+verify2_stepfid a2a 65536 [amy rose]: rank 0: verify: 0 ahead rank 0 a2a 65536 B: 8.73 [8.71 10.72] rank 1: verify: 0 ahead rank 1 a2a 65536 B: 8.65 [8.60 10.60]  COLLN PASS COLLN PASS 
+verify2_stepfid a2a 1048576 [amy rose]: rank 0: verify: 0 ahead rank 0 a2a 1048576 B: 50.24 [50.02 57.86] rank 1: verify: 0 ahead rank 1 a2a 1048576 B: 49.85 [49.72 57.29]  COLLN PASS COLLN PASS 
+verify2_stepfid rs 4096 [amy rose]: rank 0: verify: 0 ahead rank 0 rs 4096 B: 5.82 [5.78 6.73] rank 1: verify: 0 ahead rank 1 rs 4096 B: 5.73 [5.70 6.64]  COLLN PASS COLLN PASS 
+verify2_stepfid rs 65536 [amy rose]: rank 0: verify: 0 ahead rank 0 rs 65536 B: 10.41 [10.26 11.29] rank 1: verify: 0 ahead rank 1 rs 65536 B: 10.33 [10.20 11.22]  COLLN PASS COLLN PASS 
+verify2_stepfid rs 1048576 [amy rose]: rank 0: verify: 0 ahead rank 0 rs 1048576 B: 75.02 [74.79 80.95] rank 1: verify: 0 ahead rank 1 rs 1048576 B: 74.71 [74.53 80.68]  COLLN PASS COLLN PASS 
+verify2_stepfid ar_ring 4096 [amy rose]: rank 0: verify: 0 ahead rank 0 ar_ring 4096 B: 11.68 [11.57 11.91] rank 1: verify: 0 ahead rank 1 ar_ring 4096 B: 11.53 [11.45 11.74]  COLLN PASS COLLN PASS 
+verify2_stepfid ar_ring 65536 [amy rose]: rank 0: verify: 0 ahead rank 0 ar_ring 65536 B: 18.97 [18.90 20.96] rank 1: verify: 0 ahead rank 1 ar_ring 65536 B: 18.87 [18.84 20.85]  COLLN PASS COLLN PASS 
+verify2_stepfid ar_ring 1048576 [amy rose]: rank 0: verify: 0 ahead rank 0 ar_ring 1048576 B: 133.75 [133.13 133.81] rank 1: verify: 0 ahead rank 1 ar_ring 1048576 B: 133.18 [132.52 133.30]  COLLN PASS COLLN PASS 
+verify2_stepfid bc 4096 [amy rose]: rank 0: verify: 0 ahead rank 0 bc 4096 B: 11.07 [11.00 11.18] rank 1: verify: 0 ahead rank 1 bc 4096 B: 10.96 [10.90 11.07]  COLLN PASS COLLN PASS 
+verify2_stepfidst bc 4096 [amy rose]: rank 0: verify: 0 ahead rank 0 bc 4096 B: 10.21 [10.15 10.29] rank 1: verify: 0 ahead rank 1 bc 4096 B: 10.10 [10.05 10.17]  COLLN PASS COLLN PASS 
+verify2_stepfid bc 65536 [amy rose]: rank 0: verify: 0 ahead rank 0 bc 65536 B: 16.14 [16.03 16.24] rank 1: verify: 0 ahead rank 1 bc 65536 B: 16.03 [15.92 16.13]  COLLN PASS COLLN PASS 
+verify2_stepfidst bc 65536 [amy rose]: rank 0: verify: 0 ahead rank 0 bc 65536 B: 15.29 [15.20 16.25] rank 1: verify: 0 ahead rank 1 bc 65536 B: 15.14 [15.07 16.10]  COLLN PASS COLLN PASS 
+verify2_stepfid bc 1048576 [amy rose]: rank 0: verify: 0 ahead rank 0 bc 1048576 B: 96.59 [96.49 107.04] rank 1: verify: 0 ahead rank 1 bc 1048576 B: 96.16 [96.05 106.61]  COLLN PASS COLLN PASS 
+verify2_stepfidst bc 1048576 [amy rose]: rank 0: verify: 0 ahead rank 0 bc 1048576 B: 95.75 [95.63 103.21] rank 1: verify: 0 ahead rank 1 bc 1048576 B: 95.34 [95.20 102.80]  COLLN PASS COLLN PASS 
+== 17:42:53 Loom, 2 ranks, once-per-step waits
+stepfid_2 ag 1024 [amy rose]: rank 0 ag 1024 B: 5.16 [5.14 5.19] rank 1 ag 1024 B: 5.08 [5.05 5.09]  COLLN PASS COLLN PASS 
+stepfid_2 ag 4096 [amy rose]: rank 0 ag 4096 B: 6.20 [6.10 7.07] rank 1 ag 4096 B: 6.10 [6.04 7.01]  COLLN PASS COLLN PASS 
+stepfid_2 ag 16384 [amy rose]: rank 0 ag 16384 B: 7.19 [7.16 7.23] rank 1 ag 16384 B: 7.10 [7.06 7.13]  COLLN PASS COLLN PASS 
+stepfid_2 ag 65536 [amy rose]: rank 0 ag 65536 B: 11.35 [11.29 12.34] rank 1 ag 65536 B: 11.27 [11.23 12.28]  COLLN PASS COLLN PASS 
+stepfid_2 ag 262144 [amy rose]: rank 0 ag 262144 B: 28.11 [27.96 28.24] rank 1 ag 262144 B: 27.64 [27.58 27.74]  COLLN PASS COLLN PASS 
+stepfid_2 ag 1048576 [amy rose]: rank 0 ag 1048576 B: 93.87 [93.69 94.23] rank 1 ag 1048576 B: 93.44 [93.36 93.93]  COLLN PASS COLLN PASS 
+stepfid_2 ag 4194304 [amy rose]: rank 0 ag 4194304 B: 357.90 [357.79 359.15] rank 1 ag 4194304 B: 356.51 [356.46 357.55]  COLLN PASS COLLN PASS 
+stepfid_2 ag 16777216 [amy rose]: rank 0 ag 16777216 B: 1410.46 [1410.03 1446.97] rank 1 ag 16777216 B: 1409.01 [1408.84 1445.82]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 1024 [amy rose]: rank 0 a2a 1024 B: 5.08 [5.03 6.00] rank 1 a2a 1024 B: 4.97 [4.93 5.90]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 4096 [amy rose]: rank 0 a2a 4096 B: 5.53 [5.43 7.53] rank 1 a2a 4096 B: 5.45 [5.42 7.41]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 16384 [amy rose]: rank 0 a2a 16384 B: 6.46 [6.40 6.51] rank 1 a2a 16384 B: 6.38 [6.33 6.42]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 65536 [amy rose]: rank 0 a2a 65536 B: 8.52 [8.49 8.62] rank 1 a2a 65536 B: 8.42 [8.37 8.50]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 262144 [amy rose]: rank 0 a2a 262144 B: 17.06 [16.97 17.23] rank 1 a2a 262144 B: 16.72 [16.66 16.75]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 1048576 [amy rose]: rank 0 a2a 1048576 B: 50.01 [49.92 52.51] rank 1 a2a 1048576 B: 49.75 [49.60 52.25]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 4194304 [amy rose]: rank 0 a2a 4194304 B: 182.46 [182.40 183.00] rank 1 a2a 4194304 B: 181.22 [181.12 181.82]  COLLN PASS COLLN PASS 
+stepfid_2 a2a 16777216 [amy rose]: rank 0 a2a 16777216 B: 709.22 [708.59 745.14] rank 1 a2a 16777216 B: 707.94 [707.35 742.98]  COLLN PASS COLLN PASS 
+stepfid_2 rs 1024 [amy rose]: rank 0 rs 1024 B: 5.19 [5.13 6.07] rank 1 rs 1024 B: 5.10 [5.04 5.98]  COLLN PASS COLLN PASS 
+stepfid_2 rs 4096 [amy rose]: rank 0 rs 4096 B: 5.90 [5.84 5.94] rank 1 rs 4096 B: 5.81 [5.74 5.86]  COLLN PASS COLLN PASS 
+stepfid_2 rs 16384 [amy rose]: rank 0 rs 16384 B: 7.19 [7.12 7.30] rank 1 rs 16384 B: 7.13 [7.06 7.20]  COLLN PASS COLLN PASS 
+stepfid_2 rs 65536 [amy rose]: rank 0 rs 65536 B: 10.57 [10.46 10.74] rank 1 rs 65536 B: 10.49 [10.39 10.66]  COLLN PASS COLLN PASS 
+stepfid_2 rs 262144 [amy rose]: rank 0 rs 262144 B: 27.17 [25.24 30.19] rank 1 rs 262144 B: 26.70 [24.81 29.78]  COLLN PASS COLLN PASS 
+stepfid_2 rs 1048576 [amy rose]: rank 0 rs 1048576 B: 95.22 [86.08 98.86] rank 1 rs 1048576 B: 94.28 [85.68 98.13]  COLLN PASS COLLN PASS 
+stepfid_2 rs 4194304 [amy rose]: rank 0 rs 4194304 B: 329.72 [312.67 447.92] rank 1 rs 4194304 B: 328.48 [311.85 426.76]  COLLN PASS COLLN PASS 
+stepfid_2 rs 16777216 [amy rose]: rank 0 rs 16777216 B: 1376.31 [1313.11 2585.57] rank 1 rs 16777216 B: 1356.78 [1306.14 2425.93]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 1024 [amy rose]: rank 0 ar_ring 1024 B: 10.37 [10.30 11.24] rank 1 ar_ring 1024 B: 10.28 [10.19 11.15]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 4096 [amy rose]: rank 0 ar_ring 4096 B: 11.27 [11.20 11.31] rank 1 ar_ring 4096 B: 11.18 [11.12 11.21]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 16384 [amy rose]: rank 0 ar_ring 16384 B: 13.48 [13.40 14.34] rank 1 ar_ring 16384 B: 13.37 [13.32 14.27]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 65536 [amy rose]: rank 0 ar_ring 65536 B: 19.53 [19.29 19.75] rank 1 ar_ring 65536 B: 19.46 [19.21 19.68]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 262144 [amy rose]: rank 0 ar_ring 262144 B: 40.74 [40.22 47.51] rank 1 ar_ring 262144 B: 40.35 [39.92 47.24]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 1048576 [amy rose]: rank 0 ar_ring 1048576 B: 134.67 [133.19 140.82] rank 1 ar_ring 1048576 B: 134.35 [132.66 140.34]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 4194304 [amy rose]: rank 0 ar_ring 4194304 B: 494.94 [494.08 530.82] rank 1 ar_ring 4194304 B: 492.03 [491.22 527.81]  COLLN PASS COLLN PASS 
+stepfid_2 ar_ring 16777216 [amy rose]: rank 0 ar_ring 16777216 B: 1929.42 [1897.08 1962.68] rank 1 ar_ring 16777216 B: 1927.87 [1893.82 1959.31]  COLLN PASS COLLN PASS 
+stepfid_2 bc 1024 [amy rose]: rank 0 bc 1024 B: 10.43 [10.40 10.49] rank 1 bc 1024 B: 10.33 [10.31 10.39]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 1024 [amy rose]: rank 0 bc 1024 B: 9.49 [9.24 9.70] rank 1 bc 1024 B: 9.38 [9.14 9.59]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 4096 [amy rose]: rank 0 bc 4096 B: 10.17 [10.13 11.08] rank 1 bc 4096 B: 10.04 [10.02 10.94]  COLLN PASS COLLN PASS 
+stepfid_2 bc 4096 [amy rose]: rank 0 bc 4096 B: 10.84 [10.81 10.96] rank 1 bc 4096 B: 10.71 [10.69 10.85]  COLLN PASS COLLN PASS 
+stepfid_2 bc 16384 [amy rose]: rank 0 bc 16384 B: 11.92 [11.85 12.84] rank 1 bc 16384 B: 11.79 [11.73 12.72]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 16384 [amy rose]: rank 0 bc 16384 B: 11.11 [11.00 11.20] rank 1 bc 16384 B: 11.00 [10.89 11.08]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 65536 [amy rose]: rank 0 bc 65536 B: 15.15 [15.10 15.26] rank 1 bc 65536 B: 15.04 [14.99 15.15]  COLLN PASS COLLN PASS 
+stepfid_2 bc 65536 [amy rose]: rank 0 bc 65536 B: 15.98 [15.94 17.70] rank 1 bc 65536 B: 15.86 [15.82 17.58]  COLLN PASS COLLN PASS 
+stepfid_2 bc 262144 [amy rose]: rank 0 bc 262144 B: 31.99 [31.91 32.49] rank 1 bc 262144 B: 31.54 [31.46 31.93]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 262144 [amy rose]: rank 0 bc 262144 B: 31.20 [31.17 31.25] rank 1 bc 262144 B: 30.71 [30.68 30.79]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 1048576 [amy rose]: rank 0 bc 1048576 B: 95.65 [95.56 102.98] rank 1 bc 1048576 B: 95.19 [95.04 102.50]  COLLN PASS COLLN PASS 
+stepfid_2 bc 1048576 [amy rose]: rank 0 bc 1048576 B: 96.49 [96.42 100.50] rank 1 bc 1048576 B: 96.04 [95.98 100.05]  COLLN PASS COLLN PASS 
+stepfid_2 bc 4194304 [amy rose]: rank 0 bc 4194304 B: 354.26 [354.17 410.60] rank 1 bc 4194304 B: 352.10 [351.93 370.73]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 4194304 [amy rose]: rank 0 bc 4194304 B: 353.33 [353.27 392.61] rank 1 bc 4194304 B: 350.96 [350.32 389.98]  COLLN PASS COLLN PASS 
+stepfidst_2 bc 16777216 [amy rose]: rank 0 bc 16777216 B: 1384.17 [1384.12 1412.88] rank 1 bc 16777216 B: 1381.75 [1380.46 1410.50]  COLLN PASS COLLN PASS 
+stepfid_2 bc 16777216 [amy rose]: rank 0 bc 16777216 B: 1385.08 [1384.94 1414.96] rank 1 bc 16777216 B: 1382.69 [1382.47 1412.33]  COLLN PASS COLLN PASS 
+== 17:52:34 Loom done, 0 points failed twice
+== 17:52:37 back to the standard Loom image
+LSTEP DONE 2026-10-28T17:54:22+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261028_1737_lstep
+LSTEP_DONE 17:54
+CHAIN_DONE 17:54

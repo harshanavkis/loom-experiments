@@ -1,0 +1,95 @@
+
+[1m=== preflight[0m
+   clara: card programmed, driver up
+   amy: card programmed, driver up
+
+[1m=== syncing loom_host to amy[0m
+
+[1m=== sweep point 1/1: gap=0us[0m
+
+[1m=== starting server on rose.dos.cit.tum.de[0m
+[2m[amy] [0mctids: ctrl 0, qp 1, xpu1 2
+[2m[amy] [0mserver: waiting for QP exchange on port 18488 ...
+
+[1m=== running client[0m
+ctids: ctrl 0, qp 1, xpu1 2
+Queue pair:
+Local: : QPN 0x000001, PSN 0xa9ab87, VADDR 000076255ba00000, SIZE 0000000000001000, IP 0x0a000002
+Remote: : QPN 0x000001, PSN 0x36ac70, VADDR 00007babd7200000, SIZE 0000000000001000, IP 0x0a000003
+Client registered
+client: QP up
+[2m[amy] [0mServer registered
+[2m[amy] [0mserver: QP up, staging 0x7babd7200000
+[2m[amy] [0mengine config: tx_pace at init: off
+[2m[amy] [0mengine config: tx window at init: 32 packets unacked
+[2m[amy] [0mserver: exported handles 1, 2
+[2m[amy] [0mserver: peering on port 18489, loomd on /tmp/loomd-bundled.sock
+[2m[amy] [0mcounters [server idle]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=0 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+PASS: peering connected (hello received)
+PASS: hello carries server staging VA
+PASS: remote import -> rdma windows 1, 2
+PASS: bogus handle refused remotely
+PASS: load through an rdma window answers with poison (remote reads are 6.2b)
+engine config: tx_pace at init: off
+engine config: tx window at init: 32 packets unacked
+[2m[amy] [0mPASS: store via w1 lands
+[2m[amy] [0mcounters [after store w1]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=3 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: store via w2 lands
+[2m[amy] [0mcounters [after store w2]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=3 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: bulk payload @0x10000 matches
+[2m[amy] [0mcounters [after bulk @0x10000]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=3 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+PASS: fence 1 after copy (posted completion)
+counters [client before ordering copy]: stores=3 descs=1 local_wr=0 rdma_wr=4 rx_fwd=0 drops=8 fifo_ovfl=0 compl=1 reads=8 rx_hdr_reject=0
+[2m[amy] [0mPASS: store after a descriptor lands (staging survives dma())
+[2m[amy] [0mcounters [after probe store]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=6 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: ordering flag lands
+[2m[amy] [0mcounters [after ordering flag]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=6 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: flag implies bulk payload @0x20000 complete (cross-host order)
+PASS: fence 2 after ordering copy
+counters [client after ordering copy + flag store]: stores=4 descs=2 local_wr=0 rdma_wr=6 rx_fwd=0 drops=8 fifo_ovfl=0 compl=2 reads=8 rx_hdr_reject=0
+PASS: store to released window dropped at source
+counters [client after the functional tests]: stores=5 descs=2 local_wr=0 rdma_wr=6 rx_fwd=0 drops=9 fifo_ovfl=0 compl=2 reads=8 rx_hdr_reject=0
+engine config: tx window re-armed before bench: 32 packets unacked
+[2m[amy] [0m  000000000000f1a6 NOT PRESENT anywhere in dst1
+[2m[amy] [0m  found 000000000000f1a6 in dst2 at byte offset 0x800
+[2m[amy] [0m  b0be000000000001 NOT PRESENT anywhere in dst1
+[2m[amy] [0m  found b0be000000000001 in dst2 at byte offset 0xc00
+[2m[amy] [0m  dst1 = 0x7babcb200000, dst2 = 0x7babbf200000, staging = 0x7babd7200000
+[2m[amy] [0m  dst2[0xC00] = b0be000000000001 (probe)
+[2m[amy] [0m  dst2[0x800] = 000000000000f1a6 (flag), dst2[0x40] = b00b000000000002
+[2m[amy] [0m  dst2[0x800..0x838] = 000000000000f1a6 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+PASS: server accepted the PONG window
+
+== ping-pong benchmark (delivery-based: amy lands it, writes it back, clara lands that; one way = RTT/2)
+     bytes rounds       rtt_us   one_way_us       GB/s   landed
+[2m[amy] [0mserver: ping-pong service on window 1
+  67108864     20     11704.75      5852.37     11.467      yes
+whole run: 0 retransmissions, 0 PSN drops (this side)
+PASS: DONE barrier acknowledged
+[2m[amy] [0mserver: ping-pong served 21 rounds, 1409286144 bytes each way
+[2m[amy] [0mPASS: client DONE received
+[2m[amy] [0mreceive path cycles: 22020224 moving, 7429042 starved (ingress had nothing), 299676 stalled (host write not ready)
+[2m[amy] [0m  74.0% moving, 25.0% starved, 1.0% stalled; 64 beats of data per 4096 B packet is the floor
+[2m[amy] [0mrq_wr: 344135 accepted (packets), 69 completed (messages)
+[2m[amy] [0m  rx orphan beats: 0   (beats no rq_wr request accounted for; nonzero means the receive path handed up a packet it did not deliver)
+[2m[amy] [0m  ingress FIFO FULL: 294395 cycles, longest run 43984 -> the shell offered a beat and our ingress FIFO was full. From here backpressure walks into the shell (stack input, rx_crossing) and the CMAC, which has no tready, DROPS - before every counter. This is the loss
+[2m[amy] [0m  ingress backpressure: 299676 cycles, longest run 44672 -> NOT a fault signal - measured INVERSELY correlated with corruption. The clean 9.84 GB/s run carries the HIGHEST backpressure seen (28198 cycles, RX stalled 27.6%) while both corrupt ~12.5 GB/s runs sit near 17000 / 7%. High values mean the sender is being throttled, which is the safe state. Read the RATE, not this.
+[2m[amy] [0m  longest unbroken stall: 44672 cycles of 299676 total -> sustained: deeper buffering will not fix this
+[2m[amy] [0mcounters [server final]: stores=42 descs=21 local_wr=0 rdma_wr=63 rx_fwd=69 drops=0 fifo_ovfl=0 compl=21 reads=0 rx_hdr_reject=0
+LOOM HOST CLIENT PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+[2m[amy] [0mLOOM HOST SERVER PASS
+[2m[amy] [0mSuccessfully closed connection to the server
+[2m[amy] [0mERROR: Failed to send close connection request to the server
+[2m[amy] [0mSuccessfully closed connection to the client
+[2m[amy] [0mSuccessfully closed connection to the server
+[2m[amy] [0mERROR: Failed to send close connection request to the server
+[1mping-pong (one way = RTT/2), window 32, intact, 0 retransmissions[0m
+     bytes rounds       rtt_us   one_way_us       GB/s   landed
+    67108864     20     11704.75      5852.37     11.467      yes
+
+full log: /scratch/harshanavkis/loom-proj/Coyote/examples/loom/experiments-log.txt

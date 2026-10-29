@@ -1,0 +1,91 @@
+== 10:23:30 waiting for the post-lock test (WAIT_LOCK4)
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2641/2118/2646/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2645/2650/2648 online 0-47
+996a36070802aef7227ef7ca3ca0bd14  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+645dfb098470ef61a9c00ec312b49f6b  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+e1043dd06e91bee198ef090d382bbe33  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 11:07:19 Loom image on amy, rose, clara
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:08:36)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:08:40)
+setup loom: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (11:08:34)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+clara: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 11:08:42 ce_colln --ranks 3 --verify
+verify3 ag 4096: rank 0: verify: 0 ahead rank 0 ag 4096 B 10 runs, median [min max]): 7.87 [7.80 8.70] rank 1: verify: 0 ahead rank 1 ag 4096 B 10 runs, median [min max]): 7.83 [7.75 8.66] rank 2: verify: 0 ahead rank 2 ag 4096 B 10 runs, median [min max]): 7.76 [7.68 8.59]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 ag 65536: rank 0: verify: 0 ahead rank 0 ag 65536 B 10 runs, median [min max]): 20.48 [20.16 22.15] rank 1: verify: 0 ahead rank 1 ag 65536 B 10 runs, median [min max]): 20.41 [20.07 22.10] rank 2: verify: 0 ahead rank 2 ag 65536 B 10 runs, median [min max]): 20.24 [19.99 22.05]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 ag 1048576: rank 0: verify: 0 ahead rank 0 ag 1048576 B 10 runs, median [min max]): 215.35 [214.76 251.84] rank 1: verify: 0 ahead rank 1 ag 1048576 B 10 runs, median [min max]): 215.01 [214.36 252.11] rank 2: verify: 0 ahead rank 2 ag 1048576 B 10 runs, median [min max]): 214.87 [214.30 251.85]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 a2a 4096: rank 0: verify: 0 ahead rank 0 a2a 4096 B 10 runs, median [min max]): 7.00 [6.93 7.14] rank 1: verify: 0 ahead rank 1 a2a 4096 B 10 runs, median [min max]): 6.93 [6.84 7.06] rank 2: verify: 0 ahead rank 2 a2a 4096 B 10 runs, median [min max]): 6.90 [6.83 6.96]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 a2a 65536: rank 0: verify: 0 ahead rank 0 a2a 65536 B 10 runs, median [min max]): 10.72 [10.59 11.85] rank 1: verify: 0 ahead rank 1 a2a 65536 B 10 runs, median [min max]): 10.62 [10.53 11.80] rank 2: verify: 0 ahead rank 2 a2a 65536 B 10 runs, median [min max]): 10.57 [10.51 11.73]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 a2a 1048576: rank 0: verify: 0 ahead rank 0 a2a 1048576 B 10 runs, median [min max]): 76.02 [75.62 76.37] rank 1: verify: 0 ahead rank 1 a2a 1048576 B 10 runs, median [min max]): 75.82 [75.39 76.33] rank 2: verify: 0 ahead rank 2 a2a 1048576 B 10 runs, median [min max]): 75.57 [75.16 75.92]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 rs 4096: rank 0: verify: 0 ahead rank 0 rs 4096 B 10 runs, median [min max]): 7.13 [7.03 7.31] rank 1: verify: 0 ahead rank 1 rs 4096 B 10 runs, median [min max]): 7.07 [6.94 7.25] rank 2: verify: 0 ahead rank 2 rs 4096 B 10 runs, median [min max]): 7.03 [6.91 7.19]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 rs 65536: rank 0: verify: 0 ahead rank 0 rs 65536 B 10 runs, median [min max]): 12.81 [12.77 12.88] rank 1: verify: 0 ahead rank 1 rs 65536 B 10 runs, median [min max]): 12.76 [12.72 12.83] rank 2: verify: 0 ahead rank 2 rs 65536 B 10 runs, median [min max]): 12.71 [12.64 12.76]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 rs 1048576: rank 0: verify: 0 ahead rank 0 rs 1048576 B 10 runs, median [min max]): 119.90 [109.98 128.08] rank 1: verify: 0 ahead rank 1 rs 1048576 B 10 runs, median [min max]): 120.49 [109.74 127.72] rank 2: verify: 0 ahead rank 2 rs 1048576 B 10 runs, median [min max]): 119.85 [109.29 127.21]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 ar_ring 4096: rank 0: verify: 0 ahead rank 0 ar_ring 4096 B 10 runs, median [min max]): 22.56 [22.43 22.74] rank 1: verify: 0 ahead rank 1 ar_ring 4096 B 10 runs, median [min max]): 22.45 [22.33 22.66] rank 2: verify: 0 ahead rank 2 ar_ring 4096 B 10 runs, median [min max]): 22.42 [22.30 22.63]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 ar_ring 65536: rank 0: verify: 0 ahead rank 0 ar_ring 65536 B 10 runs, median [min max]): 34.17 [33.92 39.05] rank 1: verify: 0 ahead rank 1 ar_ring 65536 B 10 runs, median [min max]): 34.06 [33.87 38.94] rank 2: verify: 0 ahead rank 2 ar_ring 65536 B 10 runs, median [min max]): 34.02 [33.79 38.92]  COLLN PASS COLLN PASS COLLN PASS 
+verify3 ar_ring 1048576: rank 0: verify: 0 ahead rank 0 ar_ring 1048576 B 10 runs, median [min max]): 198.72 [195.17 205.40] rank 1: verify: 0 ahead rank 1 ar_ring 1048576 B 10 runs, median [min max]): 198.57 [195.00 205.29] rank 2: verify: 0 ahead rank 2 ar_ring 1048576 B 10 runs, median [min max]): 198.17 [194.52 204.87]  COLLN PASS COLLN PASS COLLN PASS 
+verify3_ack-store bc 4096: rank 0: verify: 0 ahead rank 0 bc 4096 B 10 runs, median [min max]): 11.39 [11.33 11.57] rank 1: verify: 0 ahead rank 1 bc 4096 B 10 runs, median [min max]): 11.31 [11.26 11.50] rank 2: verify: 0 ahead rank 2 bc 4096 B 10 runs, median [min max]): 11.26 [11.22 11.46]  COLLN PASS COLLN PASS COLLN PASS 
+verify3_ack-store bc 1048576: rank 0: verify: 0 ahead rank 0 bc 1048576 B 10 runs, median [min max]): 181.69 [181.67 191.50] rank 1: verify: 0 ahead rank 1 bc 1048576 B 10 runs, median [min max]): 179.68 [179.62 189.50] rank 2: verify: 0 ahead rank 2 bc 1048576 B 10 runs, median [min max]): 181.19 [181.13 190.99]  COLLN PASS COLLN PASS COLLN PASS 
+verify3_stamp bc 4096: rank 0: verify: 0 ahead rank 0 bc 4096 B 10 runs, median [min max]): 11.17 [11.13 11.32] rank 1: verify: 0 ahead rank 1 bc 4096 B 10 runs, median [min max]): 11.10 [11.06 11.25] rank 2: verify: 0 ahead rank 2 bc 4096 B 10 runs, median [min max]): 11.00 [10.94 11.13]  COLLN PASS COLLN PASS COLLN PASS 
+verify3_stamp bc 1048576: rank 0: verify: 0 ahead rank 0 bc 1048576 B 10 runs, median [min max]): 243.34 [242.80 253.09] rank 1: verify: 0 ahead rank 1 bc 1048576 B 10 runs, median [min max]): 241.11 [240.54 250.84] rank 2: verify: 0 ahead rank 2 bc 1048576 B 10 runs, median [min max]): 242.86 [242.34 252.50]  COLLN PASS COLLN PASS COLLN PASS 
+== 11:11:08 Loom (push), 3 ranks
+ptdmaacked ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 7.78 [7.72 7.90] rank 1 ag 1024 B 10 runs, median [min max]): 7.73 [7.65 7.86] rank 2 ag 1024 B 10 runs, median [min max]): 7.70 [7.62 7.80]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 8.50 [8.47 8.57] rank 1 ag 4096 B 10 runs, median [min max]): 8.46 [8.44 8.54] rank 2 ag 4096 B 10 runs, median [min max]): 8.41 [8.38 8.45]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 10.42 [10.34 11.38] rank 1 ag 16384 B 10 runs, median [min max]): 10.34 [10.28 11.30] rank 2 ag 16384 B 10 runs, median [min max]): 10.31 [10.26 11.28]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 19.94 [19.85 20.24] rank 1 ag 65536 B 10 runs, median [min max]): 19.87 [19.79 20.19] rank 2 ag 65536 B 10 runs, median [min max]): 19.82 [19.71 20.14]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 262144: rank 0 ag 262144 B 10 runs, median [min max]): 59.03 [58.35 60.26] rank 1 ag 262144 B 10 runs, median [min max]): 58.89 [58.12 60.12] rank 2 ag 262144 B 10 runs, median [min max]): 58.67 [57.95 59.87]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 1048576: rank 0 ag 1048576 B 10 runs, median [min max]): 214.91 [214.27 228.23] rank 1 ag 1048576 B 10 runs, median [min max]): 214.58 [214.00 227.88] rank 2 ag 1048576 B 10 runs, median [min max]): 214.48 [213.75 227.89]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 4194304: rank 0 ag 4194304 B 10 runs, median [min max]): 854.62 [850.02 974.18] rank 1 ag 4194304 B 10 runs, median [min max]): 853.59 [848.88 973.54] rank 2 ag 4194304 B 10 runs, median [min max]): 852.46 [847.65 971.67]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 3434.75 [3394.82 3546.96] rank 1 ag 16777216 B 10 runs, median [min max]): 3434.70 [3394.53 3545.49] rank 2 ag 16777216 B 10 runs, median [min max]): 3432.39 [3392.90 3544.91]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 1024: rank 0 a2a 1024 B 10 runs, median [min max]): 7.82 [7.74 7.96] rank 1 a2a 1024 B 10 runs, median [min max]): 7.77 [7.68 7.91] rank 2 a2a 1024 B 10 runs, median [min max]): 7.72 [7.63 7.85]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 4096: rank 0 a2a 4096 B 10 runs, median [min max]): 7.76 [7.73 7.82] rank 1 a2a 4096 B 10 runs, median [min max]): 7.71 [7.67 7.76] rank 2 a2a 4096 B 10 runs, median [min max]): 7.65 [7.63 7.71]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 16384: rank 0 a2a 16384 B 10 runs, median [min max]): 8.81 [8.76 9.78] rank 1 a2a 16384 B 10 runs, median [min max]): 8.75 [8.70 9.73] rank 2 a2a 16384 B 10 runs, median [min max]): 8.70 [8.66 9.69]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 65536: rank 0 a2a 65536 B 10 runs, median [min max]): 11.66 [11.55 11.77] rank 1 a2a 65536 B 10 runs, median [min max]): 11.60 [11.48 11.71] rank 2 a2a 65536 B 10 runs, median [min max]): 11.55 [11.43 11.64]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 262144: rank 0 a2a 262144 B 10 runs, median [min max]): 24.58 [24.14 28.37] rank 1 a2a 262144 B 10 runs, median [min max]): 24.31 [23.90 28.21] rank 2 a2a 262144 B 10 runs, median [min max]): 24.19 [23.74 27.95]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 1048576: rank 0 a2a 1048576 B 10 runs, median [min max]): 76.20 [75.69 77.58] rank 1 a2a 1048576 B 10 runs, median [min max]): 75.91 [75.40 77.36] rank 2 a2a 1048576 B 10 runs, median [min max]): 75.66 [75.19 76.81]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 4194304: rank 0 a2a 4194304 B 10 runs, median [min max]): 288.62 [283.73 290.28] rank 1 a2a 4194304 B 10 runs, median [min max]): 287.54 [282.99 289.47] rank 2 a2a 4194304 B 10 runs, median [min max]): 286.57 [281.70 288.86]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked a2a 16777216: rank 0 a2a 16777216 B 10 runs, median [min max]): 1140.33 [1133.23 1185.08] rank 1 a2a 16777216 B 10 runs, median [min max]): 1139.14 [1131.69 1183.12] rank 2 a2a 16777216 B 10 runs, median [min max]): 1138.05 [1130.93 1182.87]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 1024: rank 0 rs 1024 B 10 runs, median [min max]): 7.95 [7.88 8.03] rank 1 rs 1024 B 10 runs, median [min max]): 7.89 [7.80 7.97] rank 2 rs 1024 B 10 runs, median [min max]): 7.85 [7.79 7.92]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 4096: rank 0 rs 4096 B 10 runs, median [min max]): 8.12 [8.02 8.17] rank 1 rs 4096 B 10 runs, median [min max]): 8.06 [7.93 8.10] rank 2 rs 4096 B 10 runs, median [min max]): 8.00 [7.91 8.04]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 16384: rank 0 rs 16384 B 10 runs, median [min max]): 9.59 [9.52 10.63] rank 1 rs 16384 B 10 runs, median [min max]): 9.54 [9.47 10.58] rank 2 rs 16384 B 10 runs, median [min max]): 9.49 [9.43 10.50]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 65536: rank 0 rs 65536 B 10 runs, median [min max]): 14.00 [13.90 14.51] rank 1 rs 65536 B 10 runs, median [min max]): 13.92 [13.82 14.42] rank 2 rs 65536 B 10 runs, median [min max]): 13.89 [13.78 14.38]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 262144: rank 0 rs 262144 B 10 runs, median [min max]): 32.55 [32.32 36.89] rank 1 rs 262144 B 10 runs, median [min max]): 32.42 [32.14 36.62] rank 2 rs 262144 B 10 runs, median [min max]): 32.15 [31.94 36.43]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 1048576: rank 0 rs 1048576 B 10 runs, median [min max]): 110.02 [108.53 112.44] rank 1 rs 1048576 B 10 runs, median [min max]): 110.07 [108.34 112.28] rank 2 rs 1048576 B 10 runs, median [min max]): 109.51 [107.99 112.07]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 4194304: rank 0 rs 4194304 B 10 runs, median [min max]): 424.86 [420.88 425.79] rank 1 rs 4194304 B 10 runs, median [min max]): 423.65 [419.43 424.74] rank 2 rs 4194304 B 10 runs, median [min max]): 422.42 [418.19 423.82]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked rs 16777216: rank 0 rs 16777216 B 10 runs, median [min max]): 1951.26 [1874.98 2074.06] rank 1 rs 16777216 B 10 runs, median [min max]): 1945.76 [1881.09 2069.95] rank 2 rs 16777216 B 10 runs, median [min max]): 1958.93 [1899.23 2071.33]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 1024: rank 0 ar_ring 1024 B 10 runs, median [min max]): 21.92 [21.84 22.05] rank 1 ar_ring 1024 B 10 runs, median [min max]): 21.87 [21.78 21.99] rank 2 ar_ring 1024 B 10 runs, median [min max]): 21.80 [21.77 21.94]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 4096: rank 0 ar_ring 4096 B 10 runs, median [min max]): 22.30 [22.20 22.50] rank 1 ar_ring 4096 B 10 runs, median [min max]): 22.25 [22.13 22.44] rank 2 ar_ring 4096 B 10 runs, median [min max]): 22.19 [22.06 22.37]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 16384: rank 0 ar_ring 16384 B 10 runs, median [min max]): 26.03 [25.92 26.43] rank 1 ar_ring 16384 B 10 runs, median [min max]): 25.98 [25.82 26.33] rank 2 ar_ring 16384 B 10 runs, median [min max]): 25.93 [25.79 26.30]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 65536: rank 0 ar_ring 65536 B 10 runs, median [min max]): 33.61 [33.57 34.82] rank 1 ar_ring 65536 B 10 runs, median [min max]): 33.54 [33.49 34.77] rank 2 ar_ring 65536 B 10 runs, median [min max]): 33.52 [33.46 34.70]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 262144: rank 0 ar_ring 262144 B 10 runs, median [min max]): 64.99 [64.76 65.68] rank 1 ar_ring 262144 B 10 runs, median [min max]): 64.73 [64.47 65.30] rank 2 ar_ring 262144 B 10 runs, median [min max]): 64.56 [64.28 65.18]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 1048576: rank 0 ar_ring 1048576 B 10 runs, median [min max]): 199.16 [190.97 215.18] rank 1 ar_ring 1048576 B 10 runs, median [min max]): 198.64 [190.54 214.80] rank 2 ar_ring 1048576 B 10 runs, median [min max]): 198.64 [190.41 214.60]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 4194304: rank 0 ar_ring 4194304 B 10 runs, median [min max]): 747.70 [734.88 769.71] rank 1 ar_ring 4194304 B 10 runs, median [min max]): 745.81 [734.23 768.60] rank 2 ar_ring 4194304 B 10 runs, median [min max]): 745.51 [733.42 766.93]  COLLN PASS COLLN PASS COLLN PASS 
+ptdmaacked ar_ring 16777216: rank 0 ar_ring 16777216 B 10 runs, median [min max]): 2900.91 [2870.38 3029.99] rank 1 ar_ring 16777216 B 10 runs, median [min max]): 2898.68 [2866.56 3026.40] rank 2 ar_ring 16777216 B 10 runs, median [min max]): 2897.82 [2867.59 3026.44]  COLLN PASS COLLN PASS COLLN PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+clara: released 0000:e8:00.2 -> ptdma
+== 11:16:03 RDMA, 3 ranks, a fresh setup per point and variant
+setup rdma_hostacked_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:17:21)
+setup rdma_hostacked_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:17:25)
+setup rdma_hostacked_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (11:17:18)
+hostacked ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 15.52 [15.29 15.94] rank 1 ag 1024 B 10 runs, median [min max]): 15.47 [15.23 15.89] rank 2 ag 1024 B 10 runs, median [min max]): 15.41 [15.17 15.82]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:19:25)
+setup rdma_hoststaged_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:19:28)
+setup rdma_hoststaged_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (11:19:22)
+hoststaged ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 15.71 [15.60 16.64] rank 1 ag 1024 B 10 runs, median [min max]): 15.65 [15.55 16.59] rank 2 ag 1024 B 10 runs, median [min max]): 15.60 [15.51 16.54]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststaged_ag_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:21:28)
+setup rdma_hoststaged_ag_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:21:32)
+setup rdma_hoststaged_ag_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (11:21:26)
+COLL3 FAILED: interrupted
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2119/1721/2120/2114 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3217/2880/3594/1500 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2118/1499/2649/2120 online 0-47

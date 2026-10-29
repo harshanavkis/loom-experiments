@@ -1,0 +1,175 @@
+== 10:23:48 step 2 done, 4 ranks RDMA with --post-lock
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2464/2647 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+645dfb098470ef61a9c00ec312b49f6b  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+82c3f9c88b8862e07cca956a69ac3eb1  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_lock/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 10:24:01 RDMA image on amy, rose
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:25:20)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:25:23)
+nstats rdma_warm amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_warm rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_warmup ag 4096: rank 0: 0 of 3072 result words wrong rank 0 ag 4096 B 2 runs, median [min max]): 16.99 [16.97 16.99] rank 1: 0 of 3072 result words wrong rank 1 ag 4096 B 2 runs, median [min max]): 17.03 [17.00 17.03] rank 2: 0 of 3072 result words wrong rank 2 ag 4096 B 2 runs, median [min max]): 16.94 [16.92 16.94] rank 3: 0 of 3072 result words wrong rank 3 ag 4096 B 2 runs, median [min max]): 16.88 [16.86 16.88]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ag 4096: rank 0: 0 of 3072 result words wrong rank 0 ag 4096 B 2 runs, median [min max]): 16.90 [16.88 16.90] rank 1: 0 of 3072 result words wrong rank 1 ag 4096 B 2 runs, median [min max]): 16.93 [16.90 16.93] rank 2: 0 of 3072 result words wrong rank 2 ag 4096 B 2 runs, median [min max]): 16.82 [16.80 16.82] rank 3: 0 of 3072 result words wrong rank 3 ag 4096 B 2 runs, median [min max]): 16.79 [16.77 16.79]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ag_65536 amy: ROCE RX pkgs: 44113 ROCE TX pkgs: 44339 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+nstats rdma_fail_ag_65536 rose: ROCE RX pkgs: 44338 ROCE TX pkgs: 44570 PSN drop cnt: 219 Retrans cnt: 228 STRM down: 0 
+setup rdma_redo_ag_65536: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:27:19)
+setup rdma_redo_ag_65536: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:27:23)
+nstats rdma_redo_warm_ag_65536 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ag_65536 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_ag_65536: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:29:03)
+setup rdma_after_redo_ag_65536: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:29:07)
+nstats rdma_after_redo_warm_ag_65536 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_ag_65536 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ag_1048576 amy: ROCE RX pkgs: 27685 ROCE TX pkgs: 27883 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+nstats rdma_fail_ag_1048576 rose: ROCE RX pkgs: 27882 ROCE TX pkgs: 28076 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+setup rdma_redo_ag_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:30:52)
+setup rdma_redo_ag_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:30:56)
+nstats rdma_redo_warm_ag_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ag_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_ag_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:32:51)
+setup rdma_after_redo_ag_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:32:55)
+nstats rdma_after_redo_warm_ag_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_ag_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma ag 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ag_8388608 amy: ROCE RX pkgs: 33081 ROCE TX pkgs: 33275 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+nstats rdma_fail_ag_8388608 rose: ROCE RX pkgs: 32884 ROCE TX pkgs: 33082 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+setup rdma_redo_ag_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:34:50)
+setup rdma_redo_ag_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:34:53)
+nstats rdma_redo_warm_ag_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ag_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ag 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_ag_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:36:39)
+setup rdma_after_redo_ag_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:36:42)
+nstats rdma_after_redo_warm_ag_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_ag_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma a2a 4096: rank 0: 0 of 768 result words wrong rank 0 a2a 4096 B 2 runs, median [min max]): 16.70 [15.97 16.70] rank 1: 0 of 768 result words wrong rank 1 a2a 4096 B 2 runs, median [min max]): 16.73 [16.02 16.73] rank 2: 0 of 768 result words wrong rank 2 a2a 4096 B 2 runs, median [min max]): 16.59 [15.86 16.59] rank 3: 0 of 768 result words wrong rank 3 a2a 4096 B 2 runs, median [min max]): 16.58 [15.85 16.58]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma a2a 65536: rank 0: 0 of 12288 result words wrong rank 0 a2a 65536 B 2 runs, median [min max]): 19.45 [19.45 19.45] rank 1: 0 of 12288 result words wrong rank 1 a2a 65536 B 2 runs, median [min max]): 19.49 [19.47 19.49] rank 2: 0 of 12288 result words wrong rank 2 a2a 65536 B 2 runs, median [min max]): 19.39 [19.37 19.39] rank 3: 0 of 12288 result words wrong rank 3 a2a 65536 B 2 runs, median [min max]): 19.34 [19.33 19.34]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_a2a_1048576 amy: ROCE RX pkgs: 59327 ROCE TX pkgs: 59521 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+nstats rdma_fail_a2a_1048576 rose: ROCE RX pkgs: 59130 ROCE TX pkgs: 59328 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+setup rdma_redo_a2a_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:38:43)
+setup rdma_redo_a2a_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:38:47)
+nstats rdma_redo_warm_a2a_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_a2a_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_a2a_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:40:27)
+setup rdma_after_redo_a2a_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:40:31)
+nstats rdma_after_redo_warm_a2a_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_a2a_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma a2a 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_a2a_8388608 amy: ROCE RX pkgs: 40211 ROCE TX pkgs: 40405 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+nstats rdma_fail_a2a_8388608 rose: ROCE RX pkgs: 40014 ROCE TX pkgs: 40212 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+setup rdma_redo_a2a_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:42:16)
+setup rdma_redo_a2a_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:42:20)
+nstats rdma_redo_warm_a2a_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_a2a_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo a2a 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_a2a_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:44:00)
+setup rdma_after_redo_a2a_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:44:04)
+nstats rdma_after_redo_warm_a2a_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_a2a_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma rs 4096: rank 0: 0 of 256 result words wrong rank 0 rs 4096 B 2 runs, median [min max]): 16.41 [16.33 16.41] rank 1: 0 of 256 result words wrong rank 1 rs 4096 B 2 runs, median [min max]): 16.45 [16.36 16.45] rank 2: 0 of 256 result words wrong rank 2 rs 4096 B 2 runs, median [min max]): 16.35 [16.27 16.35] rank 3: 0 of 256 result words wrong rank 3 rs 4096 B 2 runs, median [min max]): 16.32 [16.19 16.32]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma rs 65536: rank 0: 0 of 4096 result words wrong rank 0 rs 65536 B 2 runs, median [min max]): 24.97 [24.90 24.97] rank 1: 0 of 4096 result words wrong rank 1 rs 65536 B 2 runs, median [min max]): 25.01 [24.94 25.01] rank 2: 0 of 4096 result words wrong rank 2 rs 65536 B 2 runs, median [min max]): 24.90 [24.83 24.90] rank 3: 0 of 4096 result words wrong rank 3 rs 65536 B 2 runs, median [min max]): 24.86 [24.80 24.86]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma rs 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_rs_1048576 amy: ROCE RX pkgs: 58414 ROCE TX pkgs: 58641 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+nstats rdma_fail_rs_1048576 rose: ROCE RX pkgs: 58640 ROCE TX pkgs: 58833 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+setup rdma_redo_rs_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:46:00)
+setup rdma_redo_rs_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:46:04)
+nstats rdma_redo_warm_rs_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_rs_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo rs 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_rs_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:47:50)
+setup rdma_after_redo_rs_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:47:52)
+nstats rdma_after_redo_warm_rs_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_rs_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma rs 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_rs_8388608 amy: ROCE RX pkgs: 59700 ROCE TX pkgs: 59927 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+nstats rdma_fail_rs_8388608 rose: ROCE RX pkgs: 59926 ROCE TX pkgs: 60119 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+setup rdma_redo_rs_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:49:37)
+setup rdma_redo_rs_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:49:42)
+nstats rdma_redo_warm_rs_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_rs_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo rs 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_rs_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:51:26)
+setup rdma_after_redo_rs_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:51:30)
+nstats rdma_after_redo_warm_rs_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_rs_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma ar_ring 4096: rank 0: 0 of 1024 result words wrong rank 0 ar_ring 4096 B 2 runs, median [min max]): 46.15 [46.00 46.15] rank 1: 0 of 1024 result words wrong rank 1 ar_ring 4096 B 2 runs, median [min max]): 46.23 [46.10 46.23] rank 2: 0 of 1024 result words wrong rank 2 ar_ring 4096 B 2 runs, median [min max]): 46.11 [45.93 46.11] rank 3: 0 of 1024 result words wrong rank 3 ar_ring 4096 B 2 runs, median [min max]): 46.07 [45.91 46.07]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ar_ring 65536: rank 0: 0 of 16384 result words wrong rank 0 ar_ring 65536 B 2 runs, median [min max]): 58.99 [58.96 58.99] rank 1: 0 of 16384 result words wrong rank 1 ar_ring 65536 B 2 runs, median [min max]): 59.08 [59.05 59.08] rank 2: 0 of 16384 result words wrong rank 2 ar_ring 65536 B 2 runs, median [min max]): 58.97 [58.93 58.97] rank 3: 0 of 16384 result words wrong rank 3 ar_ring 65536 B 2 runs, median [min max]): 58.90 [58.87 58.90]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ar_ring 1048576: rank 0: 0 of 262144 result words wrong rank 0 ar_ring 1048576 B 2 runs, median [min max]): 283.77 [283.13 283.77] rank 1: 0 of 262144 result words wrong rank 1 ar_ring 1048576 B 2 runs, median [min max]): 283.97 [283.43 283.97] rank 2: 0 of 262144 result words wrong rank 2 ar_ring 1048576 B 2 runs, median [min max]): 283.42 [282.79 283.42] rank 3: 0 of 262144 result words wrong rank 3 ar_ring 1048576 B 2 runs, median [min max]): 283.32 [282.78 283.32]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ar_ring 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ar_ring_8388608 amy: ROCE RX pkgs: 192987 ROCE TX pkgs: 193186 PSN drop cnt: 16 Retrans cnt: 193 STRM down: 1 
+nstats rdma_fail_ar_ring_8388608 rose: ROCE RX pkgs: 192986 ROCE TX pkgs: 193186 PSN drop cnt: 1 Retrans cnt: 208 STRM down: 1 
+setup rdma_redo_ar_ring_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:53:39)
+setup rdma_redo_ar_ring_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:53:43)
+nstats rdma_redo_warm_ar_ring_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ar_ring_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ar_ring 8388608: rank 0: 0 of 2097152 result words wrong rank 0 ar_ring 8388608 B 2 runs, median [min max]): 1821.00 [1809.97 1821.00] rank 1: 0 of 2097152 result words wrong rank 1 ar_ring 8388608 B 2 runs, median [min max]): 1818.77 [1815.32 1818.77] rank 2: 0 of 2097152 result words wrong rank 2 ar_ring 8388608 B 2 runs, median [min max]): 1815.55 [1811.89 1815.55] rank 3: 0 of 2097152 result words wrong rank 3 ar_ring 8388608 B 2 runs, median [min max]): 1819.29 [1808.48 1819.29]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ar_direct 4096: rank 0: 0 of 1024 result words wrong rank 0 ar_direct 4096 B 2 runs, median [min max]): 19.06 [18.39 19.06] rank 1: 0 of 1024 result words wrong rank 1 ar_direct 4096 B 2 runs, median [min max]): 19.10 [18.44 19.10] rank 2: 0 of 1024 result words wrong rank 2 ar_direct 4096 B 2 runs, median [min max]): 19.02 [18.35 19.02] rank 3: 0 of 1024 result words wrong rank 3 ar_direct 4096 B 2 runs, median [min max]): 18.97 [18.30 18.97]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma ar_direct 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ar_direct_65536 amy: ROCE RX pkgs: 221654 ROCE TX pkgs: 221880 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+nstats rdma_fail_ar_direct_65536 rose: ROCE RX pkgs: 221879 ROCE TX pkgs: 222163 PSN drop cnt: 219 Retrans cnt: 276 STRM down: 0 
+setup rdma_redo_ar_direct_65536: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:55:40)
+setup rdma_redo_ar_direct_65536: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:55:44)
+nstats rdma_redo_warm_ar_direct_65536 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ar_direct_65536 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ar_direct 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_ar_direct_65536: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:57:24)
+setup rdma_after_redo_ar_direct_65536: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:57:27)
+nstats rdma_after_redo_warm_ar_direct_65536 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_ar_direct_65536 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma ar_direct 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ar_direct_1048576 amy: ROCE RX pkgs: 25367 ROCE TX pkgs: 25561 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+nstats rdma_fail_ar_direct_1048576 rose: ROCE RX pkgs: 25170 ROCE TX pkgs: 25368 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+setup rdma_redo_ar_direct_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:59:18)
+setup rdma_redo_ar_direct_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:59:21)
+nstats rdma_redo_warm_ar_direct_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ar_direct_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ar_direct 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_ar_direct_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:01:01)
+setup rdma_after_redo_ar_direct_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:01:05)
+nstats rdma_after_redo_warm_ar_direct_1048576 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_ar_direct_1048576 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma ar_direct 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+nstats rdma_fail_ar_direct_8388608 amy: ROCE RX pkgs: 62341 ROCE TX pkgs: 62535 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+nstats rdma_fail_ar_direct_8388608 rose: ROCE RX pkgs: 62144 ROCE TX pkgs: 62342 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+setup rdma_redo_ar_direct_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:02:46)
+setup rdma_redo_ar_direct_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:02:49)
+nstats rdma_redo_warm_ar_direct_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_redo_warm_ar_direct_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_redo ar_direct 8388608:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_redo_ar_direct_8388608: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:04:29)
+setup rdma_after_redo_ar_direct_8388608: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:04:33)
+nstats rdma_after_redo_warm_ar_direct_8388608 amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_after_redo_warm_ar_direct_8388608 rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma bc 4096: rank 0: 0 of 0 result words wrong rank 0 bc 4096 B 2 runs, median [min max]): 19.15 [19.07 19.15] rank 1: 0 of 1024 result words wrong rank 1 bc 4096 B 2 runs, median [min max]): 19.09 [19.02 19.09] rank 2: 0 of 1024 result words wrong rank 2 bc 4096 B 2 runs, median [min max]): 19.05 [18.94 19.05] rank 3: 0 of 1024 result words wrong rank 3 bc 4096 B 2 runs, median [min max]): 19.06 [18.95 19.06]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma bc 65536: rank 0: 0 of 0 result words wrong rank 0 bc 65536 B 2 runs, median [min max]): 30.64 [30.60 30.64] rank 1: 0 of 16384 result words wrong rank 1 bc 65536 B 2 runs, median [min max]): 30.54 [30.50 30.54] rank 2: 0 of 16384 result words wrong rank 2 bc 65536 B 2 runs, median [min max]): 30.55 [30.51 30.55] rank 3: 0 of 16384 result words wrong rank 3 bc 65536 B 2 runs, median [min max]): 30.55 [30.48 30.55]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma bc 1048576: rank 0: 0 of 0 result words wrong rank 0 bc 1048576 B 2 runs, median [min max]): 221.44 [221.18 221.44] rank 1: 0 of 262144 result words wrong rank 1 bc 1048576 B 2 runs, median [min max]): 217.87 [217.54 217.87] rank 2: 0 of 262144 result words wrong rank 2 bc 1048576 B 2 runs, median [min max]): 219.43 [219.18 219.43] rank 3: 0 of 262144 result words wrong rank 3 bc 1048576 B 2 runs, median [min max]): 221.09 [220.80 221.09]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+rdma bc 8388608: rank 0: 0 of 0 result words wrong rank 0 bc 8388608 B 2 runs, median [min max]): 1643.17 [1639.47 1643.17] rank 1: 0 of 2097152 result words wrong rank 1 bc 8388608 B 2 runs, median [min max]): 1505.20 [1501.97 1505.20] rank 2: 0 of 2097152 result words wrong rank 2 bc 8388608 B 2 runs, median [min max]): 1572.94 [1569.45 1572.94] rank 3: 0 of 2097152 result words wrong rank 3 bc 8388608 B 2 runs, median [min max]): 1641.14 [1637.65 1641.14]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+nstats rdma_block amy: ROCE RX pkgs: 250182 ROCE TX pkgs: 250182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats rdma_block rose: ROCE RX pkgs: 250182 ROCE TX pkgs: 250182 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 11:05:15 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:06:32)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:06:36)
+kernel amy: Oct 24 11:05:09 amy kernel: WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#37: rdma_colln/977499
+kernel amy: Oct 24 11:05:09 amy kernel: WARNING: include/linux/rwsem.h:81 at __gup_longterm_locked+0x48d/0x880, CPU#37: rdma_colln/977499
+kernel amy: Oct 24 11:05:09 amy kernel: WARNING: include/linux/rwsem.h:81 at __get_user_pages+0x7c9/0x1130, CPU#37: rdma_colln/977499
+kernel amy: Oct 24 11:05:09 amy kernel: WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#37: rdma_colln/977499
+kernel rose: Oct 24 11:05:13 rose kernel: WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#36: rdma_colln/1708549
+kernel rose: Oct 24 11:05:14 rose kernel: WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#30: kworker/u390:7/1669035
+kernel rose: Oct 24 11:05:14 rose kernel: WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#30: kworker/u390:7/1669035
+kernel rose: Oct 24 11:05:14 rose kernel: WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#30: kworker/u390:7/1669035
+COLL4 DONE 2026-10-24T11:06:43+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261024_1023_coll4, 10 failed point(s)
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/1500/2118 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2876/2878/2878/1500 online 0-95
+LOCK4 DONE 2026-10-24T11:06:53+00:00

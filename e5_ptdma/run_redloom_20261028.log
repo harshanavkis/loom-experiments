@@ -1,0 +1,55 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2645/2650/2650/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2650/2650 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2647/2646 online 0-47
+8ec4d8ff916aaf4ebba1e8adb52f14f9  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_red/ce_colln
+e40f7cd703fb0334af416be25c38c143  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_colln
+f67c7f3cea4bf8d1d97b197f5eb831d2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+55c12dbb1751b6105151c41d7aec37f5  /home/harshanavkis/coyote-bitstreams/loom-switch-icrc/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 17:57:11 Loom image (/home/harshanavkis/coyote-bitstreams/loom-switch-icrc/hw/bitstreams/cyt_top.bit), with the per-step wait
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (17:58:29)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (17:58:38)
+setup loom: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (17:58:26)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+clara: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+warm3 ag 4096 [amy rose clara]: rank 0: 0 of 2044 result words wrong rank 0 ag 4096 B: 7.36 [7.29 8.29] rank 1: 0 of 2044 result words wrong rank 1 ag 4096 B: 7.29 [7.20 8.21] rank 2: 0 of 2044 result words wrong rank 2 ag 4096 B: 7.25 [7.18 8.19]        3 COLLN PASS 
+warm3 rs 4096 [amy rose clara]: rank 0: 0 of 350 result words wrong rank 0 reduce 1408 B: 4000 calls, median 220.0 ns [p10 180.0 p90 340.0] rank 0 rs 4096 B: 6.96 [6.87 7.14] rank 1: 0 of 350 result words wrong rank 1 reduce 1408 B: 4000 calls, median 170.0 ns [p10 160.0 p90 189.0] rank 1 rs 4096 B: 6.91 [6.81 7.10] rank 2: 0 of 318 result words wrong rank 2 reduce 1280 B: 4000 calls, median 180.0 ns [p10 170.0 p90 180.0] rank 2 rs 4096 B: 6.86 [6.77 7.04]        3 COLLN PASS 
+warm2 ag 4096 [amy rose]: rank 0: 0 of 1022 result words wrong rank 0 ag 4096 B: 6.32 [6.30 7.29] rank 1: 0 of 1022 result words wrong rank 1 ag 4096 B: 6.23 [6.18 7.16]        2 COLLN PASS 
+warm2 rs 4096 [amy rose]: rank 0: 0 of 510 result words wrong rank 0 reduce 2048 B: 2000 calls, median 280.0 ns [p10 269.0 p90 450.0] rank 0 rs 4096 B: 6.28 [5.97 7.11] rank 1: 0 of 510 result words wrong rank 1 reduce 2048 B: 2000 calls, median 260.0 ns [p10 250.0 p90 450.0] rank 1 rs 4096 B: 6.20 [5.88 7.02]        2 COLLN PASS 
+== 17:59:45 Loom, 3 ranks
+== 17:59:45 Loom, 2 ranks
+stepfid_2 rs 1024 [amy rose]: rank 0: 0 of 126 result words wrong rank 0 reduce 512 B: 2000 calls, median 169.0 ns [p10 150.0 p90 370.0] rank 0 rs 1024 B: 5.44 [5.37 6.60] rank 1: 0 of 126 result words wrong rank 1 reduce 512 B: 2000 calls, median 160.0 ns [p10 160.0 p90 170.0] rank 1 rs 1024 B: 5.34 [5.27 6.51]        2 COLLN PASS 
+stepfid_2 rs 4096 [amy rose]: rank 0: 0 of 510 result words wrong rank 0 reduce 2048 B: 2000 calls, median 330.0 ns [p10 289.0 p90 510.0] rank 0 rs 4096 B: 6.03 [5.98 6.17] rank 1: 0 of 510 result words wrong rank 1 reduce 2048 B: 2000 calls, median 260.0 ns [p10 249.0 p90 260.0] rank 1 rs 4096 B: 5.96 [5.92 6.08]        2 COLLN PASS 
+stepfid_2 rs 16384 [amy rose]: rank 0: 0 of 2046 result words wrong rank 0 reduce 8192 B: 2000 calls, median 611.0 ns [p10 460.0 p90 880.0] rank 0 rs 16384 B: 7.41 [7.36 7.50] rank 1: 0 of 2046 result words wrong rank 1 reduce 8192 B: 2000 calls, median 520.0 ns [p10 460.0 p90 690.0] rank 1 rs 16384 B: 7.30 [7.24 7.43]        2 COLLN PASS 
+stepfid_2 rs 65536 [amy rose]: rank 0: 0 of 8190 result words wrong rank 0 reduce 32768 B: 2000 calls, median 1731.0 ns [p10 1520.0 p90 2080.0] rank 0 rs 65536 B: 10.63 [10.51 10.80] rank 1: 0 of 8190 result words wrong rank 1 reduce 32768 B: 2000 calls, median 1630.0 ns [p10 1450.0 p90 1920.0] rank 1 rs 65536 B: 10.54 [10.39 10.73]        2 COLLN PASS 
+stepfid_2 rs 262144 [amy rose]: rank 0: 0 of 32766 result words wrong rank 0 reduce 131072 B: 500 calls, median 7170.0 ns [p10 6390.0 p90 9430.0] rank 0 rs 262144 B: 24.39 [23.85 27.50] rank 1: 0 of 32766 result words wrong rank 1 reduce 131072 B: 500 calls, median 5860.0 ns [p10 5580.0 p90 6100.0] rank 1 rs 262144 B: 24.08 [23.40 27.23]        2 COLLN PASS 
+stepfid_2 rs 1048576 [amy rose]: rank 0: 0 of 131070 result words wrong rank 0 reduce 524288 B: 500 calls, median 39790.0 ns [p10 31020.0 p90 75210.0] rank 0 rs 1048576 B: 91.87 [80.94 115.93] rank 1: 0 of 131070 result words wrong rank 1 reduce 524288 B: 500 calls, median 24920.0 ns [p10 24610.0 p90 32919.0] rank 1 rs 1048576 B: 91.29 [80.43 115.58]        2 COLLN PASS 
+stepfid_2 rs 4194304 [amy rose]: rank 0: 0 of 524286 result words wrong rank 0 reduce 2097152 B: 100 calls, median 126350.0 ns [p10 106670.0 p90 141180.0] rank 0 rs 4194304 B: 307.28 [292.26 327.11] rank 1: 0 of 524286 result words wrong rank 1 reduce 2097152 B: 100 calls, median 97819.0 ns [p10 97520.0 p90 104419.0] rank 1 rs 4194304 B: 303.84 [289.49 325.15]        2 COLLN PASS 
+stepfid_2 rs 16777216 [amy rose]: rank 0: 0 of 2097150 result words wrong rank 0 reduce 8388608 B: 100 calls, median 436650.0 ns [p10 413789.0 p90 537149.0] rank 0 rs 16777216 B: 1224.92 [1212.54 1250.72] rank 1: 0 of 2097150 result words wrong rank 1 reduce 8388608 B: 100 calls, median 521675.0 ns [p10 515075.0 p90 531555.0] rank 1 rs 16777216 B: 1227.92 [1220.55 1253.63]        2 COLLN PASS 
+stepfid_2 ar_ring 1024 [amy rose]: rank 0: 0 of 252 result words wrong rank 0 reduce 512 B: 2000 calls, median 170.0 ns [p10 150.0 p90 410.0] rank 0 ar_ring 1024 B: 10.38 [10.32 10.49] rank 1: 0 of 252 result words wrong rank 1 reduce 512 B: 2000 calls, median 160.0 ns [p10 150.0 p90 160.0] rank 1 ar_ring 1024 B: 10.30 [10.24 10.40]        2 COLLN PASS 
+stepfid_2 ar_ring 4096 [amy rose]: rank 0: 0 of 1020 result words wrong rank 0 reduce 2048 B: 2000 calls, median 330.0 ns [p10 280.0 p90 560.0] rank 0 ar_ring 4096 B: 11.65 [11.59 12.61] rank 1: 0 of 1020 result words wrong rank 1 reduce 2048 B: 2000 calls, median 280.0 ns [p10 220.0 p90 320.0] rank 1 ar_ring 4096 B: 11.56 [11.50 12.53]        2 COLLN PASS 
+stepfid_2 ar_ring 16384 [amy rose]: rank 0: 0 of 4092 result words wrong rank 0 reduce 8192 B: 2000 calls, median 570.0 ns [p10 431.0 p90 810.0] rank 0 ar_ring 16384 B: 13.92 [13.78 14.14] rank 1: 0 of 4092 result words wrong rank 1 reduce 8192 B: 2000 calls, median 570.0 ns [p10 460.0 p90 769.0] rank 1 ar_ring 16384 B: 13.81 [13.70 14.01]        2 COLLN PASS 
+stepfid_2 ar_ring 65536 [amy rose]: rank 0: 0 of 16380 result words wrong rank 0 reduce 32768 B: 2000 calls, median 2230.0 ns [p10 1830.0 p90 2890.0] rank 0 ar_ring 65536 B: 20.14 [19.97 22.97] rank 1: 0 of 16380 result words wrong rank 1 reduce 32768 B: 2000 calls, median 1600.0 ns [p10 1450.0 p90 1850.0] rank 1 ar_ring 65536 B: 20.09 [19.91 22.91]        2 COLLN PASS 
+stepfid_2 ar_ring 262144 [amy rose]: rank 0: 0 of 65532 result words wrong rank 0 reduce 131072 B: 500 calls, median 21290.0 ns [p10 14220.0 p90 33980.0] rank 0 ar_ring 262144 B: 57.91 [52.16 67.24] rank 1: 0 of 65532 result words wrong rank 1 reduce 131072 B: 500 calls, median 5800.0 ns [p10 5520.0 p90 5989.0] rank 1 ar_ring 262144 B: 57.58 [51.82 66.93]        2 COLLN PASS 
+stepfid_2 ar_ring 1048576 [amy rose]: rank 0: 0 of 262140 result words wrong rank 0 reduce 524288 B: 500 calls, median 26930.0 ns [p10 26050.0 p90 31270.0] rank 0 ar_ring 1048576 B: 135.45 [133.33 141.75] rank 1: 0 of 262140 result words wrong rank 1 reduce 524288 B: 500 calls, median 33460.0 ns [p10 32289.0 p90 34600.0] rank 1 ar_ring 1048576 B: 134.91 [132.79 141.22]        2 COLLN PASS 
+stepfid_2 ar_ring 4194304 [amy rose]: rank 0: 0 of 1048572 result words wrong rank 0 reduce 2097152 B: 100 calls, median 105620.0 ns [p10 103669.0 p90 116280.0] rank 0 ar_ring 4194304 B: 513.99 [494.01 541.61] rank 1: 0 of 1048572 result words wrong rank 1 reduce 2097152 B: 100 calls, median 132219.0 ns [p10 128838.0 p90 136949.0] rank 1 ar_ring 4194304 B: 511.47 [491.50 538.86]        2 COLLN PASS 
+stepfid_2 ar_ring 16777216 [amy rose]: rank 0: 0 of 4194300 result words wrong rank 0 reduce 8388608 B: 100 calls, median 743149.0 ns [p10 656549.0 p90 1010119.0] rank 0 ar_ring 16777216 B: 2178.15 [2109.66 2420.64] rank 1: 0 of 4194300 result words wrong rank 1 reduce 8388608 B: 100 calls, median 436456.0 ns [p10 391136.0 p90 528275.0] rank 1 ar_ring 16777216 B: 2176.53 [2107.57 2418.38]        2 COLLN PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+clara: released 0000:e8:00.2 -> ptdma
+== 18:03:00 0 points failed twice; back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:04:18)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:04:26)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (18:04:14)
+kernel rose: Oct 28 16:12:31 rose kernel: BUG: kernel NULL pointer dereference, address: 0000000000000008
+kernel rose: Oct 28 16:12:31 rose kernel: Oops: Oops: 0000 [#31] SMP NOPTI
+kernel rose: Oct 28 16:13:42 rose kernel: BUG: kernel NULL pointer dereference, address: 0000000000000008
+kernel rose: Oct 28 16:13:42 rose kernel: Oops: Oops: 0000 [#32] SMP NOPTI
+REDSHIFT DONE 2026-10-28T18:04:35+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261028_1756_redloom
+bench_env off: env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency free MHz(cpu24/30/36/42) 2649/2650/2650/2649 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2888/3623/1500 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/2118/2649/2438 online 0-47

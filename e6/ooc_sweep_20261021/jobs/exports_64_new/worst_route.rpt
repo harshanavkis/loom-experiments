@@ -1,0 +1,168 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2023.2 (lin64) Build 4029153 Fri Oct 13 20:13:54 MDT 2023
+| Date              : Wed Oct 21 08:18:19 2026
+| Host              : clara running 64-bit NixOS 26.05 (Yarara)
+| Command           : report_timing -max_paths 3 -nworst 1 -file worst_route.rpt
+| Design            : ooc_exports_top
+| Device            : xcu280-fsvh2892
+| Speed File        : -2L  PRODUCTION 1.30 05-01-2022
+| Design State      : Routed
+| Temperature Grade : E
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             1.798ns  (required time - arrival time)
+  Source:                 a_r_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            q_a_reg[24]/D
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             aclk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (aclk rise@4.000ns - aclk rise@0.000ns)
+  Data Path Delay:        2.182ns  (logic 0.221ns (10.127%)  route 1.961ns (89.873%))
+  Logic Levels:           1  (RAMD64E=1)
+  Clock Path Skew:        -0.009ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.021ns = ( 4.021 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.030ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=597, unset)          0.030     0.030    aclk
+    SLICE_X39Y550        FDRE                                         r  a_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X39Y550        FDRE (Prop_EFF_SLICEM_C_Q)
+                                                      0.076     0.106 r  a_r_reg[0]/Q
+                         net (fo=114, routed)         1.620     1.726    inst_loom_exports/e_len_reg_r1_0_63_21_27/ADDRD0
+    SLICE_X39Y547        RAMD64E (Prop_D6LUT_SLICEM_RADR0_O)
+                                                      0.145     1.871 r  inst_loom_exports/e_len_reg_r1_0_63_21_27/RAMD/O
+                         net (fo=1, routed)           0.341     2.212    a_len[24]
+    SLICE_X39Y548        FDRE                                         r  q_a_reg[24]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       4.000     4.000 r  
+                                                      0.000     4.000 r  aclk (IN)
+                         net (fo=597, unset)          0.021     4.021    aclk
+    SLICE_X39Y548        FDRE                                         r  q_a_reg[24]/C
+                         clock pessimism              0.000     4.021    
+                         clock uncertainty           -0.035     3.986    
+    SLICE_X39Y548        FDRE (Setup_GFF_SLICEM_C_D)
+                                                      0.025     4.011    q_a_reg[24]
+  -------------------------------------------------------------------
+                         required time                          4.011    
+                         arrival time                          -2.212    
+  -------------------------------------------------------------------
+                         slack                                  1.798    
+
+Slack (MET) :             1.905ns  (required time - arrival time)
+  Source:                 a_r_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            q_a_reg[91]/D
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             aclk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (aclk rise@4.000ns - aclk rise@0.000ns)
+  Data Path Delay:        2.074ns  (logic 0.221ns (10.654%)  route 1.853ns (89.346%))
+  Logic Levels:           1  (RAMD64E=1)
+  Clock Path Skew:        -0.010ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.030ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=597, unset)          0.030     0.030    aclk
+    SLICE_X39Y550        FDRE                                         r  a_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X39Y550        FDRE (Prop_EFF_SLICEM_C_Q)
+                                                      0.076     0.106 r  a_r_reg[0]/Q
+                         net (fo=114, routed)         1.520     1.626    inst_loom_exports/e_pid_reg_r1_0_63_0_5/ADDRD0
+    SLICE_X39Y551        RAMD64E (Prop_D6LUT_SLICEM_RADR0_O)
+                                                      0.145     1.771 r  inst_loom_exports/e_pid_reg_r1_0_63_0_5/RAMD/O
+                         net (fo=1, routed)           0.333     2.104    a_pid[3]
+    SLICE_X38Y551        FDRE                                         r  q_a_reg[91]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       4.000     4.000 r  
+                                                      0.000     4.000 r  aclk (IN)
+                         net (fo=597, unset)          0.020     4.020    aclk
+    SLICE_X38Y551        FDRE                                         r  q_a_reg[91]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X38Y551        FDRE (Setup_GFF2_SLICEL_C_D)
+                                                      0.025     4.010    q_a_reg[91]
+  -------------------------------------------------------------------
+                         required time                          4.010    
+                         arrival time                          -2.104    
+  -------------------------------------------------------------------
+                         slack                                  1.905    
+
+Slack (MET) :             1.921ns  (required time - arrival time)
+  Source:                 b_r_reg[4]/C
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            q_b_reg[82]/D
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             aclk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (aclk rise@4.000ns - aclk rise@0.000ns)
+  Data Path Delay:        2.059ns  (logic 0.129ns (6.266%)  route 1.930ns (93.734%))
+  Logic Levels:           1  (RAMD64E=1)
+  Clock Path Skew:        -0.010ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 4.020 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.030ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock aclk rise edge)       0.000     0.000 r  
+                                                      0.000     0.000 r  aclk (IN)
+                         net (fo=597, unset)          0.030     0.030    aclk
+    SLICE_X37Y549        FDRE                                         r  b_r_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X37Y549        FDRE (Prop_EFF_SLICEM_C_Q)
+                                                      0.076     0.106 r  b_r_reg[4]/Q
+                         net (fo=100, routed)         1.704     1.810    inst_loom_exports/e_base_reg_r2_0_63_42_47/ADDRA4
+    SLICE_X41Y548        RAMD64E (Prop_A6LUT_SLICEM_RADR4_O)
+                                                      0.053     1.863 r  inst_loom_exports/e_base_reg_r2_0_63_42_47/RAMA/O
+                         net (fo=1, routed)           0.226     2.089    b_base[42]
+    SLICE_X40Y548        FDRE                                         r  q_b_reg[82]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock aclk rise edge)       4.000     4.000 r  
+                                                      0.000     4.000 r  aclk (IN)
+                         net (fo=597, unset)          0.020     4.020    aclk
+    SLICE_X40Y548        FDRE                                         r  q_b_reg[82]/C
+                         clock pessimism              0.000     4.020    
+                         clock uncertainty           -0.035     3.985    
+    SLICE_X40Y548        FDRE (Setup_EFF_SLICEL_C_D)
+                                                      0.025     4.010    q_b_reg[82]
+  -------------------------------------------------------------------
+                         required time                          4.010    
+                         arrival time                          -2.089    
+  -------------------------------------------------------------------
+                         slack                                  1.921    
+
+
+
+

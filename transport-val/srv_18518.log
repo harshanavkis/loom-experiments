@@ -1,0 +1,54 @@
+Perftest doesn't supports device memory tests with inline messages: inline size set to 0
+
+************************************
+* Waiting for client to connect... *
+************************************
+initializing CUDA
+Listing all CUDA devices in system:
+CUDA device 0: PCIe address is 15:00
+
+Picking device No. 0
+[pid = 767602, dev = 0] device name = [NVIDIA H200 NVL]
+creating CUDA Ctx
+making it the current CUDA Ctx
+using DMA-BUF for GPU buffer address at 0x302000000 aligned at 0x302000000 with aligned size 67108864
+allocated GPU buffer of a 67108864 address at 0x5f1a2edbbac0 for type CUDA_MEM_VMM
+Calling ibv_reg_mr_ex with dmabuf(offset=0, size=67108864, addr=0x302000000, fd=42) for QP #0
+---------------------------------------------------------------------------------------
+                    RDMA_Write BW Test
+ Dual-port       : OFF		Device         : mlx5_1
+ Number of qps   : 4		Transport type : IB
+ Connection type : RC		Using SRQ      : OFF
+ PCIe relax order: ON		Lock-free      : OFF
+ ibv_wr* API     : ON		Using Enhanced Reorder      : OFF
+ CQ Moderation   : 100
+ CQE Poll Batch  : Dynamic
+ Mtu             : 1024[B]
+ Link type       : Ethernet
+ GID index       : 3
+ Max inline data : 0[B]
+ rdma_cm QPs	 : OFF
+ Data ex. method : Ethernet
+ NUMA node       : 1
+---------------------------------------------------------------------------------------
+ local address: LID 0000 QPN 0x0c62 PSN 0x952191 RKey 0x0447b7 VAddr 0x00000304000000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:218:160
+ local address: LID 0000 QPN 0x0c63 PSN 0x1afaa7 RKey 0x0447b7 VAddr 0x00000304800000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:218:160
+ local address: LID 0000 QPN 0x0c64 PSN 0x144465 RKey 0x0447b7 VAddr 0x00000305000000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:218:160
+ local address: LID 0000 QPN 0x0c65 PSN 0x567c50 RKey 0x0447b7 VAddr 0x00000305800000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:218:160
+ remote address: LID 0000 QPN 0x0b6a PSN 0xeef369 RKey 0x0087b8 VAddr 0x00000304000000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:186:200
+ remote address: LID 0000 QPN 0x0b6b PSN 0x1639f RKey 0x0087b8 VAddr 0x00000304800000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:186:200
+ remote address: LID 0000 QPN 0x0b6c PSN 0x1dc5fd RKey 0x0087b8 VAddr 0x00000305000000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:186:200
+ remote address: LID 0000 QPN 0x0b6d PSN 0xf13a08 RKey 0x0087b8 VAddr 0x00000305800000
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:169:254:186:200
+---------------------------------------------------------------------------------------
+ #bytes     #iterations    BW peak[MiB/sec]    BW average[MiB/sec]   MsgRate[Mpps]
+ 8388608    20000            21772.45            21772.43		     0.002722
+---------------------------------------------------------------------------------------
+destroying current CUDA Ctx

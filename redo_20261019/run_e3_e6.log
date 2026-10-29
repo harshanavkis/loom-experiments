@@ -1,0 +1,32 @@
+=== E3 08:35:43
+E3 tb exit 0
+lat                       put out: 8 B store, W -> rdma request     5 cycles    20.0 ns
+lat      put out: 8 B store, W -> first beat on the send stream     6 cycles    24.0 ns
+lat                       put out: 64 B line, W -> rdma request    21 cycles    84.0 ns
+lat      put out: 64 B line, W -> first beat on the send stream    22 cycles    88.0 ns
+lat        put out: 4 KiB (16 x 256 B), first W -> rdma request   158 cycles   632.0 ns
+lat                   put out: 4 KiB, first W -> first beat out   159 cycles   636.0 ns
+lat                     put out: 4 KiB, last W -> last beat out    69 cycles   276.0 ns
+lat           put in: inline store, request in -> landing write     6 cycles    24.0 ns
+lat       put in: inline store, payload beat in -> landing beat     7 cycles    28.0 ns
+lat           put in: 4 KiB packet, request in -> landing write     4 cycles    16.0 ns
+lat          put in: 4 KiB, first beat in -> first landing beat     6 cycles    24.0 ns
+lat            put in: 4 KiB, last beat in -> last landing beat     6 cycles    24.0 ns
+lat  get, reader: AR -> get request out (incl. the coalescer timer)    38 cycles   152.0 ns
+lat            get, reader: AR -> first beat of the request out    39 cycles   156.0 ns
+lat                      get, far side: request in -> host read     9 cycles    36.0 ns
+lat           get, far side: host data in -> answer request out     2 cycles     8.0 ns
+lat        get, far side: host data in -> first answer beat out     3 cycles    12.0 ns
+lat                                 get, reader: answer in -> R    14 cycles    56.0 ns
+TB PASS (tb_loom_switch_top)
+=== E6 08:36:01
+U280 exit 0
+V80 exit 0
+RDMA exit 0
+-rw-r--r-- 1 harshanavkis users 3244777 Oct 19 08:56 /home/harshanavkis/loom-experiments/e6/20261019/u280_rdma_qdma_hier.rpt
+-rw-r--r-- 1 harshanavkis users   22191 Oct 19 08:57 /home/harshanavkis/loom-experiments/e6/20261019/u280_rdma_qdma_total.rpt
+-rw-r--r-- 1 harshanavkis users 3192247 Oct 19 08:41 /home/harshanavkis/loom-experiments/e6/20261019/u280_switch_qdma64_hier.rpt
+-rw-r--r-- 1 harshanavkis users   22081 Oct 19 08:42 /home/harshanavkis/loom-experiments/e6/20261019/u280_switch_qdma64_total.rpt
+-rw-r--r-- 1 harshanavkis users  653669 Oct 19 08:49 /home/harshanavkis/loom-experiments/e6/20261019/v80_ce_rawin_hier.rpt
+-rw-r--r-- 1 harshanavkis users   19769 Oct 19 08:50 /home/harshanavkis/loom-experiments/e6/20261019/v80_ce_rawin_total.rpt
+E3E6: done 2026-10-19T08:57:43+00:00

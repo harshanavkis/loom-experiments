@@ -1,0 +1,142 @@
+regress.sh: 3fec7da4 ptdma README: Loom packets are full 4 KiB (the 407 B figure missed the 10 iterations); uwin_ra fixes V80 reads, 2026-10-12
+
+=== software: rebuild on clara, copy to amy and rose (07:23:02)
+[100%] Built target ce_coll
+[100%] Built target uwin_pingpong
+
+=== health (07:23:08)
+amy: up  16:05,  0 users,  load average: 0.94, 0.66, 0.46 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 2007536 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  16:05,  0 users,  load average: 0.32, 0.50, 0.42 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 2007536 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 7. program puts (ce_remote --prog): rose's V80 -> amy's host memory | amy's V80 HBM, one program run (<= 1024 copies, <= 64 MiB) (07:23:09)
+-- -> host, 4096 B x 1024: landed 7.68 10.63 10.64 | engine 7.89 10.96 10.97 (all byte-exact)
+-- -> host, 16384 B x 1024: landed 10.16 10.66 10.66 | engine 10.23 10.74 10.74 (all byte-exact)
+-- -> host, 65536 B x 1024: landed 10.09 10.66 9.86 | engine 10.11 10.69 9.87 (all byte-exact)
+-- -> host, 262144 B x 256: landed 10.37 10.67 10.66 | engine 10.39 10.69 10.69 (all byte-exact)
+-- -> host, 1048576 B x 64: landed 10.03 10.67 10.15 | engine 10.05 10.69 10.17 (all byte-exact)
+-- -> host, 4194304 B x 16: landed 10.13 10.66 9.69 | engine 10.15 10.69 9.80 (all byte-exact)
+-- -> host, 16777216 B x 4: landed 9.93 10.66 10.36 | engine 9.95 10.69 10.38 (all byte-exact)
+-- -> host, 67108864 B x 1: landed 10.34 10.35 10.66 | engine 10.36 10.37 10.69 (all byte-exact)
+-- -> v80, 4096 B x 1024: landed 3.72 3.72 10.63 | engine 3.96 10.98 10.97 (all byte-exact)
+-- -> v80, 16384 B x 1024: landed 7.72 7.72 10.65 | engine 7.76 10.74 10.74 (all byte-exact)
+-- -> v80, 65536 B x 1024: landed 9.31 9.72 9.49 | engine 9.33 9.74 9.51 (all byte-exact)
+-- -> v80, 262144 B x 256: landed 8.92 9.72 9.72 | engine 8.96 9.74 9.74 (all byte-exact)
+-- -> v80, 1048576 B x 64: landed 8.79 9.71 9.50 | engine 8.80 9.73 9.51 (all byte-exact)
+-- -> v80, 4194304 B x 16: landed 9.37 9.71 9.71 | engine 9.38 9.73 9.73 (all byte-exact)
+-- -> v80, 16777216 B x 4: landed 9.08 9.46 9.71 | engine 9.09 9.48 9.73 (all byte-exact)
+-- -> v80, 67108864 B x 1: landed 8.90 9.29 9.04 | engine 8.92 9.33 9.09 (all byte-exact)
+
+=== health after (07:24:23)
+amy: up  16:06,  0 users,  load average: 0.68, 0.62, 0.46 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 130 | ROCE TX pkgs: 2628223 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  16:06,  0 users,  load average: 0.28, 0.44, 0.41 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 90 | ROCE TX pkgs: 2628223 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261007_loom-ce-rd64/metrics.tsv (07:24:25)
+progput_host_4096_engine                  10.97      10.96    -0.1%  
+progput_host_4096_landed                 10.635     10.635    +0.0%  
+progput_host_16384_engine                 10.74      10.74    +0.0%  
+progput_host_16384_landed                 10.66      10.66    +0.0%  
+progput_host_65536_engine                 10.46      10.11    -3.3%  
+progput_host_65536_landed                 10.55      10.26    -2.7%  
+progput_host_262144_engine                10.69      10.69    +0.0%  
+progput_host_262144_landed                10.66     10.665    +0.0%  
+progput_host_1048576_engine               10.14      10.17    +0.3%  
+progput_host_1048576_landed               10.39      10.41    +0.2%  
+progput_host_4194304_engine               10.69      10.15    -5.1%  CHECK
+progput_host_4194304_landed               10.66     10.175    -4.5%  
+progput_host_16777216_engine              10.69      10.38    -2.9%  
+progput_host_16777216_landed              10.66      10.51    -1.4%  
+progput_host_67108864_engine              10.38      10.37    -0.1%  
+progput_host_67108864_landed              10.51     10.505    -0.0%  
+progput_v80_4096_engine                   10.97      10.97    +0.0%  
+progput_v80_4096_landed                     7.7      7.175    -6.8%  CHECK
+progput_v80_16384_engine                  10.74      10.74    +0.0%  
+progput_v80_16384_landed                  9.425      9.185    -2.5%  
+progput_v80_65536_engine                   9.74       9.51    -2.4%  
+progput_v80_65536_landed                   9.71      9.605    -1.1%  
+progput_v80_262144_engine                  9.30       9.74    +4.7%  
+progput_v80_262144_landed                 9.505       9.72    +2.3%  
+progput_v80_1048576_engine                 9.73       9.51    -2.3%  
+progput_v80_1048576_landed                 9.71      9.605    -1.1%  
+progput_v80_4194304_engine                 9.27       9.73    +5.0%  
+progput_v80_4194304_landed                 9.48       9.71    +2.4%  
+progput_v80_16777216_engine                9.73       9.48    -2.6%  
+progput_v80_16777216_landed               9.725      9.585    -1.4%  
+progput_v80_67108864_engine                9.24       9.09    -1.6%  
+progput_v80_67108864_landed               9.225      9.165    -0.7%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261012_loom-ce-uwinra.step7_rep1)
+S7: rep 1 exit 0
+regress.sh: 3fec7da4 ptdma README: Loom packets are full 4 KiB (the 407 B figure missed the 10 iterations); uwin_ra fixes V80 reads, 2026-10-12
+
+=== software: rebuild on clara, copy to amy and rose (07:24:25)
+[100%] Built target ce_pingpong
+[100%] Built target uwin_ptdma
+
+=== health (07:24:31)
+amy: up  16:07,  0 users,  load average: 0.57, 0.60, 0.45 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 2628223 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  16:06,  0 users,  load average: 0.26, 0.43, 0.40 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 2628223 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 7. program puts (ce_remote --prog): rose's V80 -> amy's host memory | amy's V80 HBM, one program run (<= 1024 copies, <= 64 MiB) (07:24:32)
+-- -> host, 4096 B x 1024: landed 7.70 10.64 10.64 | engine 7.91 10.97 10.97 (all byte-exact)
+-- -> host, 16384 B x 1024: landed 10.43 10.66 10.66 | engine 10.50 10.74 10.74 (all byte-exact)
+-- -> host, 65536 B x 1024: landed 10.03 10.67 10.44 | engine 10.04 10.69 10.46 (all byte-exact)
+-- -> host, 262144 B x 256: landed 10.64 10.36 10.66 | engine 10.66 10.38 10.69 (all byte-exact)
+-- -> host, 1048576 B x 64: landed 10.06 10.66 10.15 | engine 10.07 10.69 10.17 (all byte-exact)
+-- -> host, 4194304 B x 16: landed 10.40 10.36 10.66 | engine 10.42 10.38 10.69 (all byte-exact)
+-- -> host, 16777216 B x 4: landed 10.11 10.66 10.66 | engine 10.12 10.69 10.69 (all byte-exact)
+-- -> host, 67108864 B x 1: landed 9.98 10.66 10.36 | engine 10.00 10.69 10.37 (all byte-exact)
+-- -> v80, 4096 B x 1024: landed 3.22 3.22 10.61 | engine 3.96 10.97 10.97 (all byte-exact)
+-- -> v80, 16384 B x 1024: landed 6.64 6.64 10.65 | engine 6.67 10.75 10.74 (all byte-exact)
+-- -> v80, 65536 B x 1024: landed 9.01 9.71 9.50 | engine 9.03 9.73 9.52 (all byte-exact)
+-- -> v80, 262144 B x 256: landed 9.37 9.71 9.71 | engine 9.39 9.73 9.73 (all byte-exact)
+-- -> v80, 1048576 B x 64: landed 9.43 9.72 9.30 | engine 9.45 9.74 9.32 (all byte-exact)
+-- -> v80, 4194304 B x 16: landed 8.80 9.72 9.71 | engine 8.82 9.74 9.73 (all byte-exact)
+-- -> v80, 16777216 B x 4: landed 8.81 9.65 9.71 | engine 8.83 9.67 9.73 (all byte-exact)
+-- -> v80, 67108864 B x 1: landed 9.62 9.25 9.29 | engine 9.63 9.27 9.32 (all byte-exact)
+
+=== health after (07:25:46)
+amy: up  16:08,  0 users,  load average: 0.56, 0.62, 0.47 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 130 | ROCE TX pkgs: 3248910 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  16:07,  0 users,  load average: 0.14, 0.35, 0.37 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 90 | ROCE TX pkgs: 3248910 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261007_loom-ce-rd64/metrics.tsv (07:25:49)
+progput_host_4096_engine                  10.97      10.97    +0.0%  
+progput_host_4096_landed                 10.635      10.64    +0.0%  
+progput_host_16384_engine                 10.74      10.74    +0.0%  
+progput_host_16384_landed                 10.66      10.66    +0.0%  
+progput_host_65536_engine                 10.46      10.46    +0.0%  
+progput_host_65536_landed                 10.55     10.555    +0.0%  
+progput_host_262144_engine                10.69      10.66    -0.3%  
+progput_host_262144_landed                10.66      10.51    -1.4%  
+progput_host_1048576_engine               10.14      10.17    +0.3%  
+progput_host_1048576_landed               10.39     10.405    +0.1%  
+progput_host_4194304_engine               10.69      10.42    -2.5%  
+progput_host_4194304_landed               10.66      10.51    -1.4%  
+progput_host_16777216_engine              10.69      10.69    +0.0%  
+progput_host_16777216_landed              10.66      10.66    +0.0%  
+progput_host_67108864_engine              10.38      10.37    -0.1%  
+progput_host_67108864_landed              10.51      10.51    +0.0%  
+progput_v80_4096_engine                   10.97      10.97    +0.0%  
+progput_v80_4096_landed                     7.7      6.915   -10.2%  CHECK
+progput_v80_16384_engine                  10.74      10.74    +0.0%  
+progput_v80_16384_landed                  9.425      8.645    -8.3%  CHECK
+progput_v80_65536_engine                   9.74       9.52    -2.3%  
+progput_v80_65536_landed                   9.71      9.605    -1.1%  
+progput_v80_262144_engine                  9.30       9.73    +4.6%  
+progput_v80_262144_landed                 9.505       9.71    +2.2%  
+progput_v80_1048576_engine                 9.73       9.45    -2.9%  
+progput_v80_1048576_landed                 9.71       9.51    -2.1%  
+progput_v80_4194304_engine                 9.27       9.73    +5.0%  
+progput_v80_4194304_landed                 9.48      9.715    +2.5%  
+progput_v80_16777216_engine                9.73       9.67    -0.6%  
+progput_v80_16777216_landed               9.725       9.68    -0.5%  
+progput_v80_67108864_engine                9.24       9.32    +0.9%  
+progput_v80_67108864_landed               9.225       9.27    +0.5%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261012_loom-ce-uwinra.step7_rep2)
+S7: rep 2 exit 0

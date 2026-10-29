@@ -1,0 +1,123 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2648/2118/2649/2266 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2644/2650/2650/2185 online 0-47
+996a36070802aef7227ef7ca3ca0bd14  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+645dfb098470ef61a9c00ec312b49f6b  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+b30c6cf4e03c1e097a7f8d4d01fbaed4  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 12:24:46 RDMA, 3 ranks, a fresh setup per point and variant
+setup rdma_hoststepg_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:26:04)
+setup rdma_hoststepg_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:26:07)
+setup rdma_hoststepg_ag_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:26:02)
+hoststepg ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_65536_1 on amy: ROCE RX pkgs: 52511 ROCE TX pkgs: 52704 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_65536_1 on rose: ROCE RX pkgs: 52270 ROCE TX pkgs: 52495 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+LOSS at rdma_hoststepg_ag_65536_1 on clara: ROCE RX pkgs: 52275 ROCE TX pkgs: 52483 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+== hoststepg ag 65536 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepg_ag_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:28:32)
+setup rdma_hoststepg_ag_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:28:36)
+setup rdma_hoststepg_ag_65536_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:28:29)
+hoststepg_try2 ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_65536_2 on amy: ROCE RX pkgs: 54757 ROCE TX pkgs: 54965 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_65536_2 on rose: ROCE RX pkgs: 54784 ROCE TX pkgs: 54977 PSN drop cnt: 27 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_65536_2 on clara: ROCE RX pkgs: 54749 ROCE TX pkgs: 54768 PSN drop cnt: 0 Retrans cnt: 28 STRM down: 1 
+COLL3 WARN: RDMA hoststepg ag 65536 failed again, going on
+setup rdma_hoststepg_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:30:50)
+setup rdma_hoststepg_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:30:54)
+setup rdma_hoststepg_ag_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:30:48)
+hoststepg ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_1048576_1 on amy: ROCE RX pkgs: 68449 ROCE TX pkgs: 68657 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_1048576_1 on rose: ROCE RX pkgs: 68646 ROCE TX pkgs: 68632 PSN drop cnt: 191 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_ag_1048576_1 on clara: ROCE RX pkgs: 68202 ROCE TX pkgs: 68400 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+== hoststepg ag 1048576 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepg_ag_1048576_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:33:10)
+setup rdma_hoststepg_ag_1048576_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:33:12)
+setup rdma_hoststepg_ag_1048576_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:33:06)
+hoststepg_try2 ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_1048576_2 on amy: ROCE RX pkgs: 57338 ROCE TX pkgs: 57324 PSN drop cnt: 191 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_ag_1048576_2 on rose: ROCE RX pkgs: 56884 ROCE TX pkgs: 57082 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststepg_ag_1048576_2 on clara: ROCE RX pkgs: 57131 ROCE TX pkgs: 57339 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststepg ag 1048576 failed again, going on
+setup rdma_hoststepg_ag_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:36:01)
+setup rdma_hoststepg_ag_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:35:31)
+setup rdma_hoststepg_ag_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:35:24)
+hoststepg ag 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_16777216_1 on amy: ROCE RX pkgs: 237548 ROCE TX pkgs: 237746 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststepg_ag_16777216_1 on rose: ROCE RX pkgs: 237626 ROCE TX pkgs: 237834 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_16777216_1 on clara: ROCE RX pkgs: 237745 ROCE TX pkgs: 237939 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+== hoststepg ag 16777216 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepg_ag_16777216_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:38:50)
+setup rdma_hoststepg_ag_16777216_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:38:31)
+setup rdma_hoststepg_ag_16777216_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:38:25)
+hoststepg_try2 ag 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_ag_16777216_2 on amy: ROCE RX pkgs: 334962 ROCE TX pkgs: 335189 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+LOSS at rdma_hoststepg_ag_16777216_2 on rose: ROCE RX pkgs: 335954 ROCE TX pkgs: 336162 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_ag_16777216_2 on clara: ROCE RX pkgs: 335188 ROCE TX pkgs: 335381 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststepg ag 16777216 failed again, going on
+setup rdma_hoststepg_a2a_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:41:45)
+setup rdma_hoststepg_a2a_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:41:09)
+setup rdma_hoststepg_a2a_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:41:04)
+hoststepg a2a 65536: rank 0 a2a 65536 B 6 runs, median [min max]): 12.19 [12.15 12.21] rank 1 a2a 65536 B 6 runs, median [min max]): 12.12 [12.10 12.15] rank 2 a2a 65536 B 6 runs, median [min max]): 12.04 [12.02 12.07]  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_65536_1 on amy: ROCE RX pkgs: 91231 ROCE TX pkgs: 91304 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 1 
+LOSS at rdma_hoststepg_a2a_65536_1 on rose: ROCE RX pkgs: 91234 ROCE TX pkgs: 91325 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_65536_1 on clara: ROCE RX pkgs: 91317 ROCE TX pkgs: 91403 PSN drop cnt: 83 Retrans cnt: 84 STRM down: 0 
+== hoststepg a2a 65536 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepg_a2a_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:45:12)
+setup rdma_hoststepg_a2a_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:44:26)
+setup rdma_hoststepg_a2a_65536_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:44:20)
+hoststepg_try2 a2a 65536: rank 0 a2a 65536 B 2 runs, median [min max]): 12.19 [12.17 12.19] rank 1 a2a 65536 B 2 runs, median [min max]): 12.13 [12.11 12.13] rank 2 a2a 65536 B 2 runs, median [min max]): 12.06 [12.06 12.06]  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_65536_2 on amy: ROCE RX pkgs: 67042 ROCE TX pkgs: 67133 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_65536_2 on rose: ROCE RX pkgs: 67125 ROCE TX pkgs: 67211 PSN drop cnt: 83 Retrans cnt: 84 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_65536_2 on clara: ROCE RX pkgs: 67040 ROCE TX pkgs: 67112 PSN drop cnt: 0 Retrans cnt: 84 STRM down: 1 
+COLL3 WARN: RDMA hoststepg a2a 65536 failed again, going on
+setup rdma_hoststepg_a2a_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:48:01)
+setup rdma_hoststepg_a2a_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:47:34)
+setup rdma_hoststepg_a2a_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:47:28)
+hoststepg a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_1048576_1 on amy: ROCE RX pkgs: 55430 ROCE TX pkgs: 55560 PSN drop cnt: 12 Retrans cnt: 120 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_1 on rose: ROCE RX pkgs: 55577 ROCE TX pkgs: 55562 PSN drop cnt: 219 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_1 on clara: ROCE RX pkgs: 55366 ROCE TX pkgs: 55580 PSN drop cnt: 0 Retrans cnt: 232 STRM down: 1 
+== hoststepg a2a 1048576 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepg_a2a_1048576_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:51:00)
+setup rdma_hoststepg_a2a_1048576_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:50:24)
+setup rdma_hoststepg_a2a_1048576_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:50:18)
+hoststepg_try2 a2a 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_1048576_2 on amy: ROCE RX pkgs: 50485 ROCE TX pkgs: 50693 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_2 on rose: ROCE RX pkgs: 50705 ROCE TX pkgs: 50690 PSN drop cnt: 219 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_1048576_2 on clara: ROCE RX pkgs: 50413 ROCE TX pkgs: 50635 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+COLL3 WARN: RDMA hoststepg a2a 1048576 failed again, going on
+setup rdma_hoststepg_a2a_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:53:51)
+setup rdma_hoststepg_a2a_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:53:23)
+setup rdma_hoststepg_a2a_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:53:17)
+hoststepg a2a 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_16777216_1 on amy: ROCE RX pkgs: 52076 ROCE TX pkgs: 52270 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_16777216_1 on rose: ROCE RX pkgs: 51879 ROCE TX pkgs: 52077 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststepg_a2a_16777216_1 on clara: ROCE RX pkgs: 51898 ROCE TX pkgs: 52106 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+== hoststepg a2a 16777216 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepg_a2a_16777216_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:56:43)
+setup rdma_hoststepg_a2a_16777216_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:56:13)
+setup rdma_hoststepg_a2a_16777216_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:56:07)
+hoststepg_try2 a2a 16777216:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststepg_a2a_16777216_2 on amy: ROCE RX pkgs: 117460 ROCE TX pkgs: 117687 PSN drop cnt: 0 Retrans cnt: 220 STRM down: 1 
+LOSS at rdma_hoststepg_a2a_16777216_2 on rose: ROCE RX pkgs: 117579 ROCE TX pkgs: 117787 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststepg_a2a_16777216_2 on clara: ROCE RX pkgs: 117621 ROCE TX pkgs: 117814 PSN drop cnt: 219 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststepg a2a 16777216 failed again, going on
+== 12:57:50 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (12:59:41)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (12:59:11)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (12:59:05)
+kernel amy: Oct 25 11:03:28 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl wmi_bmof nls_iso8859_1 nls_cp437 vfat fat ipmi_ssif evdev joydev input_leds led_class mousedev bnxt_en mac_hid sp5100_tco aesni_intel rndis_host gf128mul igb cdc_ether aead usbnet watchdog ast dca ptp ftdi_sio mii rapl acpi_cpufreq pps_core i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ptdma i2c_piix4 ipmi_msghandler virt_dma k10temp wmi button rtc_cmos i2c_smbus kvm_amd ccp xt_nat kvm br_netfilter x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+kernel amy: Oct 25 11:03:28 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl wmi_bmof nls_iso8859_1 nls_cp437 vfat fat ipmi_ssif evdev joydev input_leds led_class mousedev bnxt_en mac_hid sp5100_tco aesni_intel rndis_host gf128mul igb cdc_ether aead usbnet watchdog ast dca ptp ftdi_sio mii rapl acpi_cpufreq pps_core i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ptdma i2c_piix4 ipmi_msghandler virt_dma k10temp wmi button rtc_cmos i2c_smbus kvm_amd ccp xt_nat kvm br_netfilter x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+kernel amy: Oct 25 11:03:28 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl wmi_bmof nls_iso8859_1 nls_cp437 vfat fat ipmi_ssif evdev joydev input_leds led_class mousedev bnxt_en mac_hid sp5100_tco aesni_intel rndis_host gf128mul igb cdc_ether aead usbnet watchdog ast dca ptp ftdi_sio mii rapl acpi_cpufreq pps_core i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ptdma i2c_piix4 ipmi_msghandler virt_dma k10temp wmi button rtc_cmos i2c_smbus kvm_amd ccp xt_nat kvm br_netfilter x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+kernel amy: Oct 25 11:03:28 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl wmi_bmof nls_iso8859_1 nls_cp437 vfat fat ipmi_ssif evdev joydev input_leds led_class mousedev bnxt_en mac_hid sp5100_tco aesni_intel rndis_host gf128mul igb cdc_ether aead usbnet watchdog ast dca ptp ftdi_sio mii rapl acpi_cpufreq pps_core i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ptdma i2c_piix4 ipmi_msghandler virt_dma k10temp wmi button rtc_cmos i2c_smbus kvm_amd ccp xt_nat kvm br_netfilter x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+COLL3 DONE 2026-10-25T12:59:47+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_1224_coll3
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3501/1500/2877/3600 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2116/2172/2649/2645 online 0-47

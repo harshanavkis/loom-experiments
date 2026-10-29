@@ -1,0 +1,169 @@
+
+[1m=== preflight[0m
+   clara: card programmed, driver up
+   amy: card programmed, driver up
+
+[1m=== syncing loom_host to amy[0m
+
+[1m=== sweep point 1/1: gap=0us[0m
+
+[1m=== teardown -> flash -> setup, both hosts[0m
+
+[1m=== amy: teardown -> program -> setup[0m
+   amy: teardown
+1
+1
+   amy: torn down, endpoint back at e1:00.0
+   amy: programming over JTAG (vivado, minutes)
+   SELECTED: xcu280_u55c_0 (part xcu280_u55c) on target localhost:3121/xilinx_tcf/Xilinx/21770327N005A
+   PROGRAMMED: /home/harshanavkis/coyote-bitstreams/loom-portcnt/hw/bitstreams/cyt_top.bit
+   amy: letting the link retrain, untouched, for 15s
+   amy: setup (1/3)
+1
+1
+Installing driver for amy.
+   amy: card programmed and driver up (vendor=0x10ee device=0x903f link_width=16 driver=coyote_driver module=1 sysfs=/sys/kernel/coyote_sysfs_0)
+
+[1m=== clara: teardown -> program -> setup[0m
+   clara: teardown
+1
+1
+   clara: torn down, endpoint back at e1:00.0 (udev re-loaded the driver)
+   clara: programming over JTAG (vivado, minutes)
+   SELECTED: xcu280_u55c_0 (part xcu280_u55c) on target localhost:3121/xilinx_tcf/Xilinx/21770327N021A
+   PROGRAMMED: /home/harshanavkis/coyote-bitstreams/loom-portcnt/hw/bitstreams/cyt_top.bit
+   clara: letting the link retrain, untouched, for 15s
+   clara: setup (1/3)
+1
+1
+Installing driver for clara.
+   clara: card programmed and driver up (vendor=0x10ee device=0x903f link_width=16 driver=coyote_driver module=1 sysfs=/sys/kernel/coyote_sysfs_0)
+
+[1m=== starting server on amy.dos.cit.tum.de[0m
+[2m[amy] [0mctids: ctrl 0, qp 1, xpu1 2
+[2m[amy] [0mserver: waiting for QP exchange on port 18488 ...
+
+[1m=== running client[0m
+ctids: ctrl 0, qp 1, xpu1 2
+Queue pair:
+Local: : QPN 0x000001, PSN 0x70e0b6, VADDR 00007a1a93e00000, SIZE 00001000, IP 0x0a000002
+Remote: : QPN 0x000001, PSN 0xac4e9f, VADDR 000079c5c5600000, SIZE 00001000, IP 0x0a000001
+Client registered
+client: QP up
+[2m[amy] [0mServer registered
+[2m[amy] [0mserver: QP up, staging 0x79c5c5600000
+[2m[amy] [0mengine config: tx_pace at init: off
+[2m[amy] [0mengine config: tx window at init: 32 packets unacked
+[2m[amy] [0mserver: exported handles 1, 2
+[2m[amy] [0mserver: peering on port 18489, loomd on /tmp/loomd-bundled.sock
+[2m[amy] [0mcounters [server idle]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=0 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+PASS: peering connected (hello received)
+PASS: hello carries server staging VA
+PASS: remote import -> rdma windows 1, 2
+PASS: bogus handle refused remotely
+PASS: load through an rdma window answers with poison (remote reads are 6.2b)
+engine config: tx_pace at init: off
+engine config: tx window at init: 32 packets unacked
+[2m[amy] [0mPASS: store via w1 lands
+[2m[amy] [0mcounters [after store w1]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=3 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: store via w2 lands
+[2m[amy] [0mcounters [after store w2]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=3 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: bulk payload @0x10000 matches
+[2m[amy] [0mcounters [after bulk @0x10000]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=3 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+PASS: fence 1 after copy (posted completion)
+counters [client before ordering copy]: stores=3 descs=1 local_wr=0 rdma_wr=4 rx_fwd=0 drops=8 fifo_ovfl=0 compl=1 reads=8 rx_hdr_reject=0
+[2m[amy] [0mPASS: store after a descriptor lands (staging survives dma())
+[2m[amy] [0mcounters [after probe store]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=6 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: ordering flag lands
+[2m[amy] [0mcounters [after ordering flag]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=6 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: flag implies bulk payload @0x20000 complete (cross-host order)
+PASS: fence 2 after ordering copy
+counters [client after ordering copy + flag store]: stores=4 descs=2 local_wr=0 rdma_wr=6 rx_fwd=0 drops=8 fifo_ovfl=0 compl=2 reads=8 rx_hdr_reject=0
+PASS: store to released window dropped at source
+counters [client after the functional tests]: stores=5 descs=2 local_wr=0 rdma_wr=6 rx_fwd=0 drops=9 fifo_ovfl=0 compl=2 reads=8 rx_hdr_reject=0
+engine config: tx window re-armed before bench: 32 packets unacked
+
+== remote transmit benchmark (<=32 iters/size, <=4 MB burst)
+     bytes  iters     cyc/op  queue_cyc        us/op       GB/s   offered_us offered_GB/s  retrans  psndrop     landed
+        64     32        297          1         1.75      0.037         1.75        0.037        0        0        yes
+       256     32        311          1         1.77      0.145         1.77        0.145        0        0        yes
+      1024     32        372          5         1.71      0.600         1.71        0.600        0        0        yes
+      4096     32        446        636         1.90      2.156         1.90        2.156        0        0        yes
+     16384     32        683       4158         2.85      5.752         2.85        5.752        0        0        yes
+     65536     32       1628      18842         6.62      9.894         6.62        9.894        0        0        yes
+    262144     32       5547      80028        22.30     11.754        22.30       11.754        0        0        yes
+   1048576     32      22059     335203        88.35     11.868        88.35       11.868        0        0        yes
+[2m[amy] [0m  000000000000f1a6 NOT PRESENT anywhere in dst1
+[2m[amy] [0m  found 000000000000f1a6 in dst2 at byte offset 0x800
+   2097152     32      47155     759010       188.74     11.112       188.74       11.112        0        0        yes
+[2m[amy] [0m  b0be000000000001 NOT PRESENT anywhere in dst1
+[2m[amy] [0m  found b0be000000000001 in dst2 at byte offset 0xc00
+[2m[amy] [0m  dst1 = 0x79c5b9600000, dst2 = 0x79c5ad600000, staging = 0x79c5c5600000
+[2m[amy] [0m  dst2[0xC00] = b0be000000000001 (probe)
+[2m[amy] [0m  dst2[0x800] = 000000000000f1a6 (flag), dst2[0x40] = b00b000000000002
+[2m[amy] [0m  dst2[0x800..0x838] = 000000000000f1a6 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+   4194304     32      88107    1359509       352.54     11.897       352.54       11.897        0        0        yes
+   6291456     32     132139    2042008       528.67     11.901       528.67       11.901        0        0        yes
+   8388608     32     176171    2724501       704.79     11.902       704.79       11.902        0        0        yes
+  16777216     32     354867    5505852      1419.57     11.819      1419.57       11.819        0        0        yes
+  33554432     32     707071   10934581      2828.38     11.863      2828.38       11.863        0        0        yes
+  67108864     32    1411607   21885180      5646.53     11.885      5646.53       11.885        0        0        yes
+  41943040     32     880683   13644435      3522.84     11.906      3522.84       11.906        0        0        yes
+LOOM_BENCH_NO_STORES: skipping the inline store phase
+transmit path cycles: 93717127 moving, 527132 starved (host pull dry), 0 stalled (network pushing back)
+  99.4% moving, 0.6% starved, 0.0% stalled -> the pull is gapping the outgoing stream
+  pull desync: 0   (beats left on the pull stream when a read was issued; nonzero means the engine forwarded a beat that was not its payload, and the message is displaced)
+  tx pacing: off
+  tx window: 32 packets; 0 unacked at the end
+  tx acks: 1464845 packets acked; window full 30671610 cycles; sq_wr wait 0 cycles; tx FIFO held the pull 26940977 cycles
+    -> the far side's acks bounded the sender (window binding)
+whole run: 0 retransmissions, 0 PSN drops
+PASS: DONE barrier acknowledged
+[2m[amy] [0mPASS: client DONE received
+[2m[amy] [0m
+[2m[amy] [0m== exporter check of the benchmark regions
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mPASS: bench region landed intact
+[2m[amy] [0mreceive path cycles: 93716597 moving, 32152702 starved (ingress had nothing), 339566 stalled (host write not ready)
+[2m[amy] [0m  74.3% moving, 25.5% starved, 0.3% stalled; 64 beats of data per 4096 B packet is the floor
+[2m[amy] [0mrq_wr: 1464845 accepted (packets), 534 completed (messages)
+[2m[amy] [0m  rx orphan beats: 0   (beats no rq_wr request accounted for; nonzero means the receive path handed up a packet it did not deliver)
+[2m[amy] [0m  ingress FIFO FULL: 330684 cycles, longest run 45342 -> the shell offered a beat and our ingress FIFO was full. From here backpressure walks into the shell (stack input, rx_crossing) and the CMAC, which has no tready, DROPS - before every counter. This is the loss
+[2m[amy] [0m  ingress backpressure: 339566 cycles, longest run 46026 -> NOT a fault signal - measured INVERSELY correlated with corruption. The clean 9.84 GB/s run carries the HIGHEST backpressure seen (28198 cycles, RX stalled 27.6%) while both corrupt ~12.5 GB/s runs sit near 17000 / 7%. High values mean the sender is being throttled, which is the safe state. Read the RATE, not this.
+[2m[amy] [0m  longest unbroken stall: 46026 cycles of 339566 total -> sustained: deeper buffering will not fix this
+[2m[amy] [0mcounters [server final]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=534 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+LOOM HOST CLIENT PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+[2m[amy] [0mLOOM HOST SERVER PASS
+[2m[amy] [0mSuccessfully closed connection to the server
+[2m[amy] [0mERROR: Failed to send close connection request to the server
+[2m[amy] [0mSuccessfully closed connection to the client
+[2m[amy] [0mSuccessfully closed connection to the server
+[2m[amy] [0mERROR: Failed to send close connection request to the server
+   gap=0us -> ? GB/s, 0 retrans, intact
+
+[1m=== sweep summary[0m
+   gap us     GB/s  retrans      TX      RX   lost  payload
+        0        ?        0 1464845 1464845      0  intact
+
+  [1mfastest verified-correct point: ? GB/s at gap=0us, 0 retransmissions[0m
+
+full log: /scratch/harshanavkis/loom-proj/Coyote/examples/loom/experiments-log.txt

@@ -1,0 +1,87 @@
+E1 one way, same data per message (one m-byte V80 source re-sent, <=1024 msgs/run), MEASURED GB/s, best/median of n runs
+  landed = receiver clock (host: first->last word; V80: W-beat counter); acked = sender clock, first post -> receiver ack seen
+
+  rose V80 -> amy v80
+   size |   Loom landed    Loom acked |   RDMA landed    RDMA acked ra | ra0 acked med / ra6 acked med
+     4K | 12.20/12.17 n10 11.79/11.77 n10 | 4.02/4.02 n10 3.96/3.96 n10 0 | 3.96 / 2.43
+     8K | 12.20/12.17 n10 11.99/11.98 n10 | 4.21/4.20 n10 4.18/4.17 n10 6 | 3.83 / 4.17
+    16K | 12.21/12.19 n10 12.10/12.09 n10 | 6.31/6.30 n10 6.27/6.27 n10 6 | 3.80 / 6.27
+    64K | 12.21/12.20 n10 12.18/12.18 n10 | 10.06/10.03 n10 10.04/10.01 n10 6 | 3.73 / 10.01
+   256K | 12.21/12.20 n10 12.18/12.18 n10 | 11.68/11.66 n10 11.65/11.64 n10 6 | 3.71 / 11.64
+     1M | 12.21/12.20 n10 12.18/12.18 n10 | 12.25/12.23 n10 12.22/12.20 n10 6 | 3.73 / 12.20
+     4M | 12.21/12.20 n10 12.18/12.18 n10 | 12.26/12.25 n10 12.23/12.22 n10 6 | 3.73 / 12.22
+    16M | 12.21/11.88 n10 12.18/11.85 n10 | 12.26/12.26 n10 12.23/12.22 n10 6 | 3.71 / 12.22
+    64M | 11.89/11.86 n10 11.87/11.84 n10 | 12.26/12.26 n10 12.23/12.22 n10 6 | 3.73 / 12.22
+
+  rose V80 -> amy host
+   size |   Loom landed    Loom acked |   RDMA landed    RDMA acked ra | ra0 acked med / ra6 acked med
+     4K | 12.19/12.16 n10 11.84/11.82 n10 | 4.44/4.02 n10 3.98/3.97 n10 0 | 3.97 / 2.44
+     8K | 12.19/12.18 n10 12.02/12.01 n10 | 4.21/4.20 n10 4.18/4.18 n10 6 | 3.83 / 4.18
+    16K | 12.20/12.20 n10 12.11/12.11 n10 | 6.30/6.30 n10 6.28/6.27 n10 6 | 3.81 / 6.27
+    64K | 12.20/12.20 n10 12.18/12.18 n10 | 10.08/10.04 n10 10.06/10.02 n10 6 | 3.73 / 10.02
+   256K | 12.20/12.04 n10 12.18/12.02 n10 | 11.69/11.66 n10 11.66/11.63 n10 6 | 3.73 / 11.63
+     1M | 12.20/12.04 n10 12.18/12.02 n10 | 12.25/12.23 n10 12.22/12.20 n10 6 | 3.73 / 12.20
+     4M | 12.21/12.04 n10 12.18/12.02 n10 | 12.25/12.24 n10 12.24/12.21 n10 6 | 3.73 / 12.21
+    16M | 12.20/12.04 n10 12.18/12.02 n10 | 12.25/12.24 n10 12.23/12.20 n10 6 | 3.73 / 12.20
+    64M | 12.21/12.20 n10 12.18/12.18 n10 | 12.26/12.23 n10 12.23/12.21 n10 6 | 3.73 / 12.21
+  Loom -> V80 16M recheck, 20 runs: landed 12.21/12.04, acked 12.18/12.02, stall-free runs (>=12.1) 10/20
+  Loom -> V80 64M recheck, 20 runs: landed 12.23/11.85, acked 12.18/11.81, stall-free runs (>=12.1) 5/20
+
+  RDMA host source (no V80 read): host->host and host->V80
+  host->host (landed best / acked median): 4K 12.21/11.82  8K 12.24/12.03  16K 12.25/12.04  64K 12.25/12.23  256K 12.28/12.23  1M 12.26/12.23  4M 12.26/12.23  16M 12.26/12.23  64M 12.26/12.04
+  host->v80 (landed best / acked median): 4K 12.25/11.77  8K 12.25/12.00  16K 12.25/12.01  64K 12.25/12.04  256K 12.27/11.84  1M 12.26/12.22  4M 12.26/12.04  16M 12.26/12.04  64M 12.26/12.03
+
+E1 bidir, 16 MiB messages from V80 HBM into the peer host, MEASURED GB/s best/median (RDMA: 10 runs; Loom: regress 20261015_loom-ce-rawin medians)
+  RDMA ra0 both     : into amy 3.74/3.74  into rose 3.90/3.70 | acked out of amy 3.63/1.19  out of rose 3.64/2.72
+  RDMA ra0 amy_only : into amy -  into rose 3.75/3.75 | acked out of amy 3.67/3.66  out of rose -
+  RDMA ra0 rose_only: into amy 3.74/3.74  into rose - | acked out of amy -  out of rose 3.67/3.64
+  RDMA ra6 both     : into amy 9.26/8.84  into rose 9.69/9.05 | acked out of amy 8.41/7.95  out of rose 2.74/1.41
+  RDMA ra6 amy_only : into amy -  into rose 12.39/12.26 | acked out of amy 11.46/11.38  out of rose -
+  RDMA ra6 rose_only: into amy 12.26/12.25  into rose - | acked out of amy -  out of rose 11.25/11.04
+
+E2 one-way latency (us, MEASURED, half the round trip; p50 / p99, samples)
+    size |      Loom CPU stores |    RDMA 64B WRs sq32 |       Loom V80<->V80
+       0 |   4.08 / 6.44 (4000) |   5.09 / 6.48 (4000) |   5.26 / 5.46 (4000)
+      64 |   4.35 / 4.73 (4000) |   5.29 / 8.76 (4000) |   5.77 / 5.87 (4000)
+     256 |   4.39 / 6.95 (4000) |   6.17 / 9.97 (4000) |   5.84 / 5.97 (4000)
+    1024 |   6.80 / 9.80 (4000) | 10.13 / 12.96 (4000) |   5.84 / 6.01 (4000)
+    4096 | 18.28 / 20.73 (4000) | 25.55 / 31.61 (4000) |   6.81 / 6.89 (4000)
+   16384 | 67.74 / 72.36 (4000) | 88.13 / 96.40 (4000) |   7.99 / 8.19 (4000)
+   65536 | 278.95 / 320.95 (4000) | 345.29 / 384.81 (4000) | 11.88 / 12.14 (4000)
+
+E4 dispatch/combine amy -> rose host memory (us, MEASURED medians of 21 runs). busy = sender done (Loom: signal issued; RDMA ordered: completions collected; flush: signal issued after the completions); delivered = ack back - flag one-way (half the 0-token ack round trip of the same system)
+  flag one-way (computed, half the 0-token round trip): Loom 5.34; RDMA V80 ra0 ordered 5.30, ra6 5.17; host ordered 5.18
+          point |  Loom busy/deliv |  RDMA V80 ord busy/deliv ra |   RDMA V80 flush |    RDMA host ord |  RDMA host flush
+     dispatch 1 |       4.03/11.30 |             19.18/17.13 ra6 |  18.88/23.77 ra6 |       11.58/9.86 |      11.28/16.27
+    dispatch 16 |      52.30/59.46 |             88.83/86.44 ra6 |  88.82/93.39 ra6 |      61.36/59.03 |      61.14/65.54
+   dispatch 128 |    393.40/407.45 |           603.56/601.11 ra6 | 601.93/606.82 ra6 |    414.54/412.13 |    414.40/418.88
+      combine 1 |       7.62/14.91 |             16.61/14.39 ra6 |  16.71/21.36 ra6 |      15.08/12.98 |      14.75/19.62
+     combine 16 |    103.98/112.15 |           125.80/123.45 ra6 | 127.00/131.47 ra6 |    115.01/112.58 |    114.80/119.51
+    combine 128 |    792.12/808.56 |           824.55/822.23 ra6 | 824.15/828.80 ra6 |    820.75/818.47 |    820.85/825.25
+
+E5 collectives at 2 ranks (us per collective, MEASURED, rank 0 median of 5 runs [min]); RDMA = better of ra0/ra6 by median
+       coll  size |             Loom |                 RDMA | RDMA/Loom
+         ag    4K |      6.82 [6.82] |      8.78 [8.63] ra6 | 1.29
+         ag   64K |    12.17 [12.16] |    17.03 [17.00] ra6 | 1.40
+         ag    1M |  103.49 [103.46] |  293.09 [293.01] ra0 | 2.83
+         ag   16M | 1562.65 [1562.58] | 4143.71 [2972.89] ra6 | 2.65
+        a2a    4K |      6.12 [6.10] |      8.06 [8.03] ra0 | 1.32
+        a2a   64K |      9.25 [9.23] |    12.57 [12.53] ra6 | 1.36
+        a2a    1M |    54.79 [54.74] |  150.61 [150.51] ra0 | 2.75
+        a2a   16M |  784.36 [784.28] | 2106.20 [2105.37] ra0 | 2.69
+         rs    4K |      7.38 [7.37] |      9.70 [9.62] ra6 | 1.31
+         rs   64K |    15.38 [15.37] |    19.44 [19.24] ra6 | 1.26
+         rs    1M |  139.38 [139.35] |  172.11 [171.91] ra6 | 1.23
+         rs   16M | 2132.16 [2131.37] | 3520.05 [3448.18] ra6 | 1.65
+    ar_ring    4K |    13.67 [13.65] |    17.32 [17.26] ra0 | 1.27
+    ar_ring   64K |    24.60 [24.58] |    31.33 [31.07] ra6 | 1.27
+    ar_ring    1M |  194.84 [194.79] |  355.48 [318.17] ra6 | 1.82
+    ar_ring   16M | 2921.91 [2921.46] | 5921.92 [5844.20] ra6 | 2.03
+  ar_direct    4K |      8.44 [8.44] |    10.85 [10.81] ra6 | 1.29
+  ar_direct   64K |    23.55 [23.55] |    28.98 [28.90] ra6 | 1.23
+  ar_direct    1M |  271.85 [271.75] |  343.22 [336.99] ra6 | 1.26
+  ar_direct   16M | 4256.23 [4255.32] | 7147.46 [7112.67] ra6 | 1.68
+         bc    4K |    11.75 [11.74] |    15.20 [15.01] ra6 | 1.29
+         bc   64K |    16.91 [16.90] |    19.85 [19.82] ra6 | 1.17
+         bc    1M |    97.53 [97.53] |  100.16 [100.12] ra6 | 1.03
+         bc   16M | 1386.12 [1386.07] | 1384.02 [1383.73] ra6 | 1.00

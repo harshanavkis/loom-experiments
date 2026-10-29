@@ -1,0 +1,175 @@
+/*
+ * landing_client - one-way RDMA WRITE load into a loom_switch receiver, from
+ * the perf_rdma bitstream (plain Coyote RDMA, no Loom on the sender).
+ *
+ * The far host runs `ce_remote --server --passive [--land-v80] --size SIZE`:
+ * it exports the landing buffer as export 1 and waits. Every packet's RETH is
+ * a remote reference {export index [47:40], offset [39:0]}, so this client
+ * writes to export_ref(1) + offset: it sets remote_offs relative to the
+ * address exchanged with the QP (cThread adds qpair->remote.vaddr back).
+ *
+ * Each run posts SIZE as SIZE/MSG writes of MSG bytes walking the export,
+ * then idles GAP ms. The receiver times the runs (its landed-packet count):
+ * against loom_switch's (merged) stack this perf_rdma (old stack) image gets
+ * every ack but completes no writes, so --wait (wait for the completions) is
+ * only for a receiver that completes them. Two barriers frame the runs: the receiver programs its exports
+ * before the first, and checks every byte after the second.
+ *
+ * --plain 1 writes plain offsets into the buffer the server exchanged (a
+ * stock Coyote receiver: land_server), instead of export references.
+ *
+ * --src-v80 1: the writes' source is this host's V80 HBM (the RDMA baseline
+ * for Loom's copy-engine puts, which move accelerator-resident data): the
+ * V80's window (its last HBM block) holds MSG bytes of the pattern, the V80
+ * exports it as a dma-buf, the U280 imports it, and that VA is the buffer
+ * initRDMA uses, so the U280 reads every payload peer-to-peer from the V80.
+ *
+ * Usage: landing_client SERVER_IP [--size B] [--msg B] [--reps N] [--gap-ms G] [--port P] [--wait 1] [--plain 1] [--src-v80 1] [--read-ahead 1|2|3] [--contig 0|1] [--pace-ns N] [--run-counters 1]
+ */
+#include <unistd.h>
+
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+
+#include <sys/mman.h>
+#include <stdexcept>
+
+#include <coyote/cThread.hpp>
+#include "/scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/src/land_v80.hpp"
+
+// 2 MiB-aligned VA range, so the driver maps the peer's window as huge TLB entries
+static void *reserve_va(uint64_t len) {
+    constexpr uint64_t HUGE = 2ULL << 20;
+    void *p = mmap(nullptr, len + HUGE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED) throw std::runtime_error("mmap for a reserved address failed");
+    return reinterpret_cast<void *>((reinterpret_cast<uint64_t>(p) + HUGE - 1) & ~(HUGE - 1));
+}
+
+// One run's source-V80 read counters (deltas of two reads taken in the gaps around it): uwin_ra (axi_main) and uwin_hbm
+// read-ahead stream breaks, late and passed-through reads, and axi_main's reads (mean in flight, AR to last R)
+static void print_run_counters(int r, const land_v80::Counters &a, const land_v80::Counters &b) {
+    using C = land_v80::Counters;
+    auto x = [&](int i) { return (unsigned long) (b.x[i] - a.x[i]); };
+    auto g = [&](int i) { return (unsigned long) (b.a[i] - a.a[i]); };
+    auto m = [&](int i) { return (unsigned long) (b.m[i] - a.m[i]); };
+    const double life = m(C::M_RD_DONE) ? double(m(C::M_RD_OUT_SUM)) / m(C::M_RD_DONE) * C::XCLK_NS : 0.0;
+    const double infl = m(C::M_RD_OUT_CYC) ? double(m(C::M_RD_OUT_SUM)) / m(C::M_RD_OUT_CYC) : 0.0;
+    printf("     run %d counters: axi_main %lu AR, AR->last R %.0f ns, mean %.1f in flight; uwin_ra jumps %lu, idle %lu, "
+           "late %lu, passed %lu, fill out %.0f ns; uwin_hbm jumps %lu, late %lu, passed %lu\n", r, m(C::M_AR), life, infl,
+           x(C::X_END_JUMP), x(C::X_END_IDLE), x(C::X_LATE), x(C::X_PASS),
+           x(C::X_AR) ? double(x(C::X_FILL_OUT_SUM)) / x(C::X_AR) * C::XCLK_NS : 0.0,
+           g(C::RA_END_JUMP), g(C::RA_LATE), g(C::RA_PASS));
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) { fprintf(stderr, "usage: %s SERVER_IP [--size B] [--msg B] [--reps N] [--gap-ms G] [--port P]\n", argv[0]); return 2; }
+    const std::string ip = argv[1];
+    uint64_t size = 16ULL << 20, msg = 1ULL << 20;
+    int reps = 6, gap_ms = 0, wait = 0, plain = 0, src_v80 = 0, read_ahead = 0, contig = 1;   // contig 1 = the RDMA baseline default since 2026-10-15
+    uint64_t pace_ns = 0;               // --pace-ns N: write k is posted no earlier than N*k ns into the run (0: back to back)
+    int run_ctr = 0;                    // --run-counters 1 (with --src-v80): the source V80's read counters per run
+    uint16_t port = coyote::DEF_PORT;
+    for (int i = 2; i + 1 < argc; i += 2) {
+        const std::string a = argv[i];
+        if (a == "--size")        size = strtoull(argv[i + 1], nullptr, 0);
+        else if (a == "--msg")    msg = strtoull(argv[i + 1], nullptr, 0);
+        else if (a == "--reps")   reps = atoi(argv[i + 1]);
+        else if (a == "--gap-ms") gap_ms = atoi(argv[i + 1]);
+        else if (a == "--port")   port = uint16_t(atoi(argv[i + 1]));
+        else if (a == "--wait")   wait = atoi(argv[i + 1]);
+        else if (a == "--plain")  plain = atoi(argv[i + 1]);
+        else if (a == "--src-v80") src_v80 = atoi(argv[i + 1]);
+        else if (a == "--read-ahead") read_ahead = atoi(argv[i + 1]);
+        else if (a == "--contig") contig = atoi(argv[i + 1]);   // 1: write k reads source bytes [k*msg, (k+1)*msg) of a size-B source
+        else if (a == "--pace-ns") pace_ns = strtoull(argv[i + 1], nullptr, 0);
+        else if (a == "--run-counters") run_ctr = atoi(argv[i + 1]);
+        else { fprintf(stderr, "unknown option %s\n", a.c_str()); return 2; }
+    }
+    if (msg == 0 || size % msg) { fprintf(stderr, "--size must be a multiple of --msg\n"); return 2; }
+    const uint64_t n = size / msg;
+    const uint64_t ref = 1ULL << 40;    // export_ref(1): index 1 in [47:40], offset 0
+
+    // --contig 1 (2026-10-15, the default): the source holds size bytes and every write sends its own msg bytes (distinct data, one
+    // sequential read stream); --contig 0: one msg-B source re-sent by every write (each write re-reads it: on a V80
+    // source that restarts the read-ahead every write). Same content per message either way (word i = i % (msg/4)).
+    const uint64_t slen = contig ? size : msg;
+    coyote::cThread t(0, getpid(), 0);
+    int *mem = nullptr;
+    coyote::cThread *v80 = nullptr;
+    land_v80::Landing *S = nullptr;
+    if (src_v80) {
+        if (msg % 4096) { fprintf(stderr, "--src-v80 needs --msg a multiple of 4 KiB\n"); return 2; }
+        v80 = new coyote::cThread(0, getpid(), 0, nullptr, "coyote_versal_fpga");
+        S = new land_v80::Landing(*v80, slen);
+        int *h = reinterpret_cast<int *>(S->buf);
+        for (uint64_t i = 0; i < slen / sizeof(int); i++) h[i] = int(i % (msg / sizeof(int)));
+        v80->invoke(coyote::CoyoteOper::LOCAL_OFFLOAD, coyote::syncSg{S->buf, slen});
+        void *va = reserve_va(slen);
+        t.importDmabuf(S->export_fd(), va);
+        mem = static_cast<int *>(t.initRDMA(slen, port, ip.c_str(), va));
+        printf("client: source = the V80's HBM window (card VA %p), imported into the U280 at %p\n", (void *) S->buf, va);
+    } else {
+        mem = static_cast<int *>(t.initRDMA(slen, port, ip.c_str()));
+        if (mem) for (uint64_t i = 0; i < slen / sizeof(int); i++) mem[i] = int(i % (msg / sizeof(int)));
+    }
+    if (!mem) { printf("FAIL: initRDMA\n"); return 1; }
+    const uint64_t rva = reinterpret_cast<uint64_t>(t.getQpair()->remote.vaddr);
+    const uint64_t base = plain ? rva : ref;
+    printf("client: QP up, %d runs of %lu x %lu B into %s 0x%lx, gap %d ms, source %s, pace %lu ns\n",
+           reps, (unsigned long) n, (unsigned long) msg, plain ? "the exchanged buffer" : "export 1, ref",
+           (unsigned long) base, gap_ms, contig ? "contiguous (one stream)" : "one message re-sent", (unsigned long) pace_ns);
+    t.connSync(true);                    // the receiver's exports are programmed
+
+    const auto t_start = std::chrono::steady_clock::now();
+    int failed = 0;
+    // --src-v80: the window's counters (uwin_hbm, uwin_mon) over all runs: where the U280's reads of V80 memory wait
+    // --read-ahead (with --src-v80), a mask: 1 = uwin_hbm's read-ahead on for these runs (a counter-page read of
+    // line 61; line 60 turns it off again at the end), 2 = uwin_ra's on axi_main (line 59 on, 58 off; keep uwin_hbm's
+    // off with it); images without them ignore the reads (word 14, word 64 stay 0)
+    if (S && (read_ahead & 1)) (void) S->win[(land_v80::UWIN_SIZE - 4096 + 61 * 64) / 8];
+    if (S && (read_ahead & 2)) (void) S->win[(land_v80::UWIN_SIZE - 4096 + 59 * 64) / 8];
+    const land_v80::Counters c0 = S ? land_v80::Counters::read(S->win) : land_v80::Counters{};
+    if (S) printf("client: V80 window read-ahead %s (word 14 = %lu), axi_main read-ahead %s (word 64 = %lu)\n",
+                  c0.v[14] ? "ON" : "off", (unsigned long) c0.v[14], c0.x[0] ? "ON" : "off", (unsigned long) c0.x[0]);
+    land_v80::Counters cr = c0;          // --run-counters: read in the gap before each run
+    for (int r = 0; r < reps; r++) {
+        if (r && gap_ms) usleep(1000 * gap_ms);
+        if (S && run_ctr && r) { const land_v80::Counters c = land_v80::Counters::read(S->win); print_run_counters(r - 1, cr, c); cr = c; }
+        t.clearCompleted();
+        const auto t0 = std::chrono::steady_clock::now();
+        for (uint64_t k = 0; k < n; k++) {
+            if (pace_ns) { const auto due = t0 + std::chrono::nanoseconds(k * pace_ns); while (std::chrono::steady_clock::now() < due) {} }
+            coyote::rdmaSg sg;
+            sg.local_offs  = contig ? k * msg : 0;
+            sg.remote_offs = base + k * msg - rva;  // wraps; cThread adds rva back
+            sg.len         = uint32_t(msg);
+            t.invoke(coyote::CoyoteOper::REMOTE_RDMA_WRITE, sg);
+        }
+        bool ok = true;
+        while (wait && t.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE) < n) {
+            if (std::chrono::steady_clock::now() - t0 > std::chrono::seconds(5)) { ok = false; break; }
+        }
+        const double us = std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+        printf("%s run %d: %lu x %lu B %s in %.1f us = %.2f GB/s at t=%.1f ms%s\n",
+               ok ? "ok  " : "FAIL", r, (unsigned long) n, (unsigned long) msg, wait ? "acked" : "posted", us, double(size) / (us * 1e3),
+               std::chrono::duration<double, std::milli>(t0 - t_start).count(),
+               ok ? "" : " (TIMEOUT: not all writes completed)");
+        if (!ok) printf("     completed %d of %lu\n", t.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE), (unsigned long) n);
+        failed += !ok;
+        if (!ok) break;
+    }
+    if (!wait && gap_ms) usleep(1000 * gap_ms);   // let the last run land
+    if (S && run_ctr && reps) print_run_counters(reps - 1, cr, land_v80::Counters::read(S->win));
+    if (S) land_v80::Counters::read(S->win).print(c0);
+    if (S && (read_ahead & 1)) (void) S->win[(land_v80::UWIN_SIZE - 4096 + 60 * 64) / 8];
+    if (S && (read_ahead & 2)) (void) S->win[(land_v80::UWIN_SIZE - 4096 + 58 * 64) / 8];
+    t.connSync(true);                    // the receiver checks every byte now
+    delete S;
+    delete v80;
+    printf(failed ? "LANDING CLIENT FAIL\n" : "LANDING CLIENT DONE\n");
+    return failed ? 1 : 0;
+}

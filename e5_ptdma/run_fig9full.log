@@ -1,0 +1,146 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2426/2649/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+bde3920825abe09fce43770efdd0caf1  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_fid/ce_pingpong
+b5f25b6eb797da76f1b14cb187c1ff10  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_fid/ce_remote
+2ff887332f7f118b69248658d088d149  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_fid/ce_dispatch
+7cb95e36a187040e422170923dfcef76  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/uwin_pingpong
+f07e50117ec6c594c739b94877f7bd4e  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/rdma_pingpong
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+864b8dd93e45f1b852c5547ea58c4b49  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/rdma_dispatch
+d5ad264efb1c555be07e20a358650cfe  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/landing_client
+e357e961e6605a18e0a3712f9bfb6ff2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/land_server
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 20:33:07 Loom image
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (20:34:24)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (20:34:28)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 20:34:30 E2 Loom: CPU stores and PTDMA, interleaved
+rm: cannot remove '/tmp/e2_stores_0.txt': Operation not permitted
+e2_stores_0: one-way 0 B (ns, 4000 samples): p0 4030  p1 4035  p10 4040  p50 4050  p90 4070  p99 4850  p99.9 8980  max 22554| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_0.txt': Operation not permitted
+e2_ptdma_0: one-way 0 B (ns, 4000 samples): p0 5170  p1 5180  p10 5190  p50 5225  p90 5250  p99 6625  p99.9 11154  max 13780| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_64.txt': Operation not permitted
+e2_ptdma_64: one-way 64 B (ns, 4000 samples): p0 5140  p1 5160  p10 5180  p50 5200  p90 5220  p99 7054  p99.9 12505  max 100664| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_64.txt': Operation not permitted
+e2_stores_64: one-way 64 B (ns, 4000 samples): p0 4030  p1 4035  p10 4050  p50 4410  p90 4530  p99 6455  p99.9 13670  max 101898| PINGPONG PASS PINGPONG PASS 
+e2_stores_256: one-way 256 B (ns, 4000 samples): p0 4294  p1 4305  p10 4310  p50 4320  p90 4745  p99 6495  p99.9 8880  max 10895| PINGPONG PASS PINGPONG PASS 
+e2_ptdma_256: one-way 256 B (ns, 4000 samples): p0 5225  p1 5235  p10 5245  p50 5265  p90 5315  p99 6785  p99.9 10010  max 24875| PINGPONG PASS PINGPONG PASS 
+e2_ptdma_1024: one-way 1024 B (ns, 4000 samples): p0 4990  p1 5004  p10 5014  p50 5070  p90 5100  p99 6865  p99.9 15900  max 101679| PINGPONG PASS PINGPONG PASS 
+e2_stores_1024: one-way 1024 B (ns, 4000 samples): p0 4770  p1 4865  p10 4884  p50 4910  p90 4945  p99 6325  p99.9 10625  max 37870| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_4096.txt': Operation not permitted
+e2_stores_4096: one-way 4096 B (ns, 4000 samples): p0 18260  p1 18395  p10 18510  p50 18660  p90 18805  p99 21130  p99.9 26015  max 114094| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_4096.txt': Operation not permitted
+e2_ptdma_4096: one-way 4096 B (ns, 4000 samples): p0 5760  p1 5870  p10 5890  p50 5910  p90 5940  p99 7820  p99.9 13830  max 108914| PINGPONG PASS PINGPONG PASS 
+e2_ptdma_16384: one-way 16384 B (ns, 4000 samples): p0 6830  p1 6840  p10 6855  p50 6930  p90 6960  p99 9465  p99.9 13510  max 15710| PINGPONG PASS PINGPONG PASS 
+e2_stores_16384: one-way 16384 B (ns, 4000 samples): p0 68010  p1 70270  p10 72159  p50 74194  p90 74704  p99 76339  p99.9 138404  max 164548| PINGPONG PASS PINGPONG PASS 
+e2_stores_65536: one-way 65536 B (ns, 4000 samples): p0 254188  p1 263367  p10 269427  p50 274992  p90 281582  p99 294957  p99.9 347342  max 387236| PINGPONG PASS PINGPONG PASS 
+e2_ptdma_65536: one-way 65536 B (ns, 4000 samples): p0 10860  p1 10870  p10 10880  p50 10905  p90 10965  p99 13405  p99.9 103404  max 106004| PINGPONG PASS PINGPONG PASS 
+== 20:35:44 E1 Loom: PTDMA same data, acked
+e1_loom_4096 x 1024: landed 4.72 5.18 7.16 7.20 7.12 7.13 7.14 7.14 7.12 7.12 7.12 | acked 4.28 4.68 6.32 6.31 6.31 6.32 6.32 6.32 6.31 6.31 6.31 | G4 PASS G4 PASS 
+e1_loom_8192 x 1024: landed 9.02 10.70 8.13 10.69 10.70 10.67 10.66 10.69 10.73 10.77 10.68 | acked 8.17 9.72 7.52 9.74 9.73 9.73 9.72 9.74 9.72 9.74 9.74 | G4 PASS G4 PASS 
+e1_loom_16384 x 1024: landed 9.98 11.23 12.85 12.85 12.84 12.84 12.83 12.83 12.83 12.85 12.83 | acked 9.43 10.66 12.11 12.11 12.11 12.11 12.11 12.11 12.11 12.11 12.11 | G4 PASS G4 PASS 
+e1_loom_65536 x 1024: landed 11.82 12.38 12.36 12.36 12.35 12.36 12.35 12.35 12.36 12.38 12.36 | acked 11.63 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 | G4 PASS G4 PASS 
+e1_loom_262144 x 256: landed 11.97 12.37 12.36 12.36 12.36 12.36 12.36 12.37 12.36 12.36 12.36 | acked 11.76 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 | G4 PASS G4 PASS 
+e1_loom_1048576 x 64: landed 11.70 12.38 12.38 12.37 12.37 12.37 12.37 12.37 12.39 12.37 12.37 | acked 11.49 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 | G4 PASS G4 PASS 
+e1_loom_4194304 x 16: landed 12.05 12.38 12.38 12.38 12.40 12.37 12.38 12.37 12.37 12.37 12.38 | acked 11.85 12.19 12.19 12.19 12.19 12.19 12.19 12.18 12.19 12.19 12.19 | G4 PASS G4 PASS 
+e1_loom_16777216 x 4: landed 12.07 12.39 12.39 12.39 12.39 12.42 12.40 12.38 12.40 11.99 12.39 | acked 11.86 12.19 12.19 12.19 12.19 12.19 12.19 12.19 12.19 11.80 12.19 | G4 PASS G4 PASS 
+e1_loom_67108864 x 1: landed 12.07 12.50 12.38 12.39 12.05 12.39 12.39 12.39 12.05 12.39 12.39 | acked 11.86 12.19 12.19 12.18 11.87 12.18 12.19 12.18 11.86 12.19 12.18 | G4 PASS G4 PASS 
+== 20:36:26 E4 Loom: PTDMA dispatch / combine
+e4_loom_dispatch_t0: dispatch 0 tokens, 0 x 7168 B (us, 21 runs, median [min max]): copies 0.07 [0.04 0.43]  signal issued 0.60 [0.54 1.03]  ack back 9.51 [9.36 9.91]  engine done 2.22 [2.06 | DISPATCH PASS DISPATCH PASS 
+e4_loom_dispatch_t1: dispatch 1 tokens, 6 x 7168 B (us, 21 runs, median [min max]): copies 0.82 [0.24 1.47]  signal issued 0.89 [0.29 1.54]  ack back 17.29 [16.99 19.71]  engine done 9.09 [8.| DISPATCH PASS DISPATCH PASS 
+e4_loom_dispatch_t16: dispatch 16 tokens, 90 x 7168 B (us, 21 runs, median [min max]): copies 2.01 [1.65 2.73]  signal issued 2.04 [1.68 2.81]  ack back 84.27 [79.90 90.76]  engine done 75.97 | DISPATCH PASS DISPATCH PASS 
+e4_loom_dispatch_t128: dispatch 128 tokens, 683 x 7168 B (us, 21 runs, median [min max]): copies 460.02 [434.55 476.76]  signal issued 460.06 [434.62 476.84]  ack back 572.68 [541.83 593.18]  e| DISPATCH PASS DISPATCH PASS 
+e4_loom_combine_t1: combine 1 tokens, 6 x 14336 B (us, 21 runs, median [min max]): copies 0.70 [0.30 1.37]  signal issued 0.77 [0.35 1.45]  ack back 19.42 [19.17 19.99]  engine done 10.83 [1| DISPATCH PASS DISPATCH PASS 
+e4_loom_combine_t16: combine 16 tokens, 90 x 14336 B (us, 21 runs, median [min max]): copies 2.17 [1.93 2.55]  signal issued 2.22 [1.97 2.63]  ack back 124.56 [123.70 125.17]  engine done 115| DISPATCH PASS DISPATCH PASS 
+e4_loom_combine_t128: combine 128 tokens, 683 x 14336 B (us, 21 runs, median [min max]): copies 653.99 [653.49 656.74]  signal issued 654.04 [653.53 656.78]  ack back 813.15 [812.63 815.87]  e| DISPATCH PASS DISPATCH PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 20:37:05 RDMA image
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (20:38:22)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (20:38:26)
+== 20:38:36 E2 RDMA (one WRITE / WRITE per 64 B, registered / staged, interleaved)
+rm: cannot remove '/tmp/e2_rdma_bulk_reg_0.txt': Operation not permitted
+e2_rdma_bulk_reg_0: one-way 0 B (ns, 4000 samples): p0 5010  p1 5020  p10 5024  p50 5030  p90 5170  p99 7140  p99.9 12630  max 26994| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_chunk64_stg_0.txt': Operation not permitted
+e2_rdma_chunk64_stg_0: one-way 0 B (ns, 4000 samples): p0 5045  p1 5064  p10 5074  p50 5080  p90 5214  p99 6610  p99.9 14655  max 31170| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_bulk_stg_0.txt': Operation not permitted
+e2_rdma_bulk_stg_0: one-way 0 B (ns, 4000 samples): p0 5045  p1 5055  p10 5070  p50 5080  p90 5215  p99 7330  p99.9 10315  max 23864| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_chunk64_reg_0.txt': Operation not permitted
+e2_rdma_chunk64_reg_0: one-way 0 B (ns, 4000 samples): p0 5040  p1 5050  p10 5060  p50 5080  p90 5210  p99 7185  p99.9 9910  max 13200| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_chunk64_stg_64.txt': Operation not permitted
+e2_rdma_chunk64_stg_64: one-way 64 B (ns, 4000 samples): p0 5124  p1 5130  p10 5135  p50 5144  p90 5160  p99 7225  p99.9 10570  max 24894| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_bulk_stg_64.txt': Operation not permitted
+e2_rdma_bulk_stg_64: one-way 64 B (ns, 4000 samples): p0 5120  p1 5125  p10 5130  p50 5140  p90 5160  p99 6644  p99.9 9530  max 24664| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_chunk64_reg_64.txt': Operation not permitted
+e2_rdma_chunk64_reg_64: one-way 64 B (ns, 4000 samples): p0 5104  p1 5120  p10 5130  p50 5135  p90 5160  p99 7290  p99.9 10210  max 15180| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_bulk_reg_64.txt': Operation not permitted
+e2_rdma_bulk_reg_64: one-way 64 B (ns, 4000 samples): p0 5105  p1 5116  p10 5125  p50 5134  p90 5150  p99 7310  p99.9 13905  max 19404| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_stg_256: one-way 256 B (ns, 4000 samples): p0 5225  p1 5234  p10 5240  p50 5265  p90 5285  p99 6540  p99.9 10125  max 18265| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_reg_256: one-way 256 B (ns, 4000 samples): p0 5905  p1 5924  p10 5930  p50 5944  p90 7095  p99 8540  p99.9 14530  max 101029| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_reg_256: one-way 256 B (ns, 4000 samples): p0 5200  p1 5205  p10 5214  p50 5220  p90 5270  p99 7410  p99.9 9930  max 21985| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_stg_256: one-way 256 B (ns, 4000 samples): p0 5930  p1 5935  p10 5950  p50 5995  p90 7150  p99 9085  p99.9 14870  max 103834| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_reg_1024: one-way 1024 B (ns, 4000 samples): p0 8250  p1 8270  p10 8290  p50 9325  p90 10270  p99 12710  p99.9 17165  max 21680| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_reg_1024: one-way 1024 B (ns, 4000 samples): p0 5135  p1 5140  p10 5150  p50 5156  p90 5390  p99 6940  p99.9 10630  max 26180| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_stg_1024: one-way 1024 B (ns, 4000 samples): p0 8180  p1 8190  p10 8215  p50 9240  p90 10175  p99 11810  p99.9 15795  max 26130| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_stg_1024: one-way 1024 B (ns, 4000 samples): p0 5180  p1 5190  p10 5195  p50 5205  p90 5340  p99 7435  p99.9 10064  max 26760| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_bulk_reg_4096.txt': Operation not permitted
+e2_rdma_bulk_reg_4096: one-way 4096 B (ns, 4000 samples): p0 5620  p1 5630  p10 5635  p50 5645  p90 5670  p99 6740  p99.9 13080  max 26025| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_chunk64_stg_4096.txt': Operation not permitted
+e2_rdma_chunk64_stg_4096: one-way 4096 B (ns, 4000 samples): p0 24060  p1 24550  p10 24710  p50 25525  p90 26140  p99 30100  p99.9 46710  max 127104| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_bulk_stg_4096.txt': Operation not permitted
+e2_rdma_bulk_stg_4096: one-way 4096 B (ns, 4000 samples): p0 5694  p1 5706  p10 5715  p50 5725  p90 5755  p99 7650  p99.9 11595  max 32780| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+rm: cannot remove '/tmp/e2_rdma_chunk64_reg_4096.txt': Operation not permitted
+e2_rdma_chunk64_reg_4096: one-way 4096 B (ns, 4000 samples): p0 24180  p1 24694  p10 24820  p50 25680  p90 25894  p99 29555  p99.9 33694  max 40230| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_stg_16384: one-way 16384 B (ns, 4000 samples): p0 88319  p1 88664  p10 89319  p50 90454  p90 93399  p99 95944  p99.9 100929  max 119734| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_stg_16384: one-way 16384 B (ns, 4000 samples): p0 6915  p1 6930  p10 6944  p50 6964  p90 7064  p99 9120  p99.9 15205  max 28164| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_reg_16384: one-way 16384 B (ns, 4000 samples): p0 87884  p1 88199  p10 89664  p50 90804  p90 93694  p99 96284  p99.9 103539  max 185453| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_reg_16384: one-way 16384 B (ns, 4000 samples): p0 6704  p1 6715  p10 6730  p50 6745  p90 6774  p99 7895  p99.9 12470  max 20480| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_stg_65536: one-way 65536 B (ns, 4000 samples): p0 12215  p1 12230  p10 12255  p50 12285  p90 13130  p99 15590  p99.9 35554  max 107809| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_reg_65536: one-way 65536 B (ns, 4000 samples): p0 338892  p1 342632  p10 346792  p50 351532  p90 357171  p99 366552  p99.9 391100  max 949564| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_bulk_reg_65536: one-way 65536 B (ns, 4000 samples): p0 10650  p1 10670  p10 10680  p50 10690  p90 10740  p99 13604  p99.9 23434  max 104394| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+e2_rdma_chunk64_stg_65536: one-way 65536 B (ns, 4000 samples): p0 338971  p1 340412  p10 347726  p50 352792  p90 359056  p99 374596  p99.9 453260  max 458005| RDMA PINGPONG PASS RDMA PINGPONG PASS 
+== 20:41:18 E1 RDMA (same data, acked, registered / staged)
+e1_rdma_reg_4096 (4194304 B):      sender: posted 324.2 us (12.94 GB/s), completions 351.7 us (11.93 GB/s), receiver ack 354.8 us (11.82 GB/s)|ok   run 10: 1024 x 4096 B receiver-acked in 362.1 us = 11.58 GB/s at t=504.2 ms|     sender: posted 332.1 us (12.63 GB/s), completions 359.0 us (11.68 GB/s), receiver ack 362.1 us (11.58 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_4096 (4194304 B):      sender: posted 354.7 us (11.82 GB/s), completions 362.1 us (11.58 GB/s), receiver ack 365.3 us (11.48 GB/s)|ok   run 10: 1024 x 4096 B receiver-acked in 360.4 us = 11.64 GB/s at t=504.3 ms|     sender: posted 343.2 us (12.22 GB/s), completions 357.0 us (11.75 GB/s), receiver ack 360.4 us (11.64 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_8192 (8388608 B):      sender: posted 821.0 us (10.22 GB/s), completions 862.5 us (9.73 GB/s), receiver ack 865.6 us (9.69 GB/s)|ok   run 10: 1024 x 8192 B receiver-acked in 697.4 us = 12.03 GB/s at t=508.7 ms|     sender: posted 652.4 us (12.86 GB/s), completions 694.1 us (12.09 GB/s), receiver ack 697.4 us (12.03 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_8192 (8388608 B):      sender: posted 651.7 us (12.87 GB/s), completions 694.2 us (12.08 GB/s), receiver ack 697.4 us (12.03 GB/s)|ok   run 10: 1024 x 8192 B receiver-acked in 875.5 us = 9.58 GB/s at t=508.3 ms|     sender: posted 831.0 us (10.09 GB/s), completions 872.5 us (9.61 GB/s), receiver ack 875.5 us (9.58 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_16384 (16777216 B):      sender: posted 1313.1 us (12.78 GB/s), completions 1377.5 us (12.18 GB/s), receiver ack 1380.6 us (12.15 GB/s)|ok   run 10: 1024 x 16384 B receiver-acked in 1556.3 us = 10.78 GB/s at t=514.7 ms|     sender: posted 1483.9 us (11.31 GB/s), completions 1553.7 us (10.80 GB/s), receiver ack 1556.3 us (10.78 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_16384 (16777216 B):      sender: posted 1342.3 us (12.50 GB/s), completions 1378.3 us (12.17 GB/s), receiver ack 1381.5 us (12.14 GB/s)|ok   run 10: 1024 x 16384 B receiver-acked in 1486.4 us = 11.29 GB/s at t=514.9 ms|     sender: posted 1453.4 us (11.54 GB/s), completions 1483.2 us (11.31 GB/s), receiver ack 1486.4 us (11.29 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_65536 (67108864 B):      sender: posted 5450.8 us (12.31 GB/s), completions 5669.7 us (11.84 GB/s), receiver ack 5673.0 us (11.83 GB/s)|ok   run 10: 1024 x 65536 B receiver-acked in 5657.6 us = 11.86 GB/s at t=557.0 ms|     sender: posted 5428.7 us (12.36 GB/s), completions 5654.6 us (11.87 GB/s), receiver ack 5657.6 us (11.86 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_65536 (67108864 B):      sender: posted 5300.0 us (12.66 GB/s), completions 5485.0 us (12.24 GB/s), receiver ack 5488.6 us (12.23 GB/s)|ok   run 10: 1024 x 65536 B receiver-acked in 5839.1 us = 11.49 GB/s at t=556.9 ms|     sender: posted 5617.7 us (11.95 GB/s), completions 5835.9 us (11.50 GB/s), receiver ack 5839.1 us (11.49 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_262144 (67108864 B):      sender: posted 4573.3 us (14.67 GB/s), completions 5484.8 us (12.24 GB/s), receiver ack 5487.8 us (12.23 GB/s)|ok   run 10: 256 x 262144 B receiver-acked in 5682.2 us = 11.81 GB/s at t=556.8 ms|     sender: posted 4791.5 us (14.01 GB/s), completions 5679.2 us (11.82 GB/s), receiver ack 5682.2 us (11.81 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_262144 (67108864 B):      sender: posted 4764.6 us (14.08 GB/s), completions 5663.1 us (11.85 GB/s), receiver ack 5666.2 us (11.84 GB/s)|ok   run 10: 256 x 262144 B receiver-acked in 5676.8 us = 11.82 GB/s at t=557.2 ms|     sender: posted 4768.8 us (14.07 GB/s), completions 5673.8 us (11.83 GB/s), receiver ack 5676.8 us (11.82 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_1048576 (67108864 B):      sender: posted 3208.4 us (20.92 GB/s), completions 5714.4 us (11.74 GB/s), receiver ack 5717.5 us (11.74 GB/s)|ok   run 10: 64 x 1048576 B receiver-acked in 5708.4 us = 11.76 GB/s at t=557.7 ms|     sender: posted 2829.3 us (23.72 GB/s), completions 5705.2 us (11.76 GB/s), receiver ack 5708.4 us (11.76 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_1048576 (67108864 B):      sender: posted 1884.1 us (35.62 GB/s), completions 5663.1 us (11.85 GB/s), receiver ack 5666.1 us (11.84 GB/s)|ok   run 10: 64 x 1048576 B receiver-acked in 5656.4 us = 11.86 GB/s at t=557.3 ms|     sender: posted 1924.3 us (34.88 GB/s), completions 5653.3 us (11.87 GB/s), receiver ack 5656.4 us (11.86 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_4194304 (67108864 B):      sender: posted 3.7 us (18335.76 GB/s), completions 5483.6 us (12.24 GB/s), receiver ack 5486.6 us (12.23 GB/s)|ok   run 10: 16 x 4194304 B receiver-acked in 5670.6 us = 11.83 GB/s at t=557.1 ms|     sender: posted 4.8 us (14039.51 GB/s), completions 5667.0 us (11.84 GB/s), receiver ack 5670.6 us (11.83 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_4194304 (67108864 B):      sender: posted 2568.4 us (26.13 GB/s), completions 5685.3 us (11.80 GB/s), receiver ack 5688.5 us (11.80 GB/s)|ok   run 10: 16 x 4194304 B receiver-acked in 6037.5 us = 11.12 GB/s at t=558.9 ms|     sender: posted 2880.8 us (23.29 GB/s), completions 6034.4 us (11.12 GB/s), receiver ack 6037.5 us (11.12 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_16777216 (67108864 B):      sender: posted 3291.6 us (20.39 GB/s), completions 6471.9 us (10.37 GB/s), receiver ack 6475.1 us (10.36 GB/s)|ok   run 10: 4 x 16777216 B receiver-acked in 6463.6 us = 10.38 GB/s at t=565.7 ms|     sender: posted 3093.7 us (21.69 GB/s), completions 6460.4 us (10.39 GB/s), receiver ack 6463.6 us (10.38 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_16777216 (67108864 B):      sender: posted 0.9 us (71392.41 GB/s), completions 5483.4 us (12.24 GB/s), receiver ack 5486.5 us (12.23 GB/s)|ok   run 10: 4 x 16777216 B receiver-acked in 5840.4 us = 11.49 GB/s at t=556.9 ms|     sender: posted 1.1 us (60404.02 GB/s), completions 5837.2 us (11.50 GB/s), receiver ack 5840.4 us (11.49 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_reg_67108864 (67108864 B):      sender: posted 0.5 us (131328.50 GB/s), completions 5833.3 us (11.50 GB/s), receiver ack 5836.4 us (11.50 GB/s)|ok   run 10: 1 x 67108864 B receiver-acked in 5486.7 us = 12.23 GB/s at t=557.6 ms|     sender: posted 0.5 us (142784.82 GB/s), completions 5483.5 us (12.24 GB/s), receiver ack 5486.7 us (12.23 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+e1_rdma_stg_67108864 (67108864 B):      sender: posted 3301.1 us (20.33 GB/s), completions 8784.2 us (7.64 GB/s), receiver ack 8787.3 us (7.64 GB/s)|ok   run 10: 1 x 67108864 B receiver-acked in 9271.4 us = 7.24 GB/s at t=591.5 ms|     sender: posted 3625.2 us (18.51 GB/s), completions 9271.4 us (7.24 GB/s), receiver ack 9271.4 us (7.24 GB/s)| LAND SERVER PASS LANDING CLIENT DONE 
+== 20:42:59 E4 RDMA (ordered, registered / staged)
+e4_rdma_reg_dispatch_t0_ordered: dispatch 0 tokens, 0 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 0.51 [0.50 0.65]  completions 7.32 [7.25 7.54]  ack back 10.27 [10.25 1| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_dispatch_t0_ordered: dispatch 0 tokens, 0 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 0.51 [0.50 0.83]  completions 7.36 [7.24 7.67]  ack back 10.27 [10.25 1| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_dispatch_t1_ordered: dispatch 1 tokens, 6 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 2.98 [2.67 4.22]  completions 11.40 [11.34 31.70]  ack back 14.63 [14.3| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_reg_dispatch_t1_ordered: dispatch 1 tokens, 6 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 2.05 [1.57 3.12]  completions 11.24 [11.06 16.46]  ack back 14.55 [14.0| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_reg_dispatch_t16_ordered: dispatch 16 tokens, 90 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 42.57 [42.22 43.41]  completions 61.21 [61.04 61.95]  ack back 64.43 | RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_dispatch_t16_ordered: dispatch 16 tokens, 90 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 43.75 [43.30 51.95]  completions 61.34 [61.22 62.32]  ack back 64.51 | RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_dispatch_t128_ordered: dispatch 128 tokens, 683 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 397.49 [396.09 567.61]  completions 414.89 [414.19 584.88]  ack bac| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_reg_dispatch_t128_ordered: dispatch 128 tokens, 683 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 395.92 [395.15 563.04]  completions 414.63 [413.92 582.02]  ack bac| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_reg_combine_t1_ordered: combine 1 tokens, 6 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 1.99 [1.48 3.09]  completions 14.81 [14.66 15.05]  ack back 17.91 [17.8| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_combine_t1_ordered: combine 1 tokens, 6 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 4.17 [3.85 5.67]  completions 15.26 [15.01 15.44]  ack back 18.41 [17.9| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_combine_t16_ordered: combine 16 tokens, 90 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 97.72 [77.50 244.99]  completions 115.77 [115.35 282.84]  ack back 11| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_reg_combine_t16_ordered: combine 16 tokens, 90 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 77.76 [76.67 220.36]  completions 115.60 [114.58 258.29]  ack back 11| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_reg_combine_t128_ordered: combine 128 tokens, 683 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 783.68 [782.69 952.01]  completions 821.32 [820.41 989.83]  ack bac| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+e4_rdma_stg_combine_t128_ordered: combine 128 tokens, 683 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 783.95 [783.07 952.95]  completions 821.98 [821.15 990.82]  ack bac| RDMA DISPATCH PASS RDMA DISPATCH PASS 
+== 20:43:55 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (20:45:11)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (20:45:15)
+FIG9S DONE 2026-10-25T20:45:21+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_2032_fig9s
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1900/1500/2649/1594 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3597/2880/3593/1500 online 0-95

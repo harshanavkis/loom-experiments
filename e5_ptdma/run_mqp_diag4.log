@@ -1,0 +1,63 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2638/2650/2650/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2647/2649/2649 online 0-47
+453ade4c7a498a7c00fed3db0ef9f240  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_lock/rdma_mqp
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+setup start: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:02:49)
+setup start: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:02:54)
+oneway 65536 B, 2 QPs: PASS | server: received 2 QPs x 20 reps, 0 words wrong|
+    server: QP 0 ctid 0: posted 0, completions written back 0, status register 0
+    server: QP 1 ctid 1: posted 0, completions written back 0, status register 0
+    client: QP 0 ctid 0: posted 40, completions written back 40, status register 40
+    client: QP 1 ctid 1: posted 40, completions written back 40, status register 40
+oneway 65536 B, 3 QPs: FAIL | server: received 3 QPs x 20 reps, 0 words wrong|client: posted 3 QPs x 20 x 65536 B in 158.2 us (posting only), TIMED OUT waiting for comp|RDMA MQP FAIL|
+    server: QP 0 ctid 1: posted 0, completions written back 0, status register 0
+    server: QP 1 ctid 0: posted 0, completions written back 0, status register 0
+    server: QP 2 ctid 2: posted 0, completions written back 0, status register 0
+    client: QP 0 ctid 1: posted 40, completions written back 34, status register 34
+    client: QP 1 ctid 0: posted 40, completions written back 33, status register 33
+    client: QP 2 ctid 2: posted 40, completions written back 33, status register 33
+setup after_oneway_65536_q3: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:04:46)
+setup after_oneway_65536_q3: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:04:49)
+oneway 1048576 B, 2 QPs: PASS | server: received 2 QPs x 20 reps, 0 words wrong|
+    server: QP 0 ctid 0: posted 0, completions written back 0, status register 0
+    server: QP 1 ctid 1: posted 0, completions written back 0, status register 0
+    client: QP 0 ctid 0: posted 40, completions written back 40, status register 40
+    client: QP 1 ctid 1: posted 40, completions written back 40, status register 40
+oneway 1048576 B, 3 QPs: FAIL | server: received 3 QPs x 20 reps, 0 words wrong|client: posted 3 QPs x 20 x 1048576 B in 2747.9 us (posting only), TIMED OUT waiting for c|RDMA MQP FAIL|
+    server: QP 0 ctid 1: posted 0, completions written back 0, status register 0
+    server: QP 1 ctid 0: posted 0, completions written back 0, status register 0
+    server: QP 2 ctid 2: posted 0, completions written back 0, status register 0
+    client: QP 0 ctid 1: posted 40, completions written back 35, status register 35
+    client: QP 1 ctid 0: posted 40, completions written back 35, status register 35
+    client: QP 2 ctid 2: posted 40, completions written back 34, status register 34
+setup after_oneway_1048576_q3: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:06:41)
+setup after_oneway_1048576_q3: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:06:45)
+both 65536 B, 2 QPs: PASS | server: received 2 QPs x 20 reps, 0 words wrong|client: received 2 QPs x 20 reps, 0 words wrong|
+    server: QP 0 ctid 0: posted 40, completions written back 40, status register 40
+    server: QP 1 ctid 1: posted 40, completions written back 40, status register 40
+    client: QP 0 ctid 0: posted 40, completions written back 40, status register 40
+    client: QP 1 ctid 1: posted 40, completions written back 40, status register 40
+  LOSS both_65536_q3 amy: ROCE RX pkgs: 26368 ROCE TX pkgs: 26562 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+  LOSS both_65536_q3 rose: ROCE RX pkgs: 26562 ROCE TX pkgs: 26873 PSN drop cnt: 191 Retrans cnt: 300 STRM down: 0 
+both 65536 B, 3 QPs: FAIL | 
+setup after_both_65536_q3: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:10:27)
+setup after_both_65536_q3: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:10:31)
+  LOSS both_1048576_q2 amy: ROCE RX pkgs: 28949 ROCE TX pkgs: 29143 PSN drop cnt: 191 Retrans cnt: 192 STRM down: 0 
+  LOSS both_1048576_q2 rose: ROCE RX pkgs: 28752 ROCE TX pkgs: 28950 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+both 1048576 B, 2 QPs: FAIL | 
+setup after_both_1048576_q2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:14:09)
+setup after_both_1048576_q2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:14:14)
+  LOSS both_1048576_q3 amy: ROCE RX pkgs: 26117 ROCE TX pkgs: 26315 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+  LOSS both_1048576_q3 rose: ROCE RX pkgs: 26314 ROCE TX pkgs: 26716 PSN drop cnt: 191 Retrans cnt: 384 STRM down: 0 
+both 1048576 B, 3 QPs: FAIL | 
+setup after_both_1048576_q3: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:17:52)
+setup after_both_1048576_q3: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:17:56)
+== 18:18:15 back to the Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:19:32)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:19:36)
+MQP DONE 2026-10-24T18:19:37+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261024_1801_mqp
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1498/1516/1498/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3580/3592/3575/3586 online 0-95

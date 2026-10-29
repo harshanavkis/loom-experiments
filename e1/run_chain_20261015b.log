@@ -1,0 +1,54 @@
+warning: commands will be executed using /bin/sh
+job 73 at Thu Oct 15 14:22:00 2026
+warning: commands will be executed using /bin/sh
+job 148 at Thu Oct 15 14:22:00 2026
+hosthog: claimed amy rose until 14:21
+CHAIN 1 regress 11:21:50
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:25:11)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:25:32)
+amy: up 1 day  2:22,  3 users,  load average: 0.44, 0.84, 1.43 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1994341 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   1:07,  0 users,  load average: 0.35, 0.47, 0.36 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1994341 PSN drop cnt: 0 Retrans cnt: 0 
+=== compared with /home/harshanavkis/loom-experiments/regress/20261013_loom-ce-sc32/metrics.tsv (11:28:29)
+59 metric(s) to CHECK
+RUN: regress.sh exit 0
+RUN: done 2026-10-15T11:28:30+00:00, results in /home/harshanavkis/loom-experiments/regress/20261015_std-qdma64-v80drv
+CHAIN 2 ptdma 11:28:30
+CHAIN 2 exit 0
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:29:49)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:29:50)
+ptdma  64 MiB chunk 4194304: amy min 11.673 max 12.052 aggregate 12.006 | rose arrival min 11.982 median 12.001 max 12.014 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 163853, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk 1048576: amy min 11.291 max 11.560 aggregate 11.506 | rose arrival min 11.212 median 11.492 max 11.552 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 164015, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk   65536: amy min 5.590 max 6.145 aggregate 6.030 | rose arrival min 5.580 median 6.120 max 6.132 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 167584, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk    7168: amy min 0.989 max 1.130 aggregate 1.070 | rose arrival min 0.989 median 1.075 max 1.116 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 348599, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:32:44)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:32:45)
+ptdma  64 MiB chunk 4194304: amy min 11.673 max 12.052 aggregate 12.006 | rose arrival min 11.982 median 12.001 max 12.014 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 163853, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk 1048576: amy min 11.291 max 11.560 aggregate 11.506 | rose arrival min 11.212 median 11.492 max 11.552 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 164015, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk   65536: amy min 5.590 max 6.145 aggregate 6.030 | rose arrival min 5.580 median 6.120 max 6.132 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 167584, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk    7168: amy min 0.989 max 1.130 aggregate 1.070 | rose arrival min 0.989 median 1.075 max 1.116 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 348599, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+uwin_ptdma_chunks: done 2026-10-15T11:32:48+00:00 /home/harshanavkis/loom-experiments/e1/20261015_1128_uwin_ptdma_chunks_loom-switch-qdma64
+CHAIN 3 rdma 11:32:48
+CHAIN 3 exit 1
+hosthog: under the parent's claim (amy rose until 14:21)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:35:18)
+SETUP FAILED rose: V80 programming failed
+E1: setup failed, stopping
+CHAIN 4 xdma uwin_probe 11:37:10
+xdma amy 1: 1.34 GB/s, W wait queue 161646, bursts 16386
+xdma amy 2: 1.00 GB/s, W wait queue 240839, bursts 16386
+xdma amy 3: 1.18 GB/s, W wait queue 197777, bursts 16386
+xdma amy 4: 1.11 GB/s, W wait queue 214420, bursts 16386
+xdma amy 5: 1.21 GB/s, W wait queue 190991, bursts 16386
+xdma rose 1: 1.71 GB/s, W wait queue 114347, bursts 16385
+xdma rose 2: 0.96 GB/s, W wait queue 251157, bursts 16386
+xdma rose 3: 1.21 GB/s, W wait queue 189557, bursts 16386
+xdma rose 4: 1.29 GB/s, W wait queue 134646, bursts 16386
+xdma rose 5: 1.06 GB/s, W wait queue 220507, bursts 16387
+CHAIN 4 back to standard 11:39:08
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:40:37)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:40:26)
+std amy sanity: ok   bulk: 1048576 bytes, flag seen after 946.1 us (1.11 GB/s)
+std rose sanity: ok   bulk: 1048576 bytes, flag seen after 732.3 us (1.43 GB/s)
+CHAIN DONE 11:40:45
+hosthog: released amy
+hosthog: released rose

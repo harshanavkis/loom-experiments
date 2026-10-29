@@ -1,0 +1,96 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2650/2649/2189 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2651/2650/2642/2650 online 0-47
+82bcf477092f0d90557df4915ead3969  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_shift/ce_colln
+58fb7e0576dbd44b69512a11e791b707  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_shift/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 13:15:45 Loom image (/home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit)
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:17:02)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:17:07)
+setup loom: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:17:00)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+clara: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+warm_ag2 ag 4096 [amy rose]: rank 0: 0 of 1022 result words wrong rank 0 ag 4096 B: 6.29 [6.26 6.32] rank 1: 0 of 1022 result words wrong rank 1 ag 4096 B: 6.20 [6.19 6.24]  COLLN PASS COLLN PASS 
+warm_ag3 ag 4096 [amy rose clara]: rank 0: 0 of 2044 result words wrong rank 0 ag 4096 B: 7.39 [7.35 7.43] rank 1: 0 of 2044 result words wrong rank 1 ag 4096 B: 7.34 [7.28 7.37] rank 2: 0 of 2044 result words wrong rank 2 ag 4096 B: 7.29 [7.25 7.33]  COLLN PASS COLLN PASS COLLN PASS 
+warm_shift3 shift 4096 [amy rose clara]: rank 0: 0 of 1022 result words wrong rank 0 shift 4096 B: 6.44 [6.40 6.79] rank 1: 0 of 1022 result words wrong rank 1 shift 4096 B: 6.37 [6.34 6.42] rank 2: 0 of 1022 result words wrong rank 2 shift 4096 B: 6.31 [6.28 6.67]  COLLN PASS COLLN PASS COLLN PASS 
+warm_shift3r shift 4096 [amy clara rose]: rank 0: 0 of 1022 result words wrong rank 0 shift 4096 B: 6.42 [6.36 6.63] rank 1: 0 of 1022 result words wrong rank 1 shift 4096 B: 6.34 [6.29 6.54] rank 2: 0 of 1022 result words wrong rank 2 shift 4096 B: 6.35 [6.27 6.55]  COLLN PASS COLLN PASS COLLN PASS 
+loom_shift3 shift 1048576 [amy rose clara]: rank 0: 0 of 262142 result words wrong rank 0 shift 1048576 B: 108.17 [107.69 108.36] rank 1: 0 of 262142 result words wrong rank 1 shift 1048576 B: 107.87 [107.36 108.24] rank 2: 0 of 262142 result words wrong rank 2 shift 1048576 B: 107.76 [107.25 108.04]  COLLN PASS COLLN PASS COLLN PASS 
+loom_shift3r shift 1048576 [amy clara rose]: rank 0: 0 of 262142 result words wrong rank 0 shift 1048576 B: 107.85 [107.64 108.39] rank 1: 0 of 262142 result words wrong rank 1 shift 1048576 B: 107.65 [107.33 108.00] rank 2: 0 of 262142 result words wrong rank 2 shift 1048576 B: 107.62 [107.39 107.90]  COLLN PASS COLLN PASS COLLN PASS 
+loom_ag3 ag 1048576 [amy rose clara]: rank 0: 0 of 524284 result words wrong rank 0 ag 1048576 B: 214.84 [213.74 226.31] rank 1: 0 of 524284 result words wrong rank 1 ag 1048576 B: 214.70 [213.41 226.00] rank 2: 0 of 524284 result words wrong rank 2 ag 1048576 B: 214.41 [213.27 226.00]  COLLN PASS COLLN PASS COLLN PASS 
+loom_ag2 ag 1048576 [amy rose]: rank 0: 0 of 262142 result words wrong rank 0 ag 1048576 B: 103.21 [103.09 103.46] rank 1: 0 of 262142 result words wrong rank 1 ag 1048576 B: 102.91 [102.82 103.16]  COLLN PASS COLLN PASS 
+loom_shift3r shift 4194304 [amy clara rose]: rank 0: 0 of 1048574 result words wrong rank 0 shift 4194304 B: 425.15 [421.94 427.68] rank 1: 0 of 1048574 result words wrong rank 1 shift 4194304 B: 423.51 [420.56 426.49] rank 2: 0 of 1048574 result words wrong rank 2 shift 4194304 B: 423.59 [421.19 426.07]  COLLN PASS COLLN PASS COLLN PASS 
+loom_ag3 ag 4194304 [amy rose clara]: rank 0: 0 of 2097148 result words wrong rank 0 ag 4194304 B: 857.12 [853.17 924.58] rank 1: 0 of 2097148 result words wrong rank 1 ag 4194304 B: 855.29 [852.17 923.73] rank 2: 0 of 2097148 result words wrong rank 2 ag 4194304 B: 853.78 [850.26 922.98]  COLLN PASS COLLN PASS COLLN PASS 
+loom_ag2 ag 4194304 [amy rose]: rank 0: 0 of 1048574 result words wrong rank 0 ag 4194304 B: 396.19 [395.82 398.22] rank 1: 0 of 1048574 result words wrong rank 1 ag 4194304 B: 394.86 [394.45 395.61]  COLLN PASS COLLN PASS 
+loom_shift3 shift 4194304 [amy rose clara]: rank 0: 0 of 1048574 result words wrong rank 0 shift 4194304 B: 427.08 [424.11 431.92] rank 1: 0 of 1048574 result words wrong rank 1 shift 4194304 B: 425.26 [422.83 431.19] rank 2: 0 of 1048574 result words wrong rank 2 shift 4194304 B: 424.60 [422.19 429.55]  COLLN PASS COLLN PASS COLLN PASS 
+loom_ag3 ag 16777216 [amy rose clara]: rank 0: 0 of 8388604 result words wrong rank 0 ag 16777216 B: 3415.58 [3396.96 3479.06] rank 1: 0 of 8388604 result words wrong rank 1 ag 16777216 B: 3413.55 [3398.85 3491.44] rank 2: 0 of 8388604 result words wrong rank 2 ag 16777216 B: 3411.32 [3396.85 3490.11]  COLLN PASS COLLN PASS COLLN PASS 
+loom_ag2 ag 16777216 [amy rose]: rank 0: 0 of 4194302 result words wrong rank 0 ag 16777216 B: 1563.69 [1563.24 1637.59] rank 1: 0 of 4194302 result words wrong rank 1 ag 16777216 B: 1561.95 [1561.76 1633.84]  COLLN PASS COLLN PASS 
+loom_shift3 shift 16777216 [amy rose clara]: rank 0: 0 of 4194302 result words wrong rank 0 shift 16777216 B: 1701.35 [1695.82 1721.08] rank 1: 0 of 4194302 result words wrong rank 1 shift 16777216 B: 1699.08 [1694.69 1718.87] rank 2: 0 of 4194302 result words wrong rank 2 shift 16777216 B: 1698.88 [1693.90 1716.87]  COLLN PASS COLLN PASS COLLN PASS 
+loom_shift3r shift 16777216 [amy clara rose]: rank 0: 0 of 4194302 result words wrong rank 0 shift 16777216 B: 1697.22 [1687.96 1703.04] rank 1: 0 of 4194302 result words wrong rank 1 shift 16777216 B: 1695.61 [1693.33 1700.80] rank 2: 0 of 4194302 result words wrong rank 2 shift 16777216 B: 1695.57 [1693.84 1699.47]  COLLN PASS COLLN PASS COLLN PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+clara: released 0000:e8:00.2 -> ptdma
+== 13:19:36 RDMA, a fresh setup per point (/home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit)
+setup rdma_shift3_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:20:54)
+setup rdma_shift3_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:20:58)
+setup rdma_shift3_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:20:52)
+rdma_shift3 shift 4194304 [amy rose clara]: rank 0: 0 of 1048574 result words wrong rank 0 shift 4194304 B: 429.96 [416.34 464.10] rank 1: 0 of 1048574 result words wrong rank 1 shift 4194304 B: 428.35 [411.88 462.57] rank 2: 0 of 1048574 result words wrong rank 2 shift 4194304 B: 428.10 [414.53 462.31]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_shift3r_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:23:06)
+setup rdma_shift3r_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:23:10)
+setup rdma_shift3r_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:23:03)
+rdma_shift3r shift 4194304 [amy clara rose]: rank 0: 0 of 1048574 result words wrong rank 0 shift 4194304 B: 426.54 [416.16 474.74] rank 1: 0 of 1048574 result words wrong rank 1 shift 4194304 B: 429.06 [419.02 469.89] rank 2: 0 of 1048574 result words wrong rank 2 shift 4194304 B: 428.17 [417.98 472.67]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_ag3_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:25:17)
+setup rdma_ag3_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:25:22)
+setup rdma_ag3_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:25:15)
+rdma_ag3 ag 4194304 [amy rose clara]: rank 0: 0 of 2097148 result words wrong rank 0 ag 4194304 B: 932.35 [910.70 1001.99] rank 1: 0 of 2097148 result words wrong rank 1 ag 4194304 B: 931.25 [909.56 1000.93] rank 2: 0 of 2097148 result words wrong rank 2 ag 4194304 B: 930.17 [908.32 999.65]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_ag2_4194304_1: SETUP FAILED amy: U280 programming failed
+setup rdma_ag2_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:27:34)
+setup rdma_ag2_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:27:27)
+setup rdma_ag2_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:29:01)
+setup rdma_ag2_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:29:05)
+setup rdma_ag2_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:28:59)
+rdma_ag2 ag 4194304 [amy rose]: rank 0: 0 of 1048574 result words wrong rank 0 ag 4194304 B: 398.43 [395.59 398.82] rank 1: 0 of 1048574 result words wrong rank 1 ag 4194304 B: 395.97 [393.94 396.91]  RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_shift3r_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:31:05)
+setup rdma_shift3r_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:31:10)
+setup rdma_shift3r_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:31:04)
+rdma_shift3r shift 16777216 [amy clara rose]: rank 0: 0 of 4194302 result words wrong rank 0 shift 16777216 B: 1803.00 [1680.15 1881.23] rank 1: 0 of 4194302 result words wrong rank 1 shift 16777216 B: 1808.65 [1691.04 1879.72] rank 2: 0 of 4194302 result words wrong rank 2 shift 16777216 B: 1808.09 [1690.99 1879.22]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_ag3_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:33:17)
+setup rdma_ag3_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:33:22)
+setup rdma_ag3_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:33:15)
+rdma_ag3 ag 16777216 [amy rose clara]: rank 0: 0 of 8388604 result words wrong rank 0 ag 16777216 B: 3749.58 [3661.36 3792.31] rank 1: 0 of 8388604 result words wrong rank 1 ag 16777216 B: 3748.16 [3659.82 3790.77] rank 2: 0 of 8388604 result words wrong rank 2 ag 16777216 B: 3747.01 [3658.41 3789.70]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_ag2_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:35:30)
+setup rdma_ag2_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:35:35)
+setup rdma_ag2_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:35:27)
+rdma_ag2 ag 16777216 [amy rose]: rank 0: 0 of 4194302 result words wrong rank 0 ag 16777216 B: 1551.86 [1539.73 1562.69] rank 1: 0 of 4194302 result words wrong rank 1 ag 16777216 B: 1549.88 [1537.77 1560.48]  RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_shift3_16777216_1: SETUP FAILED amy: U280 programming failed
+setup rdma_shift3_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:37:40)
+setup rdma_shift3_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:37:34)
+setup rdma_shift3_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:39:06)
+setup rdma_shift3_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:39:11)
+setup rdma_shift3_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:39:05)
+rdma_shift3 shift 16777216 [amy rose clara]: rank 0: 0 of 4194302 result words wrong rank 0 shift 16777216 B: 1844.25 [1794.67 1954.71] rank 1: 0 of 4194302 result words wrong rank 1 shift 16777216 B: 1842.35 [1790.17 1952.50] rank 2: 0 of 4194302 result words wrong rank 2 shift 16777216 B: 1842.00 [1792.48 1952.04]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+== 13:40:01 0 points failed twice; back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:41:18)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:41:22)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:41:15)
+kernel amy: Oct 27 13:19:14 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 27 13:19:14 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 27 13:19:14 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 27 13:19:14 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 27 13:19:23 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 27 13:19:23 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 27 13:19:23 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 27 13:19:23 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 27 13:19:33 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 27 13:19:33 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 27 13:19:33 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 27 13:19:33 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+SHIFT3 DONE 2026-10-27T13:41:26+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261027_1315_shift3
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2115/2648/2647/2649 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2650/2650/2650/3602 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1551/1500/2606/2041 online 0-47

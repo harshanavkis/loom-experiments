@@ -1,0 +1,75 @@
+regress.sh: 987a2a75 scripts: setup_loom_hosts.sh brings the cards up from any state, 2026-10-06
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-read/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-get/cyt_top.pdi (15:07:35)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (15:09:57)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (15:10:15)
+
+=== software: rebuild on clara, copy to amy and rose (15:10:18)
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:32 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:153 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+[100%] Built target v80_bisect
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:32 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:153 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+[100%] Built target get_bench
+
+=== health (15:10:24)
+amy: up   3:04,  1 user,  load average: 2.46, 2.79, 3.02 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   3:39,  1 user,  load average: 0.66, 0.69, 0.58 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (15:10:25)
+-- rose -> amy V80 HBM, 16 MiB x 8: fence ok:13.48 ok:11.63 ok:11.47 ok:11.74 ok:11.87 ok:11.54 ok:11.64 ok:11.48 | CE 8.62 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- rose -> amy V80 HBM, 64 MiB x 4: fence ok:10.77 ok:10.92 ok:10.69 ok:10.65 | CE 9.67 10.68 10.44 10.44 
+-- amy -> rose V80 HBM, 16 MiB x 8: fence ok:7.43 ok:12.36 ok:12.02 ok:11.85 ok:11.87 ok:12.32 ok:11.59 ok:12.11 | CE 5.81 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- amy -> rose V80 HBM, 64 MiB x 4: fence ok:10.03 ok:9.60 ok:10.29 ok:10.34 | CE 9.17 8.76 9.36 9.36 
+
+=== health after (15:11:25)
+amy: up   3:05,  1 user,  load average: 3.08, 2.87, 3.03 kernel BUG/Oops/AER since the start: 0  | ROCE TX pkgs: 196633 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   3:40,  1 user,  load average: 1.15, 0.84, 0.64 kernel BUG/Oops/AER since the start: 0  | ROCE TX pkgs: 196633 PSN drop cnt: 0 Retrans cnt: 0 
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261006_read_hbm_ab)

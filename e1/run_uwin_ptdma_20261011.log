@@ -1,0 +1,87 @@
+742d155ed7ee6d959c74b343740b9f4f  /home/harshanavkis/loom-experiments/ptdma_bw/ptdma_bw.ko
+8d7f1ee92493a81a46eab0fe2d1b5081  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/uwin_ptdma
+647ef9cedad2e1d3e091d7bc628c8ab2  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/coyote/libcoyote.so
+amy: kernel 7.2.2, ptdma engines on node 1: 8 (16 in all)
+== 20:31:55 standard images (U280 /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce-clean/hw/bitstreams/cyt_top.bit, V80s as programmed)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (20:33:16)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (20:33:16)
+ptdma   1 MiB: amy min 1.776 max 3.027 aggregate 2.644 | rose arrival min 0.097 median 0.100 max 0.100 | UWIN PTDMA PASS | ingress: bursts 20485, rdma packets 4998, stores 5, bursts 1 beat 5, bursts 2-4 20480 | other dmesg lines: 45
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x50118100000), window 2 (flag) = [0x50118100000, 0x50118101000); mapped at 0x77048aaff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +833.129 ms; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +843.915 ms, 10786.0 us after flag 1 = 0.097 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +854.421 ms, 10505.5 us after flag 2 = 0.100 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +864.905 ms, 10483.9 us after flag 3 = 0.100 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +875.389 ms, 10484.6 us after flag 4 = 0.100 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: final check: dst 0 of 131072 words wrong (0 still poison), flag 5
+    amy:  iter 0: 1048576 B in 590229 ns = 1.776 GB/s (1 desc, submit 10 us); per-chan GB/s: 1.813; flag 1 done 11970 ns after the data
+    amy:  iter 1: 1048576 B in 350279 ns = 2.993 GB/s (1 desc, submit 2 us); per-chan GB/s: 3.058; flag 2 done 7410 ns after the data
+    amy:  iter 2: 1048576 B in 348379 ns = 3.009 GB/s (1 desc, submit 4 us); per-chan GB/s: 3.061; flag 3 done 5880 ns after the data
+    amy:  iter 3: 1048576 B in 346329 ns = 3.027 GB/s (1 desc, submit 2 us); per-chan GB/s: 3.080; flag 4 done 5940 ns after the data
+    amy:  iter 4: 1048576 B in 347349 ns = 3.018 GB/s (1 desc, submit 2 us); per-chan GB/s: 3.071; flag 5 done 5930 ns after the data
+ptdma  16 MiB: amy min 8.927 max 10.079 aggregate 9.810 | rose arrival min 1.599 median 1.603 max 1.617 | UWIN PTDMA PASS | ingress: bursts 327685, rdma packets 20501, stores 5, bursts 1 beat 5, bursts 2-4 327680 | other dmesg lines: 45
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x50119000000), window 2 (flag) = [0x50119000000, 0x50119001000); mapped at 0x749261bff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +841.282 ms; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +851.659 ms, 10377.3 us after flag 1 = 1.617 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +862.132 ms, 10473.6 us after flag 2 = 1.602 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +872.600 ms, 10467.4 us after flag 3 = 1.603 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +883.093 ms, 10492.9 us after flag 4 = 1.599 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: final check: dst 0 of 2097152 words wrong (0 still poison), flag 5
+    amy:  iter 0: 16777216 B in 1879186 ns = 8.927 GB/s (16 desc, submit 13 us); per-chan GB/s: 8.956; flag 1 done 6011 ns after the data
+    amy:  iter 1: 16777216 B in 1671446 ns = 10.037 GB/s (16 desc, submit 14 us); per-chan GB/s: 10.073; flag 2 done 5970 ns after the data
+    amy:  iter 2: 16777216 B in 1664445 ns = 10.079 GB/s (16 desc, submit 8 us); per-chan GB/s: 10.117; flag 3 done 6220 ns after the data
+    amy:  iter 3: 16777216 B in 1665706 ns = 10.072 GB/s (16 desc, submit 9 us); per-chan GB/s: 10.109; flag 4 done 6160 ns after the data
+    amy:  iter 4: 16777216 B in 1669556 ns = 10.048 GB/s (16 desc, submit 14 us); per-chan GB/s: 10.079; flag 5 done 5100 ns after the data
+ptdma  64 MiB: amy min 9.907 max 10.101 aggregate 10.040 | rose arrival min 6.275 median 6.407 max 6.485 | UWIN PTDMA PASS | ingress: bursts 1310725, rdma packets 81960, stores 5, bursts 1 beat 5, bursts 2-4 1310720 | other dmesg lines: 46
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x5011c000000), window 2 (flag) = [0x5011c000000, 0x5011c001000); mapped at 0x7aad3d3ff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +915.595 ms; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +926.289 ms, 10693.8 us after flag 1 = 6.275 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +936.637 ms, 10347.9 us after flag 2 = 6.485 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +947.112 ms, 10474.7 us after flag 3 = 6.407 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +957.646 ms, 10534.5 us after flag 4 = 6.370 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: final check: dst 0 of 8388608 words wrong (0 still poison), flag 5
+    amy:  iter 0: 67108864 B in 6674403 ns = 10.054 GB/s (64 desc, submit 30 us); per-chan GB/s: 10.064; flag 1 done 6290 ns after the data
+    amy:  iter 1: 67108864 B in 6773803 ns = 9.907 GB/s (64 desc, submit 33 us); per-chan GB/s: 9.916; flag 2 done 6230 ns after the data
+    amy:  iter 2: 67108864 B in 6644663 ns = 10.099 GB/s (64 desc, submit 43 us); per-chan GB/s: 10.108; flag 3 done 5970 ns after the data
+    amy:  iter 3: 67108864 B in 6643673 ns = 10.101 GB/s (64 desc, submit 43 us); per-chan GB/s: 10.110; flag 4 done 6150 ns after the data
+    amy:  iter 4: 67108864 B in 6680893 ns = 10.044 GB/s (64 desc, submit 58 us); per-chan GB/s: 10.051; flag 5 done 4680 ns after the data
+cpu     1 MiB: amy min 0.172 median 0.174 max 0.268 | rose arrival min 0.172 median 0.174 max 0.174 | UWIN PTDMA PASS | ingress: bursts 85079, rdma packets 71167, stores 25237, bursts 1 beat 85079, misaligned 3154 | other dmesg lines: -
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x50118100000), window 2 (flag) = [0x50118100000, 0x50118101000); mapped at 0x7a22fee9f000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +5.579 ms; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +11.593 ms, 6013.1 us after flag 1 = 0.174 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +17.684 ms, 6091.6 us after flag 2 = 0.172 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +23.727 ms, 6042.6 us after flag 3 = 0.174 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +29.823 ms, 6096.6 us after flag 4 = 0.172 GB/s; dst 0 of 131072 words wrong (0 still poison)
+    rose: final check: dst 0 of 131072 words wrong (0 still poison), flag 5
+cpu    16 MiB: amy min 0.169 median 0.170 max 0.295 | rose arrival min 0.169 median 0.170 max 0.176 | UWIN PTDMA PASS | ingress: bursts 1368522, rdma packets 1079883, stores 462381, bursts 1 beat 1368522, misaligned 57797 | other dmesg lines: -
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x50119000000), window 2 (flag) = [0x50119000000, 0x50119001000); mapped at 0x74178ffff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +71.706 ms; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +167.187 ms, 95481.0 us after flag 1 = 0.176 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +266.001 ms, 98814.5 us after flag 2 = 0.170 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +364.853 ms, 98852.0 us after flag 3 = 0.170 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +464.244 ms, 99391.2 us after flag 4 = 0.169 GB/s; dst 0 of 2097152 words wrong (0 still poison)
+    rose: final check: dst 0 of 2097152 words wrong (0 still poison), flag 5
+cpu    64 MiB: amy min 0.166 median 0.171 max 0.262 | rose arrival min 0.166 median 0.171 max 0.172 | UWIN PTDMA PASS | ingress: bursts 5475131, rdma packets 4484283, stores 1857973, bursts 1 beat 5475131, misaligned 232246 | other dmesg lines: -
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x5011c000000), window 2 (flag) = [0x5011c000000, 0x5011c001000); mapped at 0x7cf2777ff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +312.052 ms; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +714.723 ms, 402671.3 us after flag 1 = 0.167 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +1119.838 ms, 405115.1 us after flag 2 = 0.166 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +1512.476 ms, 392638.4 us after flag 3 = 0.171 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +1903.656 ms, 391179.4 us after flag 4 = 0.172 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: final check: dst 0 of 8388608 words wrong (0 still poison), flag 5
+== 20:35:36 back to the standard images
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (20:36:57)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (20:36:57)
+== summary (GB/s: amy = PTDMA to the flag's completion, or CPU store issue; rose = flag-to-flag arrival)
+ptdma   1 MiB: amy min 1.776 max 3.027 aggregate 2.644 | rose arrival min 0.097 median 0.100 max 0.100 | UWIN PTDMA PASS | ingress: bursts 20485, rdma packets 4998, stores 5, bursts 1 beat 5, bursts 2-4 20480 | other dmesg lines: 45
+ptdma  16 MiB: amy min 8.927 max 10.079 aggregate 9.810 | rose arrival min 1.599 median 1.603 max 1.617 | UWIN PTDMA PASS | ingress: bursts 327685, rdma packets 20501, stores 5, bursts 1 beat 5, bursts 2-4 327680 | other dmesg lines: 45
+ptdma  64 MiB: amy min 9.907 max 10.101 aggregate 10.040 | rose arrival min 6.275 median 6.407 max 6.485 | UWIN PTDMA PASS | ingress: bursts 1310725, rdma packets 81960, stores 5, bursts 1 beat 5, bursts 2-4 1310720 | other dmesg lines: 46
+cpu     1 MiB: amy min 0.172 median 0.174 max 0.268 | rose arrival min 0.172 median 0.174 max 0.174 | UWIN PTDMA PASS | ingress: bursts 85079, rdma packets 71167, stores 25237, bursts 1 beat 85079, misaligned 3154 | other dmesg lines: -
+cpu    16 MiB: amy min 0.169 median 0.170 max 0.295 | rose arrival min 0.169 median 0.170 max 0.176 | UWIN PTDMA PASS | ingress: bursts 1368522, rdma packets 1079883, stores 462381, bursts 1 beat 1368522, misaligned 57797 | other dmesg lines: -
+cpu    64 MiB: amy min 0.166 median 0.171 max 0.262 | rose arrival min 0.166 median 0.171 max 0.172 | UWIN PTDMA PASS | ingress: bursts 5475131, rdma packets 4484283, stores 1857973, bursts 1 beat 5475131, misaligned 232246 | other dmesg lines: -
+uwin_ptdma: done 2026-10-11T20:36:58+00:00 /home/harshanavkis/loom-experiments/e1/20261011_2031_uwin_ptdma

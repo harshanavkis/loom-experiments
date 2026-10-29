@@ -1,0 +1,106 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2648/2647/2646/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2647 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2647/2650 online 0-47
+c9c0adfd688d58ad94c08f9f2f092409  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_ackstep/ce_colln
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 22:12:34 Loom image on amy, rose, clara (/home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit)
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:13:51)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:13:55)
+setup loom: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:13:49)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+clara: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 22:13:57 round 1: 3 ranks, w16 / w32 interleaved
+w16_rd1 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 9.72 [9.69 10.77] rank 1 ag 16384 B: 9.61 [9.58 10.66] rank 2 ag 16384 B: 9.60 [9.55 10.66]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 9.11 [9.01 10.11] rank 1 ag 16384 B: 9.00 [8.90 10.00] rank 2 ag 16384 B: 9.00 [8.90 10.01]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 18.56 [18.50 18.77] rank 1 ag 65536 B: 18.49 [18.44 18.67] rank 2 ag 65536 B: 18.45 [18.38 18.70]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 20.08 [19.80 20.31] rank 1 ag 65536 B: 20.03 [19.74 20.23] rank 2 ag 65536 B: 19.95 [19.73 20.19]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 ag 262144 [amy rose clara]: rank 0 ag 262144 B: 58.14 [57.35 63.05] rank 1 ag 262144 B: 57.87 [57.05 62.78] rank 2 ag 262144 B: 57.71 [56.87 62.50]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 ag 262144 [amy rose clara]: rank 0 ag 262144 B: 60.14 [59.74 62.27] rank 1 ag 262144 B: 59.85 [59.53 62.12] rank 2 ag 262144 B: 59.72 [59.35 61.94]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 ag 1048576 [amy rose clara]: rank 0 ag 1048576 B: 223.55 [222.56 247.45] rank 1 ag 1048576 B: 223.36 [222.20 247.32] rank 2 ag 1048576 B: 223.28 [222.21 247.12]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 ag 1048576 [amy rose clara]: rank 0 ag 1048576 B: 215.33 [214.24 227.89] rank 1 ag 1048576 B: 215.12 [213.93 227.63] rank 2 ag 1048576 B: 214.82 [213.78 227.46]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 7.54 [7.46 7.57] rank 1 a2a 16384 B: 7.49 [7.40 7.50] rank 2 a2a 16384 B: 7.44 [7.36 7.47]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 7.59 [7.47 8.47] rank 1 a2a 16384 B: 7.53 [7.40 8.40] rank 2 a2a 16384 B: 7.48 [7.36 8.36]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.22 [10.14 11.33] rank 1 a2a 65536 B: 10.15 [10.08 11.28] rank 2 a2a 65536 B: 10.11 [10.04 11.22]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.26 [10.14 10.55] rank 1 a2a 65536 B: 10.19 [10.08 10.49] rank 2 a2a 65536 B: 10.15 [10.02 10.46]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 a2a 262144 [amy rose clara]: rank 0 a2a 262144 B: 23.61 [23.27 27.53] rank 1 a2a 262144 B: 23.42 [23.10 27.34] rank 2 a2a 262144 B: 23.15 [22.86 27.09]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 a2a 262144 [amy rose clara]: rank 0 a2a 262144 B: 23.76 [23.03 29.14] rank 1 a2a 262144 B: 23.61 [22.89 28.88] rank 2 a2a 262144 B: 23.41 [22.67 28.73]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 a2a 1048576 [amy rose clara]: rank 0 a2a 1048576 B: 77.89 [77.57 78.81] rank 1 a2a 1048576 B: 77.69 [77.34 78.57] rank 2 a2a 1048576 B: 77.45 [77.09 78.07]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 a2a 1048576 [amy rose clara]: rank 0 a2a 1048576 B: 75.90 [75.35 76.70] rank 1 a2a 1048576 B: 75.55 [75.16 76.40] rank 2 a2a 1048576 B: 75.41 [74.89 75.94]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 rs 16384 [amy rose clara]: rank 0 rs 16384 B: 8.31 [8.16 9.20] rank 1 rs 16384 B: 8.26 [8.15 9.12] rank 2 rs 16384 B: 8.21 [8.11 9.09]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 rs 16384 [amy rose clara]: rank 0 rs 16384 B: 8.24 [8.18 8.28] rank 1 rs 16384 B: 8.19 [8.12 8.24] rank 2 rs 16384 B: 8.14 [8.09 8.19]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 rs 65536 [amy rose clara]: rank 0 rs 65536 B: 12.62 [12.49 13.39] rank 1 rs 65536 B: 12.56 [12.43 13.34] rank 2 rs 65536 B: 12.50 [12.36 13.27]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 rs 65536 [amy rose clara]: rank 0 rs 65536 B: 12.47 [12.41 12.61] rank 1 rs 65536 B: 12.41 [12.34 12.51] rank 2 rs 65536 B: 12.36 [12.30 12.50]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 rs 262144 [amy rose clara]: rank 0 rs 262144 B: 31.60 [31.32 40.60] rank 1 rs 262144 B: 31.36 [31.03 40.37] rank 2 rs 262144 B: 31.20 [30.89 39.97]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 rs 262144 [amy rose clara]: rank 0 rs 262144 B: 32.61 [31.20 36.60] rank 1 rs 262144 B: 32.35 [30.98 36.34] rank 2 rs 262144 B: 32.16 [30.74 36.24]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 rs 1048576 [amy rose clara]: rank 0 rs 1048576 B: 112.33 [111.05 115.23] rank 1 rs 1048576 B: 112.08 [110.84 114.81] rank 2 rs 1048576 B: 111.92 [110.61 114.68]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 rs 1048576 [amy rose clara]: rank 0 rs 1048576 B: 112.81 [111.24 114.41] rank 1 rs 1048576 B: 112.55 [110.82 114.14] rank 2 rs 1048576 B: 112.34 [110.69 113.89]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.74 [12.68 12.93] rank 1 bc 16384 B: 12.65 [12.59 12.85] rank 2 bc 16384 B: 12.62 [12.56 12.81]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.73 [12.67 13.00] rank 1 bc 16384 B: 12.66 [12.60 12.92] rank 2 bc 16384 B: 12.61 [12.56 12.88]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 20.58 [20.53 20.85] rank 1 bc 65536 B: 20.48 [20.43 20.69] rank 2 bc 65536 B: 20.44 [20.41 20.66]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 20.59 [20.52 20.63] rank 1 bc 65536 B: 20.49 [20.42 20.52] rank 2 bc 65536 B: 20.46 [20.37 20.49]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 bc 262144 [amy rose clara]: rank 0 bc 262144 B: 52.85 [52.74 53.02] rank 1 bc 262144 B: 52.08 [51.87 55.98] rank 2 bc 262144 B: 52.38 [52.23 52.54]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 bc 262144 [amy rose clara]: rank 0 bc 262144 B: 52.74 [52.70 59.35] rank 1 bc 262144 B: 52.01 [51.85 58.58] rank 2 bc 262144 B: 52.21 [52.09 58.85]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd1 bc 1048576 [amy rose clara]: rank 0 bc 1048576 B: 181.53 [181.51 191.16] rank 1 bc 1048576 B: 179.26 [179.23 186.60] rank 2 bc 1048576 B: 181.00 [180.84 190.64]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd1 bc 1048576 [amy rose clara]: rank 0 bc 1048576 B: 181.57 [181.56 193.82] rank 1 bc 1048576 B: 179.52 [179.50 191.73] rank 2 bc 1048576 B: 181.10 [181.04 193.34]  COLLN PASS COLLN PASS COLLN PASS 
+== 22:19:17 round 2: 3 ranks, w16 / w32 interleaved
+w16_rd2 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 9.13 [9.06 10.08] rank 1 ag 16384 B: 9.09 [9.02 10.03] rank 2 ag 16384 B: 9.02 [8.95 9.97]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 9.03 [8.98 10.80] rank 1 ag 16384 B: 8.96 [8.92 9.90] rank 2 ag 16384 B: 8.93 [8.85 10.70]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 18.46 [18.34 18.58] rank 1 ag 65536 B: 18.39 [18.29 18.51] rank 2 ag 65536 B: 18.36 [18.24 18.46]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 20.07 [19.61 20.37] rank 1 ag 65536 B: 20.03 [19.56 20.30] rank 2 ag 65536 B: 19.98 [19.50 20.14]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 ag 262144 [amy rose clara]: rank 0 ag 262144 B: 57.76 [57.36 58.94] rank 1 ag 262144 B: 57.52 [57.15 58.74] rank 2 ag 262144 B: 57.39 [56.99 58.31]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 ag 262144 [amy rose clara]: rank 0 ag 262144 B: 59.94 [59.86 60.85] rank 1 ag 262144 B: 59.77 [59.65 60.56] rank 2 ag 262144 B: 59.53 [59.41 60.39]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 ag 1048576 [amy rose clara]: rank 0 ag 1048576 B: 223.65 [223.23 244.68] rank 1 ag 1048576 B: 223.42 [223.14 244.39] rank 2 ag 1048576 B: 223.28 [222.90 244.10]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 ag 1048576 [amy rose clara]: rank 0 ag 1048576 B: 215.48 [214.50 240.66] rank 1 ag 1048576 B: 215.27 [214.09 240.48] rank 2 ag 1048576 B: 214.93 [214.10 240.26]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 7.47 [7.41 8.36] rank 1 a2a 16384 B: 7.42 [7.35 8.30] rank 2 a2a 16384 B: 7.38 [7.32 8.27]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 7.43 [7.40 7.50] rank 1 a2a 16384 B: 7.38 [7.35 7.45] rank 2 a2a 16384 B: 7.33 [7.31 7.40]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.27 [10.20 12.21] rank 1 a2a 65536 B: 10.22 [10.13 12.16] rank 2 a2a 65536 B: 10.16 [10.09 12.01]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.17 [10.10 11.06] rank 1 a2a 65536 B: 10.12 [10.05 11.02] rank 2 a2a 65536 B: 10.07 [9.99 10.97]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 a2a 262144 [amy rose clara]: rank 0 a2a 262144 B: 23.59 [23.06 27.44] rank 1 a2a 262144 B: 23.35 [22.76 27.18] rank 2 a2a 262144 B: 23.19 [22.71 27.07]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 a2a 262144 [amy rose clara]: rank 0 a2a 262144 B: 23.32 [23.00 30.69] rank 1 a2a 262144 B: 23.08 [22.75 30.41] rank 2 a2a 262144 B: 22.92 [22.60 30.26]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 a2a 1048576 [amy rose clara]: rank 0 a2a 1048576 B: 77.84 [77.33 86.77] rank 1 a2a 1048576 B: 77.63 [77.09 86.48] rank 2 a2a 1048576 B: 77.42 [76.89 86.33]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 a2a 1048576 [amy rose clara]: rank 0 a2a 1048576 B: 75.80 [75.16 76.45] rank 1 a2a 1048576 B: 75.57 [74.78 76.28] rank 2 a2a 1048576 B: 75.37 [74.69 76.09]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 rs 16384 [amy rose clara]: rank 0 rs 16384 B: 8.19 [8.12 8.30] rank 1 rs 16384 B: 8.14 [8.02 8.24] rank 2 rs 16384 B: 8.09 [8.02 8.20]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 rs 16384 [amy rose clara]: rank 0 rs 16384 B: 8.16 [8.08 8.46] rank 1 rs 16384 B: 8.09 [8.01 8.40] rank 2 rs 16384 B: 8.05 [7.98 8.36]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 rs 65536 [amy rose clara]: rank 0 rs 65536 B: 12.56 [12.50 13.41] rank 1 rs 65536 B: 12.52 [12.45 13.35] rank 2 rs 65536 B: 12.46 [12.40 13.30]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 rs 65536 [amy rose clara]: rank 0 rs 65536 B: 12.50 [12.39 13.48] rank 1 rs 65536 B: 12.43 [12.32 13.40] rank 2 rs 65536 B: 12.39 [12.28 13.36]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 rs 262144 [amy rose clara]: rank 0 rs 262144 B: 32.23 [31.59 35.61] rank 1 rs 262144 B: 31.97 [31.37 35.30] rank 2 rs 262144 B: 31.80 [31.15 35.19]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 rs 262144 [amy rose clara]: rank 0 rs 262144 B: 31.76 [31.28 39.41] rank 1 rs 262144 B: 31.48 [30.99 39.10] rank 2 rs 262144 B: 31.12 [30.86 39.06]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 rs 1048576 [amy rose clara]: rank 0 rs 1048576 B: 112.56 [110.35 121.52] rank 1 rs 1048576 B: 112.65 [110.37 121.68] rank 2 rs 1048576 B: 112.06 [109.91 121.10]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 rs 1048576 [amy rose clara]: rank 0 rs 1048576 B: 111.52 [109.42 114.84] rank 1 rs 1048576 B: 111.63 [109.52 114.79] rank 2 rs 1048576 B: 111.17 [108.99 114.54]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.79 [12.71 13.61] rank 1 bc 16384 B: 12.72 [12.64 13.53] rank 2 bc 16384 B: 12.64 [12.58 13.48]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.79 [12.69 12.98] rank 1 bc 16384 B: 12.71 [12.61 12.88] rank 2 bc 16384 B: 12.67 [12.56 12.84]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 20.55 [20.53 20.77] rank 1 bc 65536 B: 20.44 [20.41 20.62] rank 2 bc 65536 B: 20.42 [20.40 20.64]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 20.61 [20.53 21.55] rank 1 bc 65536 B: 20.50 [20.42 21.39] rank 2 bc 65536 B: 20.49 [20.40 21.42]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 bc 262144 [amy rose clara]: rank 0 bc 262144 B: 52.70 [52.68 56.32] rank 1 bc 262144 B: 51.97 [51.92 55.57] rank 2 bc 262144 B: 52.16 [52.12 55.77]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 bc 262144 [amy rose clara]: rank 0 bc 262144 B: 52.86 [52.69 56.44] rank 1 bc 262144 B: 52.12 [51.91 55.69] rank 2 bc 262144 B: 52.38 [52.16 55.91]  COLLN PASS COLLN PASS COLLN PASS 
+w32_rd2 bc 1048576 [amy rose clara]: rank 0 bc 1048576 B: 181.68 [181.55 193.44] rank 1 bc 1048576 B: 179.61 [179.36 191.40] rank 2 bc 1048576 B: 181.17 [181.05 192.93]  COLLN PASS COLLN PASS COLLN PASS 
+w16_rd2 bc 1048576 [amy rose clara]: rank 0 bc 1048576 B: 181.57 [181.55 192.60] rank 1 bc 1048576 B: 179.55 [179.46 190.52] rank 2 bc 1048576 B: 181.10 [181.01 192.13]  COLLN PASS COLLN PASS COLLN PASS 
+== 22:24:36 Loom done, 0 points failed twice
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+clara: released 0000:e8:00.2 -> ptdma
+== 22:24:38 back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:25:54)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:25:59)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:25:52)
+kernel amy: Oct 25 22:23:55 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 25 22:23:55 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 25 22:23:55 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 25 22:23:55 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 25 22:22:26 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 25 22:22:26 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 25 22:22:26 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 25 22:22:26 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 25 22:23:35 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 25 22:23:35 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 25 22:23:35 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Oct 25 22:23:35 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+LWIN DONE 2026-10-25T22:26:10+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_2212_lwin
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1623/1500/1499/2118 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2877/2879/1500 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1599/1598/1500/2119 online 0-47

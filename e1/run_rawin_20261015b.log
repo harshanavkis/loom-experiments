@@ -1,0 +1,284 @@
+build build_oct15_rawin ended 2026-10-15T23:49:15+00:00
+commit:     0fe84ab08a2923dbf5343bf62ed2609f4d1d93ff (loom-v80)
+post-route: WNS=0.042  | TNS=0.000  | WHS=0.010  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/hw/build_oct15_rawin/bitstreams/cyt_top.pdi md5 6b6726f5
+NOT staged: ~/coyote-bitstreams/loom-ce-rawin exists (pick a new stage name)
+warning: commands will be executed using /bin/sh
+job 101 at Fri Oct 16 00:35:00 2026
+warning: commands will be executed using /bin/sh
+job 174 at Fri Oct 16 00:35:00 2026
+hosthog: claimed amy rose until 00:34
+hosthog: under the parent's claim (amy rose until 00:34)
+regress.sh: 0fe84ab0 uwin_ra: WINDOW streams take a peer's out-of-order reads, 2026-10-15
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-rawin/cyt_top.pdi (23:49:17)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (23:51:41)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (23:51:52)
+
+=== software: rebuild on clara, copy to amy and rose (23:51:59)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target ce_remote
+[100%] Built target uwin_wc64
+
+=== health (23:52:10)
+amy: up  11:03,  0 users,  load average: 0.79, 0.42, 0.22 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   9:49,  0 users,  load average: 0.68, 0.44, 0.22 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (23:52:12)
+-- rose -> amy V80 HBM, 16 MiB x 8: CE 7.35 12.26 12.26 12.26 12.26 12.26 12.26 12.26 (all byte-exact)
+-- rose -> amy V80 HBM, 64 MiB x 4: CE 10.43 12.22 12.22 12.22 (all byte-exact)
+-- amy -> rose V80 HBM, 16 MiB x 8: CE 7.18 12.26 12.26 12.26 12.27 12.26 12.26 12.27 (all byte-exact)
+-- amy -> rose V80 HBM, 64 MiB x 4: CE 10.50 11.88 11.89 12.22 (all byte-exact)
+
+=== 2. puts, V80 HBM -> network -> peer host (ce_remote --bidir) (23:52:31)
+-- both: into rose 11.11 10.87 10.91 10.84 10.90 10.85 10.94 10.94  | into amy 10.81 10.79 10.80 10.73 10.80 10.80 10.78 10.80 
+-- rose_to_amy: into rose none | into amy 12.45 12.51 12.40 12.79 12.51 12.41 12.44 12.42 
+-- amy_to_rose: into rose 12.84 12.94 12.73 12.78 12.78 12.83 12.54 13.03  | into amy none
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (23:52:42)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 800.3 us (1.31 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 970.2 us (1.08 GB/s) G2 PASS 
+
+=== 4. gets (23:52:43)
+-- amy ce_get --local: 1048576:12.38 4194304:12.65 16777216:12.72 CE GET PASS
+-- rose ce_get --local: 1048576:12.39 4194304:12.65 16777216:12.72 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.39 ok 16384:0.86 ok 65536:0.95 ok 262144:1.00 ok 1048576:1.00 ok 4194304:1.00 ok 16777216:1.01 CE GET PASS
+   reads 262128, gets answered 16383, reads per get 16.0; cycles waiting for data 3188354
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.47 us, p99 7.77 us, min 7.32 us;  ok 16384 B: median 115.20 us, 0.142 GB/s, 293.4 reads per transfer
+    ok 1 threads: 777.5 us, 0.084 GB/s, 19219 cycles a read waited for a slot
+    ok 2 threads: 959.4 us, 0.137 GB/s, 40963 cycles a read waited for a slot
+    ok 4 threads: 2716.7 us, 0.096 GB/s, 130990 cycles a read waited for a slot
+    ok 8 threads: 4984.2 us, 0.105 GB/s, 294274 cycles a read waited for a slot
+    ok 16 threads: 17746.0 us, 0.059 GB/s, 987559 cycles a read waited for a slot
+    ok 32 threads: 43627.9 us, 0.048 GB/s, 2502645 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 327736 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 916377 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 327736 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 916377 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. local puts (ce_local, 16 MiB x 7) (23:52:54)
+-- amy ce_local --self: 12.44 12.45 12.40 12.40 12.43 12.43 12.36 PASS
+-- amy ce_local --host: 12.52 12.47 12.52 12.43 12.47 12.54 12.50 PASS
+-- amy ce_local (V80 -> U280 -> host): 12.30 12.30 12.30 12.30 12.30 12.30 12.30 PASS
+-- amy ce_local --land-v80: 12.28 12.28 12.25 12.28 12.29 12.27 12.28 PASS
+-- rose ce_local --self: 12.28 12.28 12.28 12.29 12.27 12.26 12.24 PASS
+-- rose ce_local --host: 12.36 12.31 12.32 12.28 12.30 12.38 12.36 PASS
+-- rose ce_local (V80 -> U280 -> host): 12.29 12.30 12.26 12.29 12.29 12.28 12.29 PASS
+-- rose ce_local --land-v80: 12.24 12.28 12.27 12.26 12.25 12.26 12.28 PASS
+
+=== 6. put sizes: rose's V80 -> amy's host memory, bursts of 64 MiB (landed | issued by the copy engine) (23:52:59)
+-- 4096 B x 16384: landed 1.22 1.23 1.23 | issued 1.22 1.22 1.23 | BUSY reads a copy 2.00 2.00 2.00 
+-- 16384 B x 4096: landed 4.71 4.79 4.83 | issued 4.68 4.76 4.79 | BUSY reads a copy 2.03 2.03 2.02 
+-- 65536 B x 1024: landed 8.00 8.44 8.40 | issued 7.92 8.35 8.30 | BUSY reads a copy 4.99 4.99 5.00 
+-- 262144 B x 256: landed 10.42 10.97 10.89 | issued 10.27 10.81 10.76 | BUSY reads a copy 15.31 15.73 15.66 
+-- 1048576 B x 64: landed 12.10 12.09 12.11 | issued 11.88 11.92 11.93 | BUSY reads a copy 52.87 54.83 54.83 
+-- 4194304 B x 16: landed 11.66 12.38 12.37 | issued 11.50 12.22 12.22 | BUSY reads a copy 150.07 169.33 186.27 
+-- 16777216 B x 4: landed 12.12 12.48 12.41 | issued 11.91 12.23 12.22 | BUSY reads a copy 497.33 425.33 329.33 
+-- 67108864 B x 1: landed 12.16 12.02 12.41 | issued 11.91 11.83 12.23 | BUSY reads a copy 0.00 0.00 0.00 
+
+=== 7. program puts (ce_remote --prog): rose's V80 -> amy's host memory | amy's V80 HBM, one program run (<= 1024 copies, <= 64 MiB) (23:53:36)
+-- -> host, 4096 B x 1024: landed 7.89 12.18 12.17 | engine 8.12 12.58 12.58 (all byte-exact)
+-- -> host, 16384 B x 1024: landed 11.31 12.20 12.20 | engine 11.39 12.38 12.38 (all byte-exact)
+-- -> host, 65536 B x 1024: landed 11.53 12.21 12.21 | engine 11.57 12.25 12.25 (all byte-exact)
+-- -> host, 262144 B x 256: landed 11.83 12.21 12.21 | engine 11.87 12.25 12.25 (all byte-exact)
+-- -> host, 1048576 B x 64: landed 11.53 12.21 12.21 | engine 11.57 12.25 12.25 (all byte-exact)
+-- -> host, 4194304 B x 16: landed 11.53 12.21 12.21 | engine 11.57 12.25 12.25 (all byte-exact)
+-- -> host, 16777216 B x 4: landed 11.89 12.21 11.87 | engine 11.93 12.25 11.91 (all byte-exact)
+-- -> host, 67108864 B x 1: landed 11.89 12.21 11.89 | engine 11.93 12.25 11.93 (all byte-exact)
+-- -> v80, 4096 B x 1024: landed 4.65 12.14 12.22 | engine 4.96 12.58 12.58 (all byte-exact)
+-- -> v80, 16384 B x 1024: landed 9.45 12.18 12.19 | engine 9.54 12.38 12.38 (all byte-exact)
+-- -> v80, 65536 B x 1024: landed 10.55 12.21 12.21 | engine 10.57 12.25 12.25 (all byte-exact)
+-- -> v80, 262144 B x 256: landed 10.09 12.21 12.20 | engine 10.12 12.25 12.25 (all byte-exact)
+-- -> v80, 1048576 B x 64: landed 10.73 12.21 12.21 | engine 10.81 12.25 12.25 (all byte-exact)
+-- -> v80, 4194304 B x 16: landed 10.23 12.21 12.21 | engine 10.26 12.25 12.25 (all byte-exact)
+-- -> v80, 16777216 B x 4: landed 10.73 12.21 11.82 | engine 10.76 12.25 11.87 (all byte-exact)
+-- -> v80, 67108864 B x 1: landed 10.80 12.21 11.81 | engine 10.84 12.25 11.86 (all byte-exact)
+
+=== health after (23:54:50)
+amy: up  11:06,  0 users,  load average: 0.35, 0.38, 0.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2019950 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   9:52,  0 users,  load average: 0.13, 0.31, 0.21 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2019950 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261015_std-qdma64-v80drv/metrics.tsv (23:54:55)
+hbm_rose_to_amy_16M_ce                    12.26      12.26    +0.0%  
+hbm_rose_to_amy_64M_ce                    12.22      12.22    +0.0%  
+hbm_amy_to_rose_16M_ce                    12.26      12.26    +0.0%  
+hbm_amy_to_rose_64M_ce                    12.22      11.89    -2.7%  
+pair_both_into_rose                       11.16      10.90    -2.3%  
+pair_both_into_amy                        10.83      10.80    -0.3%  
+pair_rose_to_amy_into_amy                 12.44      12.44    +0.0%  
+pair_amy_to_rose_into_rose                12.49      12.78    +2.3%  
+uwin_probe_amy                             0.87       1.31   +50.6%  CHECK
+uwin_probe_rose                            1.22       1.08   -11.5%  
+ceget_local_amy_16M                       12.72      12.72    +0.0%  
+ceget_local_rose_16M                      12.72      12.72    +0.0%  
+ceget_net_16M                              1.00       1.00    +0.0%  
+ceget_net_reads_per_get                    16.0       16.0    +0.0%  
+cpuget_load8_us                            7.48       7.47    -0.1%  
+cpuget_16K_reads_per_transfer             285.8      293.4    +2.7%  
+cpuget_16K                                0.154      0.142    -7.8%  
+cpuget_4threads                           0.135      0.096   -28.9%  
+ce_local_amy--self                       12.515     12.415    -0.8%  
+ce_local_amy--host                       12.535     12.485    -0.4%  
+ce_local_amy_u280host                      12.3       12.3    +0.0%  
+ce_local_amy--land-v80                    12.28      12.28    +0.0%  
+ce_local_rose--self                      12.485     12.275    -1.7%  
+ce_local_rose--host                      12.495     12.315    -1.4%  
+ce_local_rose_u280host                     12.3      12.29    -0.1%  
+ce_local_rose--land-v80                   12.28     12.265    -0.1%  
+putsize_4096_landed                        1.22       1.23    +0.8%  
+putsize_4096_issued                        1.22       1.22    +0.0%  
+putsize_4096_busy_reads                    2.00       2.00    +0.0%  
+putsize_16384_landed                       4.56       4.79    +5.0%  CHECK
+putsize_16384_issued                       4.53       4.76    +5.1%  CHECK
+putsize_16384_busy_reads                   2.17       2.03    -6.5%  CHECK
+putsize_65536_landed                       8.13       8.40    +3.3%  
+putsize_65536_issued                       8.04       8.30    +3.2%  
+putsize_65536_busy_reads                   4.98       4.99    +0.2%  
+putsize_262144_landed                     11.12      10.89    -2.1%  
+putsize_262144_issued                     10.97      10.76    -1.9%  
+putsize_262144_busy_reads                 15.44      15.66    +1.4%  
+putsize_1048576_landed                    12.16      12.10    -0.5%  
+putsize_1048576_issued                    11.97      11.92    -0.4%  
+putsize_1048576_busy_reads                47.95      54.83   +14.3%  CHECK
+putsize_4194304_landed                    12.41      12.37    -0.3%  
+putsize_4194304_issued                    12.21      12.22    +0.1%  
+putsize_4194304_busy_reads               107.07     169.33   +58.1%  CHECK
+putsize_16777216_landed                   12.42      12.41    -0.1%  
+putsize_16777216_issued                   12.23      12.22    -0.1%  
+putsize_16777216_busy_reads              253.67     425.33   +67.7%  CHECK
+putsize_67108864_landed                   12.13      12.16    +0.2%  
+putsize_67108864_issued                   11.90      11.91    +0.1%  
+putsize_67108864_busy_reads                0.00       0.00           
+progput_host_4096_engine                  12.58      12.58    +0.0%  
+progput_host_4096_landed                 12.185     12.175    -0.1%  
+progput_host_16384_engine                 12.38      12.38    +0.0%  
+progput_host_16384_landed                  12.2       12.2    +0.0%  
+progput_host_65536_engine                 12.25      12.25    +0.0%  
+progput_host_65536_landed                 12.21      12.21    +0.0%  
+progput_host_262144_engine                12.25      12.25    +0.0%  
+progput_host_262144_landed                12.21      12.21    +0.0%  
+progput_host_1048576_engine               12.25      12.25    +0.0%  
+progput_host_1048576_landed               12.21      12.21    +0.0%  
+progput_host_4194304_engine               12.25      12.25    +0.0%  
+progput_host_4194304_landed               12.21      12.21    +0.0%  
+progput_host_16777216_engine              12.25      11.93    -2.6%  
+progput_host_16777216_landed              12.21      12.04    -1.4%  
+progput_host_67108864_engine              11.92      11.93    +0.1%  
+progput_host_67108864_landed              12.02      12.05    +0.2%  
+progput_v80_4096_engine                   12.58      12.58    +0.0%  
+progput_v80_4096_wbeat                       NA      12.18           (new)
+progput_v80_16384_engine                  10.77      12.38   +14.9%  CHECK
+progput_v80_16384_wbeat                      NA     12.185           (new)
+progput_v80_65536_engine                  10.69      12.25   +14.6%  CHECK
+progput_v80_65536_wbeat                      NA      12.21           (new)
+progput_v80_262144_engine                 10.98      12.25   +11.6%  CHECK
+progput_v80_262144_wbeat                     NA     12.205           (new)
+progput_v80_1048576_engine                10.98      12.25   +11.6%  CHECK
+progput_v80_1048576_wbeat                    NA      12.21           (new)
+progput_v80_4194304_engine                10.83      12.25   +13.1%  CHECK
+progput_v80_4194304_wbeat                    NA      12.21           (new)
+progput_v80_16777216_engine               10.67      11.87   +11.2%  CHECK
+progput_v80_16777216_wbeat                   NA     12.015           (new)
+progput_v80_67108864_engine               10.70      11.86   +10.8%  CHECK
+progput_v80_67108864_wbeat                   NA      12.01           (new)
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+14 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261015_loom-ce-rawin)
+TEST: regress.sh exit 0
+=== ce_prog on amy (23:54:56)
+ok   REDUCE 64 KiB in HBM, copied to host memory, every int32
+ok   STAMP before and after
+     REDUCE + COPY 64 KiB: 4416 cycles between the stamps, run 4422 cycles
+ok   WAIT, RUN_BASE 0
+ok   WAIT, RUN_BASE 1000
+ok   ABORT ends a WAIT
+     polls so far 51284
+rates, GB/s, HBM -> host memory:
+        size copies      program host-started   BUSY reads
+         256   2048         2.37         0.09         1.44
+        1024   2048         8.49         0.29         2.00
+        4096   2048        12.52         1.13         2.00
+       12288   2048        12.54         3.38         2.00
+       16384   2048        12.56         3.44         2.84
+       20480   2048        12.53         3.90         3.00
+       65536   1024        12.53         8.27         5.03
+      262144    256        12.52        10.75        16.75
+     1048576     64        12.54        12.10        60.88
+     4194304     16        12.52        12.43       238.88
+ce_prog: all passed
+=== ce_prog on rose (23:54:56)
+ok   REDUCE 64 KiB in HBM, copied to host memory, every int32
+ok   STAMP before and after
+     REDUCE + COPY 64 KiB: 4462 cycles between the stamps, run 4468 cycles
+ok   WAIT, RUN_BASE 0
+ok   WAIT, RUN_BASE 1000
+ok   ABORT ends a WAIT
+     polls so far 51284
+rates, GB/s, HBM -> host memory:
+        size copies      program host-started   BUSY reads
+         256   2048         2.45         0.09         1.45
+        1024   2048         9.13         0.28         2.00
+        4096   2048        12.24         1.14         2.00
+       12288   2048        12.35         3.38         2.00
+       16384   2048        12.35         3.34         2.99
+       20480   2048        12.37         3.98         3.00
+       65536   1024        12.36         8.13         5.12
+      262144    256        12.35        10.76        16.82
+     1048576     64        12.40        11.94        61.80
+     4194304     16        12.35        12.23       242.81
+ce_prog: all passed
+TEST: done 2026-10-15T23:54:57+00:00, results in /home/harshanavkis/loom-experiments/regress/20261015_loom-ce-rawin
+hosthog: released amy
+hosthog: released rose
+CHAIN: test_build exit 0 2026-10-15T23:54:57+00:00
+U280_RDMA /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit md5 fbcf760e; U280_LOOM /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit; V80 -
+warning: commands will be executed using /bin/sh
+job 102 at Fri Oct 16 00:55:00 2026
+warning: commands will be executed using /bin/sh
+job 175 at Fri Oct 16 00:55:00 2026
+hosthog: claimed amy rose until 00:54
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (23:56:17)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (23:56:19)
+v80 -> v80 4096 contig ra2: landed 4.24 4.86 5.65 4.69 4.24 4.28 4.72 6.22 5.91 6.12 | posted 4.25 4.86 5.66 4.70 4.24 4.28 4.72 6.24 5.92 6.13 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 4096 contig ra6: landed 10.45 12.21 12.19 12.21 12.21 12.20 12.21 12.20 12.12 12.19 | posted 10.48 12.25 12.22 12.24 12.24 12.23 12.24 12.23 12.15 12.23 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 8192 contig ra2: landed 6.51 7.13 8.86 8.00 7.95 7.98 7.93 7.92 7.95 8.05 | posted 6.51 7.13 8.90 8.04 7.99 8.01 7.95 7.96 7.98 8.09 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 8192 contig ra6: landed 10.55 12.23 12.23 12.23 12.23 12.23 12.23 12.23 12.15 11.82 | posted 10.59 12.30 12.30 12.30 12.30 12.30 12.30 12.30 12.22 11.87 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 16384 contig ra2: landed 8.44 9.10 9.28 9.21 9.28 9.30 9.31 9.33 9.35 9.25 | posted 8.47 9.11 9.35 9.30 9.37 9.34 9.39 9.41 9.43 9.34 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 16384 contig ra6: landed 9.89 11.73 12.23 12.23 12.22 12.23 12.21 11.79 11.89 11.69 | posted 9.94 11.79 12.35 12.37 12.35 12.37 12.31 11.88 11.92 11.80 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 65536 contig ra2: landed 10.17 11.27 11.22 11.22 11.28 11.26 11.19 11.25 11.18 11.19 | posted 10.48 11.74 11.70 11.68 11.75 11.75 11.65 11.72 11.64 11.63 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 65536 contig ra6: landed 10.19 12.25 12.25 12.25 12.25 12.25 12.25 12.25 12.25 12.25 | posted 10.52 12.72 12.78 12.78 12.78 12.78 12.78 12.78 12.78 12.78 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 262144 contig ra2: landed 10.33 12.04 12.03 12.03 12.01 12.01 12.04 12.02 12.06 12.10 | posted 11.99 14.36 14.38 14.38 14.32 14.39 14.36 14.36 14.42 14.48 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 262144 contig ra6: landed 10.44 12.25 12.25 12.25 12.26 12.25 12.26 12.25 12.25 12.26 | posted 12.05 14.59 14.52 14.65 14.58 14.64 14.64 14.65 14.59 14.62 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 1048576 contig ra2: landed 10.51 12.25 12.25 12.24 12.24 12.23 12.24 12.25 12.25 12.25 | posted 25.19 34.59 34.94 35.53 35.24 34.47 34.61 35.60 35.68 35.02 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 1048576 contig ra6: landed 10.86 12.25 12.32 12.25 12.26 12.25 12.25 12.25 12.25 12.26 | posted 27.24 35.42 33.39 35.68 35.70 35.69 35.71 35.71 35.69 35.70 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 4194304 contig ra2: landed 10.23 12.26 11.54 12.25 11.89 12.25 11.87 12.25 12.26 12.26 | posted 12246.14 15944.13 13368.30 15286.76 12807.04 12614.45 15252.01 12590.78 12685.99 15502.16 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 4194304 contig ra6: landed 10.27 12.26 11.50 11.85 11.88 11.83 11.85 12.26 12.25 12.25 | posted 12905.55 14588.88 15080.64 19796.13 16368.02 16249.12 19737.90 4577.69 13056.20 15321.66 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 16777216 contig ra2: landed 10.45 12.26 11.52 12.25 11.89 12.25 12.26 12.25 12.25 12.25 | posted 36873.00 82850.45 46603.38 57852.47 46603.38 35887.09 55007.27 57852.47 55461.87 55924.05 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 16777216 contig ra6: landed 10.79 12.26 11.54 12.25 11.51 12.25 11.87 12.25 12.26 12.26 | posted 28315.98 59388.38 62777.23 48279.76 79891.50 31956.60 53261.00 84947.93 59918.63 69905.07 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 67108864 contig ra2: landed 10.96 11.88 12.24 11.87 12.26 12.25 12.26 12.26 12.26 12.26 | posted 65793.00 167772.16 610080.58 131586.01 122016.12 134217.73 113743.84 122016.12 137236.94 134217.73 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> v80 67108864 contig ra6: landed 10.37 12.25 11.89 12.26 12.25 12.25 12.25 12.25 12.25 12.26 | posted 41708.43 94652.84 239674.51 126620.50 126620.50 126620.50 142784.82 142784.82 122016.12 126859.86 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 4096 contig ra2: landed 5.64 6.53 6.50 6.65 6.58 6.73 6.62 6.50 6.60 6.71 | posted 5.63 6.55 6.51 6.67 6.59 6.75 6.64 6.51 6.62 6.72 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 4096 contig ra6: landed 11.92 12.21 11.65 12.09 11.83 12.05 11.83 12.11 11.83 12.19 | posted 11.93 12.24 11.68 12.11 11.85 12.06 11.85 12.14 11.85 12.22 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 8192 contig ra2: landed 6.71 7.96 8.74 8.80 7.80 8.01 7.74 7.90 7.80 7.87 | posted 6.73 7.99 8.78 8.83 7.84 8.05 7.77 7.94 7.83 7.91 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 8192 contig ra6: landed 11.74 12.23 11.45 12.23 11.82 11.83 11.82 11.84 11.87 11.85 | posted 11.82 12.30 11.51 12.31 11.89 11.89 11.89 11.91 11.93 11.90 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 16384 contig ra2: landed 9.34 9.29 9.06 9.25 9.01 9.32 9.40 9.34 9.11 9.26 | posted 9.43 9.38 9.15 9.35 9.09 9.41 9.49 9.43 9.19 9.35 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 16384 contig ra6: landed 11.66 12.20 11.68 11.86 11.83 12.18 11.70 12.24 11.82 12.22 | posted 11.70 12.33 11.77 11.98 11.91 12.32 11.73 12.38 11.95 12.36 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 65536 contig ra2: landed 11.20 11.12 10.86 11.20 10.92 11.13 10.81 11.06 10.92 11.21 | posted 11.55 11.58 11.29 11.69 11.35 11.60 11.28 11.50 11.37 11.68 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 65536 contig ra6: landed 12.18 12.25 11.89 12.25 10.92 12.25 11.87 12.25 11.89 12.25 | posted 12.62 12.79 12.29 12.79 11.32 12.78 12.36 12.70 12.39 12.78 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 262144 contig ra2: landed 12.12 12.13 11.71 12.13 11.75 12.05 11.71 12.21 11.75 12.06 | posted 14.37 14.49 13.83 14.33 13.91 14.22 13.82 14.42 13.88 14.45 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 262144 contig ra6: landed 12.19 12.25 11.89 12.25 11.89 12.25 11.89 12.25 11.89 12.25 | posted 14.55 14.67 14.15 14.53 14.04 14.53 14.15 14.56 14.15 14.67 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 1048576 contig ra2: landed 12.20 12.25 11.59 12.23 11.53 12.24 11.88 12.25 11.89 12.25 | posted 34.96 35.65 35.53 35.05 32.57 34.81 35.62 35.68 35.70 35.57 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 1048576 contig ra6: landed 12.20 12.25 11.89 12.25 11.89 12.25 11.89 12.25 11.89 12.25 | posted 35.23 35.22 35.70 35.71 35.72 35.04 35.69 35.72 35.69 35.71 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 4194304 contig ra2: landed 12.20 12.25 11.89 12.25 11.54 12.25 11.53 12.25 11.53 12.25 | posted 11691.44 15080.64 12734.13 19796.13 12336.19 14370.21 19854.69 13584.79 13557.35 18236.10 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 4194304 contig ra6: landed 12.17 12.25 11.89 12.25 11.55 12.25 11.53 12.25 11.89 12.25 | posted 12291.00 13475.68 11590.48 13808.41 11491.24 11434.46 13475.68 11590.48 11491.24 13530.01 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 16777216 contig ra2: landed 12.17 12.25 11.88 12.25 11.54 12.25 11.87 12.25 12.25 12.25 | posted 25420.02 41943.04 38568.31 52428.80 53261.00 30093.66 53261.00 53261.00 46929.28 52428.80 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 16777216 contig ra6: landed 12.21 12.25 11.88 12.25 11.53 12.25 11.54 12.25 11.53 12.25 | posted 33387.49 54560.05 55007.27 55924.05 55924.05 34771.43 52428.80 66444.42 55924.05 56394.00 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 67108864 contig ra2: landed 12.21 12.25 11.87 12.25 11.55 12.25 11.54 12.25 11.55 12.25 | posted 48948.84 134217.73 111848.11 87154.37 126620.50 119837.26 62718.56 126620.50 124275.67 122016.12 | 0 of 16777216 words wrong LAND SERVER PASS 
+v80 -> host 67108864 contig ra6: landed 12.21 12.25 11.89 12.25 11.52 12.25 11.54 12.25 10.98 12.25 | posted 29305.18 115704.94 126620.50 101680.10 100162.48 104857.60 124275.67 97259.22 119837.26 122016.12 | 0 of 16777216 words wrong LAND SERVER PASS 
+=== Loom image back
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (00:00:04)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (00:00:06)
+E1: done 2026-10-16T00:00:08+00:00, /home/harshanavkis/loom-experiments/e1/20261015_2354_rawin
+hosthog: released amy
+hosthog: released rose
+CHAIN: done 2026-10-16T00:00:08+00:00

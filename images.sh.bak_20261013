@@ -1,0 +1,8 @@
+# The standard images. Every current experiment script sources this file, so a
+# new image is changed here once (2026-10-07: E1/E2 RDMA scripts had kept the
+# stale 2026-08-20 perf_rdma image and loom-ce-prog2 after newer ones existed).
+B=/home/harshanavkis/coyote-bitstreams
+U280_LOOM=$B/loom-switch-coalesce-clean/hw/bitstreams/cyt_top.bit   # md5 04fdbab5, commit 672fd313, ACK gap 16
+V80_LOOM=$B/loom-ce-uwinra/cyt_top.pdi                              # md5 dc57636b, commit 700750ac (was loom-ce-rd64 2ce52c51 until 2026-10-12)
+U280_RDMA=$B/perf_rdma-ackgap16/hw/bitstreams/cyt_top.bit           # md5 f97633f9, commit ce2435ce, ACK gap 16
+for f in $U280_LOOM $V80_LOOM $U280_RDMA; do [ -f $f ] || { echo "images.sh: missing $f"; exit 1; }; done

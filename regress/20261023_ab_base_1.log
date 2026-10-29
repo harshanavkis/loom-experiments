@@ -1,0 +1,82 @@
+warning: commands will be executed using /bin/sh
+job 178 at Fri Oct 23 11:10:00 2026
+warning: commands will be executed using /bin/sh
+job 246 at Fri Oct 23 11:10:00 2026
+hosthog: claimed amy rose until 11:09
+regress.sh: b1ef018d build_loom, wait_build: rdma target; U280 builds on the QDMA static, 2026-10-23
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit / none (10:39:33)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:40:51)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:40:53)
+
+=== software: rebuild on clara, copy to amy and rose (10:40:54)
+[100%] Built target ce_dispatch
+[100%] Built target get_bench
+
+=== health (10:41:00)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 2 days 12:36,  7 users,  load average: 1.85, 1.82, 1.90 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  14:25,  0 users,  load average: 0.93, 0.51, 0.26 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (10:41:02)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 806.4 us (1.30 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 836.8 us (1.25 GB/s) G2 PASS 
+
+=== G. CPU gets (get_bench, rose reads amy) (10:41:02)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.54 us, p99 7.99 us, min 7.39 us;  ok 16384 B: median 101.93 us, 0.161 GB/s, 276.4 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (10:41:07)
+-- 0 B: one-way p50 4060 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4275 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 15724 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (10:41:20)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (10:41:21)
+-- 4096 B x 1024: landed 4.25 4.77 6.90 6.85 6.02 6.81 6.89 6.82 6.81 6.71 6.82 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 11.72 12.41 12.38 12.39 12.38 12.37 12.41 12.38 12.40 12.39 12.38 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 12.11 12.01 12.40 12.41 12.43 12.39 12.41 12.40 12.39 12.01 12.35 | G4 PASS G4 PASS 
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (10:41:34)
+-- ag 65536 verify: 12.06 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 8.88 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 16.27 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 150.51 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 103.46 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 20.48 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (10:42:01)
+-- no stamps on this image (no stamps on this image (word 224 reads 0))
+
+=== PTDMA engines back to the stock driver (10:42:01)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (10:42:03)
+amy: up 2 days 12:37,  7 users,  load average: 1.55, 1.73, 1.86 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1767146 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  14:26,  0 users,  load average: 0.31, 0.41, 0.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1767146 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261023_loom-switch-stamp/metrics.tsv (10:42:05)
+uwin_probe_amy                             1.18       1.30   +10.2%  
+uwin_probe_rose                            1.44       1.25   -13.2%  
+cpuget_load8_us                            7.55       7.54    -0.1%  
+cpuget_16K                                0.158      0.161    +1.9%  
+pingpong_0_p50_ns                          4145       4060    -2.1%  
+pingpong_64_p50_ns                         4410       4275    -3.1%  
+pingpong_4096_p50_ns                      17504      15724   -10.2%  CHECK
+ptdma_put_4096_landed                     6.365      6.815    +7.1%  CHECK
+ptdma_put_1048576_landed                 12.395     12.385    -0.1%  
+ptdma_put_16777216_landed                12.395     12.395    +0.0%  
+coll_ag_1048576_us                       103.20     103.46    +0.3%  
+coll_ar_ring_65536_us                     20.31      20.48    +0.8%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261023_ab_base_1)
+hosthog: released amy
+hosthog: released rose

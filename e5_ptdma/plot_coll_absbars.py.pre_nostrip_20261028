@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Fig 9 PREVIEW (2026-10-27 evening, owner: "what if we keep absolute values but on log scales?"): per collective and rank
+count, grouped bars at every size, each system's MEASURED time per collective (us, log axis), Loom and RDMA side by side; a
+hollow marker on each bar = that system's MODEL time (diamond Loom, triangle RDMA).
+  Loom, RDMA registered  MEASURED (as plot_coll_stage.py / plot_coll_abs.py)
+  Loom, RDMA             MODEL     ~/loom-experiments/val_model/runs_astra/current/compare.tsv (run_val_astra.py)
+  nix-shell /scratch/harshanavkis/loom-proj/e8-astrasim/shell.nix --run "python3 -I plot_coll_absbars.py <out dir>"
+2026-10-27 night (owner chose this form from four variants: "i like the error strips, but you can remove the markers? and
+maybe on the loom or rdma bar say how much speedup or slowdown"): no model markers; above each pair RDMA's measured time over
+Loom's (red: Loom faster, black: equal at 2 digits, grey: Loom slower); under each rank row a strip with each system's model
+error (model - measured) / measured in %, + = model slower. Was markers on the bars: plot_coll_absbars.py.pre_errstrip_20261027."""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, '/scratch/harshanavkis/loom-proj/e8-astrasim/tools')
+os.chdir(HERE)
+import plot_coll_stage as P
+import plot_coll_ratio as R
+import plot_strips as ps
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+BOTTOM = 1.0   # us, the bars' base on the log axis
+
+
+def bars(ax, n, c, w):
+    for i, s in enumerate(P.SIZES):
+        lv, rv = P.med(P.SESS[n], P.loom_v(n, c), c, s), P.med(P.SESS[n], P.REG_V[n], c, s)
+        ax.bar(i - w / 2, lv - BOTTOM, w, bottom=BOTTOM, color=ps.LOOM, edgecolor='k', linewidth=0.3, zorder=2)
+        ax.bar(i + w / 2, rv - BOTTOM, w, bottom=BOTTOM, color=ps.RDMA, edgecolor='k', linewidth=0.3, zorder=2)
+        r = rv / lv
+        ax.text(i, max(lv, rv) * 1.25, f'{r:.2f}×', rotation=90, ha='center', va='bottom', fontsize=4.6,
+                color='#c00000' if r >= 1.005 else ('k' if r > 0.995 else '#555555'))
+    ax.set_yscale('log')
+    ax.set_ylim(BOTTOM, 6e4)   # room for the labels above 16 MiB
+    ps.finish(ax)
+    ax.set_yticks([1, 10, 100, 1000, 10000])
+    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f'{v:g}'))
+    ax.yaxis.set_minor_formatter(mticker.NullFormatter())
+    ps.size_ticks(ax, P.SIZES)
+
+
+def errors(ax, n, c, w, M):
+    for i, s in enumerate(P.SIZES):
+        for dx, sy, v, color in ((-w / 2, 'loom', P.med(P.SESS[n], P.loom_v(n, c), c, s), ps.LOOM),
+                                 (w / 2, 'rdma', P.med(P.SESS[n], P.REG_V[n], c, s), ps.RDMA)):
+            mo = M.get((n, sy, c, s))
+            if mo:
+                ax.bar(i + dx, 100 * (mo - v) / v, w, color=color, edgecolor='k', linewidth=0.3, zorder=2)
+    ax.axhline(0, color='k', linewidth=0.6)
+    ax.set_ylim(-20, 20)
+    ax.set_yticks([-20, 0, 20])
+    ps.finish(ax)
+    ps.size_ticks(ax, P.SIZES)
+
+
+def main(out):
+    os.makedirs(out, exist_ok=True)
+    rows = (('t', 2), ('e', 2), ('t', 3), ('e', 3))
+    hr = [1, 0.45, 1, 0.45]
+    h = 0.34 + 0.43 + (sum(hr) + 0.15 * (len(hr) - 1)) * ps.PANEL_H
+    fig, axes = plt.subplots(len(rows), 5, figsize=(ps.W, h), sharey='row', gridspec_kw={'height_ratios': hr})
+    fig.subplots_adjust(left=0.085, right=0.995, top=1 - 0.34 / h, bottom=0.43 / h, wspace=0.12, hspace=0.15)
+    M = R.model()
+    w = 0.4
+    for r, (kind, n) in enumerate(rows):
+        for col, (c, name) in enumerate(P.COLLS):
+            ax = axes[r][col]
+            bars(ax, n, c, w) if kind == 't' else errors(ax, n, c, w, M)
+            if r < len(rows) - 1:
+                ax.set_xticklabels([])
+            if r == 0:
+                ax.set_title(name, fontsize=ps.FONT['title'], color='navy', fontweight='bold', pad=2.5)
+            if col == 0:
+                ax.set_ylabel(f'{n} ranks\nTime [µs]' if kind == 't' else 'Model\nerr. [%]', fontsize=ps.FONT['label'])
+    fig.text(0.53, 0.015, 'Data per rank', ha='center', fontsize=ps.FONT['label'])
+    hd = [Patch(facecolor=ps.LOOM, edgecolor='k', linewidth=0.3), Patch(facecolor=ps.RDMA, edgecolor='k', linewidth=0.3),
+          Line2D([0], [0], color='none'), Line2D([0], [0], color='none')]
+    lab = ['Loom (measured)', 'RDMA (measured)', 'label: RDMA / Loom (measured)', 'strip: model error, + = model slower']
+    fig.legend(hd, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=4, frameon=False, fontsize=ps.FONT['legend'],
+               columnspacing=1.2, handletextpad=0.4)
+    ps.save(fig, out, 'coll-absbars')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

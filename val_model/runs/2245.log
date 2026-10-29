@@ -1,0 +1,57 @@
+# model vs prototype, 2026-10-19 22:40; configs runs/20261019_2245/{loom,rdma}.txt
+# fitted: link delay 1689 ns per link (2 links), so that Loom 8 B one-way = 4.07 us measured (model with 0 delay 0.69 us -> 4.07 us); PCIe 15.04 GB/s (computed, Gen3 x16 MPS 512)
+
+E2 one-way, us (measured median of 4,000; model)
+  size   stores    PTDMA Loom model    err st/pt | RDMA 1 wr    model     err | RDMA 64B
+     0     4.07     5.24       4.07    +0/ -22% |      5.11     4.63   -9.3% |     5.05
+    64     4.28     5.96       4.09    -5/ -32% |      5.14     4.65   -9.6% |     5.28
+   256     4.33     6.01       4.14    -4/ -31% |      5.17     4.70   -9.1% |     6.18
+  1024     6.79     5.29       4.36   -36/ -17% |      5.11     4.93   -3.6% |    10.15
+  4096    18.45     6.00       5.26   -71/ -12% |      5.68     5.83   +2.6% |    25.89
+ 16384    69.36     7.01       6.26   -91/ -11% |      6.86     6.83   -0.5% |    89.42
+ 65536   279.25    10.98      10.27   -96/  -6% |     10.85    10.84   -0.1% |   348.45
+
+E1 GB/s up to the receiver's ack (measured median of 10 runs; model)
+     4096  Loom   6.34 model  11.95 (+88.5%)   RDMA  11.82 model  11.81 ( -0.1%)
+     8192  Loom   8.60 model  12.10 (+40.7%)   RDMA  12.03 model  12.03 ( +0.0%)
+    16384  Loom  12.11 model  12.18 ( +0.6%)   RDMA  12.15 model  12.15 ( -0.0%)
+    65536  Loom  12.18 model  12.24 ( +0.5%)   RDMA  11.97 model  12.23 ( +2.2%)
+   262144  Loom  12.18 model  12.24 ( +0.5%)   RDMA  11.89 model  12.24 ( +2.9%)
+  1048576  Loom  12.18 model  12.24 ( +0.5%)   RDMA  11.91 model  12.24 ( +2.8%)
+  4194304  Loom  12.19 model  12.24 ( +0.4%)   RDMA  11.87 model  12.24 ( +3.1%)
+ 16777216  Loom  12.19 model  12.24 ( +0.4%)   RDMA  11.87 model  12.24 ( +3.1%)
+ 67108864  Loom  12.19 model  12.24 ( +0.4%)   RDMA  11.87 model  12.24 ( +3.1%)
+
+E4 us (measured median of 21 runs; model); measured delivered = ack back - flag one-way (4.83 / 5.13)
+dispatch   1: Loom src free     9.8/    2.9 ( -71%) deliv    12.4/    8.4 ( -32%) | ord issued    1.9/   0.0 compl   13.7/  12.1 deliv    9.4/   9.0 (  -4%) | flush issued   11.2/  12.1 deliv   16.2/  16.8 (  +3%)
+dispatch  16: Loom src free    79.3/   42.8 ( -46%) deliv    82.2/   57.6 ( -30%) | ord issued   42.8/  43.2 compl   61.4/  61.4 deliv   59.2/  58.2 (  -2%) | flush issued   61.2/  61.3 deliv   65.9/  66.0 (  +0%)
+dispatch 128: Loom src free   578.7/  325.1 ( -44%) deliv   581.5/  405.1 ( -30%) | ord issued  395.9/ 390.7 compl  414.7/ 408.9 deliv  412.3/ 405.7 (  -2%) | flush issued  414.4/ 408.8 deliv  418.9/ 413.5 (  -1%)
+combine   1: Loom src free    12.0/    5.7 ( -52%) deliv    15.0/   11.9 ( -21%) | ord issued    1.9/   0.0 compl   14.9/  15.6 deliv   12.7/  12.5 (  -2%) | flush issued   14.9/  15.6 deliv   19.8/  20.3 (  +2%)
+combine  16: Loom src free   108.3/   85.7 ( -21%) deliv   112.0/  110.4 (  -1%) | ord issued   77.8/  77.8 compl  114.9/ 114.1 deliv  112.5/ 110.9 (  -1%) | flush issued  114.8/ 114.1 deliv  119.4/ 118.7 (  -1%)
+combine 128: Loom src free   855.1/  650.2 ( -24%) deliv   855.6/  805.4 (  -6%) | ord issued  783.8/ 772.8 compl  820.9/ 809.1 deliv  818.5/ 805.9 (  -2%) | flush issued  820.9/ 809.1 deliv  825.2/ 813.7 (  -1%)
+
+E5 us per collective, both acked (measured median of 10 runs, slower rank; model)
+ ag      1024  Loom     5.43 model     4.36 (-19.7%)   RDMA     7.67 model     8.25 ( +7.6%)   ratio meas 1.41 model 1.89
+ ag      4096  Loom     6.13 model     5.26 (-14.1%)   RDMA     8.07 model     8.95 (+10.9%)   ratio meas 1.32 model 1.70
+ ag     16384  Loom     7.19 model     6.26 (-12.9%)   RDMA     9.36 model     9.95 ( +6.3%)   ratio meas 1.30 model 1.59
+ ag     65536  Loom    11.64 model    10.29 (-11.6%)   RDMA    15.34 model    13.97 ( -8.9%)   ratio meas 1.32 model 1.36
+ ag    262144  Loom    30.17 model    26.51 (-12.1%)   RDMA    38.51 model    30.20 (-21.6%)   ratio meas 1.28 model 1.14
+ ag   1048576  Loom   103.17 model    91.41 (-11.4%)   RDMA   130.70 model    95.10 (-27.2%)   ratio meas 1.27 model 1.04
+ ag   4194304  Loom   396.08 model   350.99 (-11.4%)   RDMA   502.34 model   354.68 (-29.4%)   ratio meas 1.27 model 1.01
+ ag  16777216  Loom  1563.72 model  1389.33 (-11.2%)   RDMA  1992.80 model  1393.02 (-30.1%)   ratio meas 1.27 model 1.00
+a2a      1024  Loom     5.42 model     4.21 (-22.2%)   RDMA     7.55 model     8.14 ( +7.8%)   ratio meas 1.39 model 1.93
+a2a      4096  Loom     5.61 model     4.66 (-16.9%)   RDMA     7.92 model     8.48 ( +7.1%)   ratio meas 1.41 model 1.82
+a2a     16384  Loom     6.47 model     5.60 (-13.5%)   RDMA     8.61 model     9.28 ( +7.8%)   ratio meas 1.33 model 1.66
+a2a     65536  Loom     8.61 model     7.60 (-11.7%)   RDMA    10.62 model    11.29 ( +6.3%)   ratio meas 1.23 model 1.48
+a2a    262144  Loom    17.90 model    15.69 (-12.3%)   RDMA    23.07 model    19.39 (-16.0%)   ratio meas 1.29 model 1.24
+a2a   1048576  Loom    54.61 model    48.14 (-11.8%)   RDMA    69.27 model    51.84 (-25.2%)   ratio meas 1.27 model 1.08
+a2a   4194304  Loom   201.00 model   177.93 (-11.5%)   RDMA   256.69 model   181.63 (-29.2%)   ratio meas 1.28 model 1.02
+a2a  16777216  Loom   785.16 model   697.10 (-11.2%)   RDMA   995.28 model   700.79 (-29.6%)   ratio meas 1.27 model 1.01
+ bc      1024  Loom     9.43 model     8.43 (-10.6%)   RDMA    10.76 model     9.55 (-11.2%)   ratio meas 1.14 model 1.13
+ bc      4096  Loom    10.10 model     9.33 ( -7.6%)   RDMA    10.64 model    10.45 ( -1.8%)   ratio meas 1.05 model 1.12
+ bc     16384  Loom    11.14 model    10.33 ( -7.3%)   RDMA    11.95 model    11.46 ( -4.1%)   ratio meas 1.07 model 1.11
+ bc     65536  Loom    15.16 model    14.34 ( -5.4%)   RDMA    15.80 model    15.46 ( -2.1%)   ratio meas 1.04 model 1.08
+ bc    262144  Loom    31.52 model    30.37 ( -3.6%)   RDMA    31.80 model    31.50 ( -1.0%)   ratio meas 1.01 model 1.04
+ bc   1048576  Loom    95.91 model    94.50 ( -1.5%)   RDMA    96.07 model    95.62 ( -0.5%)   ratio meas 1.00 model 1.01
+ bc   4194304  Loom   354.56 model   351.01 ( -1.0%)   RDMA   352.42 model   352.13 ( -0.1%)   ratio meas 0.99 model 1.00
+ bc  16777216  Loom  1385.77 model  1377.06 ( -0.6%)   RDMA  1379.41 model  1378.18 ( -0.1%)   ratio meas 1.00 model 1.00

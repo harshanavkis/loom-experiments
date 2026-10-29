@@ -1,0 +1,67 @@
+regress.sh: ec24d376 loom_switch PLAN: the suite after rose's power cycle, 2026-10-06
+
+=== software: rebuild on clara, copy to amy and rose (16:16:49)
+[100%] Built target p2p_bw
+[100%] Built target uwin_probe
+
+=== health (16:16:56)
+amy: up   4:10,  1 user,  load average: 0.04, 0.12, 0.84 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 2106739 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:26,  0 users,  load average: 0.11, 0.12, 0.36 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 2106739 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (16:16:57)
+-- rose -> amy V80 HBM, 16 MiB x 8: landed 10.12 9.70 11.44 11.68 11.51 11.59 11.52 11.44 | CE 7.44 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- rose -> amy V80 HBM, 64 MiB x 4: landed 10.11 10.37 10.93 10.58 | CE 9.24 10.15 10.68 10.45 
+-- amy -> rose V80 HBM, 16 MiB x 8: landed 7.75 11.94 11.95 11.92 11.82 11.71 11.77 11.77 | CE 5.64 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- amy -> rose V80 HBM, 64 MiB x 4: landed 10.40 10.69 11.20 10.64 | CE 9.17 10.45 10.33 10.68 
+
+=== 2. puts, V80 HBM -> network -> peer host (ce_remote --bidir) (16:17:17)
+-- both: into rose 9.87 11.11 11.04 11.05 11.07 11.01 11.06 11.15  | into amy 9.55 10.67 10.66 10.67 10.67 10.66 10.67 10.66 
+-- rose_to_amy: into rose none | into amy 10.60 10.84 10.83 11.03 10.84 10.82 10.84 10.84 
+-- amy_to_rose: into rose 10.98 11.21 10.93 10.88 10.88 10.88 10.88 10.87  | into amy none
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (16:17:28)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 871.4 us (1.20 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 1069.2 us (0.98 GB/s) G2 PASS 
+
+=== 4. gets (16:17:29)
+-- amy ce_get --local: 1048576:6.01 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose ce_get --local: 1048576:6.02 4194304:6.08 16777216:6.09 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.38 ok 16384:0.82 ok 65536:0.89 ok 262144:0.96 ok 1048576:0.98 ok 4194304:0.98 ok 16777216:0.96 CE GET PASS
+   reads 262128, gets answered 24572, reads per get 10.7; cycles waiting for data 5199567
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.42 us, p99 12.60 us, min 7.28 us;  ok 16384 B: median 108.73 us, 0.151 GB/s, 266.8 reads per transfer
+    ok 1 threads: 1013.6 us, 0.065 GB/s, 25108 cycles a read waited for a slot
+    ok 2 threads: 1238.4 us, 0.106 GB/s, 61841 cycles a read waited for a slot
+    ok 4 threads: 2189.7 us, 0.120 GB/s, 113750 cycles a read waited for a slot
+    ok 8 threads: 4450.7 us, 0.118 GB/s, 243171 cycles a read waited for a slot
+    ok 16 threads: 17544.6 us, 0.060 GB/s, 1002622 cycles a read waited for a slot
+    ok 32 threads: 36125.7 us, 0.058 GB/s, 2136964 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 2434492 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 3019425 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 2434492 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 3019425 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. put sizes: rose's V80 -> amy's V80 HBM, bursts of 64 MiB (landed | issued by the copy engine) (16:17:41)
+-- 4096 B x 16384: landed 1.22 1.23 1.24 | issued 1.22 1.22 1.24 
+-- 16384 B x 4096: landed 4.69 4.76 4.74 | issued 4.52 4.73 4.71 
+-- 65536 B x 1024: landed 8.10 8.44 8.45 | issued 7.52 8.33 8.34 
+-- 262144 B x 256: landed 9.14 9.84 10.13 | issued 8.42 9.67 9.96 
+-- 1048576 B x 64: landed | issued 
+-- 4194304 B x 16: landed | issued 
+-- 16777216 B x 4: landed | issued 
+-- 67108864 B x 1: landed | issued 
+
+=== 6. local puts (ce_local, 16 MiB x 3) (16:36:57)
+-- amy ce_local --self: 10.91 10.92 10.92 PASS
+-- amy ce_local --host: 12.43 12.47 12.46 PASS
+-- amy ce_local (V80 -> U280 -> host): 9.89 10.64 10.64 PASS
+-- amy ce_local --land-v80: 10.63 10.63 10.63 PASS
+-- rose ce_local --self: FAIL
+-- rose ce_local --host: FAIL
+-- rose ce_local (V80 -> U280 -> host): FAIL
+-- rose ce_local --land-v80: FAIL
+
+=== health after (16:38:00)
+amy: up   4:31,  1 user,  load average: 0.26, 0.29, 0.40 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 136 | ROCE TX pkgs: 3304305 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:47,  0 users,  load average: 0.97, 1.02, 0.90 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 108 | ROCE TX pkgs: 3304305 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/regress/20261006_coalesce_r3 to compare with (16:38:04)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261006_coalesce_r3)

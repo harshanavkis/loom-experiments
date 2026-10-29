@@ -1,0 +1,23 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x30f015, VADDR 000077b78b400000, SIZE 0000000000600000, IP 0x0a000003
+Remote: : QPN 0x000000, PSN 0x88caf5, VADDR 000078b90da00000, SIZE 0000000000600000, IP 0x0a000001
+Client registered
+client: source = the V80's HBM window (card VA 0x77b793c00000), imported into the U280 at 0x77b78b400000
+client: acks from the receiver at registered offset 0x400000 (host memory)
+client: QP up, 3 runs of 1024 x 4096 B into the exchanged buffer 0x78b90da00000, gap 50 ms, source one message re-sent, pace 0 ns
+client: V80 window read-ahead off (word 14 = 0), axi_main read-ahead ON (word 64 = 1), streams WINDOW (word 77 = 1)
+ok   run 0: 1024 x 4096 B receiver-acked in 1725.3 us = 2.43 GB/s at t=0.1 ms
+     sender: posted 1671.5 us (2.51 GB/s), completions 1720.2 us (2.44 GB/s), receiver ack 1725.3 us (2.43 GB/s)
+ok   run 1: 1024 x 4096 B receiver-acked in 1727.5 us = 2.43 GB/s at t=51.9 ms
+     sender: posted 1646.6 us (2.55 GB/s), completions 1724.1 us (2.43 GB/s), receiver ack 1727.5 us (2.43 GB/s)
+ok   run 2: 1024 x 4096 B receiver-acked in 1722.8 us = 2.43 GB/s at t=103.7 ms
+     sender: posted 1696.3 us (2.47 GB/s), completions 1719.4 us (2.44 GB/s), receiver ack 1722.8 us (2.43 GB/s)
+     V80 window over 26368128 cycles: 0 W beats, 0 stalled (HBM side), 0 starved (PCIe side), AW stalled 0; 0 bursts (0.0 beats), 0 partial beats; B 0, stalled 0; writes outstanding 0 cycles, mean 0.0, AW->B 0 cycles, max since reset 0
+     axi_main (static -> shell, xclk) over 35122432 cycles: 0 W beats, 0 stalled (shell not ready), 0 starved (static side), 0 AW, AW stalled 0, B 0 (snapshots every 256 cycles)
+     V80 window (aclk) reads over 26368128 cycles: 67754 AR (14.5 beats), 67754 completed; outstanding 1288878 cycles, mean 23.2, AR->last R 441 cycles (1764 ns), max since reset 35; AR stalled 13725, R stalled 0
+     axi_main (xclk) reads over 35122432 cycles: 49225 AR (4.0 beats), 49225 completed; outstanding 1719711 cycles, mean 6.9, AR->last R 242 cycles (727 ns), max since reset 8; AR stalled 0, R stalled 0
+     axi_main read-ahead (now on): 42911 stream reads, 39838 hits, 3073 late; 6241 passed through; 61440 ARs (out 1992 ns each), 958076 lines read ahead, 171644 served; 3072 streams, ended by a jump 3068, a write 0, idle 4; 0 ARs with a nonzero ID
+     axi_main streams WINDOW: 3068 out-of-order reads, 0 taken; by first line - stream end (lines): <-192 0, -192..-65 0, -64..-17 3068, -16..-1 0, 1..16 0, 17..64 0, 65..256 0, >256 0
+client: 3072 WRITEs posted, completed 3072 (written back) / 1024 (status register)
+LANDING CLIENT DONE
+Successfully closed connection to the server

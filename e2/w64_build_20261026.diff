@@ -1,0 +1,1861 @@
+diff --git a/cmake/FindCoyoteHW.cmake b/cmake/FindCoyoteHW.cmake
+index 6a02c91b..7d623f3a 100644
+--- a/cmake/FindCoyoteHW.cmake
++++ b/cmake/FindCoyoteHW.cmake
+@@ -254,6 +254,8 @@ set(COMP_CORES 8 CACHE STRING "Number of compilation cores")
+ 
+ # Run implementation with optimization, can help close timing but significantly longer compilation time
+ set(BUILD_OPT 0 CACHE STRING "Build optimizations (significantly longer compilation times)")
++# With BUILD_OPT, also run the shell's post-route phys_opt_design (AggressiveExplore); 0 skips it (saves 1-3 h on the U280)
++set(BUILD_OPT_POSTROUTE 1 CACHE STRING "Post-route phys_opt_design of the shell when BUILD_OPT is set")
+ 
+ ##
+ ## DESIGN CHECKPOINTS
+diff --git a/examples/loom_switch/DESIGN.md b/examples/loom_switch/DESIGN.md
+index 3f4cf9df..36465395 100644
+--- a/examples/loom_switch/DESIGN.md
++++ b/examples/loom_switch/DESIGN.md
+@@ -554,3 +554,95 @@ vFPGA's edges:
+   stands; ranks with several QPs per card (3 ranks, 2 per host) need it.
+   RoCE BALBOA's rdma_flow.sv is the same file (its multi-QP figure used
+   32 KiB READs, 8 packets, under the 16-packet window).
++
++## 17. Reads: read-ahead, one packet per get, the slot count (2026-10-25)
++
++Measured first (read_probe + stamps, e2/20261025_2254_rdprobe and
++_2300_rdlocal; amy's PTDMA reads rose's host memory through window 1, the
++stamp image): a PTDMA window read of 64 B took 9.34 us = submit -> get out
++1.55 + the get's round trip 6.33 (rose's host read 1.21, wires and stacks
++5.05) + completion -> engine done 1.45. Large reads ran at 1.0 GB/s: at most
++3 gets out at once (~2.7 KiB each) x 7.3 us = ~8 KiB = 32 reads x 256 B, the
++U280 bridge's reads in flight (sections 5, 14). With the switch answering
++at once (a local window: all ones), the same engine reads the window at
++12.3-12.7 GB/s (1-16 MiB), RDMA READ's rate: the engine and PCIe are not the
++limit, the round trip in front of every 32 reads is.
++
++- Read-ahead (loom_read, revived from the 2026-10-05 version that was set
++  aside as too complex, ~/loom-experiments/readahead-archive): byte-
++  consecutive INCR reads of one rdma window form a stream where, a whole
++  page of them already, they enter the next page; the window is fetched
++  ahead in pages (blocks, a 32-page ring next to the 64 read slots in the
++  answer buffer) and the reads are answered from the blocks. The
++  prefetcher starts 4 pages ahead and doubles that each time the reads
++  enter a new page (a short transfer fetches little past its end; a long
++  one keeps up to 32 pages, ~22 needed at 12 GB/s x 7.3 us).
++  Staleness: the stream is dropped by any read that does not continue it
++  (the same bytes again included: a polling reader always gets a fresh
++  get), any packet or store landing on this host, and any write into the
++  uwin; fetches after a drop are fresh, reads attached before it are
++  answered from their blocks (issued before the reader could know). A new
++  stream waits for the old blocks to drain and, after a landing or a uwin
++  write, 512 quiet cycles. CPU loads (lines twice, out of order) rarely form
++  streams.
++  The first build (loom-switch-reads, 2026-10-26; measured
++  e2/20261026_0830_rdprobe_ra, _0836_reads, _0843_rdprobe_tune) started a
++  stream on the second consecutive read, 2 pages ahead, and a drop by a
++  read also started the quiet time. Two costs: a PTDMA read of 256 B-1 KiB
++  waited for a whole page (and the next) behind its own first get, 0.7-1.0
++  us slower than without read-ahead (a read of a page or less is all in
++  one burst of the engine's 32 reads: read-ahead cannot help it, the
++  coalescer fetches it exactly); and every transfer's first read drops the
++  last transfer's stream, so the engine's whole first burst passed in the
++  quiet time and read-ahead began a round trip late (16 KiB equally slow
++  2-16 pages ahead; stamps: 3 gets in the first 2 us, the rest after the
++  first answers). RD_CTL bit 9 restores the first start rule.
++  Still open: after a long stream up to 32 pages fetched ahead are in
++  flight, and the stream of a transfer started right after it waits for
++  them (a new stream reusing their ring entries would need a generation per
++  block).
++  RD_CTL bit 8 turns read-ahead off (A/B on one image); [21:16] / [29:24]
++  lower the most pages ahead / the pages ahead at a stream's start; counters
++  199-205.
++- One packet per get: a get answering a read (return export RRET_EXP) is at
++  most 4 KiB, one PMTU, so loom_rx completes it at the packet's last beat and
++  loom_rd sends no completion store (a rejected get still gets the all-ones
++  store; gets back into an export keep theirs). Why: the 16-packet ack window
++  is card-wide and an ack returns 4.7-5.2 us after its packet (stamps), so
++  two packets per 4 KiB get would cap any read-ahead at 8 x 4 KiB / 5.2 us =
++  ~6.3 GB/s; one packet allows ~12.6 GB/s. It also halves the packets of
++  CPU-load gets (1 KiB of loads: 16 gets x 2 packets > 16 waited ~5 us for
++  acks) and removes the 64 B completion packets.
++- The slot count: `(SLOT_W+2)'(wp - rp)` is evaluated in the cast's width
++  (8 bits), so once the 7-bit wp wrapped and rp had not, 128 + the reads out
++  counted as used and AR stopped until every older read was answered: a
++  pipeline drain every 128 reads (the slot waits counted even at 1 KiB, 5
++  reads; ~16% of a 1 MiB read). Fixed with a 7-bit intermediate (xsim showed
++  the one-line cast fix computes the same wrong value).
++- Software: get_bench times a PTDMA read to the last 8 B of the destination
++  (the flag in the data, as RDMA READ is polled), 0.5-0.6 us before the
++  engine's head register; read_probe (one size, card time line, --local,
++  --ra-off).
++- Tests: tb_loom_switch_top T11-T25 with read-ahead off (as before; the
++  loopback now answers each get with one packet); T26-T36 with the first
++  build's start (RD_CTL bit 9, 2 pages ahead): a stream to the window's
++  end; drops by a store, a packet, a write, a repeated read; rejected
++  blocks and a partial page; the ring wrapping with 256 B reads and a
++  reader ahead of it with 4 KiB reads; pages wanted after a drop; the
++  ramp's bounds from RD_CTL; no stream while a dropped one's blocks are out
++  (a late old block would answer a new page's reads with stale data: the
++  mutation without that rule fails T36 on data); bit 8 dropping a running
++  stream. T37 the default start (one page, 2 KiB across a page, 4 KiB
++  reached mid-page: no stream before the next page), T38 no quiet time
++  after a drop by a read, T34 16 reads in flight across the pointers' wrap.
++  Mutations: 21 of 21 caught (the slot count, the packet-end completion,
++  each drop, the room check, the attached-read count, the ramp and its
++  bound, ring idle, pages wanted after a drop, the same bytes again, bit 8;
++  the start rule without its page, its run, the run's reset, the first
++  rule; the quiet time after a read; the start depth). T25's ack check
++  compared with the packet's first beat, which the mock may ack in the same
++  cycle; it now compares with the post.
++- Rejected: more reads in flight at the bridge (a static rebuild; even 256
++  x 256 B per 7.3 us is ~9 GB/s, computed); bigger PTDMA reads (P2P reads
++  arrive in 256 B pieces whatever MRRS, section 3); a larger card-wide ack
++  window (32 costs the collectives, 10-25 lwin).
+diff --git a/examples/loom_switch/hw/src/hdl/loom_ctrl.sv b/examples/loom_switch/hw/src/hdl/loom_ctrl.sv
+index 4f8bc532..729208ef 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_ctrl.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_ctrl.sv
+@@ -58,13 +58,22 @@ import lynxTypes::*;
+  *          EXP_PID (landing pid), 179 EXP_BASE (landing VA), 180 EXP_LEN
+  *          (bytes), 181 EXP_COMMIT (write 1)
+  *   184 RD_CTL (RW) [5:0] the QP owner pid the get responses (loom_rd) go
+- *          out on; reset 0. Its own 64 B line, as TX_CTL.
+- *   192-199 (RO) cnt_y[i] at word 192+i: reads on the uwin (loom_read):
++ *          out on; [8] read-ahead off (loom_read, DESIGN.md 17); [9] a stream
++ *          starts on the second consecutive read (else: entering a page
++ *          after a whole page of consecutive reads); [21:16]
++ *          the most pages read-ahead fetches ahead, [29:24] the pages ahead
++ *          when a stream starts (0 = loom_read's N_BLK, RA_D0); reset 0
++ *          (read-ahead on, the defaults). Its own 64 B line, as TX_CTL.
++ *   192-207 (RO) cnt_y[i] at word 192+i: reads on the uwin (loom_read):
+  *          192 reads taken, 193 reads answered, 194 reads answered with all
+  *          ones (no rdma window, past its end, a bad burst, or rejected by
+  *          the far side), 195 gets the far side rejected, 196 cycles
+- *          a read waited for a free slot, 197 completions for a slot with no
+- *          get out (must be 0), 198 answer lines into the read buffer
++ *          a read waited for a free slot, 197 completions for a region with
++ *          no get out (must be 0), 198 answer lines into the read buffer;
++ *          read-ahead (DESIGN.md 17): 199 reads answered from read-ahead,
++ *          200 blocks requested, 201 streams started, streams dropped by
++ *          202 a read that did not continue, 203 an inline store landing,
++ *          204 a packet landing, 205 a write into the uwin
+  *   224-240 per-packet stamps (stamp_rec; the same words in perf_rdma's
+  *          vFPGA): 224 ST_CTL (W) arm = clear the counts, restart the cycle
+  *          count, record from now on; (R) {DEPTH [63:32], N_ST [31:0]};
+@@ -144,6 +153,10 @@ module loom_ctrl #(
+     output logic [7:0]                  tx_window,
+     output logic [3:0]                  rx_chunk,
+     output logic [PID_BITS-1:0]         rd_qp_pid,
++    output logic                        rd_ra_off,
++    output logic                        rd_ra_early,
++    output logic [5:0]                  rd_ra_dmax,
++    output logic [5:0]                  rd_ra_d0,
+ 
+     // Ack window state and waits
+     input  logic [15:0]                 tx_inflight,
+@@ -324,6 +337,10 @@ assign tbl_idx         = r_tbl_idx[3:0];
+ assign tbl_valid       = r_tbl_cfg[0];
+ assign tbl_route       = r_tbl_cfg[1];
+ assign rd_qp_pid       = r_rd_ctl[PID_BITS-1:0];
++assign rd_ra_off       = r_rd_ctl[8];
++assign rd_ra_early     = r_rd_ctl[9];
++assign rd_ra_dmax      = r_rd_ctl[21:16];
++assign rd_ra_d0        = r_rd_ctl[29:24];
+ assign tbl_pid         = r_tbl_pid[PID_BITS-1:0];
+ assign tbl_dst_pid     = r_tbl_pid[8 +: PID_BITS];
+ assign tbl_base        = r_tbl_base[VADDR_BITS-1:0];
+diff --git a/examples/loom_switch/hw/src/hdl/loom_rd.sv b/examples/loom_switch/hw/src/hdl/loom_rd.sv
+index ef3aeba0..2190f4ce 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_rd.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_rd.sv
+@@ -15,9 +15,12 @@ import lynxTypes::*;
+  *      the requester's return reference + offset, exactly as the ingress
+  *      sends a copy (the requester's loom_rx lands them in its export);
+  *   3. then one inline store of the request word to return reference + len:
+- *      the requester's completion. An err job (a request loom_rx rejected)
+- *      gets only that store, with all ones instead of the word (a valid
+- *      request word is never all ones: its return export would be 0xFF).
++ *      the requester's completion. A get answering a switch's read (return
++ *      export RRET_EXP, loom_read) is one packet of at most 4 KiB, whose end
++ *      the requester takes as the completion: it gets no store. An err job
++ *      (a request loom_rx rejected) gets only that store, with all ones
++ *      instead of the word (a valid request word is never all ones: its
++ *      return export would be 0xFF).
+  *
+  * A packet is posted only when all its beats are buffered here (BUF_BEATS),
+  * so a response never holds the shared payload stream waiting on a host
+@@ -79,13 +82,14 @@ module loom_rd #(
+     output logic                        cnt_job,     // a job taken (a read issued, or an err job)
+     output logic                        cnt_err,     // an error completion sent
+     output logic                        cnt_pkt,     // a response packet posted
+-    output logic                        cnt_cmp,     // a completion sent (err ones included)
++    output logic                        cnt_cmp,     // a completion sent (err ones included; none for read answers)
+     output logic                        cnt_wait,    // a request waited on the window or sq_wr
+     output logic                        cnt_starve   // a packet waited for its read data
+ );
+ 
+ localparam [7:0] MSG_OP_WRITE_INLINE = 8'd2;   // keep in sync with loom_ingress.sv / loom_rx.sv
+ localparam [7:0] INLINE_EXP          = 8'hFF;
++localparam [7:0] RRET_EXP            = 8'hFE;   // keep in sync with loom_read.sv / loom_rx.sv
+ localparam integer PKT_BEATS = PMTU_BYTES / 64;
+ localparam integer JW        = PID_BITS + VADDR_BITS + 23 + 48 + 64 + 1;
+ localparam integer CW        = $clog2(BUF_BEATS + 1);
+@@ -243,7 +247,7 @@ always_ff @(posedge aclk) begin
+             d_left <= d_left - 1'b1;
+             if (d_left == 7'd1) begin
+                 off <= off + 23'(plen);
+-                st  <= (left == 23'(plen)) ? S_CREQ : S_WAIT;
++                st  <= (left != 23'(plen)) ? S_WAIT : (cur.ret[47:40] == RRET_EXP) ? S_IDLE : S_CREQ;
+             end
+         end
+         S_CREQ: if (wr_valid && wr_ready) st <= S_CDATA;
+diff --git a/examples/loom_switch/hw/src/hdl/loom_read.sv b/examples/loom_switch/hw/src/hdl/loom_read.sv
+index 32f2cee5..c8503185 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_read.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_read.sv
+@@ -24,18 +24,54 @@ import lynxTypes::*;
+  *      reference + the offset of the first line, word = {lines [63:48],
+  *      return reference [47:0]}, the return reference being its first
+  *      read's slot: {RRET_EXP, slot * 8 KiB}.
+- *   3. The far loom_rx / loom_rd answer as for any get: the lines as rdma
+- *      packets to return reference + offset, then the word to return
+- *      reference + len (all ones if the far side rejected the request).
+- *      This switch's loom_rx sees RRET_EXP and hands the lines to the slot's
+- *      buffer (s_land) and the completion to this module (s_cmp): 8 KiB per
+- *      slot in the reference space, so return reference + len (len <= 4 KiB)
+- *      still names the slot when the word is all ones.
+- *   4. R: when the head read's get is complete, its beats go out, each the
+- *      line its address falls in, from its get's buffer (the data on the
+- *      lanes the address selects, as the AXI data bus carries it). A get's
+- *      buffer is kept until its last read is answered: a slot is taken only
+- *      when it is not the buffer of a read still waiting.
++ *   3. The far loom_rx / loom_rd answer as for any get: the lines as one
++ *      rdma packet to return reference + offset (a get is at most 4 KiB, one
++ *      PMTU), or, if the far side rejected the request, only the word, all
++ *      ones, to return reference + len. This switch's loom_rx sees RRET_EXP
++ *      and hands the lines to the region's buffer (s_land), and the end of
++ *      the packet (or the rejection) to this module as the get's completion
++ *      (s_cmp): 8 KiB per region in the reference space, so return
++ *      reference + len (len <= 4 KiB) still names the region.
++ *   4. R: when the head read's data is there (its get's, or its read-ahead
++ *      block's), its beats go out, each the line its address falls in (the
++ *      data on the lanes the address selects, as the AXI data bus carries
++ *      it). A get's buffer is kept until its last read is answered: a slot
++ *      is taken only when it is not the buffer of a read still waiting.
++ *
++ * READ-AHEAD (DESIGN.md 17). Reads that continue each other - each INCR read
++ * starting at the byte where the previous one ended, in the same rdma window
++ * - form a stream once they have covered a whole page and enter the next:
++ * from that read on, the window is fetched ahead in 4 KiB blocks (one page
++ * each) and the reads are answered from the blocks, so they no longer wait a
++ * round trip each. A read of a page or less (all of it in one copy engine
++ * burst) never starts one: it is fetched exactly, by the coalescer. The prefetcher starts
++ * RA_D0 pages ahead of the page the reads are in and doubles that each time
++ * the reads enter a new page, up to N_BLK pages (a short transfer fetches
++ * little past its end; both bounds can be lowered at run time). A block fetched early can be older than a
++ * read it serves. That is safe because readers synchronize through Loom
++ * (DESIGN.md 6): the stream is dropped on anything through which a reader
++ * could learn that the far data changed -
++ *   - a read that does not continue it (another address, the same bytes
++ *     again, another window, a read that fails),
++ *   - a write landing on this host from any peer (s_drop_pkt / s_drop_store:
++ *     loom_rx's writes to exports, not the answers to this switch's reads),
++ *   - a write into the uwin from this host (s_drop_write).
++ * A fetch issued at or after a drop is fresh: its request leaves after what
++ * dropped the stream arrived. Reads attached to a block before a drop are
++ * still answered from it (they were issued before the reader could have
++ * seen what dropped it), and the blocks such reads need are still fetched.
++ * A new stream starts only when the dropped one's blocks have drained and,
++ * after a landing or a uwin write, RA_QUIET cycles have passed (so constant
++ * drops, e.g. the peer's bulk puts landing, do not keep fetching blocks that
++ * are thrown away); a transfer's first read, which drops the last
++ * transfer's stream, does not keep its own from starting. Streams need a page-aligned window start in the uwin.
++ *
++ * (RD_CTL bit 9 starts a stream on the second consecutive read instead, as
++ * built first.)
++ *
++ * Regions: slots 0..N_SLOTS-1 (a get's buffer, its lines from its first
++ * line), then blocks N_SLOTS..N_SLOTS+N_BLK-1 (a page, line = the page
++ * offset).
+  *
+  * A read that cannot be served - no window, a local window, past the
+  * window's end, a burst wider than the bus or crossing its 4 KiB page - or
+@@ -48,6 +84,9 @@ module loom_read #(
+     parameter integer UWIN_BITS = 27,
+     parameter integer N_SLOTS   = 64,
+     parameter integer CO_WAIT   = 32,       // cycles an open get waits for a continuing read
++    parameter integer N_BLK     = 32,       // read-ahead blocks (pages), a power of two
++    parameter integer RA_D0     = 4,        // pages fetched ahead when a stream starts
++    parameter integer RA_QUIET  = 512,      // cycles with no drop before a stream may start
+     parameter         BUF_MEM   = "ultra"
+ ) (
+     input  logic                        aclk,
+@@ -86,14 +125,26 @@ module loom_read #(
+     output logic [VADDR_BITS-1:0]       m_get_ref,
+     output logic [63:0]                 m_get_word,
+ 
+-    // Answers (from loom_rx): lines into the slot buffer, completions
++    // Answers (from loom_rx): lines into a region's buffer, completions
+     input  logic                        s_land_valid,
+-    input  logic [$clog2(N_SLOTS)+5:0]  s_land_line,
++    input  logic [$clog2(N_SLOTS+N_BLK)+5:0] s_land_line,
+     input  logic [AXI_DATA_BITS-1:0]    s_land_data,
+     input  logic                        s_cmp_valid,
+-    input  logic [$clog2(N_SLOTS)-1:0]  s_cmp_slot,
++    input  logic [$clog2(N_SLOTS+N_BLK)-1:0] s_cmp_slot,    // the region
+     input  logic                        s_cmp_err,
+ 
++    // Read-ahead off (CSR RD_CTL[8]): no stream starts, a running one is
++    // dropped; the most pages fetched ahead and the pages ahead at a stream's
++    // start (RD_CTL[21:16], [29:24]; 0 = N_BLK, RA_D0)
++    input  logic                        ra_off,
++    input  logic                        ra_early,      // RD_CTL[9]: start on the second consecutive read
++    input  logic [5:0]                  ra_dmax,
++    input  logic [5:0]                  ra_d0,
++    // What drops a read-ahead stream, besides reads
++    input  logic                        s_drop_store,  // an inline store landed on this host
++    input  logic                        s_drop_pkt,    // a packet landed on this host
++    input  logic                        s_drop_write,  // this host wrote into the uwin
++
+     output logic                        busy,
+ 
+     // Counter pulses
+@@ -102,13 +153,28 @@ module loom_read #(
+     output logic                        cnt_fail,      // a read answered with all ones
+     output logic                        cnt_far_err,   // a get the far side rejected
+     output logic                        cnt_slot_wait, // cycles an AR waited for a free slot
+-    output logic                        cnt_stray      // a completion for a slot with no get out (must be 0)
++    output logic                        cnt_stray,     // a completion for a region with no get out (must be 0)
++    output logic                        cnt_ra_read,   // a read answered from read-ahead
++    output logic                        cnt_ra_block,  // a read-ahead block requested
++    output logic                        cnt_ra_start,  // a stream started
++    output logic                        cnt_ra_drop_read,   // a stream dropped by a read
++    output logic                        cnt_ra_drop_store,  // ... by an inline store landing
++    output logic                        cnt_ra_drop_pkt,    // ... by a packet landing
++    output logic                        cnt_ra_drop_write   // ... by a write into the uwin
+ );
+ 
+ localparam [7:0] RRET_EXP = 8'hFE;    // keep in sync with loom_rx.sv
+ localparam integer SLOT_W = $clog2(N_SLOTS);
+-localparam integer LINE_W = SLOT_W + 6;
++localparam integer BLK_W  = $clog2(N_BLK);
++localparam integer N_REG  = N_SLOTS + N_BLK;
++localparam integer REG_W  = $clog2(N_REG);
++localparam integer LINE_W = REG_W + 6;
+ localparam integer SK     = 4;         // R skid buffer
++localparam integer UA     = UWIN_BITS + 1;              // uwin byte addresses, with a carry
++localparam [UA-1:0] PAGE    = UA'(4096);
++localparam [UA-1:0] RA_SPAN = UA'(N_BLK) << 12;         // the pages a stream may hold
++localparam integer QW     = $clog2(RA_QUIET + 1);
++localparam integer DW     = BLK_W + 1;
+ 
+ // ---------------------------------------------------------------------------
+ // Slots: [rp, wp) allocated, in AR order. done / err / sent are per get,
+@@ -126,14 +192,57 @@ logic                   m_fix  [N_SLOTS];
+ logic [11:0]            m_addr [N_SLOTS];
+ logic [SLOT_W-1:0]      m_get  [N_SLOTS];  // its get's first slot: the buffer its lines are in
+ logic [5:0]             m_l0   [N_SLOTS];  // that get's first line in the page
++logic                   m_ra   [N_SLOTS];  // answered from a read-ahead block
++logic [BLK_W-1:0]       m_blk  [N_SLOTS];
+ 
+-// The head read's get buffer and the slots after it stay taken
++// The head read's get buffer and the slots after it stay taken. The reads
++// out are counted in SLOT_W+1 bits on their own: wp - rp evaluated in the
++// sum's width is wrong once wp has wrapped and rp has not.
+ wire  [SLOT_W-1:0]      hg     = m_get[h];
+-wire  [SLOT_W+1:0]      s_used = (SLOT_W+2)'(wp - rp) + ((rp != wp) ? (SLOT_W+2)'(SLOT_W'(h - hg)) : '0);
++wire  [SLOT_W:0]        s_out  = wp - rp;
++wire  [SLOT_W+1:0]      s_used = (SLOT_W+2)'(s_out) + ((rp != wp) ? (SLOT_W+2)'(SLOT_W'(h - hg)) : '0);
+ wire                    s_full = s_used >= (SLOT_W+2)'(N_SLOTS);
+ 
++// Read-ahead blocks (ring entry = page number mod N_BLK)
++logic [N_BLK-1:0]       b_sent, b_done, b_err;
++logic [6:0]             b_cnt [N_BLK];      // reads attached and not yet answered
++
++// The stream: pages [s_tail, s_fetch) requested and held; the next read
++// must start at byte s_next; pages below s_need are wanted by attached
++// reads; s_d pages are fetched ahead of s_cur, the page the reads are in
++logic                   s_act;
++logic [PID_BITS-1:0]    s_pid;
++logic [VADDR_BITS-1:0]  s_base;
++logic [UWIN_BITS-1:0]   s_ustart;
++logic [UA-1:0]          s_end, s_next, s_tail, s_fetch, s_need, s_cur;
++logic [BLK_W:0]         s_d;
++
++// The ramp's bounds (CSR; 0 or too large = the defaults)
++wire  [DW-1:0]          d_max = ((ra_dmax == 6'd0) || (int'(ra_dmax) > N_BLK)) ? DW'(N_BLK) : DW'(ra_dmax);
++wire  [DW-1:0]          d_0r  = (ra_d0 == 6'd0) ? DW'(RA_D0) : ((int'(ra_d0) > N_BLK) ? DW'(N_BLK) : DW'(ra_d0));
++wire  [DW-1:0]          d_0   = (d_0r > d_max) ? d_max : d_0r;
++wire  [DW:0]            d_2x  = {s_d, 1'b0};
++
++// The last read (for starting a stream)
++logic                   l_ok;
++logic [UA-1:0]          l_end;
++logic [16:0]            l_run;              // bytes the consecutive reads up to the last one cover (saturating)
++logic [PID_BITS-1:0]    l_pid;
++logic [VADDR_BITS-1:0]  l_base;
++logic [UWIN_BITS-1:0]   l_ustart;
++
++logic [QW-1:0]          quiet;              // cycles since the last drop, saturating
++
++// A block's get, waiting for the get port (the AR path's go first)
++logic                   pf_v;
++logic [PID_BITS-1:0]    pf_pid;
++logic [VADDR_BITS-1:0]  pf_ref;
++logic [6:0]             pf_nl;
++logic [BLK_W-1:0]       pf_idx;
++
+ // ---------------------------------------------------------------------------
+-// AR: take, look up (two cycles), join the open get or open one; send it
++// AR: take, look up (two cycles), then answer from read-ahead, or join the
++// open get or open one; send it
+ // ---------------------------------------------------------------------------
+ typedef enum logic [1:0] { A_IDLE, A_L1, A_L2, A_REQ } astate_t;
+ astate_t ast;
+@@ -170,7 +279,7 @@ wire [12:0] ar_next = (s_arburst == 2'b00) ? 13'h1000 : 13'(ar_last + (15'd1 <<
+ logic [UWIN_BITS-1:0] a_addr;
+ logic [5:0]           a_lastl;      // the line of its last beat
+ logic [12:0]          a_next;
+-logic                 a_bad;
++logic                 a_bad, a_incr;
+ logic [SLOT_W-1:0]    a_slot;
+ 
+ wire [UWIN_BITS-1:0] a_line   = {a_addr[UWIN_BITS-1:6], 6'b0};    // the first line
+@@ -181,6 +290,44 @@ wire [LEN_BITS-1:0]  a_off    = LEN_BITS'(a_line - ub_ustart);
+ wire                 a_join   = o_v && a_ok && (ub_ustart == o_win) && (a_addr[UWIN_BITS-1:12] == o_page) &&
+                                 ({1'b0, a_addr[11:0]} == o_next);
+ 
++// The read's bytes [a_b0, a_b1) in the uwin, and its page
++wire [UA-1:0]        a_b0  = {1'b0, a_addr};
++wire [UA-1:0]        a_b1  = {1'b0, a_addr[UWIN_BITS-1:12], 12'b0} + UA'(a_next);
++wire [UA-1:0]        a_pg  = {1'b0, a_line[UWIN_BITS-1:12], 12'b0};
++wire [BLK_W-1:0]     a_idx = a_pg[12 +: BLK_W];
++
++wire in_l2      = (ast == A_L2);
++wire ev_land    = s_drop_store || s_drop_pkt || s_drop_write;
++wire ring_idle  = (s_tail == s_fetch) && (s_need <= s_fetch) && !pf_v;
++wire a_win_s    = (ub_pid == s_pid) && (ub_base == s_base) && (ub_ustart == s_ustart);
++wire a_win_l    = (ub_pid == l_pid) && (ub_base == l_base) && (ub_ustart == l_ustart);
++wire a_seq      = s_act && a_ok && a_incr && a_win_s && (a_b0 == s_next);
++wire a_room     = (a_pg - s_tail) < RA_SPAN;
++wire a_cont     = a_seq && a_room;                 // answered from the stream
++wire a_hold     = a_seq && !a_room;                // waits for the oldest page to be used up
++wire a_cont_l   = a_ok && a_incr && l_ok && a_win_l && (a_b0 == l_end);   // continues the last read
++// a stream starts where the reads, a page or more already, enter a new page
++wire a_enter    = ra_early || ((a_b0[11:0] == 12'd0) && (l_run >= 17'd4096));
++wire a_start    = !s_act && !ra_off && a_cont_l && a_enter && ring_idle &&
++                  (quiet == QW'(RA_QUIET)) && (ub_ustart[11:0] == 12'd0) && !ev_land;
++wire a_attach   = in_l2 && (a_cont || a_start);
++wire ev_read    = in_l2 && s_act && !a_cont && !a_hold;
++wire ra_drop    = s_act && (ev_read || ev_land || ra_off);
++
++// This read's get (the AR path), and a block's (the prefetcher)
++logic [PID_BITS-1:0]    g_pid;
++logic [VADDR_BITS-1:0]  g_ref;
++logic [63:0]            g_word;
++
++wire a_req   = (ast == A_REQ);
++wire pf_take = pf_v && !a_req && m_get_ready;
++
++assign m_get_valid = a_req || pf_v;
++assign m_get_pid   = a_req ? g_pid  : pf_pid;
++assign m_get_ref   = a_req ? g_ref  : pf_ref;
++assign m_get_word  = a_req ? g_word : {9'd0, pf_nl, RRET_EXP, 40'({REG_W'(N_SLOTS + int'(pf_idx)), 13'd0})};
++wire [SLOT_W-1:0] g_slot = g_word[13 +: SLOT_W];
++
+ always_ff @(posedge aclk) begin
+     if (!aresetn) begin
+         ast <= A_IDLE;
+@@ -190,16 +337,17 @@ always_ff @(posedge aclk) begin
+         if (o_v && (o_age != CO_WAIT)) o_age <= o_age + 1'b1;
+         case (ast)
+         A_IDLE: if (o_close) begin
+-            m_get_pid  <= o_pid;
+-            m_get_ref  <= o_ref;
+-            m_get_word <= {9'd0, o_nl, RRET_EXP, 40'({o_slot, 13'd0})};
+-            o_v        <= 1'b0;
+-            ast        <= A_REQ;
++            g_pid  <= o_pid;
++            g_ref  <= o_ref;
++            g_word <= {9'd0, o_nl, RRET_EXP, 40'({REG_W'(o_slot), 13'd0})};
++            o_v    <= 1'b0;
++            ast    <= A_REQ;
+         end else if (ar_hs) begin
+             a_addr  <= s_araddr;
+             a_lastl <= ar_last[11:6];
+             a_next  <= ar_next;
+             a_bad   <= ar_bad;
++            a_incr  <= (s_arburst == 2'b01);
+             a_slot  <= wp[SLOT_W-1:0];
+             m_id  [wp[SLOT_W-1:0]] <= s_arid;
+             m_len [wp[SLOT_W-1:0]] <= s_arlen;
+@@ -208,11 +356,29 @@ always_ff @(posedge aclk) begin
+             m_addr[wp[SLOT_W-1:0]] <= s_araddr[11:0];
+             m_get [wp[SLOT_W-1:0]] <= wp[SLOT_W-1:0];
+             m_l0  [wp[SLOT_W-1:0]] <= s_araddr[11:6];
++            m_ra  [wp[SLOT_W-1:0]] <= 1'b0;
+             wp  <= wp + 1'b1;
+             ast <= A_L1;
+         end
+         A_L1: ast <= A_L2;
+-        A_L2: if (a_join) begin
++        // A read the stream answers attaches to its page's block (and sends
++        // an open get: it does not join one); one too far ahead of the
++        // oldest page held waits here. No get is open while a stream runs:
++        // stream reads only attach, so the wait cannot hold back an older
++        // read's get.
++        A_L2: if (a_hold) begin
++            ast <= A_L2;
++        end else if (a_attach) begin
++            m_ra [a_slot] <= 1'b1;
++            m_blk[a_slot] <= a_idx;
++            if (o_v) begin
++                g_pid  <= o_pid;
++                g_ref  <= o_ref;
++                g_word <= {9'd0, o_nl, RRET_EXP, 40'({REG_W'(o_slot), 13'd0})};
++            end
++            ast <= o_v ? A_REQ : A_IDLE;
++            o_v <= 1'b0;
++        end else if (a_join) begin
+             m_get[a_slot] <= o_slot;
+             m_l0 [a_slot] <= o_l0;
+             o_next <= a_next;
+@@ -222,9 +388,9 @@ always_ff @(posedge aclk) begin
+         end else begin
+             // Any other read sends the open get; a good one opens the next
+             if (o_v) begin
+-                m_get_pid  <= o_pid;
+-                m_get_ref  <= o_ref;
+-                m_get_word <= {9'd0, o_nl, RRET_EXP, 40'({o_slot, 13'd0})};
++                g_pid  <= o_pid;
++                g_ref  <= o_ref;
++                g_word <= {9'd0, o_nl, RRET_EXP, 40'({REG_W'(o_slot), 13'd0})};
+             end
+             ast <= o_v ? A_REQ : A_IDLE;
+             o_v <= a_ok;
+@@ -246,14 +412,126 @@ always_ff @(posedge aclk) begin
+     end
+ end
+ 
+-assign m_get_valid = (ast == A_REQ);
+-wire [SLOT_W-1:0] g_slot = m_get_word[13 +: SLOT_W];
++// ---------------------------------------------------------------------------
++// The stream, the prefetcher and the block ring
++// ---------------------------------------------------------------------------
++logic             r_free;          // the head read's last beat issued this cycle
++logic             r_ra;
++logic [BLK_W-1:0] r_blk;
++
++wire [UA-1:0]    f_left  = s_end - s_fetch;
++wire             pf_go   = !pf_v && ((s_fetch - s_tail) < RA_SPAN) && (s_fetch < s_end) &&
++                           ((s_act && (s_fetch < s_cur + (UA'(s_d) << 12))) || (s_fetch < s_need));
++wire [BLK_W-1:0] f_idx   = s_fetch[12 +: BLK_W];
++wire [BLK_W-1:0] t_idx   = s_tail[12 +: BLK_W];
++// The oldest page is given back once its answer is in, no attached read is
++// still unanswered, and the stream has moved past it (or is gone)
++wire             t_free  = (s_tail != s_fetch) && b_done[t_idx] && !b_sent[t_idx] && (b_cnt[t_idx] == 7'd0) &&
++                           (!s_act || ((s_next - s_tail) >= PAGE));
++
++// Completions: a get's (its first read's slot), or a block's
++wire               c_is_slot = (int'(s_cmp_slot) < N_SLOTS);
++wire               c_is_blk  = !c_is_slot && (int'(s_cmp_slot) < N_REG);
++wire [SLOT_W-1:0]  c_slot    = s_cmp_slot[SLOT_W-1:0];
++wire [BLK_W-1:0]   c_blk     = BLK_W'(int'(s_cmp_slot) - N_SLOTS);
++wire               cmp_take  = s_cmp_valid && c_is_slot && sent[c_slot];
++wire               bcmp_take = s_cmp_valid && c_is_blk && b_sent[c_blk];
++
++always_ff @(posedge aclk) begin
++    if (!aresetn) begin
++        s_act   <= 1'b0;
++        s_tail  <= '0;
++        s_fetch <= '0;
++        s_need  <= '0;
++        s_next  <= '0;
++        s_cur   <= '0;
++        s_d     <= '0;
++        l_ok    <= 1'b0;
++        l_run   <= '0;
++        quiet   <= QW'(RA_QUIET);
++        pf_v    <= 1'b0;
++        b_sent  <= '0;
++        b_done  <= '0;
++        b_err   <= '0;
++        for (int i = 0; i < N_BLK; i++) b_cnt[i] <= '0;
++    end else begin
++        // the quiet time after a landing or a uwin write (a read that drops
++        // a stream may start the next one at once: the start rule and the
++        // drained ring keep interleaved readers from restarting streams)
++        if (ev_land) quiet <= '0;
++        else if (quiet != QW'(RA_QUIET)) quiet <= quiet + 1'b1;
++
++        if (ra_drop) s_act <= 1'b0;
++        else if (in_l2 && a_start) begin
++            s_act    <= 1'b1;
++            s_pid    <= ub_pid;
++            s_base   <= ub_base;
++            s_ustart <= ub_ustart;
++            s_end    <= UA'(ub_end);
++        end
++
++        // the last read, and the stream's next byte
++        if (in_l2 && !a_hold) begin
++            l_ok     <= a_ok && a_incr;
++            l_end    <= a_b1;
++            if (!(a_ok && a_incr))  l_run <= '0;
++            else if (a_cont_l)      l_run <= l_run[16] ? l_run : l_run + 17'(a_b1 - a_b0);
++            else                    l_run <= 17'(a_b1 - a_b0);
++            l_pid    <= ub_pid;
++            l_base   <= ub_base;
++            l_ustart <= ub_ustart;
++        end
++        if (a_attach) begin
++            s_next <= a_b1;
++            if (a_start || (a_pg + PAGE > s_need)) s_need <= a_pg + PAGE;
++        end
++        // ramp: d_0 pages ahead at the start, doubled each time the reads
++        // enter a new page, up to d_max
++        if (in_l2 && a_start) begin
++            s_cur <= a_pg;
++            s_d   <= d_0;
++        end else if (a_attach && (a_pg != s_cur)) begin
++            s_cur <= a_pg;
++            s_d   <= (d_2x > {1'b0, d_max}) ? d_max : DW'(d_2x);
++        end
++
++        // pages: a stream starts on its first page; the prefetcher asks for
++        // the next; the oldest is given back
++        if (in_l2 && a_start) begin
++            s_tail  <= a_pg;
++            s_fetch <= a_pg;
++        end else begin
++            if (pf_go) s_fetch <= s_fetch + PAGE;
++            if (t_free) s_tail <= s_tail + PAGE;
++        end
++
++        if (pf_go) begin
++            pf_v   <= 1'b1;
++            pf_idx <= f_idx;
++            pf_pid <= s_pid;
++            pf_ref <= s_base + VADDR_BITS'(s_fetch - {1'b0, s_ustart});
++            pf_nl  <= (f_left >= PAGE) ? 7'd64 : 7'(f_left[12:6]);
++            b_sent[f_idx] <= 1'b1;
++            b_done[f_idx] <= 1'b0;
++            b_err [f_idx] <= 1'b0;
++        end else if (pf_take) pf_v <= 1'b0;
++
++        if (bcmp_take) begin
++            b_sent[c_blk] <= 1'b0;
++            b_done[c_blk] <= 1'b1;
++            b_err [c_blk] <= s_cmp_err;
++        end
++        if (t_free) b_done[t_idx] <= 1'b0;
++
++        for (int i = 0; i < N_BLK; i++)
++            b_cnt[i] <= b_cnt[i] + 7'(a_attach && (a_idx == BLK_W'(i))) - 7'(r_free && r_ra && (r_blk == BLK_W'(i)));
++    end
++end
+ 
+ // ---------------------------------------------------------------------------
+-// Completions and the slot buffer
++// Completions and the region buffer
+ // ---------------------------------------------------------------------------
+-wire cmp_take = s_cmp_valid && sent[s_cmp_slot];
+-wire a_fail   = (ast == A_L2) && !a_ok;
++wire a_fail = in_l2 && !a_hold && !a_ok;
+ 
+ logic r_act;
+ 
+@@ -264,15 +542,15 @@ always_ff @(posedge aclk) begin
+         sent <= '0;
+     end else begin
+         if (ar_hs) done[wp[SLOT_W-1:0]] <= 1'b0;
+-        if (m_get_valid && m_get_ready) sent[g_slot] <= 1'b1;
++        if (a_req && m_get_ready) sent[g_slot] <= 1'b1;
+         if (a_fail) begin
+             done[a_slot] <= 1'b1;
+             err[a_slot]  <= 1'b1;
+         end
+         if (cmp_take) begin
+-            sent[s_cmp_slot] <= 1'b0;
+-            done[s_cmp_slot] <= 1'b1;
+-            err[s_cmp_slot]  <= s_cmp_err;
++            sent[c_slot] <= 1'b0;
++            done[c_slot] <= 1'b1;
++            err[c_slot]  <= s_cmp_err;
+         end
+     end
+ end
+@@ -293,7 +571,7 @@ xpm_memory_sdpram #(
+     .MEMORY_INIT_PARAM("0"),
+     .MEMORY_OPTIMIZATION("true"),
+     .MEMORY_PRIMITIVE(BUF_MEM),
+-    .MEMORY_SIZE(N_SLOTS * 64 * AXI_DATA_BITS),
++    .MEMORY_SIZE(N_REG * 64 * AXI_DATA_BITS),
+     .MESSAGE_CONTROL(0),
+     .READ_DATA_WIDTH_B(AXI_DATA_BITS),
+     .READ_LATENCY_B(2),
+@@ -315,9 +593,9 @@ xpm_memory_sdpram #(
+ );
+ 
+ // ---------------------------------------------------------------------------
+-// R: the head read's beats, in order, once its get is complete. Each beat
+-// reads the line its address falls in from the get's buffer (2 cycles), then
+-// waits in the skid buffer.
++// R: the head read's beats, in order, once its data is there (its get's, or
++// its block's). Each beat reads the line its address falls in from that
++// buffer (2 cycles), then waits in the skid buffer.
+ // ---------------------------------------------------------------------------
+ logic [7:0]             r_left;
+ logic [12:0]            r_cur;       // the beat's address in the page
+@@ -340,11 +618,18 @@ logic [$clog2(SK):0] sk_wp, sk_rp;
+ wire  [$clog2(SK):0] sk_cnt = sk_wp - sk_rp;
+ wire  sk_empty = (sk_wp == sk_rp);
+ 
+-wire r_start = !r_act && (rp != wp) && done[hg];
++wire             h_ra    = m_ra[h];
++wire [BLK_W-1:0] h_blk   = m_blk[h];
++wire             h_ready = h_ra ? b_done[h_blk] : done[hg];
++wire             h_err   = h_ra ? b_err[h_blk]  : err[hg];
++
++wire r_start = !r_act && (rp != wp) && h_ready;
+ wire r_room  = ({1'b0, sk_cnt} + 2'(p1_v) + 2'(p2_v)) < ($clog2(SK)+2)'(SK);
+ wire r_issue = r_act && r_room;
++assign r_free  = r_issue && (r_left == 8'd0);
+ assign rd_en   = r_issue;
+-assign rd_line = {r_get, 6'(r_cur[11:6] - r_l0)};
++assign rd_line = r_ra ? {REG_W'(N_SLOTS + int'(r_blk)), r_cur[11:6]}
++                      : {REG_W'(r_get), 6'(r_cur[11:6] - r_l0)};
+ 
+ wire [12:0] r_step = 13'd1 << r_size;
+ wire [12:0] r_next = r_fix ? r_cur : ((r_cur & ~(r_step - 13'd1)) + r_step);
+@@ -365,7 +650,9 @@ always_ff @(posedge aclk) begin
+             r_get  <= hg;
+             r_l0   <= m_l0[h];
+             r_id   <= m_id[h];
+-            r_err  <= err[hg];
++            r_err  <= h_err;
++            r_ra   <= h_ra;
++            r_blk  <= h_blk;
+         end else if (r_issue) begin
+             r_left <= r_left - 1'b1;
+             r_cur  <= r_next;
+@@ -409,13 +696,24 @@ assign s_rlast  = sk_mem[sk_rp[$clog2(SK)-1:0]].last;
+ assign s_rid    = sk_mem[sk_rp[$clog2(SK)-1:0]].id;
+ assign s_rresp  = 2'b00;
+ 
+-assign busy = (ast != A_IDLE) || o_v || r_act || p1_v || p2_v || !sk_empty || ((rp != wp) && done[hg]);
++// Not busy: reads waiting for answers from the far side (a get out, a block
++// out, or a read waiting for the oldest block to be used up)
++assign busy = ((ast != A_IDLE) && !(in_l2 && a_hold)) || o_v || r_act || p1_v || p2_v || !sk_empty ||
++              ((rp != wp) && h_ready) || pf_v;
+ 
+ assign cnt_read      = ar_hs;
+ assign cnt_done      = r_pop && s_rlast;
+-assign cnt_fail      = r_start && err[hg];
+-assign cnt_far_err   = cmp_take && s_cmp_err;
++assign cnt_fail      = r_start && h_err;
++assign cnt_far_err   = (cmp_take || bcmp_take) && s_cmp_err;
+ assign cnt_slot_wait = s_arvalid && (ast == A_IDLE) && s_full;
+-assign cnt_stray     = s_cmp_valid && !sent[s_cmp_slot];
++assign cnt_stray     = s_cmp_valid && !cmp_take && !bcmp_take;
++
++assign cnt_ra_read       = a_attach;
++assign cnt_ra_block      = pf_take;
++assign cnt_ra_start      = in_l2 && a_start;
++assign cnt_ra_drop_read  = ev_read;
++assign cnt_ra_drop_store = s_act && s_drop_store;
++assign cnt_ra_drop_pkt   = s_act && s_drop_pkt;
++assign cnt_ra_drop_write = s_act && s_drop_write;
+ 
+ endmodule
+diff --git a/examples/loom_switch/hw/src/hdl/loom_rx.sv b/examples/loom_switch/hw/src/hdl/loom_rx.sv
+index 54cfc6ea..a4d6f1a1 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_rx.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_rx.sv
+@@ -22,11 +22,13 @@ import lynxTypes::*;
+  *                 the error completion only. The beat waits while the job
+  *                 queue is full.
+  *   read answer:  a packet whose index is RRET_EXP answers one of THIS
+- *                 switch's reads (loom_read): its RETH is {RRET_EXP, slot *
+- *                 8 KiB + offset}, and its lines go to the slot's buffer
+- *                 (m_land) instead of host memory; an inline store to
+- *                 RRET_EXP is the read's completion (m_cmp: the slot, and
+- *                 whether the word is all ones, the far side's rejection).
++ *                 switch's gets (loom_read): its RETH is {RRET_EXP, region *
++ *                 8 KiB + offset}, and its lines go to the region's buffer
++ *                 (m_land) instead of host memory. A get is one packet (at
++ *                 most 4 KiB), so its last beat completes the get (m_cmp:
++ *                 the region, no error). A get the far side rejected is
++ *                 answered by an inline store of all ones to RRET_EXP
++ *                 (m_cmp with the error).
+  *
+  * The stack announces every packet on rq_wr (its RETH address and payload
+  * length) before the packet's beats arrive (axis_mux_user_rq passes a
+@@ -56,7 +58,7 @@ import lynxTypes::*;
+ module loom_rx #(
+     parameter integer RX_WR_OUTSTANDING = 8,
+     parameter integer RQ_DEPTH          = 8192,
+-    parameter integer N_SLOTS           = 64        // loom_read's read slots
++    parameter integer N_SLOTS           = 64        // loom_read's answer regions (slots, then read-ahead blocks)
+ ) (
+     input  logic                        aclk,
+     input  logic                        aresetn,
+@@ -266,8 +268,8 @@ wire [40:0]      i_end = {1'b0, i_ref[39:0]} + 41'd8;
+ wire i_ok = (s_tdata[63:36] == '0) && (i_op == MSG_OP_WRITE_INLINE) && (i_len == 28'd8) &&
+             (i_ref[2:0] == 3'b0) && xb_hit && (i_end <= {1'b0, xb_len});
+ wire i_here = (dstate == D_INL_HDR) && s_tvalid;
+-// A read's completion: an inline store to RRET_EXP (lane1 = the slot's
+-// return reference + len, lane2 = the request word, or all ones)
++// A rejected get's completion: an inline store to RRET_EXP (lane1 = the
++// region's return reference + len, lane2 all ones)
+ wire rr_is = (s_tdata[63:36] == '0) && (i_op == MSG_OP_WRITE_INLINE) && (i_len == 28'd8) &&
+              (i_ref[47:40] == RRET_EXP);
+ wire rr_ok = rr_is && (i_ref[39:13+SLOT_W] == '0);
+@@ -289,9 +291,11 @@ assign m_job_ret   = g_word[47:0];
+ assign m_job_cval  = g_word;
+ assign m_job_err   = !g_ok;
+ 
+-assign m_cmp_valid = i_here && rr_ok;
+-assign m_cmp_slot  = i_ref[13 +: SLOT_W];
+-assign m_cmp_err   = (s_tdata[128 +: 64] == '1);
++// A get's completion: the last beat of its answer packet, or the rejection
++wire   rret_end    = (dstate == D_RRET) && s_tvalid && (d_left == BTS_W'(1));
++assign m_cmp_valid = rret_end || (i_here && rr_ok);
++assign m_cmp_slot  = rret_end ? d_line[LINE_W-1:6] : i_ref[13 +: SLOT_W];
++assign m_cmp_err   = !rret_end && (s_tdata[128 +: 64] == '1);
+ 
+ // A read answer's lines, to the slot buffer
+ assign m_land_valid = (dstate == D_RRET) && s_tvalid;
+diff --git a/examples/loom_switch/hw/src/vfpga_top.svh b/examples/loom_switch/hw/src/vfpga_top.svh
+index 277c8a36..d649e15e 100644
+--- a/examples/loom_switch/hw/src/vfpga_top.svh
++++ b/examples/loom_switch/hw/src/vfpga_top.svh
+@@ -19,9 +19,10 @@
+  * reads what the window is bound to. loom_read takes axi_udata's AR and R:
+  * a read of an rdma window becomes a get request, sent by loom_ingress in
+  * its queue order; the far loom_rx makes it a job for loom_rd, which reads
+- * on sq_rd / axis_host_recv[1] and writes the lines back as rdma packets
+- * plus a completion store; this side's loom_rx hands those to loom_read's
+- * slot buffer, and loom_read answers R. loom_rd shares sq_wr (after
++ * on sq_rd / axis_host_recv[1] and writes the lines back as one rdma packet
++ * (a rejected get: an error store); this side's loom_rx hands those to
++ * loom_read's region buffer, and loom_read answers R. Reads that continue
++ * each other are fetched ahead in pages (loom_read's read-ahead). loom_rd shares sq_wr (after
+  * loom_rx, alternating with the ingress), the ack window and
+  * axis_rreq_send[0] with the ingress; the payload stream follows the order
+  * the two's requests were taken.
+@@ -44,6 +45,8 @@ logic [3:0]             rx_chunk;            // CSR 76, unused
+ /* verilator lint_on UNUSED */
+ logic [7:0]             tx_window;
+ logic [PID_BITS-1:0]    rd_qp_pid;
++logic                   rd_ra_off, rd_ra_early;
++logic [5:0]             rd_ra_dmax, rd_ra_d0;
+ 
+ // table -> ingress
+ logic [26:0]            ua_addr;
+@@ -64,16 +67,20 @@ logic [26:0]            ub_ustart;
+ logic [LEN_BITS:0]      ub_end;
+ 
+ // loom_read <-> loom_ingress (get requests) and loom_rx (answers)
+-localparam integer N_RD_SLOTS = 64;
++localparam integer N_RD_SLOTS = 64;                     // reads in flight
++localparam integer N_RD_BLK   = 32;                     // read-ahead blocks (4 KiB each)
++localparam integer N_RD_REG   = N_RD_SLOTS + N_RD_BLK;  // answer regions: slots, then blocks
+ logic                   get_valid, get_ready;
+ logic [PID_BITS-1:0]    get_pid;
+ logic [VADDR_BITS-1:0]  get_ref;
+ logic [63:0]            get_word;
+ logic                   land_valid, rcmp_valid, rcmp_err;
+-logic [$clog2(N_RD_SLOTS)+5:0] land_line;
++logic [$clog2(N_RD_REG)+5:0]   land_line;
+ logic [AXI_DATA_BITS-1:0]      land_data;
+-logic [$clog2(N_RD_SLOTS)-1:0] rcmp_slot;
++logic [$clog2(N_RD_REG)-1:0]   rcmp_slot;
+ logic cnt_rdw_read, cnt_rdw_done, cnt_rdw_fail, cnt_rdw_far_err, cnt_rdw_slot_wait, cnt_rdw_stray;
++logic cnt_ra_read, cnt_ra_block, cnt_ra_start;
++logic cnt_ra_drop_read, cnt_ra_drop_store, cnt_ra_drop_pkt, cnt_ra_drop_write;
+ /* verilator lint_off UNUSED */
+ logic rdw_busy;
+ /* verilator lint_on UNUSED */
+@@ -191,13 +198,13 @@ end
+ // ---------------------------------------------------------------------------
+ // Modules
+ // ---------------------------------------------------------------------------
+-loom_ctrl inst_loom_ctrl (
++loom_ctrl #(.N_Y(16)) inst_loom_ctrl (
+     .aclk(aclk), .aresetn(aresetn), .axi_ctrl(axi_ctrl),
+     .tbl_commit(tbl_commit), .tbl_idx(tbl_idx), .tbl_valid(tbl_valid),
+     .tbl_route(tbl_route), .tbl_pid(tbl_pid), .tbl_dst_pid(tbl_dst_pid),
+     .tbl_base(tbl_base), .tbl_len(tbl_len), .tbl_ustart(tbl_ustart),
+     .rdma_staging_va(rdma_staging_va), .tx_window(tx_window), .rx_chunk(rx_chunk),
+-    .rd_qp_pid(rd_qp_pid),
++    .rd_qp_pid(rd_qp_pid), .rd_ra_off(rd_ra_off), .rd_ra_early(rd_ra_early), .rd_ra_dmax(rd_ra_dmax), .rd_ra_d0(rd_ra_d0),
+     .exp_commit(exp_commit), .exp_idx(exp_idx), .exp_valid(exp_valid), .exp_pid(exp_pid),
+     .exp_base(exp_base), .exp_len(exp_len),
+     .tx_inflight(tx_inflight), .cnt_tx_ack(ack_valid),
+@@ -220,7 +227,9 @@ loom_ctrl inst_loom_ctrl (
+             rx_cnt_rq_ovfl, rx_cnt_pkt_wait, rx_cnt_at_limit, rx_cnt_post_wait,
+             cnt_rx_drop, rx_cnt_store, rx_cnt_pkt}),
+     // words 192+
+-    .cnt_y({1'b0, land_valid, cnt_rdw_stray, cnt_rdw_slot_wait, cnt_rdw_far_err, cnt_rdw_fail,
++    .cnt_y({2'b0, cnt_ra_drop_write, cnt_ra_drop_pkt, cnt_ra_drop_store, cnt_ra_drop_read,
++            cnt_ra_start, cnt_ra_block, cnt_ra_read,
++            land_valid, cnt_rdw_stray, cnt_rdw_slot_wait, cnt_rdw_far_err, cnt_rdw_fail,
+             cnt_rdw_done, cnt_rdw_read}),
+     .st_arm(st_arm), .st_pt(st_pt), .st_idx(st_idx), .st_data(st_data), .st_cnt(st_cnt), .st_now(st_now)
+ );
+@@ -302,7 +311,7 @@ axis_data_fifo_rx4096 inst_rx_ingress_fifo (
+ );
+ assign rx_cnt_fifo_full = axis_rrsp_recv[0].tvalid && !axis_rrsp_recv[0].tready;
+ 
+-loom_rx #(.N_SLOTS(N_RD_SLOTS)) inst_loom_rx (
++loom_rx #(.N_SLOTS(N_RD_REG)) inst_loom_rx (
+     .aclk(aclk), .aresetn(aresetn),
+     .rq_req(rq_wr.data), .rq_valid(rq_wr.valid), .rq_ready(rq_wr.ready),
+     .xa_idx(xa_idx), .xa_hit(xa_hit), .xa_pid(xa_pid), .xa_base(xa_base), .xa_len(xa_len),
+@@ -348,8 +357,9 @@ loom_rd #(.NET_DEST(0), .RD_DEST(1), .RD_AHEAD(32), .BUF_BEATS(512)) inst_loom_r
+     .cnt_wait(cnt_rd_wait), .cnt_starve(cnt_rd_starve)
+ );
+ 
+-// Reads on the uwin
+-loom_read #(.N_SLOTS(N_RD_SLOTS)) inst_loom_read (
++// Reads on the uwin (read-ahead: dropped by any landing here or write into
++// the uwin, DESIGN.md 17)
++loom_read #(.N_SLOTS(N_RD_SLOTS), .N_BLK(N_RD_BLK)) inst_loom_read (
+     .aclk(aclk), .aresetn(aresetn),
+     .s_araddr(axi_udata.araddr[26:0]), .s_arlen(axi_udata.arlen), .s_arsize(axi_udata.arsize),
+     .s_arburst(axi_udata.arburst), .s_arid(axi_udata.arid),
+@@ -362,9 +372,15 @@ loom_read #(.N_SLOTS(N_RD_SLOTS)) inst_loom_read (
+     .m_get_ref(get_ref), .m_get_word(get_word),
+     .s_land_valid(land_valid), .s_land_line(land_line), .s_land_data(land_data),
+     .s_cmp_valid(rcmp_valid), .s_cmp_slot(rcmp_slot), .s_cmp_err(rcmp_err),
++    .ra_off(rd_ra_off), .ra_early(rd_ra_early), .ra_dmax(rd_ra_dmax), .ra_d0(rd_ra_d0),
++    .s_drop_store(rx_cnt_store), .s_drop_pkt(rx_cnt_pkt),
++    .s_drop_write(axi_udata.awvalid && axi_udata.awready),
+     .busy(rdw_busy),
+     .cnt_read(cnt_rdw_read), .cnt_done(cnt_rdw_done), .cnt_fail(cnt_rdw_fail),
+-    .cnt_far_err(cnt_rdw_far_err), .cnt_slot_wait(cnt_rdw_slot_wait), .cnt_stray(cnt_rdw_stray)
++    .cnt_far_err(cnt_rdw_far_err), .cnt_slot_wait(cnt_rdw_slot_wait), .cnt_stray(cnt_rdw_stray),
++    .cnt_ra_read(cnt_ra_read), .cnt_ra_block(cnt_ra_block), .cnt_ra_start(cnt_ra_start),
++    .cnt_ra_drop_read(cnt_ra_drop_read), .cnt_ra_drop_store(cnt_ra_drop_store),
++    .cnt_ra_drop_pkt(cnt_ra_drop_pkt), .cnt_ra_drop_write(cnt_ra_drop_write)
+ );
+ 
+ // ---------------------------------------------------------------------------
+diff --git a/examples/loom_switch/hw/tb/tb_loom_switch_top.sv b/examples/loom_switch/hw/tb/tb_loom_switch_top.sv
+index 84aa7a38..fb9f170f 100644
+--- a/examples/loom_switch/hw/tb/tb_loom_switch_top.sv
++++ b/examples/loom_switch/hw/tb/tb_loom_switch_top.sv
+@@ -31,7 +31,12 @@ import lynxTypes::*;
+  * other share one get: a page of 256 B reads, the reads that must not join
+  * (a gap, going back, the next page, the next window), the timer, a page
+  * boundary, CPU loads inside lines, a shared get the far side rejects, and
+- * the shared answer kept until its last read is answered.
++ * the shared answer kept until its last read is answered. Read-ahead (T26-T33,
++ * T35): streams answered from blocks, every drop, rejected blocks, the ring
++ * wrapping, pages wanted after a drop, the ramp's bounds, no stream while old
++ * blocks are out, read-ahead switched off mid-stream, the default start rule
++ * (T37), no quiet time after a drop by a read (T38); T34 reads in flight
++ * across the slot pointers' wrap.
+  */
+ module tb_loom_switch_top;
+ 
+@@ -87,6 +92,10 @@ localparam longint      U5 = 64'h040_0000;            // windows 5 and 6: rdma,
+ localparam logic [47:0] R5 = {8'd7, 40'h10_0000};     // meeting in the middle of one page
+ localparam longint      U6 = 64'h040_0800;
+ localparam logic [47:0] R6 = {8'd7, 40'h20_0000};
++localparam logic [63:0] RA_EARLY = 64'h200;         // RD_CTL[9]: a stream starts on the second consecutive read
++localparam logic [63:0] RA_FIRST = RA_EARLY | (64'd2 << 24);   // ... and 2 pages ahead at the start: the first build
++localparam longint      U7 = 64'h050_0000;            // window 7: rdma, export 7 here at 0, 1 MiB (read-ahead)
++localparam logic [47:0] R7 = {8'd7, 40'h0};
+ 
+ function automatic logic [AXI_DATA_BITS-1:0] pat(input longint uaddr);
+     logic [AXI_DATA_BITS-1:0] d;
+@@ -606,12 +615,21 @@ task automatic exp_read(input string name, input longint woff, input int arlen,
+     end
+ endtask
+ 
++// Read-ahead: end any stream (a read where no window is: answered all ones
++// here, nothing on the network), then wait out the quiet time after a drop
++task automatic ra_settle();
++    uread(64'h070_0000, 0, 6, 1, 63);
++    repeat (800) @(posedge aclk);
++    clear();
++endtask
++
+ // The far side and the way back, by loopback: the get requests sent so far
+ // (other rdma packets' beats skipped) are replayed into loom_rx as the far
+-// side; loom_rd's answers, one group per get (packets, then the completion),
+-// are replayed into loom_rx as the reader, in order or last get first. The
+-// get request messages are kept in lg_reqs.
++// side; loom_rd's answers, one packet per get (its lines, or a rejection's
++// completion), are replayed into loom_rx as the reader, in order or last get
++// first. The get request messages are kept in lg_reqs.
+ logic [AXI_DATA_BITS-1:0] lg_reqs [$];
++int last_gets;      // loop_gets: the get requests it answered (want_gets < 0: any number)
+ task automatic loop_gets(input string name, input int want_gets, input bit reverse = 0);
+     logic [AXI_DATA_BITS-1:0] reqs [$], beats [$], b [$];
+     logic [47:0] pva [$];
+@@ -624,7 +642,9 @@ task automatic loop_gets(input string name, input int want_gets, input bit rever
+             if (net_req[i].va == {8'hFF, 40'd0} && d[7:0] == 8'd3) reqs.push_back(d);
+         end
+     end
+-    `CHECK(reqs.size() == want_gets, $sformatf("%s: %0d get requests out, want %0d", name, reqs.size(), want_gets))
++    if (want_gets >= 0)
++        `CHECK(reqs.size() == want_gets, $sformatf("%s: %0d get requests out, want %0d", name, reqs.size(), want_gets))
++    last_gets = reqs.size();
+     lg_reqs = reqs;
+     clear_net();
+     rx_lock.get();
+@@ -632,11 +652,11 @@ task automatic loop_gets(input string name, input int want_gets, input bit rever
+     rx_lock.put();
+     quiesce();
+     foreach (net_req[i]) begin
++        // one packet per get: its lines, or a rejection's completion
+         `CHECK(net_req[i].rd, $sformatf("%s: a request other than an answer", name))
+-        if (gfirst.size() == gcnt.size()) gfirst.push_back(pva.size());
++        gfirst.push_back(pva.size()); gcnt.push_back(1);
+         pva.push_back(net_req[i].va); plen.push_back(net_req[i].beats * 64); pfirst.push_back(beats.size());
+         for (int j = 0; j < net_req[i].beats; j++) begin beats.push_back(n_d.pop_front()); void'(n_l.pop_front()); end
+-        if (net_req[i].va == {8'hFF, 40'd0}) gcnt.push_back(pva.size() - gfirst[gfirst.size() - 1]);
+     end
+     `CHECK(gcnt.size() == reqs.size() && gfirst.size() == gcnt.size(),
+            $sformatf("%s: %0d answers for %0d requests", name, gcnt.size(), reqs.size()))
+@@ -964,7 +984,8 @@ initial begin
+     begin
+         logic [63:0] g0, g1, y0 [8], y1 [8];
+         program_win(3, 1, 5, 0, R3, 64'h1_0000, U3);
+-        csr_wr(184, 64'd5);
++        // T11-T25 test reads without read-ahead (RD_CTL[8]); T26-T33 with it
++        csr_wr(184, 64'h105);
+         clear();
+         csr_rd(136, g0);
+         for (int i = 0; i < 8; i++) csr_rd(192 + i, y0[i]);
+@@ -993,7 +1014,7 @@ initial begin
+     begin
+         logic [63:0] c [8], cc [8], gw;
+         logic [47:0] ret;
+-        csr_wr(184, 64'd5); csr_rd(184, v); `CHECK(v == 5, $sformatf("T12: RD_CTL reads %0d", v))
++        csr_wr(184, 64'h105); csr_rd(184, v); `CHECK(v == 64'h105, $sformatf("T12: RD_CTL reads %0h", v))
+         for (int i = 0; i < 8; i++) csr_rd(136 + i, c[i]);
+         ret = {8'd2, 40'h8000};
+         gw  = gword(9216, ret);
+@@ -1450,7 +1471,9 @@ initial begin
+         end
+         `CHECK(s[1] - s[0] == 64'(ev_ing[0] - ev_w1[0]), $sformatf("T25: W -> post %0d, tb %0d", s[1] - s[0], ev_ing[0] - ev_w1[0]))
+         `CHECK(s[2] - s[0] == 64'(ev_nb1[0] - ev_w1[0]), $sformatf("T25: W -> beat out %0d, tb %0d", s[2] - s[0], ev_nb1[0] - ev_w1[0]))
+-        `CHECK(s[3] > s[2], "T25: ack before the packet")
++        // the mock acks a random 1-4 cycles after the request is posted (it
++        // may be the cycle of the first beat): the ack comes after the post
++        `CHECK(s[3] > s[1], $sformatf("T25: ack before the packet: post %0d, first beat %0d, ack %0d", s[1], s[2], s[3]))
+         `CHECK(s[5] - s[4] == 64'(ev_rr1[0] - ev_rq[0]), $sformatf("T25: rq -> beat in %0d, tb %0d", s[5] - s[4], ev_rr1[0] - ev_rq[0]))
+         `CHECK(s[6] - s[4] == 64'(ev_rx[0] - ev_rq[0]), $sformatf("T25: rq -> landing write %0d, tb %0d", s[6] - s[4], ev_rx[0] - ev_rq[0]))
+         `CHECK(s[7] - s[4] == 64'(ev_h1[0] - ev_rq[0]), $sformatf("T25: rq -> landing beat %0d, tb %0d", s[7] - s[4], ev_h1[0] - ev_rq[0]))
+@@ -1484,13 +1507,456 @@ initial begin
+     end
+     $display("ok   T25 stamps");
+ 
++    // --- T26-T33: read-ahead (DESIGN.md 17), on from here (RD_CTL[8] = 0);
++    //     T26-T36 as the first build: streams start on the second
++    //     consecutive read (RD_CTL[9]), 2 pages ahead; T37/T38 the defaults
++    //     (a page of reads, then entering the next; 4 pages ahead).
++    //     Counters 192+i: 199 reads answered from read-ahead, 200 blocks,
++    //     201 starts, drops by 202 a read, 203 a store, 204 a packet, 205 a
++    //     write. The prefetcher starts 2 pages ahead and doubles that on
++    //     every new page the reads enter ---
++    csr_wr(184, RA_FIRST | 64'd5);
++    program_win(7, 1, 5, 0, R7, 64'h10_0000, U7);
++
++    // --- T26: 64 consecutive 256 B reads (a copy engine's) of window 3
++    //     from 0x8000: the first is its own get, the second starts a stream;
++    //     the window is fetched ahead in pages up to its end (8 blocks,
++    //     0x8000 .. 0xF000) and the other 63 reads are answered from them ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 64; k++) uread(U3 + 64'h8000 + 256*k, 3, 6, 1, k);
++        loop_gets("T26", 9);
++        chk_get("T26 own get", 0, R3 + 48'h8000, 4, -1);
++        for (int k = 0; k < 8; k++) chk_get($sformatf("T26 block %0d", k), 1 + k, R3 + 48'h8000 + 48'(4096*k), 64, 64 + ((8 + k) % 32));
++        for (int k = 0; k < 64; k++) exp_read($sformatf("T26 read %0d", k), 64'h8000 + 256*k, 3, 6, 1, k);
++        `CHECK(r_d.size() == 0, $sformatf("T26: %0d extra R beats", r_d.size()))
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[0] - y0[0] == 64 && y1[1] - y0[1] == 64 && y1[2] == y0[2] && y1[5] == y0[5] &&
++               y1[7] - y0[7] == 63 && y1[8] - y0[8] == 8 && y1[9] - y0[9] == 1 &&
++               y1[10] == y0[10] && y1[11] == y0[11] && y1[12] == y0[12] && y1[13] == y0[13],
++               $sformatf("T26: reads %0d answered %0d failed %0d stray %0d; read-ahead reads %0d blocks %0d starts %0d drops %0d/%0d/%0d/%0d",
++                         y1[0] - y0[0], y1[1] - y0[1], y1[2] - y0[2], y1[5] - y0[5], y1[7] - y0[7], y1[8] - y0[8],
++                         y1[9] - y0[9], y1[10] - y0[10], y1[11] - y0[11], y1[12] - y0[12], y1[13] - y0[13]))
++        clear();
++    end
++    $display("ok   T26 read-ahead: a stream answered from blocks, up to the window's end");
++
++    // --- T27: a store landing here drops the stream: 8 consecutive reads
++    //     from 0 (a stream from the second; pages 0 and 1 requested), then an
++    //     inline store lands in export 2, then 8 more consecutive reads: one
++    //     shared get. After the quiet time, with the old blocks back, reads
++    //     continuing read 15 start a new stream at 0x1000 (pages 1, 2) ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 8; k++) uread(U3 + 256*k, 3, 6, 1, k);
++        repeat (100) @(posedge aclk);
++        rx_inline(2, 64'h40, 64'h1234);
++        repeat (20) @(posedge aclk);
++        for (int k = 8; k < 16; k++) uread(U3 + 256*k, 3, 6, 1, k);
++        loop_gets("T27", 1 + 2 + 1);
++        chk_get("T27 after the drop", 3, R3 + 48'h800, 32, -1);
++        for (int k = 0; k < 16; k++) exp_read($sformatf("T27 read %0d", k), 256*k, 3, 6, 1, k);
++        `CHECK(r_d.size() == 0, $sformatf("T27: %0d extra R beats", r_d.size()))
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[7] - y0[7] == 7 && y1[8] - y0[8] == 2 && y1[9] - y0[9] == 1 && y1[11] - y0[11] == 1 &&
++               y1[10] == y0[10] && y1[12] == y0[12] && y1[13] == y0[13],
++               $sformatf("T27: read-ahead reads %0d blocks %0d starts %0d drops by read %0d store %0d packet %0d write %0d",
++                         y1[7] - y0[7], y1[8] - y0[8], y1[9] - y0[9], y1[10] - y0[10], y1[11] - y0[11],
++                         y1[12] - y0[12], y1[13] - y0[13]))
++        clear();
++        repeat (700) @(posedge aclk);
++        for (int k = 16; k < 20; k++) uread(U3 + 256*k, 3, 6, 1, k);
++        loop_gets("T27 new stream", 2);
++        chk_get("T27 new stream block 0", 0, R3 + 48'h1000, 64, 64 + 1);
++        for (int k = 16; k < 20; k++) exp_read($sformatf("T27 read %0d", k), 256*k, 3, 6, 1, k);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        `CHECK(y0[9] - y1[9] == 1 && y0[7] - y1[7] == 4,
++               $sformatf("T27: new stream: starts %0d, read-ahead reads %0d", y0[9] - y1[9], y0[7] - y1[7]))
++        clear();
++    end
++    $display("ok   T27 a store landing drops the stream; a new one after the quiet time");
++
++    // --- T28: the same bytes again are never answered from read-ahead (a
++    //     reader polling): reads at 0x8000, 0x8100, 0x8200, then 0x8200
++    //     again (drops the stream: a fresh get), then 0x8300 (joins that
++    //     get: no new stream while the old blocks are out) ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        longint off [5] = '{64'h8000, 64'h8100, 64'h8200, 64'h8200, 64'h8300};
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 3; k++) uread(U3 + off[k], 3, 6, 1, k);
++        repeat (100) @(posedge aclk);
++        for (int k = 3; k < 5; k++) uread(U3 + off[k], 3, 6, 1, k);
++        loop_gets("T28", 1 + 2 + 1);
++        chk_get("T28 fresh", 3, R3 + 48'h8200, 8, -1);
++        for (int k = 0; k < 5; k++) exp_read($sformatf("T28 read %0d", k), off[k], 3, 6, 1, k);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[7] - y0[7] == 2 && y1[10] - y0[10] == 1 && y1[9] - y0[9] == 1,
++               $sformatf("T28: read-ahead reads %0d, drops by read %0d, starts %0d",
++                         y1[7] - y0[7], y1[10] - y0[10], y1[9] - y0[9]))
++        clear();
++    end
++    $display("ok   T28 the same bytes again: a fresh get, the stream dropped");
++
++    // --- T29 / T30: a write into the uwin (a put to window 3) and a packet
++    //     landing here (4 KiB into export 2) drop a stream likewise ---
++    for (int t = 0; t < 2; t++) begin
++        logic [63:0] y0 [16], y1 [16];
++        string nm;
++        nm = t ? "T30" : "T29";
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        uread(U3 + 64'hC000, 3, 6, 1, 1);
++        uread(U3 + 64'hC100, 3, 6, 1, 2);
++        repeat (100) @(posedge aclk);
++        if (t) rx_bulk(2, 64'h1000, 4096);
++        else   uwr(U3 + 64'h100, 1);
++        repeat (20) @(posedge aclk);
++        uread(U3 + 64'hC200, 3, 6, 1, 3);
++        loop_gets(nm, 1 + 2 + 1);
++        exp_read({nm, " read 1"}, 64'hC000, 3, 6, 1, 1);
++        exp_read({nm, " read 2"}, 64'hC100, 3, 6, 1, 2);
++        exp_read({nm, " read 3"}, 64'hC200, 3, 6, 1, 3);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[7] - y0[7] == 1 && y1[9] - y0[9] == 1 && y1[12] - y0[12] == t && y1[13] - y0[13] == 1 - t &&
++               y1[10] == y0[10] && y1[11] == y0[11],
++               $sformatf("%s: read-ahead reads %0d starts %0d drops by read %0d store %0d packet %0d write %0d", nm,
++                         y1[7] - y0[7], y1[9] - y0[9], y1[10] - y0[10], y1[11] - y0[11], y1[12] - y0[12], y1[13] - y0[13]))
++        clear();
++    end
++    $display("ok   T29 a write into the uwin drops the stream");
++    $display("ok   T30 a packet landing drops the stream");
++
++    // --- T31: blocks the far side rejects, and a partial last page:
++    //     window 4 (0x1040 long, export 5 not on the far side): 16
++    //     consecutive 256 B reads and a 64 B one at 0x1000; a stream from the
++    //     second read, 2 blocks (0, and 0x1000 with one line); every read
++    //     all ones ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 16; k++) uread(U4 + 256*k, 3, 6, 1, k);
++        uread(U4 + 64'h1000, 0, 6, 1, 16);
++        loop_gets("T31", 1 + 2);
++        chk_get("T31 partial page", 2, R4 + 48'h1000, 1, 64 + 1);
++        for (int k = 0; k < 16; k++) exp_read($sformatf("T31 read %0d", k), 0, 3, 6, 1, k, 1);
++        exp_read("T31 read 16", 0, 0, 6, 1, 16, 1);
++        `CHECK(r_d.size() == 0, $sformatf("T31: %0d extra R beats", r_d.size()))
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[2] - y0[2] == 17 && y1[3] - y0[3] == 3 && y1[5] == y0[5] && y1[7] - y0[7] == 16 && y1[8] - y0[8] == 2,
++               $sformatf("T31: failed %0d far-rejected %0d stray %0d read-ahead reads %0d blocks %0d",
++                         y1[2] - y0[2], y1[3] - y0[3], y1[5] - y0[5], y1[7] - y0[7], y1[8] - y0[8]))
++        clear();
++    end
++    $display("ok   T31 rejected blocks answer all ones; a partial last page");
++
++    // --- T32: the block ring wraps, and a reader that runs ahead of it
++    //     waits. Window 7 (1 MiB of export 7): 1024 consecutive 256 B reads
++    //     (256 KiB, 64 pages through 32 blocks), then 64 consecutive 4 KiB
++    //     reads (64 slots of whole pages: more than the ring holds, so reads
++    //     wait for the oldest page to be given back). Gets are answered as
++    //     they go out; every beat is checked ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        int sz [2] = '{256, 4096};
++        int nr [2] = '{1024, 64};
++        for (int t = 0; t < 2; t++) begin
++            int got = 0, gets = 0, rounds = 0;
++            bit issued = 0;
++            longint base = t ? 64'h4_0000 : 64'h0;
++            ra_settle();
++            for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++            fork
++                begin
++                    for (int k = 0; k < nr[t]; k++) uread(U7 + base + longint'(sz[t]) * k, sz[t] / 64 - 1, 6, 1, k % 64);
++                    issued = 1;
++                end
++            join_none
++            while (got < nr[t] && rounds < 400) begin
++                loop_gets($sformatf("T32.%0d", t), -1);
++                gets += last_gets;
++                rounds++;
++                while (r_d.size() >= sz[t] / 64 && got < nr[t]) begin
++                    for (int i = 0; i < sz[t] / 64; i++) begin
++                        longint line = base + longint'(sz[t]) * got + 64 * i;
++                        `CHECK(r_d.pop_front() == hpat(X7 + 48'(line)) && r_id.pop_front() == got % 64 &&
++                               r_l.pop_front() == (i == sz[t] / 64 - 1) && r_rs.pop_front() == 2'b00,
++                               $sformatf("T32.%0d: read %0d beat %0d (line %h)", t, got, i, line))
++                    end
++                    got++;
++                end
++            end
++            wait (issued);
++            // the stream keeps fetching ahead after the last read: answer
++            // those gets too (the far side always does), so its blocks drain
++            do begin loop_gets($sformatf("T32.%0d tail", t), -1); gets += last_gets; end while (last_gets != 0);
++            `CHECK(got == nr[t] && r_d.size() == 0, $sformatf("T32.%0d: %0d of %0d reads answered, %0d beats left", t, got, nr[t], r_d.size()))
++            for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++            `CHECK(y1[9] - y0[9] == 1 && y1[7] - y0[7] == nr[t] - 1 && y1[2] == y0[2] && y1[5] == y0[5] &&
++                   y1[10] == y0[10] && y1[11] == y0[11] && y1[12] == y0[12] && y1[13] == y0[13],
++                   $sformatf("T32.%0d: starts %0d read-ahead reads %0d failed %0d stray %0d drops %0d/%0d/%0d/%0d", t,
++                             y1[9] - y0[9], y1[7] - y0[7], y1[2] - y0[2], y1[5] - y0[5],
++                             y1[10] - y0[10], y1[11] - y0[11], y1[12] - y0[12], y1[13] - y0[13]))
++            $display("     T32.%0d: %0d reads of %0d B, %0d gets (%0d blocks) in %0d rounds", t, nr[t], sz[t], gets,
++                     y1[8] - y0[8], rounds);
++            clear();
++        end
++    end
++    $display("ok   T32 the block ring wraps; a reader ahead of it waits");
++
++    // --- T33: reads attached to pages not yet requested when the stream is
++    //     dropped still get their pages. Window 7 at 0x8_0000: one 4 KiB read
++    //     (its own get), then the get port is held (the ingress's request
++    //     queue forced full: it takes no get), four more consecutive 4 KiB
++    //     reads attach to pages the prefetcher has not requested yet, a store
++    //     lands (the drop), the port is let go: the four pages are fetched all
++    //     the same and every read is answered ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        uread(U7 + 64'h8_0000, 63, 6, 1, 0);
++        wait (int'(inst_dut.inst_loom_read.ast) == 0 && !inst_dut.inst_loom_read.m_get_valid);
++        repeat (5) @(posedge aclk);
++        force inst_dut.inst_loom_ingress.pq_full = 1'b1;
++        for (int k = 1; k < 5; k++) uread(U7 + 64'h8_0000 + 4096*k, 63, 6, 1, k);
++        repeat (20) @(posedge aclk);
++        `CHECK(inst_dut.inst_loom_read.s_need - inst_dut.inst_loom_read.s_fetch >= 3 * 4096,
++               $sformatf("T33: pages wanted %h, requested up to %h", inst_dut.inst_loom_read.s_need,
++                         inst_dut.inst_loom_read.s_fetch))
++        rx_inline(2, 64'h80, 64'h5678);
++        repeat (20) @(posedge aclk);
++        force inst_dut.inst_loom_ingress.pq_full = 1'b0;
++        @(posedge aclk);
++        release inst_dut.inst_loom_ingress.pq_full;
++        loop_gets("T33", 1 + 4);
++        for (int k = 0; k < 5; k++)
++            for (int i = 0; i < 64; i++) begin
++                longint line = 64'h8_0000 + 4096*k + 64*i;
++                `CHECK(r_d.size() != 0, $sformatf("T33: read %0d beat %0d missing", k, i))
++                if (r_d.size() == 0) break;
++                `CHECK(r_d.pop_front() == hpat(X7 + 48'(line)) && r_id.pop_front() == k && r_l.pop_front() == (i == 63) &&
++                       r_rs.pop_front() == 2'b00, $sformatf("T33: read %0d beat %0d", k, i))
++            end
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] - y0[9] == 1 && y1[7] - y0[7] == 4 && y1[8] - y0[8] == 4 && y1[11] - y0[11] == 1,
++               $sformatf("T33: starts %0d read-ahead reads %0d blocks %0d drops by store %0d",
++                         y1[9] - y0[9], y1[7] - y0[7], y1[8] - y0[8], y1[11] - y0[11]))
++        clear();
++    end
++    $display("ok   T33 pages wanted by attached reads are fetched after a drop");
++
++    // --- T34: reads in flight across the slot pointers' wrap: with
++    //     read-ahead off, single-line reads 128 B apart (a get each) bring
++    //     the write pointer to 120 of its 128 values; then 16 reads are
++    //     issued and none answered: all 16 are taken at once (the 8 after
++    //     the wrap too), no cycle waiting for a slot; then answered, exact ---
++    csr_wr(184, RA_FIRST | 64'h105);
++    begin
++        logic [63:0] y0, y1, w0, w1;
++        int n;
++        ra_settle();
++        n = (120 - int'(inst_dut.inst_loom_read.wp)) & 127;
++        while (n > 0) begin
++            int b = (n > 48) ? 48 : n;
++            for (int k = 0; k < b; k++) uread(U3 + 64'h2000 + 128*k, 0, 6, 1, k);
++            loop_gets("T34 fill", b);
++            for (int k = 0; k < b; k++) exp_read($sformatf("T34 fill %0d", k), 64'h2000 + 128*k, 0, 6, 1, k);
++            clear();
++            n -= b;
++        end
++        `CHECK(int'(inst_dut.inst_loom_read.wp) == 120, $sformatf("T34: write pointer %0d, want 120", inst_dut.inst_loom_read.wp))
++        csr_rd(192, y0); csr_rd(196, w0);
++        fork
++            for (int k = 0; k < 16; k++) uread(U3 + 64'h6000 + 128*k, 0, 6, 1, k);
++        join_none
++        repeat (300) @(posedge aclk);
++        csr_rd(192, y1); csr_rd(196, w1);
++        `CHECK(y1 - y0 == 16 && w1 == w0, $sformatf("T34: %0d of 16 reads taken across the wrap, %0d cycles waiting for a slot",
++                                                   y1 - y0, w1 - w0))
++        wait fork;
++        loop_gets("T34", 16);
++        for (int k = 0; k < 16; k++) exp_read($sformatf("T34 read %0d", k), 64'h6000 + 128*k, 0, 6, 1, k);
++        `CHECK(r_d.size() == 0, $sformatf("T34: %0d extra R beats", r_d.size()))
++        clear();
++    end
++    csr_wr(184, RA_FIRST | 64'd5);
++    $display("ok   T34 reads in flight across the slot pointers' wrap");
++
++    // --- T35: the ramp's bounds from RD_CTL: at most 2 pages ahead
++    //     ([21:16] = 2), 64 consecutive 256 B reads of window 7 from
++    //     0x1_0000 (4 pages) fetch pages 0x10 .. 0x14 (5 blocks); with 8
++    //     pages at the start ([29:24] = 8) two reads fetch 8 pages ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        csr_wr(184, RA_FIRST | 64'd5 | (64'd2 << 16));
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 64; k++) uread(U7 + 64'h1_0000 + 256*k, 3, 6, 1, k);
++        loop_gets("T35 at most 2 ahead", 1 + 5);
++        for (int k = 0; k < 64; k++) exp_read($sformatf("T35 read %0d", k), 64'h1_0000 + 256*k, 3, 6, 1, k, 0, X7);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[7] - y0[7] == 63 && y1[8] - y0[8] == 5 && y1[9] - y0[9] == 1,
++               $sformatf("T35: read-ahead reads %0d blocks %0d starts %0d", y1[7] - y0[7], y1[8] - y0[8], y1[9] - y0[9]))
++        clear();
++        csr_wr(184, RA_EARLY | 64'd5 | (64'd8 << 24));
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        uread(U7 + 64'h2_0000, 3, 6, 1, 0);
++        uread(U7 + 64'h2_0100, 3, 6, 1, 1);
++        loop_gets("T35 8 at the start", 1 + 8);
++        for (int k = 0; k < 2; k++) exp_read($sformatf("T35 start read %0d", k), 64'h2_0000 + 256*k, 3, 6, 1, k, 0, X7);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[8] - y0[8] == 8, $sformatf("T35: %0d blocks at the start, want 8", y1[8] - y0[8]))
++        clear();
++        csr_wr(184, RA_FIRST | 64'd5);
++        ra_settle();
++    end
++    $display("ok   T35 the ramp's bounds from RD_CTL");
++
++    // --- T36: no new stream while a dropped one's blocks are out, and
++    //     RD_CTL bit 8 drops a running stream. (a) A stream on window 3 at
++    //     0x8000 (blocks for pages 8, 9 out, unanswered), a read elsewhere
++    //     drops it; after the quiet time two consecutive reads of window 7
++    //     at 0x2_8000 (page 0x28: the same ring entries as pages 8, 9) start
++    //     no stream: one shared get, and every read gets its own page's data
++    //     though the old blocks are answered first. (b) A stream on window 3
++    //     at 0xA000, then read-ahead off: the next consecutive reads are not
++    //     answered from it (one shared get) ---
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        uread(U3 + 64'h8000, 3, 6, 1, 0);
++        uread(U3 + 64'h8100, 3, 6, 1, 1);
++        repeat (50) @(posedge aclk);
++        uread(U3 + 64'hE000, 0, 6, 1, 2);
++        repeat (700) @(posedge aclk);
++        uread(U7 + 64'h2_8000, 3, 6, 1, 3);
++        uread(U7 + 64'h2_8100, 3, 6, 1, 4);
++        loop_gets("T36 (a)", 1 + 2 + 1 + 1);
++        exp_read("T36 read 0", 64'h8000, 3, 6, 1, 0);
++        exp_read("T36 read 1", 64'h8100, 3, 6, 1, 1);
++        exp_read("T36 read 2", 64'hE000, 0, 6, 1, 2);
++        exp_read("T36 read 3", 64'h2_8000, 3, 6, 1, 3, 0, X7);
++        exp_read("T36 read 4", 64'h2_8100, 3, 6, 1, 4, 0, X7);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] - y0[9] == 1 && y1[7] - y0[7] == 1 && y1[10] - y0[10] == 1,
++               $sformatf("T36 (a): starts %0d read-ahead reads %0d drops by read %0d", y1[9] - y0[9], y1[7] - y0[7], y1[10] - y0[10]))
++        clear();
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        uread(U3 + 64'hA000, 3, 6, 1, 0);
++        uread(U3 + 64'hA100, 3, 6, 1, 1);
++        repeat (50) @(posedge aclk);
++        csr_wr(184, RA_FIRST | 64'h105);
++        uread(U3 + 64'hA200, 3, 6, 1, 2);
++        uread(U3 + 64'hA300, 3, 6, 1, 3);
++        loop_gets("T36 (b)", 1 + 2 + 1);
++        for (int k = 0; k < 4; k++) exp_read($sformatf("T36 (b) read %0d", k), 64'hA000 + 256*k, 3, 6, 1, k);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] - y0[9] == 1 && y1[7] - y0[7] == 1,
++               $sformatf("T36 (b): starts %0d read-ahead reads %0d", y1[9] - y0[9], y1[7] - y0[7]))
++        clear();
++        csr_wr(184, RA_FIRST | 64'd5);
++        ra_settle();
++    end
++    $display("ok   T36 no stream while old blocks are out; read-ahead off drops a stream");
++
++    // --- T37: the default start rule: a stream starts where consecutive
++    //     reads, a whole page already, enter the next page. (a) 16 x 256 B
++    //     in one page (window 3 at 0x8000): no stream, one get. (b) 16 x
++    //     256 B from 0x9800, entering 0xA000 after 2 KiB: no stream, two
++    //     gets. (c) 64 x 256 B from 0xC000: page 0xC is one get, the stream
++    //     starts at 0xD000 (pages 0xD, 0xE, then 0xF as the reads enter 0xE:
++    //     the window's end); 48 reads from read-ahead ---
++    csr_wr(184, 64'd5);
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 16; k++) uread(U3 + 64'h8000 + 256*k, 3, 6, 1, k);
++        loop_gets("T37 (a) one page", 1);
++        for (int k = 0; k < 16; k++) exp_read($sformatf("T37 (a) read %0d", k), 64'h8000 + 256*k, 3, 6, 1, k);
++        repeat (40) @(posedge aclk);
++        for (int k = 0; k < 16; k++) uread(U3 + 64'h9800 + 256*k, 3, 6, 1, k);
++        loop_gets("T37 (b) across a page after 2 KiB", 2);
++        for (int k = 0; k < 16; k++) exp_read($sformatf("T37 (b) read %0d", k), 64'h9800 + 256*k, 3, 6, 1, k);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] == y0[9] && y1[7] == y0[7], $sformatf("T37 (a, b): starts %0d read-ahead reads %0d, want 0",
++                                                         y1[9] - y0[9], y1[7] - y0[7]))
++        clear();
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 64; k++) uread(U3 + 64'hC000 + 256*k, 3, 6, 1, k);
++        loop_gets("T37 (c)", 1 + 3);
++        chk_get("T37 (c) page 0xC", 0, R3 + 48'hC000, 64, -1);
++        chk_get("T37 (c) block 0xD", 1, R3 + 48'hD000, 64, 64 + (13 % 32));
++        for (int k = 0; k < 64; k++) exp_read($sformatf("T37 (c) read %0d", k), 64'hC000 + 256*k, 3, 6, 1, k);
++        `CHECK(r_d.size() == 0, $sformatf("T37: %0d extra R beats", r_d.size()))
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] - y0[9] == 1 && y1[7] - y0[7] == 48 && y1[8] - y0[8] == 3,
++               $sformatf("T37 (c): starts %0d read-ahead reads %0d blocks %0d", y1[9] - y0[9], y1[7] - y0[7], y1[8] - y0[8]))
++        clear();
++        // (d) 32 x 256 B from 0x9800: a page of reads by 0xA800, but the
++        // stream starts only where they enter 0xB000 (pages 0xB-0xE, 4
++        // ahead by default); page 0xA is one get
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        for (int k = 0; k < 32; k++) uread(U3 + 64'h9800 + 256*k, 3, 6, 1, k);
++        loop_gets("T37 (d)", 2 + 4);
++        chk_get("T37 (d) page 0xA", 1, R3 + 48'hA000, 64, -1);
++        chk_get("T37 (d) block 0xB", 2, R3 + 48'hB000, 64, 64 + 11);
++        for (int k = 0; k < 32; k++) exp_read($sformatf("T37 (d) read %0d", k), 64'h9800 + 256*k, 3, 6, 1, k);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] - y0[9] == 1 && y1[7] - y0[7] == 8,
++               $sformatf("T37 (d): starts %0d read-ahead reads %0d", y1[9] - y0[9], y1[7] - y0[7]))
++        clear();
++        ra_settle();
++    end
++    $display("ok   T37 a stream starts entering a page after a whole page of reads");
++
++    // --- T38: a read that drops a stream does not hold back the next one
++    //     (no quiet time after a drop by a read): a stream on window 3 at
++    //     0x4000 (first rule), answered; then reads at 0x6000, 0x6100 at
++    //     once: the first drops the stream, the second starts the next ---
++    csr_wr(184, RA_FIRST | 64'd5);
++    begin
++        logic [63:0] y0 [16], y1 [16];
++        ra_settle();
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y0[i]);
++        uread(U3 + 64'h4000, 3, 6, 1, 0);
++        uread(U3 + 64'h4100, 3, 6, 1, 1);
++        loop_gets("T38 first stream", 1 + 2);
++        exp_read("T38 read 0", 64'h4000, 3, 6, 1, 0);
++        exp_read("T38 read 1", 64'h4100, 3, 6, 1, 1);
++        uread(U3 + 64'h6000, 3, 6, 1, 2);
++        uread(U3 + 64'h6100, 3, 6, 1, 3);
++        loop_gets("T38 next stream", 1 + 2);
++        exp_read("T38 read 2", 64'h6000, 3, 6, 1, 2);
++        exp_read("T38 read 3", 64'h6100, 3, 6, 1, 3);
++        for (int i = 0; i < 16; i++) csr_rd(192 + i, y1[i]);
++        `CHECK(y1[9] - y0[9] == 2 && y1[10] - y0[10] == 1,
++               $sformatf("T38: starts %0d, drops by a read %0d", y1[9] - y0[9], y1[10] - y0[10]))
++        clear();
++        csr_wr(184, 64'd5);
++        ra_settle();
++    end
++    $display("ok   T38 a read that drops a stream does not hold back the next");
++
+     if (errors == 0) $display("TB PASS (tb_loom_switch_top)");
+     else             $display("TB FAIL (tb_loom_switch_top): %0d errors", errors);
+     $finish;
+ end
+ 
+ initial begin
+-    #3ms;
++    #10ms;
+     $display("TB FAIL (tb_loom_switch_top): timeout");
+     $finish;
+ end
+diff --git a/examples/loom_switch/regress.sh b/examples/loom_switch/regress.sh
+index 7d475c29..1e0ecc66 100755
+--- a/examples/loom_switch/regress.sh
++++ b/examples/loom_switch/regress.sh
+@@ -47,11 +47,13 @@
+ #      progput_v80_*_wbeat; the RDMA baseline uses the same counter
+ #      (land_server --trace)
+ # Without the V80s (v80.pdi = none, owner 2026-10-22: the V80s are not used any more) the default steps are the U280's
+-# host-memory paths instead (STEPS=3GLPCS):
++# host-memory paths instead (STEPS=3GLPRCS):
+ #   3. CPU puts through the window (uwin_probe), each host
+ #   G. CPU gets (get_bench), rose reads amy
+ #   L. CPU-store latency host -> host (uwin_pingpong 0 / 64 / 4096 B, 4100 rounds, one-way p50)
+ #   P. PTDMA puts host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack; 4 KiB, 1 MiB, 16 MiB)
++#   R. PTDMA window reads: rose's engine reads amy's host memory through Loom (get_bench --ptq --ptq-user; 4 KiB
++#      latency, 64 KiB and 16 MiB rates, the flag in the data; reads answered from read-ahead)
+ #   C. collectives at two ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked): --verify points + timed points
+ #   S. stamps (stamp_rec, CSR 224-240, images from Coyote c9112aca on): every point once per round of a uwin_pingpong
+ # Logs in OUTDIR, one per step; the summary goes to stdout. STEPS=15 (for
+@@ -61,7 +63,7 @@
+ # COMPARE=<file>): a change beyond the tolerance is marked CHECK.
+ set -u
+ OUT=${1:?usage: regress.sh OUTDIR [--setup <u280.bit> <v80.pdi|none>]}; shift
+-if [ "${3:-}" = none ] || [ -n "${NOV80:-}" ]; then STEPS=${STEPS:-3GLPCS}; else STEPS=${STEPS:-1234567}; fi
++if [ "${3:-}" = none ] || [ -n "${NOV80:-}" ]; then STEPS=${STEPS:-3GLPRCS}; else STEPS=${STEPS:-1234567}; fi
+ HERE=$(cd "$(dirname "$0")" && pwd)
+ REPO=$(git -C "$HERE" rev-parse --show-toplevel)
+ source "$REPO/scripts/fpga/hosthog_loom.sh"
+@@ -318,7 +320,7 @@ for sz in 0 64 4096; do
+ done
+ }
+ 
+-[[ $STEPS == *P* || $STEPS == *C* ]] && { step "PTDMA engines to ptdma_q ($PTQ_BDF)"; ptq claim; PTQ=1; }
++[[ $STEPS == *P* || $STEPS == *R* || $STEPS == *C* ]] && { step "PTDMA engines to ptdma_q ($PTQ_BDF)"; ptq claim; PTQ=1; }
+ 
+ [[ $STEPS == *P* ]] && {
+ step "P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack)"
+@@ -336,6 +338,22 @@ for sz in 4096 1048576 16777216; do
+ done
+ }
+ 
++[[ $STEPS == *R* ]] && {
++step "R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom)"
++nextport; p=$PORT; L=$OUT/ptdma_read
++on amy "cd $SW && sudo stdbuf -oL timeout 600 $NUMA ./get_bench --server --port $p" > $L.server.log 2>&1 & sp=$!
++sleep 4
++on rose "cd $SW && sudo stdbuf -oL timeout 580 $NUMA ./get_bench --client ${IP[amy]} --port $p --bulk-max 4096 --ptq $PTQ_DEV --ptq-user" > $L.client.log 2>&1
++wait $sp
++rd() { sed -nE "s/^ +(ok|FAIL) +$1 B: median +([0-9.]+) us, +([0-9.]+) GB\/s \(head register.*/\2 \3/p" $L.client.log; }   # the dma lines only
++echo "-- PTDMA reads: 4 KiB $(rd 4096 | cut -d' ' -f1) us, 64 KiB $(rd 65536 | cut -d' ' -f2) GB/s, 16 MiB $(rd 16777216 | cut -d' ' -f2) GB/s; $(grep -E '^client: reader' $L.client.log | grep -oE 'read-ahead reads [0-9]+, blocks [0-9]+, streams [0-9]+')"
++echo "   $(grep -oE 'GET BENCH (PASS|FAIL)' $L.client.log)"
++metric ptdma_read_4096_us "$(rd 4096 | cut -d' ' -f1)" 10
++metric ptdma_read_65536 "$(rd 65536 | cut -d' ' -f2)" 10
++metric ptdma_read_16777216 "$(rd 16777216 | cut -d' ' -f2)" 5
++grep -q 'GET BENCH PASS' $L.client.log || hung "get_bench --ptq"
++}
++
+ [[ $STEPS == *C* ]] && {
+ step "C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked)"
+ for cs in "ag 65536 --verify" "a2a 65536 --verify" "bc 65536 --verify" "ar_ring 1048576 --verify" "ag 1048576" "ar_ring 65536"; do
+diff --git a/examples/loom_switch/sw/CMakeLists.txt b/examples/loom_switch/sw/CMakeLists.txt
+index 4a20d784..b342b2cc 100644
+--- a/examples/loom_switch/sw/CMakeLists.txt
++++ b/examples/loom_switch/sw/CMakeLists.txt
+@@ -38,3 +38,7 @@ target_compile_options(uwin_wc64 PRIVATE -mavx2)
+ # Per-packet stamps (stamp_rec, CSR 224-240): arm / counts / dump, Loom and perf_rdma images
+ add_executable(stamps ${TARGET_DIR}/stamps.cpp)
+ target_link_libraries(stamps PUBLIC Coyote pthread)
++
++# Where a window read's time goes: one size, PTDMA or CPU loads, card time line + reads in flight
++add_executable(read_probe ${TARGET_DIR}/read_probe.cpp)
++target_link_libraries(read_probe PUBLIC Coyote pthread)
+diff --git a/examples/loom_switch/sw/src/get_bench.cpp b/examples/loom_switch/sw/src/get_bench.cpp
+index c322003e..d83109b6 100644
+--- a/examples/loom_switch/sw/src/get_bench.cpp
++++ b/examples/loom_switch/sw/src/get_bench.cpp
+@@ -15,7 +15,7 @@
+  *
+  * Client (the reader):
+  *     get_bench --client <server_ip> [--port N] [--size BYTES] [--reps N] [--window P]
+- *               [--bulk-max BYTES] [--ptq DEV [--ptq-user]]
++ *               [--bulk-max BYTES] [--ptq DEV [--ptq-user]] [--ra-off] [--ra-dmax N]
+  *   window 1 onto the server's export 1 (uwin 0 .. size), window 2 just past
+  *   its end, then
+  *     latency    one 8 B load, and one 32 B load, at a time, reps each:
+@@ -28,8 +28,11 @@
+  *     dma        (--ptq, 2026-10-25) 64 B .. 16 MiB (at most size), one transfer at a
+  *                time: this host's PTDMA engine (ptdma_q, as ce_coll --engine ptdma;
+  *                --ptq-user on amy/rose) copies from window 1 into a host buffer;
+- *                time from the submit to the engine's completion, the reads the
+- *                switch saw per transfer and the cycles they waited for a slot
++ *                time from the submit to the last 8 B of the destination turning
++ *                non-zero (the flag in the data, as an RDMA READ is polled), and to
++ *                the engine's completion (its head register); the reads the switch
++ *                saw per transfer, the cycles they waited for a slot, and the reads
++ *                answered from read-ahead
+  *     error      a load from window 2: the server rejects the get, the load
+  *                returns all ones
+  *   Every load reads a different line and every byte is checked against the
+@@ -37,7 +40,9 @@
+  *
+  * The QP port is N (Coyote's default if not given). --window sets this
+  * host's ack window (TX_CTL: rdma packets unacked, 0 = no limit; 16 after
+- * reset): the server's carries the answers, two packets per get.
++ * reset): the server's carries the answers, one packet per get. --ra-off
++ * turns the client switch's read-ahead off for the run (RD_CTL bit 8),
++ * --ra-dmax N lets it fetch at most N pages ahead (RD_CTL [21:16]).
+  */
+ #include <unistd.h>
+ 
+@@ -70,7 +75,7 @@ struct Counters {
+     int n;
+     const uint32_t *w;
+     const char *const *name;
+-    uint64_t v[8];
++    uint64_t v[16];
+     void read(coyote::cThread &t) { for (int i = 0; i < n; i++) v[i] = csr_read(t, w[i]); }
+     void print_delta(const char *who, const Counters &a) const {
+         printf("%s", who);
+@@ -81,9 +86,13 @@ struct Counters {
+ constexpr uint32_t RESP_W[] = {GET_JOBS, GET_ERRS, GET_PKTS, GET_CMPS, GET_WAIT, GET_STARVE};
+ constexpr const char *RESP_N[] = {"requests", "errors", "packets", "completions",
+                                   "cycles waiting to send", "cycles waiting for data"};
+-constexpr uint32_t READ_W[] = {RD_READS, RD_DONE, RD_FAILED, RD_FAR_ERR, RD_SLOT_WAIT, RD_STRAY, RD_LINES};
++constexpr uint32_t READ_W[] = {RD_READS, RD_DONE, RD_FAILED, RD_FAR_ERR, RD_SLOT_WAIT, RD_STRAY, RD_LINES,
++                               RD_RA_READS, RD_RA_BLOCKS, RD_RA_STARTS, RD_RA_DROP_READ, RD_RA_DROP_STORE,
++                               RD_RA_DROP_PKT, RD_RA_DROP_WRITE};
+ constexpr const char *READ_N[] = {"reads", "answered", "failed", "rejected by the server",
+-                                  "cycles waiting for a slot", "stray completions", "lines"};
++                                  "cycles waiting for a slot", "stray completions", "lines",
++                                  "read-ahead reads", "blocks", "streams", "drops by a read", "by a store",
++                                  "by a packet", "by a write"};
+ 
+ // A 32 B load from the window (a streaming load: the way to read
+ // write-combining memory)
+@@ -131,19 +140,24 @@ int run_server(uint16_t port, uint64_t size, int window) {
+ }
+ 
+ int run_client(const std::string &ip, uint16_t port, uint64_t size, int reps, int window, uint64_t bulk_max,
+-               const std::string &ptq_dev, bool ptq_user) {
++               const std::string &ptq_dev, bool ptq_user, bool ra_off, unsigned ra_dmax) {
+     coyote::cThread t_qp(0, getpid(), 0, nullptr, "loom_fpga");
+     printf("client: QP exchange with %s on port %u ...\n", ip.c_str(), port);
+     if (!t_qp.initRDMA(STAGING_SIZE, port, ip.c_str())) { printf("FAIL: initRDMA\n"); return 1; }
+     if (window >= 0) csr_write(t_qp, TX_CTL, uint64_t(window));
+     printf("client: ack window %lu packets\n", (unsigned long) csr_read(t_qp, TX_CTL));
++    const uint64_t rd_ctl = csr_read(t_qp, RD_CTL);
++    if (ra_off || ra_dmax) csr_write(t_qp, RD_CTL, rd_ctl_ra(rd_ctl, ra_off, ra_dmax, 0));
++    const uint64_t rc = csr_read(t_qp, RD_CTL);
++    printf("client: read-ahead %s, at most %lu pages ahead (0 = default)\n", (rc & RD_CTL_RA_OFF) ? "off" : "on",
++           (unsigned long) ((rc >> 16) & 0x3F));
+ 
+     // Window 1: the server's export 1; window 2: past its end
+     program_window(t_qp, 1, true, t_qp.getCtid(), reinterpret_cast<const void *>(export_ref(SRC_EXPORT)), size, 0);
+     program_window(t_qp, 2, true, t_qp.getCtid(), reinterpret_cast<const void *>(export_ref(SRC_EXPORT, size)),
+                    4096, size);
+     const char *win = static_cast<const char *>(t_qp.mapUwin(size + 4096));
+-    Counters c0{7, READ_W, READ_N, {}}, c1 = c0;
++    Counters c0{14, READ_W, READ_N, {}}, c1 = c0;
+     c0.read(t_qp);
+     t_qp.connSync(true);       // the server is ready
+ 
+@@ -223,32 +237,40 @@ int run_client(const std::string &ip, uint16_t port, uint64_t size, int reps, in
+                ptq_user ? "(user mode)" : "(ioctl)");
+         for (uint64_t len = 64; len <= dmax; len *= 4) {
+             const int n = len <= 4096 ? std::max(reps / 10, 3) : len <= (1ULL << 20) ? 20 : 5;
+-            std::vector<double> us;
++            std::vector<double> us, us_head;
+             uint64_t bad = 0, timeouts = 0;
+-            const uint64_t g0 = csr_read(t_qp, RD_READS), l0 = csr_read(t_qp, RD_LINES), w0 = csr_read(t_qp, RD_SLOT_WAIT);
++            const uint64_t g0 = csr_read(t_qp, RD_READS), l0 = csr_read(t_qp, RD_LINES), w0 = csr_read(t_qp, RD_SLOT_WAIT),
++                           a0 = csr_read(t_qp, RD_RA_READS);
++            volatile const uint64_t *flag = reinterpret_cast<volatile const uint64_t *>(dst + len - 8);
+             for (int r = 0; r < n; r++) {
+                 const uint64_t off = pick(len);
+                 memset(dst, 0, len);
+                 _mm_mfence();
+                 const auto t0 = Clock::now();
+                 const uint64_t sq = q.copy(hu, off, hd, 0, len);
+-                while (!q.done(sq) && Clock::now() - t0 < std::chrono::seconds(5)) _mm_pause();
++                while (*flag == 0 && Clock::now() - t0 < std::chrono::seconds(5)) _mm_pause();
+                 const auto t1 = Clock::now();
+-                if (!q.done(sq)) { timeouts++; break; }
++                while (!q.done(sq) && Clock::now() - t0 < std::chrono::seconds(5)) _mm_pause();
++                const auto t2 = Clock::now();
++                if (!q.done(sq) || *flag == 0) { timeouts++; break; }
+                 us.push_back(std::chrono::duration<double, std::micro>(t1 - t0).count());
++                us_head.push_back(std::chrono::duration<double, std::micro>(t2 - t0).count());
+                 bad += check(dst, off, len);
+             }
+-            const uint64_t g1 = csr_read(t_qp, RD_READS), l1 = csr_read(t_qp, RD_LINES), w1 = csr_read(t_qp, RD_SLOT_WAIT);
++            const uint64_t g1 = csr_read(t_qp, RD_READS), l1 = csr_read(t_qp, RD_LINES), w1 = csr_read(t_qp, RD_SLOT_WAIT),
++                           a1 = csr_read(t_qp, RD_RA_READS);
+             if (timeouts) {
+-                printf("  FAIL %8lu B: the engine did not complete within 5 s (switch reads %lu)\n", (unsigned long) len,
++                printf("  FAIL %8lu B: no flag or no engine completion within 5 s (switch reads %lu)\n", (unsigned long) len,
+                        (unsigned long) (g1 - g0));
+                 errors++;
+                 break;
+             }
+             const double m = median(us);
+-            printf("  %s %8lu B: median %9.2f us, %6.3f GB/s, %.1f reads per transfer (%.0f B each), %.0f cycles waiting for a slot%s\n",
+-                   bad ? "FAIL" : "ok  ", (unsigned long) len, m, len / m / 1e3, double(g1 - g0) / n,
+-                   g1 > g0 ? 64.0 * double(l1 - l0) / double(g1 - g0) : 0.0, double(w1 - w0) / n, bad ? " (data wrong)" : "");
++            printf("  %s %8lu B: median %9.2f us, %6.3f GB/s (head register %.2f us), %.1f reads per transfer (%.0f B each), "
++                   "%.0f cycles waiting for a slot, %.1f from read-ahead%s\n",
++                   bad ? "FAIL" : "ok  ", (unsigned long) len, m, len / m / 1e3, median(us_head), double(g1 - g0) / n,
++                   g1 > g0 ? 64.0 * double(l1 - l0) / double(g1 - g0) : 0.0, double(w1 - w0) / n, double(a1 - a0) / n,
++                   bad ? " (data wrong)" : "");
+             if (bad) errors++;
+         }
+     }
+@@ -288,6 +310,7 @@ int run_client(const std::string &ip, uint16_t port, uint64_t size, int reps, in
+ 
+     c1.read(t_qp);
+     c1.print_delta("client: reader:", c0);
++    if (ra_off || ra_dmax) csr_write(t_qp, RD_CTL, rd_ctl);
+     t_qp.connSync(true);       // done
+     t_qp.unmapUwin();
+     release_window(t_qp, 1);
+@@ -307,7 +330,8 @@ int main(int argc, char *argv[]) {
+     int window = -1;
+     uint64_t bulk_max = 1ULL << 20;
+     std::string ptq_dev;
+-    bool ptq_user = false;
++    bool ptq_user = false, ra_off = false;
++    unsigned ra_dmax = 0;
+     for (int i = 1; i < argc; i++) {
+         const std::string a = argv[i];
+         if (a == "--server")                     server = true;
+@@ -319,11 +343,14 @@ int main(int argc, char *argv[]) {
+         else if (a == "--bulk-max" && i + 1 < argc) bulk_max = strtoull(argv[++i], nullptr, 0);
+         else if (a == "--ptq" && i + 1 < argc)   ptq_dev = argv[++i];
+         else if (a == "--ptq-user")              ptq_user = true;
++        else if (a == "--ra-off")                ra_off = true;
++        else if (a == "--ra-dmax" && i + 1 < argc) ra_dmax = unsigned(atoi(argv[++i]));
+         else { fprintf(stderr, "usage: see the header of get_bench.cpp\n"); return 2; }
+     }
+     if (server == !ip.empty() || size < (64 << 10) || size % 4096 || reps < 1 || window > 255 || bulk_max < 64) {
+         fprintf(stderr, "usage: see the header of get_bench.cpp (--size: a multiple of 4096, at least 64 KiB)\n");
+         return 2;
+     }
+-    return server ? run_server(port, size, window) : run_client(ip, port, size, reps, window, bulk_max, ptq_dev, ptq_user);
++    return server ? run_server(port, size, window)
++                  : run_client(ip, port, size, reps, window, bulk_max, ptq_dev, ptq_user, ra_off, ra_dmax);
+ }
+diff --git a/examples/loom_switch/sw/src/loom_switch.hpp b/examples/loom_switch/sw/src/loom_switch.hpp
+index fea4a660..2fdb1b1c 100644
+--- a/examples/loom_switch/sw/src/loom_switch.hpp
++++ b/examples/loom_switch/sw/src/loom_switch.hpp
+@@ -27,7 +27,7 @@ constexpr uint32_t EXP_PID         = 178;  // the landing address space
+ constexpr uint32_t EXP_BASE        = 179;  // the landing VA
+ constexpr uint32_t EXP_LEN         = 180;
+ constexpr uint32_t EXP_COMMIT      = 181;
+-constexpr uint32_t RD_CTL          = 184;  // [5:0] the QP owner the get responses go out on
++constexpr uint32_t RD_CTL          = 184;  // [5:0] the QP owner the get responses go out on; [8] read-ahead off; [9] early start
+ // Gets (loom_ctrl.sv 136-143): a read of an rdma window is a get
+ constexpr uint32_t GET_SENT        = 136;  // get requests sent
+ constexpr uint32_t GET_JOBS        = 138;  // responder: requests taken
+@@ -44,6 +44,21 @@ constexpr uint32_t RD_FAR_ERR      = 195;  // ... because the far side rejected
+ constexpr uint32_t RD_SLOT_WAIT    = 196;  // cycles a read waited for a free slot
+ constexpr uint32_t RD_STRAY        = 197;  // completions for no outstanding get (must be 0)
+ constexpr uint32_t RD_LINES        = 198;  // answer lines into the read buffer
++// read-ahead (loom_read, DESIGN.md 17; on unless RD_CTL bit 8)
++constexpr uint32_t RD_RA_READS      = 199;  // reads answered from read-ahead
++constexpr uint32_t RD_RA_BLOCKS     = 200;  // read-ahead blocks (pages) requested
++constexpr uint32_t RD_RA_STARTS     = 201;  // streams started
++constexpr uint32_t RD_RA_DROP_READ  = 202;  // streams dropped by a read that did not continue
++constexpr uint32_t RD_RA_DROP_STORE = 203;  // ... by an inline store landing here
++constexpr uint32_t RD_RA_DROP_PKT   = 204;  // ... by a packet landing here
++constexpr uint32_t RD_RA_DROP_WRITE = 205;  // ... by a write into the uwin
++constexpr uint64_t RD_CTL_RA_OFF    = 1ULL << 8;
++constexpr uint64_t RD_CTL_RA_EARLY  = 1ULL << 9;    // a stream starts on the second consecutive read (the first rule)
++// RD_CTL [21:16] the most pages read-ahead fetches ahead, [29:24] the pages ahead at a stream's start (0 = defaults)
++inline uint64_t rd_ctl_ra(uint64_t rd_ctl, bool off, unsigned dmax, unsigned d0) {
++    rd_ctl &= ~(RD_CTL_RA_OFF | (0x3FULL << 16) | (0x3FULL << 24));
++    return rd_ctl | (off ? RD_CTL_RA_OFF : 0) | (uint64_t(dmax & 0x3F) << 16) | (uint64_t(d0 & 0x3F) << 24);
++}
+ constexpr uint32_t RDMA_STAGING_VA = 16;
+ constexpr uint32_t RX_FWD          = 36;
+ constexpr uint32_t RX_DROP         = 41;
+diff --git a/hw/services/network b/hw/services/network
+--- a/hw/services/network
++++ b/hw/services/network
+@@ -1 +1 @@
+-Subproject commit 1197a9dfa172b34c50ad5ee0a418a53fdddff146
++Subproject commit 1197a9dfa172b34c50ad5ee0a418a53fdddff146-dirty
+diff --git a/hw/templates/common/lynx_pkg_tmplt.txt b/hw/templates/common/lynx_pkg_tmplt.txt
+index 37e98487..0db7d204 100644
+--- a/hw/templates/common/lynx_pkg_tmplt.txt
++++ b/hw/templates/common/lynx_pkg_tmplt.txt
+@@ -299,7 +299,7 @@ package lynxTypes;
+     localparam integer RDMA_MSN_BITS = 24;
+     localparam integer RDMA_SNDRM_BITS = 8;
+     localparam integer RDMA_N_RD_OUTSTANDING = 8;
+-    localparam integer RDMA_N_WR_OUTSTANDING = 16;
++    localparam integer RDMA_N_WR_OUTSTANDING = 64;   // rdma_flow: outstanding requests per QP (was 16; 2026-10-26, the HLS retransmitter carries 6-bit slots)
+     localparam integer RDMA_MAX_SINGLE_READ = 32 * 1024;
+     localparam integer RDMA_MODE_PARSE = 0;
+     localparam integer RDMA_MODE_RAW = 1;
+diff --git a/scripts/base.tcl.in b/scripts/base.tcl.in
+index 50be772e..610bfafa 100644
+--- a/scripts/base.tcl.in
++++ b/scripts/base.tcl.in
+@@ -113,6 +113,7 @@ set cfg(ack_gap)                ${ACK_GAP_CYCLES}
+ set cfg(static_dma)             ${STATIC_DMA}
+ set cfg(cores)                  ${COMP_CORES}
+ set cfg(build_opt)              ${BUILD_OPT}
++set cfg(build_opt_postroute)    ${BUILD_OPT_POSTROUTE}
+ set cfg(stat_probe)             ${STATIC_PROBE}
+ set cfg(shell_probe)            ${SHELL_PROBE}
+ set cfg(en_nclk)                ${EN_NCLK}
+diff --git a/scripts/fpga/build_loom.sh b/scripts/fpga/build_loom.sh
+index 896fcc3d..bddb2a10 100755
+--- a/scripts/fpga/build_loom.sh
++++ b/scripts/fpga/build_loom.sh
+@@ -16,13 +16,17 @@ WHAT=$1 NAME=$2; shift 2
+ case $WHAT in
+     # Both U280 images link into the QDMA static of loom-switch-qdma64 (the
+     # standard images since 2026-10-15; examples/loom_switch/hw/static is the
+-    # older XDMA static)
++    # older XDMA static). No post-route phys_opt (2026-10-26): it took 1-3.4 h
++    # per build and only moved WNS from about -0.6 to -0.5 ns, never closing
++    # (the locked static's QDMA path stays at -0.46 ns in every build).
+     switch) DEV=u280; HW=examples/loom_switch/hw
+             STD=(-DACK_GAP_CYCLES=16 -DBUILD_SHELL=1 -DBUILD_STATIC=0
+-                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma) ;;
++                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma
++                 -DBUILD_OPT_POSTROUTE=0) ;;
+     rdma)   DEV=u280; HW=examples/09_perf_rdma/hw
+             STD=(-DACK_GAP_CYCLES=16 -DBUILD_SHELL=1 -DBUILD_STATIC=0
+-                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma) ;;
++                 -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/static -DSTATIC_DMA=qdma
++                 -DBUILD_OPT_POSTROUTE=0) ;;
+     ce)     DEV=v80;  HW=examples/loom_ce/hw
+             STD=(-DBUILD_SHELL=1 -DBUILD_STATIC=0
+                  -DSTATIC_PATH=/home/harshanavkis/coyote-bitstreams/loom-ce-static_ot16/static -DBUILD_OPT=1) ;;
+diff --git a/scripts/impl/pnr_shell.tcl.in b/scripts/impl/pnr_shell.tcl.in
+index dce46d7a..789ab98e 100644
+--- a/scripts/impl/pnr_shell.tcl.in
++++ b/scripts/impl/pnr_shell.tcl.in
+@@ -89,7 +89,7 @@ if {$cfg(build_opt) eq 1} {
+ puts "[color $clr_flow "** Shell route_design completed"]"
+ puts "[color $clr_flow "**"]"
+ 
+-if {$cfg(build_opt) eq 1} {
++if {$cfg(build_opt) eq 1 && $cfg(build_opt_postroute) eq 1} {
+     phys_opt_design -directive AggressiveExplore
+ }
+ puts "[color $clr_flow "** Shell post route phys_opt_design completed"]"

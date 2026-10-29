@@ -1,0 +1,183 @@
+build build_oct25_reads2 ended 2026-10-26T08:05:29+00:00
+commit:     28ccdeb900581d21cbf6ebd0dfcf0d8601d40859 (loom-v80)
+post-route: WNS=-0.684 | TNS=-1330.304| WHS=0.006  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/hw/build_oct25_reads2/bitstreams/cyt_top.bit md5 cceb3e88
+staged: /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit
+hosthog: under the parent's claim (off (NO_HOG))
+TEST: no live ssh agent; waiting for one (reconnect VS Code or log in with ssh -A)
+hosthog: under the parent's claim (off (NO_HOG))
+regress.sh: 28ccdeb9 loom tools: flag in the data; get_bench PTDMA window reads, 2026-10-26
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-reads/hw/bitstreams/cyt_top.bit / none (08:27:36)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (08:28:54)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (08:28:57)
+
+=== software: rebuild on clara, copy to amy and rose (08:28:58)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+these 2 derivations will be built:
+  /nix/store/8y4vn0r0jwxxh6hclxq6nra10bxrjab1-builder.pl.drv
+  /nix/store/akman60b30ln890birg4cwsb6f08xl88-python3-3.13.9-env.drv
+these 34 paths will be fetched (59.0 MiB download, 208.8 MiB unpacked):
+  /nix/store/8idis3j5l13c3x74jl8xly0k4qyk9mx6-curl-8.17.0
+  /nix/store/1nqqjacc6dnj61jlpgz5hk9zdjbfidbr-elfutils-0.194
+  /nix/store/4qhdhmi7pzgad0zfd7c5lsg235mbf9hv-git-2.51.2
+  /nix/store/9k6ivrdddy9s3z1hiwgavl0kfr2czgav-git-2.51.2-doc
+  /nix/store/byarqbqnlz7pvm1vv135mlcc2x1mw0lf-kmod-31-lib
+  /nix/store/rjx1wlyy4idi7sjqma91pmvak594d1bc-libbpf-1.6.2
+  /nix/store/l486byj55nq10ys3jbgszd2hywkxbq7l-libcap-2.77-lib
+  /nix/store/d3fj7k3aya8slkgm72gn5izyvnlkgx73-libpsl-0.21.5
+  /nix/store/00s3yaabi3v8y64qq5jwgg5g4dlnmcpq-libusb-1.0.29
+  /nix/store/raccc8a5gpaiysyn6dfi4xjscbkdyyjq-pahole-1.30
+  /nix/store/5z6c8xqc8xsmvv9kkfvsbm9qzl25gc7z-pciutils-3.14.0
+  /nix/store/jhpzjrqaf34k8zqjlzniqhfc5qk2fcmy-perl5.40.0-Authen-SASL-2.1900
+  /nix/store/fcjxpmr2a6znnd1wj1f5s1lkjshgiv6i-perl5.40.0-CGI-4.59
+  /nix/store/3gw5nz4r3ng6b9nz027dv15xqsmxrbyv-perl5.40.0-CGI-Fast-2.16
+  /nix/store/ibm7023ifv4am8d3g99fz64d0gczdnf7-perl5.40.0-Crypt-URandom-0.54
+  /nix/store/xgr0gawyyjv6jmk25022b1z53zxqhi4j-perl5.40.0-Digest-HMAC-1.05
+  /nix/store/di5yf2kfx8czs15zla36sjjjs4m4jl7y-perl5.40.0-FCGI-0.82
+  /nix/store/6p281mkvcl13fsxwvjrmnn0wldk0ksdc-perl5.40.0-FCGI-ProcManager-0.28
+  /nix/store/ciy069c2g7wsifsmvcw7rd7n587hj0d8-perl5.40.0-HTML-TagCloud-0.38
+  /nix/store/snc06zyambwrnbgzsn0hxzq6rlgwcqj2-perl5.40.0-IO-Socket-SSL-2.083
+  /nix/store/bkr35ng0r718kd7fi5dfhmff4z7nj6j8-perl5.40.0-Mozilla-CA-20230821
+  /nix/store/z255fkvmkg7gg4lkk1vjpbmnss6g5fgc-perl5.40.0-Net-SMTP-SSL-1.04
+  /nix/store/6jxip9xbk0nvpqkx8xl1g6k1xc5p7qz8-perl5.40.0-Net-SSLeay-1.92
+  /nix/store/4i062f0h4w7r6yx3hq7cdg0i3lg23p8b-perl5.40.0-TermReadKey-2.38
+  /nix/store/axjv75lrhcwvqqyfxspfpjjzzgsm3p7a-perl5.40.0-libnet-3.15
+  /nix/store/3lll9y925zz9393sa59h653xik66srjb-python3-3.13.9
+  /nix/store/b1s12hvv9nsynn6w0pvid8g4gfv5yak7-python3.13-jinja2-3.1.6
+  /nix/store/2qvdyrzmm8ziilrxfq0adbqq7ijzz1i6-python3.13-markupsafe-3.0.3
+  /nix/store/n0fz6zphr45nwzfp935yz6qpsyhdg1h8-scc-3.5.0
+  /nix/store/q5fmjr9s9968bkv5bm3al5517x27bm19-systemd-minimal-libs-258.2
+  /nix/store/dy3lml65a65pqkwin2shpl3l4mni4apm-usbutils-018
+  /nix/store/mzl19fy0j4fl395z3pbkwxcmkxi1733v-util-linux-minimal-2.41.2-lib
+  /nix/store/s768cxanwwpx5pc27c8mvhcgpls1sfg5-util-linux-minimal-2.41.2-login
+  /nix/store/00xpncfcvafhr6vx9q05hkhazm70zw5g-zlib-ng-2.2.5
+building '/nix/store/8y4vn0r0jwxxh6hclxq6nra10bxrjab1-builder.pl.drv'...
+copying path '/nix/store/n0fz6zphr45nwzfp935yz6qpsyhdg1h8-scc-3.5.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/9k6ivrdddy9s3z1hiwgavl0kfr2czgav-git-2.51.2-doc' from 'https://cache.nixos.org'...
+copying path '/nix/store/xgr0gawyyjv6jmk25022b1z53zxqhi4j-perl5.40.0-Digest-HMAC-1.05' from 'https://cache.nixos.org'...
+copying path '/nix/store/6p281mkvcl13fsxwvjrmnn0wldk0ksdc-perl5.40.0-FCGI-ProcManager-0.28' from 'https://cache.nixos.org'...
+copying path '/nix/store/ciy069c2g7wsifsmvcw7rd7n587hj0d8-perl5.40.0-HTML-TagCloud-0.38' from 'https://cache.nixos.org'...
+copying path '/nix/store/axjv75lrhcwvqqyfxspfpjjzzgsm3p7a-perl5.40.0-libnet-3.15' from 'https://cache.nixos.org'...
+copying path '/nix/store/byarqbqnlz7pvm1vv135mlcc2x1mw0lf-kmod-31-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/fcjxpmr2a6znnd1wj1f5s1lkjshgiv6i-perl5.40.0-CGI-4.59' from 'https://cache.nixos.org'...
+copying path '/nix/store/di5yf2kfx8czs15zla36sjjjs4m4jl7y-perl5.40.0-FCGI-0.82' from 'https://cache.nixos.org'...
+copying path '/nix/store/6jxip9xbk0nvpqkx8xl1g6k1xc5p7qz8-perl5.40.0-Net-SSLeay-1.92' from 'https://cache.nixos.org'...
+copying path '/nix/store/00xpncfcvafhr6vx9q05hkhazm70zw5g-zlib-ng-2.2.5' from 'https://cache.nixos.org'...
+copying path '/nix/store/mzl19fy0j4fl395z3pbkwxcmkxi1733v-util-linux-minimal-2.41.2-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/4i062f0h4w7r6yx3hq7cdg0i3lg23p8b-perl5.40.0-TermReadKey-2.38' from 'https://cache.nixos.org'...
+copying path '/nix/store/bkr35ng0r718kd7fi5dfhmff4z7nj6j8-perl5.40.0-Mozilla-CA-20230821' from 'https://cache.nixos.org'...
+copying path '/nix/store/l486byj55nq10ys3jbgszd2hywkxbq7l-libcap-2.77-lib' from 'https://cache.nixos.org'...
+copying path '/nix/store/d3fj7k3aya8slkgm72gn5izyvnlkgx73-libpsl-0.21.5' from 'https://cache.nixos.org'...
+Running phase: patchPhase
+copying path '/nix/store/s768cxanwwpx5pc27c8mvhcgpls1sfg5-util-linux-minimal-2.41.2-login' from 'https://cache.nixos.org'...
+copying path '/nix/store/ibm7023ifv4am8d3g99fz64d0gczdnf7-perl5.40.0-Crypt-URandom-0.54' from 'https://cache.nixos.org'...
+Running phase: updateAutotoolsGnuConfigScriptsPhase
+copying path '/nix/store/5z6c8xqc8xsmvv9kkfvsbm9qzl25gc7z-pciutils-3.14.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/8idis3j5l13c3x74jl8xly0k4qyk9mx6-curl-8.17.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/jhpzjrqaf34k8zqjlzniqhfc5qk2fcmy-perl5.40.0-Authen-SASL-2.1900' from 'https://cache.nixos.org'...
+copying path '/nix/store/q5fmjr9s9968bkv5bm3al5517x27bm19-systemd-minimal-libs-258.2' from 'https://cache.nixos.org'...
+Running phase: configurePhase
+copying path '/nix/store/3gw5nz4r3ng6b9nz027dv15xqsmxrbyv-perl5.40.0-CGI-Fast-2.16' from 'https://cache.nixos.org'...
+no configure script, doing nothing
+Running phase: buildPhase
+copying path '/nix/store/snc06zyambwrnbgzsn0hxzq6rlgwcqj2-perl5.40.0-IO-Socket-SSL-2.083' from 'https://cache.nixos.org'...
+copying path '/nix/store/3lll9y925zz9393sa59h653xik66srjb-python3-3.13.9' from 'https://cache.nixos.org'...
+Running phase: checkPhase
+copying path '/nix/store/1nqqjacc6dnj61jlpgz5hk9zdjbfidbr-elfutils-0.194' from 'https://cache.nixos.org'...
+Running phase: installPhase
+copying path '/nix/store/z255fkvmkg7gg4lkk1vjpbmnss6g5fgc-perl5.40.0-Net-SMTP-SSL-1.04' from 'https://cache.nixos.org'...
+no Makefile or custom installPhase, doing nothing
+Running phase: fixupPhase
+copying path '/nix/store/00s3yaabi3v8y64qq5jwgg5g4dlnmcpq-libusb-1.0.29' from 'https://cache.nixos.org'...
+shrinking RPATHs of ELF executables and libraries in /nix/store/4z0grds97rmripxps6b0kby1fr3g35cp-builder.pl
+checking for references to /build/ in /nix/store/4z0grds97rmripxps6b0kby1fr3g35cp-builder.pl...
+copying path '/nix/store/dy3lml65a65pqkwin2shpl3l4mni4apm-usbutils-018' from 'https://cache.nixos.org'...
+patching script interpreter paths in /nix/store/4z0grds97rmripxps6b0kby1fr3g35cp-builder.pl
+copying path '/nix/store/rjx1wlyy4idi7sjqma91pmvak594d1bc-libbpf-1.6.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/raccc8a5gpaiysyn6dfi4xjscbkdyyjq-pahole-1.30' from 'https://cache.nixos.org'...
+copying path '/nix/store/4qhdhmi7pzgad0zfd7c5lsg235mbf9hv-git-2.51.2' from 'https://cache.nixos.org'...
+copying path '/nix/store/2qvdyrzmm8ziilrxfq0adbqq7ijzz1i6-python3.13-markupsafe-3.0.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/b1s12hvv9nsynn6w0pvid8g4gfv5yak7-python3.13-jinja2-3.1.6' from 'https://cache.nixos.org'...
+building '/nix/store/akman60b30ln890birg4cwsb6f08xl88-python3-3.13.9-env.drv'...
+created 219 symlinks in user environment
+[100%] Built target ce_colln
+[100%] Built target read_probe
+
+=== health (08:29:18)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 5 days 10:24,  8 users,  load average: 4.55, 3.49, 3.40 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 3 days 12:13,  0 users,  load average: 24.21, 9.67, 3.65 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (08:29:19)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 983.8 us (1.07 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 970.8 us (1.08 GB/s) G2 PASS 
+
+=== G. CPU gets (get_bench, rose reads amy) (08:29:19)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.47 us, p99 7.83 us, min 7.33 us;  ok 16384 B: median 113.26 us, 0.145 GB/s, 313.6 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (08:29:24)
+-- 0 B: one-way p50 4080 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4320 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 15555 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (08:29:37)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (08:29:38)
+-- 4096 B x 1024: landed 4.89 7.08 7.27 7.22 7.25 7.14 7.10 7.31 7.36 7.36 7.54 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 11.40 12.40 12.39 12.39 12.39 12.39 12.39 12.39 12.39 12.39 12.38 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 12.53 12.42 12.44 12.42 12.42 12.41 12.40 12.41 12.39 12.01 12.38 | G4 PASS G4 PASS 
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (08:29:51)
+-- PTDMA reads: 4 KiB 9.69 us, 64 KiB 2.495 GB/s, 16 MiB 10.632 GB/s; read-ahead reads 527662, blocks 41876, streams 3522
+   GET BENCH PASS
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (08:29:56)
+-- ag 65536 verify: 12.05 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 9.05 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 16.30 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 149.89 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 106.48 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 19.97 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (08:30:22)
+-- amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+-- rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+
+=== PTDMA engines back to the stock driver (08:30:28)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (08:30:29)
+amy: up 5 days 10:26,  8 users,  load average: 4.41, 3.70, 3.48 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1809295 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 3 days 12:14,  0 users,  load average: 25.38, 13.10, 5.28 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1809295 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261023_ab_stamp_2/metrics.tsv (08:30:32)
+uwin_probe_amy                             1.04       1.07    +2.9%  
+uwin_probe_rose                            1.29       1.08   -16.3%  
+cpuget_load8_us                            7.54       7.47    -0.9%  
+cpuget_16K                                0.150      0.145    -3.3%  
+pingpong_0_p50_ns                          4120       4080    -1.0%  
+pingpong_64_p50_ns                         4380       4320    -1.4%  
+pingpong_4096_p50_ns                      17754      15555   -12.4%  CHECK
+ptdma_put_4096_landed                     6.585       7.26   +10.3%  CHECK
+ptdma_put_1048576_landed                  12.38      12.39    +0.1%  
+ptdma_put_16777216_landed                 12.39      12.41    +0.2%  
+ptdma_read_4096_us                           NA       9.69           (new)
+ptdma_read_65536                             NA      2.495           (new)
+ptdma_read_16777216                          NA     10.632           (new)
+coll_ag_1048576_us                       103.30     106.48    +3.1%  
+coll_ar_ring_65536_us                     20.41      19.97    -2.2%  
+stamps_points_off_amy                         0          0           
+stamps_points_off_rose                        0          0           
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261025_loom-switch-reads)
+TEST: regress.sh exit 0
+TEST: done 2026-10-26T08:30:32+00:00, results in /home/harshanavkis/loom-experiments/regress/20261025_loom-switch-reads

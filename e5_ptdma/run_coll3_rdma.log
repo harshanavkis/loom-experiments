@@ -1,0 +1,48 @@
+warning: commands will be executed using /bin/sh
+job 137 at Mon Oct 19 22:47:00 2026
+warning: commands will be executed using /bin/sh
+job 204 at Mon Oct 19 22:47:00 2026
+hosthog: claimed amy rose until 22:46
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2642/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2233/2648/2641 online 0-47
+a833732115cf7fd21a8fc02b840011de  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+6ccd37c3d6cc13493441e6125767b331  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+b8e4e96bc279c465cc9aa49a853dfca2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+a797fbd54037fa2698eac9554e410a70  /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 19:46:18 RDMA image on amy, rose, clara
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:47:36)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:47:41)
+setup rdma: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (19:47:33)
+hostacked ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 15.18 [15.10 16.12] rank 1 ag 1024 B 10 runs, median [min max]): 15.14 [15.04 16.07] rank 2 ag 1024 B 10 runs, median [min max]): 15.10 [14.99 16.01]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hostacked ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 16.45 [16.11 17.35] rank 1 ag 4096 B 10 runs, median [min max]): 16.43 [16.02 17.34] rank 2 ag 4096 B 10 runs, median [min max]): 16.37 [16.04 17.02]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hostacked ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 19.05 [18.86 20.29] rank 1 ag 16384 B 10 runs, median [min max]): 18.97 [18.78 20.26] rank 2 ag 16384 B 10 runs, median [min max]): 18.93 [18.74 19.94]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hostacked ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 36.50 [36.30 36.56] rank 1 ag 65536 B 10 runs, median [min max]): 36.44 [36.22 36.56] rank 2 ag 65536 B 10 runs, median [min max]): 36.45 [36.20 36.52]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+hostacked ag 262144:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_hostacked_ag_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:50:22)
+setup rdma_after_hostacked_ag_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:50:28)
+setup rdma_after_hostacked_ag_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (19:50:19)
+hostacked_try2 ag 262144:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_hostacked_ag_262144_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:52:12)
+setup rdma_after_hostacked_ag_262144_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:52:17)
+setup rdma_after_hostacked_ag_262144_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (19:52:09)
+hostacked_try3 ag 262144: rank 0 ag 262144 B 9 runs, median [min max]): 91.05 [90.90 91.27] rank 1 ag 262144 B 9 runs, median [min max]): 91.50 [91.38 91.73] rank 2 ag 262144 B 9 runs, median [min max]): 91.32 [91.14 91.55]  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_hostacked_ag_262144_3: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:54:06)
+setup rdma_after_hostacked_ag_262144_3: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:54:12)
+setup rdma_after_hostacked_ag_262144_3: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (19:54:03)
+hostacked ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+setup rdma_after_hostacked_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:55:56)
+setup rdma_after_hostacked_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (19:56:01)
+setup rdma_after_hostacked_ag_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (19:55:53)
+hostacked_try2 ag 1048576:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+COLL3 FAILED: interrupted
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1593/1498/2646/1498 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/2880/3597 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1542/2115/2117/1500 online 0-47
+hosthog: released amy
+hosthog: released rose

@@ -1,0 +1,113 @@
+hosthog: under the parent's claim (amy rose until 14:21)
+742d155ed7ee6d959c74b343740b9f4f  /home/harshanavkis/loom-experiments/ptdma_bw/ptdma_bw.ko
+8d7f1ee92493a81a46eab0fe2d1b5081  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/uwin_ptdma
+647ef9cedad2e1d3e091d7bc628c8ab2  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/coyote/libcoyote.so
+amy: kernel 7.2.2, ptdma engines on node 1: 8 (16 in all)
+== 11:28:32 U280 /home/harshanavkis/coyote-bitstreams/loom-switch-qdma64/hw/bitstreams/cyt_top.bit, V80s as programmed
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:29:49)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:29:50)
+ptdma  64 MiB chunk 4194304: amy min 11.673 max 12.052 aggregate 12.006 | rose arrival min 11.982 median 12.001 max 12.014 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 163853, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x5011c000000), window 2 (flag) = [0x5011c000000, 0x5011c001000); mapped at 0x76d6bfbff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +691.173 ms; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +696.773 ms, 5599.7 us after flag 1 = 11.984 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +702.360 ms, 5587.6 us after flag 2 = 12.010 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +707.955 ms, 5594.4 us after flag 3 = 11.996 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +713.548 ms, 5593.5 us after flag 4 = 11.998 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 6: flag 6 at +719.136 ms, 5588.1 us after flag 5 = 12.009 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 7: flag 7 at +724.737 ms, 5600.9 us after flag 6 = 11.982 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 8: flag 8 at +730.323 ms, 5585.9 us after flag 7 = 12.014 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 9: flag 9 at +735.914 ms, 5591.2 us after flag 8 = 12.003 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 10: flag 10 at +741.506 ms, 5591.9 us after flag 9 = 12.001 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: final check: dst 0 of 8388608 words wrong (0 still poison), flag 10
+    amy:  iter 0: 67108864 B in 5748756 ns = 11.673 GB/s (16 desc, submit 17 us); per-chan GB/s: 11.686; flag 1 done 6280 ns after the data
+    amy:  iter 1: 67108864 B in 5573547 ns = 12.040 GB/s (16 desc, submit 14 us); per-chan GB/s: 12.054; flag 2 done 6440 ns after the data
+    amy:  iter 2: 67108864 B in 5568467 ns = 12.051 GB/s (16 desc, submit 10 us); per-chan GB/s: 12.064; flag 3 done 6160 ns after the data
+    amy:  iter 3: 67108864 B in 5573887 ns = 12.039 GB/s (16 desc, submit 16 us); per-chan GB/s: 12.052; flag 4 done 6010 ns after the data
+    amy:  iter 4: 67108864 B in 5573447 ns = 12.040 GB/s (16 desc, submit 15 us); per-chan GB/s: 12.053; flag 5 done 5990 ns after the data
+    amy:  iter 5: 67108864 B in 5568217 ns = 12.052 GB/s (16 desc, submit 10 us); per-chan GB/s: 12.065; flag 6 done 6150 ns after the data
+    amy:  iter 6: 67108864 B in 5574837 ns = 12.037 GB/s (16 desc, submit 18 us); per-chan GB/s: 12.048; flag 7 done 4860 ns after the data
+    amy:  iter 7: 67108864 B in 5567857 ns = 12.052 GB/s (16 desc, submit 10 us); per-chan GB/s: 12.063; flag 8 done 4660 ns after the data
+    amy:  iter 8: 67108864 B in 5573357 ns = 12.041 GB/s (16 desc, submit 15 us); per-chan GB/s: 12.054; flag 9 done 6030 ns after the data
+    amy:  iter 9: 67108864 B in 5570557 ns = 12.047 GB/s (16 desc, submit 13 us); per-chan GB/s: 12.057; flag 10 done 4911 ns after the data
+ptdma  64 MiB chunk 1048576: amy min 11.291 max 11.560 aggregate 11.506 | rose arrival min 11.212 median 11.492 max 11.552 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 164015, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x5011c000000), window 2 (flag) = [0x5011c000000, 0x5011c001000); mapped at 0x7284595ff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +706.010 ms; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +711.995 ms, 5985.7 us after flag 1 = 11.212 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +717.805 ms, 5809.3 us after flag 2 = 11.552 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +723.641 ms, 5836.7 us after flag 3 = 11.498 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +729.475 ms, 5833.9 us after flag 4 = 11.503 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 6: flag 6 at +735.327 ms, 5851.4 us after flag 5 = 11.469 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 7: flag 7 at +741.166 ms, 5839.8 us after flag 6 = 11.492 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 8: flag 8 at +747.006 ms, 5839.9 us after flag 7 = 11.491 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 9: flag 9 at +752.833 ms, 5826.7 us after flag 8 = 11.518 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 10: flag 10 at +758.679 ms, 5845.9 us after flag 9 = 11.480 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: final check: dst 0 of 8388608 words wrong (0 still poison), flag 10
+    amy:  iter 0: 67108864 B in 5838467 ns = 11.494 GB/s (64 desc, submit 35 us); per-chan GB/s: 11.506; flag 1 done 6350 ns after the data
+    amy:  iter 1: 67108864 B in 5943426 ns = 11.291 GB/s (64 desc, submit 39 us); per-chan GB/s: 11.300; flag 2 done 4750 ns after the data
+    amy:  iter 2: 67108864 B in 5805026 ns = 11.560 GB/s (64 desc, submit 47 us); per-chan GB/s: 11.570; flag 3 done 4820 ns after the data
+    amy:  iter 3: 67108864 B in 5818657 ns = 11.533 GB/s (64 desc, submit 58 us); per-chan GB/s: 11.545; flag 4 done 5991 ns after the data
+    amy:  iter 4: 67108864 B in 5812716 ns = 11.545 GB/s (64 desc, submit 51 us); per-chan GB/s: 11.554; flag 5 done 4870 ns after the data
+    amy:  iter 5: 67108864 B in 5831616 ns = 11.507 GB/s (64 desc, submit 73 us); per-chan GB/s: 11.517; flag 6 done 4870 ns after the data
+    amy:  iter 6: 67108864 B in 5821206 ns = 11.528 GB/s (64 desc, submit 57 us); per-chan GB/s: 11.540; flag 7 done 6170 ns after the data
+    amy:  iter 7: 67108864 B in 5817937 ns = 11.534 GB/s (64 desc, submit 51 us); per-chan GB/s: 11.547; flag 8 done 6240 ns after the data
+    amy:  iter 8: 67108864 B in 5808406 ns = 11.553 GB/s (64 desc, submit 46 us); per-chan GB/s: 11.565; flag 9 done 5990 ns after the data
+    amy:  iter 9: 67108864 B in 5825296 ns = 11.520 GB/s (64 desc, submit 58 us); per-chan GB/s: 11.532; flag 10 done 6150 ns after the data
+ptdma  64 MiB chunk   65536: amy min 5.590 max 6.145 aggregate 6.030 | rose arrival min 5.580 median 6.120 max 6.132 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 167584, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x5011c000000), window 2 (flag) = [0x5011c000000, 0x5011c001000); mapped at 0x710185dff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +588.130 ms; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +599.114 ms, 10983.4 us after flag 1 = 6.110 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +610.095 ms, 10980.9 us after flag 2 = 6.111 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +621.060 ms, 10965.5 us after flag 3 = 6.120 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +632.021 ms, 10961.2 us after flag 4 = 6.122 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 6: flag 6 at +642.965 ms, 10943.2 us after flag 5 = 6.132 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 7: flag 7 at +653.921 ms, 10956.3 us after flag 6 = 6.125 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 8: flag 8 at +664.876 ms, 10954.7 us after flag 7 = 6.126 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 9: flag 9 at +676.902 ms, 12026.9 us after flag 8 = 5.580 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 10: flag 10 at +688.621 ms, 11718.4 us after flag 9 = 5.727 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: final check: dst 0 of 8388608 words wrong (0 still poison), flag 10
+    amy:  iter 0: 67108864 B in 10998944 ns = 6.101 GB/s (1024 desc, submit 335 us); per-chan GB/s: 6.104; flag 1 done 5900 ns after the data
+    amy:  iter 1: 67108864 B in 10955264 ns = 6.125 GB/s (1024 desc, submit 455 us); per-chan GB/s: 6.128; flag 2 done 4860 ns after the data
+    amy:  iter 2: 67108864 B in 10959575 ns = 6.123 GB/s (1024 desc, submit 468 us); per-chan GB/s: 6.125; flag 3 done 4680 ns after the data
+    amy:  iter 3: 67108864 B in 10943604 ns = 6.132 GB/s (1024 desc, submit 461 us); per-chan GB/s: 6.135; flag 4 done 6020 ns after the data
+    amy:  iter 4: 67108864 B in 10940724 ns = 6.133 GB/s (1024 desc, submit 452 us); per-chan GB/s: 6.137; flag 5 done 6120 ns after the data
+    amy:  iter 5: 67108864 B in 10919675 ns = 6.145 GB/s (1024 desc, submit 446 us); per-chan GB/s: 6.148; flag 6 done 4680 ns after the data
+    amy:  iter 6: 67108864 B in 10937074 ns = 6.135 GB/s (1024 desc, submit 465 us); per-chan GB/s: 6.138; flag 7 done 4820 ns after the data
+    amy:  iter 7: 67108864 B in 10935304 ns = 6.136 GB/s (1024 desc, submit 449 us); per-chan GB/s: 6.139; flag 8 done 4880 ns after the data
+    amy:  iter 8: 67108864 B in 12004512 ns = 5.590 GB/s (1024 desc, submit 526 us); per-chan GB/s: 5.593; flag 9 done 6010 ns after the data
+    amy:  iter 9: 67108864 B in 11694412 ns = 5.738 GB/s (1024 desc, submit 542 us); per-chan GB/s: 5.741; flag 10 done 5309 ns after the data
+ptdma  64 MiB chunk    7168: amy min 0.989 max 1.130 aggregate 1.070 | rose arrival min 0.989 median 1.075 max 1.116 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 348599, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+    amy:  uwin: 0000:e1:00.0 (driver coyote_driver) BAR4 [0x50110000000, 0x5011fffffff], 256 MiB; uwin offset 0 = PHYS 0x50118000000 (BAR4 + 0x8000000); window 1 = [0x50118000000, 0x5011c000000), window 2 (flag) = [0x5011c000000, 0x5011c001000); mapped at 0x75e9607ff000
+    amy:  PAT check: the kernel's memtype list holds 0x50118000000 as write-combining (the uwin mapping)
+    rose: iter 1: flag 1 at +881.534 ms; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 2: flag 2 at +943.949 ms, 62415.6 us after flag 1 = 1.075 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 3: flag 3 at +1008.512 ms, 64562.9 us after flag 2 = 1.039 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 4: flag 4 at +1073.547 ms, 65034.4 us after flag 3 = 1.032 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 5: flag 5 at +1141.377 ms, 67830.2 us after flag 4 = 0.989 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 6: flag 6 at +1207.008 ms, 65631.6 us after flag 5 = 1.023 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 7: flag 7 at +1267.899 ms, 60890.5 us after flag 6 = 1.102 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 8: flag 8 at +1328.045 ms, 60146.5 us after flag 7 = 1.116 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 9: flag 9 at +1388.596 ms, 60550.5 us after flag 8 = 1.108 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: iter 10: flag 10 at +1449.075 ms, 60478.6 us after flag 9 = 1.110 GB/s; dst 0 of 8388608 words wrong (0 still poison)
+    rose: final check: dst 0 of 8388608 words wrong (0 still poison), flag 10
+    amy:  iter 0: 67108864 B in 59386060 ns = 1.130 GB/s (9376 desc, submit 2672 us); per-chan GB/s: 1.130; flag 1 done 5920 ns after the data
+    amy:  iter 1: 67108864 B in 62390814 ns = 1.075 GB/s (9376 desc, submit 2864 us); per-chan GB/s: 1.075; flag 2 done 5970 ns after the data
+    amy:  iter 2: 67108864 B in 64537778 ns = 1.039 GB/s (9376 desc, submit 3098 us); per-chan GB/s: 1.039; flag 3 done 6020 ns after the data
+    amy:  iter 3: 67108864 B in 65007107 ns = 1.032 GB/s (9376 desc, submit 3658 us); per-chan GB/s: 1.032; flag 4 done 5810 ns after the data
+    amy:  iter 4: 67108864 B in 67802511 ns = 0.989 GB/s (9376 desc, submit 3628 us); per-chan GB/s: 0.989; flag 5 done 6000 ns after the data
+    amy:  iter 5: 67108864 B in 65610026 ns = 1.022 GB/s (9376 desc, submit 3401 us); per-chan GB/s: 1.022; flag 6 done 6020 ns after the data
+    amy:  iter 6: 67108864 B in 60868187 ns = 1.102 GB/s (9376 desc, submit 3420 us); per-chan GB/s: 1.102; flag 7 done 5770 ns after the data
+    amy:  iter 7: 67108864 B in 60125609 ns = 1.116 GB/s (9376 desc, submit 3398 us); per-chan GB/s: 1.116; flag 8 done 5750 ns after the data
+    amy:  iter 8: 67108864 B in 60526329 ns = 1.108 GB/s (9376 desc, submit 3423 us); per-chan GB/s: 1.108; flag 9 done 7031 ns after the data
+    amy:  iter 9: 67108864 B in 60456869 ns = 1.110 GB/s (9376 desc, submit 3398 us); per-chan GB/s: 1.110; flag 10 done 5751 ns after the data
+== 11:31:27 back to the standard images
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:32:44)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (11:32:45)
+== summary (GB/s: amy = PTDMA to the flag's completion, or CPU store issue; rose = flag-to-flag arrival)
+ptdma  64 MiB chunk 4194304: amy min 11.673 max 12.052 aggregate 12.006 | rose arrival min 11.982 median 12.001 max 12.014 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 163853, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk 1048576: amy min 11.291 max 11.560 aggregate 11.506 | rose arrival min 11.212 median 11.492 max 11.552 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 164015, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk   65536: amy min 5.590 max 6.145 aggregate 6.030 | rose arrival min 5.580 median 6.120 max 6.132 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 167584, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+ptdma  64 MiB chunk    7168: amy min 0.989 max 1.130 aggregate 1.070 | rose arrival min 0.989 median 1.075 max 1.116 | UWIN PTDMA PASS | ingress: bursts 2621450, rdma packets 348599, stores 10, bursts 1 beat 10, bursts 2-4 2621440 | other dmesg lines: 34
+uwin_ptdma_chunks: done 2026-10-15T11:32:48+00:00 /home/harshanavkis/loom-experiments/e1/20261015_1128_uwin_ptdma_chunks_loom-switch-qdma64

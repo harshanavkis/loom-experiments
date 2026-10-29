@@ -1,0 +1,47 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2648/2645/2299 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2648/2650/2650 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2153/2645/2646 online 0-47
+362d257a301d1c3eb0748fe54e95c49c  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+2cf69357159ccb378baa86c9e2a9bb19  /home/harshanavkis/coyote-bitstreams/perf_rdma-w32c/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 13:56:03 01_amy-clara_a2a_1048576 (ranks: amy clara)
+setup 01_amy-clara_a2a_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (13:57:35)
+setup 01_amy-clara_a2a_1048576: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:57:22)
+ after warm-up:
+  amy: in 24585 out 24584 | roce rx 24582 tx 24582 | psn drop 0 retrans 0 strm down 0
+  clara: in 24585 out 24584 | roce rx 24582 tx 24582 | psn drop 0 retrans 0 strm down 0
+ 01_amy-clara_a2a_1048576: rank 0 a2a 1048576 B: 56.72 [56.49 57.19] rank 1 a2a 1048576 B: 56.24 [56.06 56.78]   => PASS
+ after the point:
+  amy: in 165385 out 165384 | roce rx 165382 tx 165382 | psn drop 0 retrans 0 strm down 0
+  clara: in 165385 out 165384 | roce rx 165382 tx 165382 | psn drop 0 retrans 0 strm down 0
+== 13:58:01 02_rose-clara_a2a_1048576 (ranks: rose clara)
+setup 02_rose-clara_a2a_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (13:59:30)
+setup 02_rose-clara_a2a_1048576: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (13:59:17)
+ after warm-up:
+  rose: in 24585 out 24584 | roce rx 24582 tx 24582 | psn drop 0 retrans 0 strm down 0
+  clara: in 24585 out 24584 | roce rx 24582 tx 24582 | psn drop 0 retrans 0 strm down 0
+ 02_rose-clara_a2a_1048576: rank 0 a2a 1048576 B: 55.55 [55.42 58.79] rank 1 a2a 1048576 B: 55.19 [55.04 58.42]   => PASS
+ after the point:
+  rose: in 165385 out 165384 | roce rx 165382 tx 165382 | psn drop 0 retrans 0 strm down 0
+  clara: in 165386 out 165384 | roce rx 165382 tx 165382 | psn drop 0 retrans 0 strm down 0
+== 13:59:49 03_amy-rose_a2a_1048576 (ranks: amy rose)
+setup 03_amy-rose_a2a_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:01:08)
+setup 03_amy-rose_a2a_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:01:19)
+ after warm-up:
+  amy: in 24585 out 24584 | roce rx 24582 tx 24582 | psn drop 0 retrans 0 strm down 0
+  rose: in 24584 out 24584 | roce rx 24582 tx 24582 | psn drop 0 retrans 0 strm down 0
+ 03_amy-rose_a2a_1048576: rank 0 a2a 1048576 B: 51.84 [51.67 51.86] rank 1 a2a 1048576 B: 51.45 [51.36 51.57]   => PASS
+ after the point:
+  amy: in 165385 out 165384 | roce rx 165382 tx 165382 | psn drop 0 retrans 0 strm down 0
+  rose: in 165385 out 165384 | roce rx 165382 tx 165382 | psn drop 0 retrans 0 strm down 0
+== 14:01:44 04_amy-clara_a2a_4194304 (ranks: amy clara)
+setup 04_amy-clara_a2a_4194304: SETUP FAILED amy: U280 programming failed
+setup 04_amy-clara_a2a_4194304: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:03:02)
+setup 04_amy-clara_a2a_4194304: SETUP FAILED amy: U280 programming failed
+setup 04_amy-clara_a2a_4194304: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:06:17)
+setup 04_amy-clara_a2a_4194304: SETUP FAILED amy: U280 programming failed
+setup 04_amy-clara_a2a_4194304: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (14:09:30)
+PAIRS FAILED: setup 04_amy-clara_a2a_4194304
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3294/1500/1500/1500 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1496/2117/2649/2649 online 0-47

@@ -1,0 +1,149 @@
+
+[1m=== preflight[0m
+   clara: card programmed, driver up
+   amy: card programmed, driver up
+
+[1m=== syncing loom_host to amy[0m
+
+[1m=== sweep point 1/1: gap=0us[0m
+
+[1m=== starting server on amy.dos.cit.tum.de[0m
+[2m[amy] [0mctids: ctrl 0, qp 1, xpu1 2
+[2m[amy] [0mserver: waiting for QP exchange on port 18488 ...
+
+[1m=== running client[0m
+ctids: ctrl 0, qp 1, xpu1 2
+Queue pair:
+Local: : QPN 0x000001, PSN 0x41f3fc, VADDR 00007b5fb8e00000, SIZE 00001000, IP 0x0a000002
+Remote: : QPN 0x000001, PSN 0xdecf8a, VADDR 00007a6a0a000000, SIZE 00001000, IP 0x0a000001
+Client registered
+client: QP up
+[2m[amy] [0mServer registered
+[2m[amy] [0mserver: QP up, staging 0x7a6a0a000000
+[2m[amy] [0mengine config: tx_pace at init: off
+[2m[amy] [0mengine config: tx window at init: 32 packets unacked
+[2m[amy] [0mserver: exported handles 1, 2
+[2m[amy] [0mserver: peering on port 18489, loomd on /tmp/loomd-bundled.sock
+[2m[amy] [0mcounters [server idle]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=72 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+PASS: peering connected (hello received)
+PASS: hello carries server staging VA
+PASS: remote import -> rdma windows 1, 2
+PASS: bogus handle refused remotely
+PASS: load through an rdma window answers with poison (remote reads are 6.2b)
+engine config: tx_pace at init: off
+engine config: tx window at init: 32 packets unacked
+[2m[amy] [0mPASS: store via w1 lands
+[2m[amy] [0mcounters [after store w1]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=75 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: store via w2 lands
+[2m[amy] [0mcounters [after store w2]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=75 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: bulk payload @0x10000 matches
+[2m[amy] [0mcounters [after bulk @0x10000]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=75 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+PASS: fence 1 after copy (posted completion)
+counters [client before ordering copy]: stores=72 descs=5 local_wr=0 rdma_wr=76 rx_fwd=0 drops=17 fifo_ovfl=0 compl=5 reads=16 rx_hdr_reject=0
+[2m[amy] [0mPASS: store after a descriptor lands (staging survives dma())
+[2m[amy] [0mcounters [after probe store]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=78 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: ordering flag lands
+[2m[amy] [0mcounters [after ordering flag]: stores=0 descs=0 local_wr=0 rdma_wr=0 rx_fwd=78 drops=0 fifo_ovfl=0 compl=0 reads=0 rx_hdr_reject=0
+[2m[amy] [0mPASS: flag implies bulk payload @0x20000 complete (cross-host order)
+PASS: fence 2 after ordering copy
+counters [client after ordering copy + flag store]: stores=73 descs=6 local_wr=0 rdma_wr=78 rx_fwd=0 drops=17 fifo_ovfl=0 compl=6 reads=16 rx_hdr_reject=0
+PASS: store to released window dropped at source
+counters [client after the functional tests]: stores=74 descs=6 local_wr=0 rdma_wr=78 rx_fwd=0 drops=18 fifo_ovfl=0 compl=6 reads=16 rx_hdr_reject=0
+engine config: tx window re-armed before bench: 32 packets unacked
+[2m[amy] [0m  000000000000f1a6 NOT PRESENT anywhere in dst1
+[2m[amy] [0m  found 000000000000f1a6 in dst2 at byte offset 0x800
+[2m[amy] [0m  b0be000000000001 NOT PRESENT anywhere in dst1
+[2m[amy] [0m  found b0be000000000001 in dst2 at byte offset 0xc00
+[2m[amy] [0m  dst1 = 0x7a69fe000000, dst2 = 0x7a69f2000000, staging = 0x7a6a0a000000
+[2m[amy] [0m  dst2[0xC00] = b0be000000000001 (probe)
+[2m[amy] [0m  dst2[0x800] = 000000000000f1a6 (flag), dst2[0x40] = b00b000000000002
+[2m[amy] [0m  dst2[0x800..0x838] = 000000000000f1a6 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+PASS: server accepted the PONG window
+
+== ping-pong benchmark (delivery-based: amy lands it, writes it back, clara lands that; one way = RTT/2)
+     bytes rounds       rtt_us   one_way_us       GB/s   landed
+[2m[amy] [0mserver: ping-pong service on window 1
+        64     32        14.93         7.46      0.009      yes
+       256     32        14.90         7.45      0.034      yes
+      1024     32        15.69         7.84      0.131      yes
+      4096     32        16.23         8.12      0.505      yes
+     16384     32        17.33         8.67      1.890      yes
+     65536     32        25.80        12.90      5.081      yes
+    262144     32        59.39        29.70      8.828      yes
+   1048576     32       194.68        97.34     10.772      yes
+   2097152     32       375.39       187.69     11.173      yes
+   4194304     32       750.41       375.21     11.179      yes
+   6291456     32      1119.71       559.86     11.238      yes
+   8388608     32      1481.36       740.68     11.326      yes
+  16777216     32      2939.99      1469.99     11.413      yes
+  33554432     32      5851.31      2925.66     11.469      yes
+  67108864     32     11696.64      5848.32     11.475      yes
+  41943040     32      7287.74      3643.87     11.511      yes
+  50331648     32      8791.27      4395.64     11.450      yes
+  58720256     32     10221.50      5110.75     11.490      yes
+   3145728     32       563.64       281.82     11.162      yes
+   1310720     32       238.29       119.15     11.001      yes
+   1572864     32       290.23       145.11     10.839      yes
+   1835008     32       331.55       165.77     11.069      yes
+   1900544     32       341.28       170.64     11.138      yes
+   1966080     32       352.60       176.30     11.152      yes
+   2031616     32       364.99       182.50     11.132      yes
+whole run: 0 retransmissions, 0 PSN drops (this side)
+PASS: DONE barrier acknowledged
+[2m[amy] [0mserver: ping-pong served 825 rounds, 10050731328 bytes each way
+[2m[amy] [0mPASS: client DONE received
+[2m[amy] [0mreceive path cycles: 157043061 moving, 53568561 starved (ingress had nothing), 662488 stalled (host write not ready)
+[2m[amy] [0m  74.3% moving, 25.4% starved, 0.3% stalled; 64 beats of data per 4096 B packet is the floor
+[2m[amy] [0mrq_wr: 2456340 accepted (packets), 2553 completed (messages)
+[2m[amy] [0m  rx orphan beats: 0   (beats no rq_wr request accounted for; nonzero means the receive path handed up a packet it did not deliver)
+[2m[amy] [0m  ingress FIFO FULL: 647036 cycles, longest run 46094 -> the shell offered a beat and our ingress FIFO was full. From here backpressure walks into the shell (stack input, rx_crossing) and the CMAC, which has no tready, DROPS - before every counter. This is the loss
+[2m[amy] [0m  ingress backpressure: 662491 cycles, longest run 46782 -> NOT a fault signal - measured INVERSELY correlated with corruption. The clean 9.84 GB/s run carries the HIGHEST backpressure seen (28198 cycles, RX stalled 27.6%) while both corrupt ~12.5 GB/s runs sit near 17000 / 7%. High values mean the sender is being throttled, which is the safe state. Read the RATE, not this.
+[2m[amy] [0m  longest unbroken stall: 46782 cycles of 662488 total -> sustained: deeper buffering will not fix this
+[2m[amy] [0mcounters [server final]: stores=1650 descs=825 local_wr=0 rdma_wr=2475 rx_fwd=2553 drops=0 fifo_ovfl=0 compl=825 reads=0 rx_hdr_reject=0
+LOOM HOST CLIENT PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+[2m[amy] [0mLOOM HOST SERVER PASS
+[2m[amy] [0mSuccessfully closed connection to the server
+[2m[amy] [0mERROR: Failed to send close connection request to the server
+[2m[amy] [0mSuccessfully closed connection to the client
+[2m[amy] [0mSuccessfully closed connection to the server
+[2m[amy] [0mERROR: Failed to send close connection request to the server
+[1mping-pong (one way = RTT/2), window 32, intact, 0 retransmissions[0m
+     bytes rounds       rtt_us   one_way_us       GB/s   landed
+          64     32        14.93         7.46      0.009      yes
+         256     32        14.90         7.45      0.034      yes
+        1024     32        15.69         7.84      0.131      yes
+        4096     32        16.23         8.12      0.505      yes
+       16384     32        17.33         8.67      1.890      yes
+       65536     32        25.80        12.90      5.081      yes
+      262144     32        59.39        29.70      8.828      yes
+     1048576     32       194.68        97.34     10.772      yes
+     2097152     32       375.39       187.69     11.173      yes
+     4194304     32       750.41       375.21     11.179      yes
+     6291456     32      1119.71       559.86     11.238      yes
+     8388608     32      1481.36       740.68     11.326      yes
+    16777216     32      2939.99      1469.99     11.413      yes
+    33554432     32      5851.31      2925.66     11.469      yes
+    67108864     32     11696.64      5848.32     11.475      yes
+    41943040     32      7287.74      3643.87     11.511      yes
+    50331648     32      8791.27      4395.64     11.450      yes
+    58720256     32     10221.50      5110.75     11.490      yes
+     3145728     32       563.64       281.82     11.162      yes
+     1310720     32       238.29       119.15     11.001      yes
+     1572864     32       290.23       145.11     10.839      yes
+     1835008     32       331.55       165.77     11.069      yes
+     1900544     32       341.28       170.64     11.138      yes
+     1966080     32       352.60       176.30     11.152      yes
+     2031616     32       364.99       182.50     11.132      yes
+Traceback (most recent call last):
+  File "/scratch/harshanavkis/loom-proj/Coyote/examples/loom/./run_two_host.py", line 858, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/scratch/harshanavkis/loom-proj/Coyote/examples/loom/./run_two_host.py", line 810, in main
+    if len(row["attempts"]) > 1 else "")
+           ~~~^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

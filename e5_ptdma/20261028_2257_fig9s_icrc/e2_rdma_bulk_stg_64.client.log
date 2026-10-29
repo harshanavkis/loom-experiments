@@ -1,0 +1,14 @@
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2648/2650/2650/2650 online 0-47
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x08c297, VADDR 0000745f3fc00000, SIZE 0000000000002000, IP 0x0a000003
+Remote: : QPN 0x000000, PSN 0x3c01eb, VADDR 000079419f800000, SIZE 0000000000002000, IP 0x0a000001
+Client registered
+staged: every payload WRITE copied from a user buffer into the registered buffer, sfence, then posted
+flag in data: the flag is the message's last 8 B (offset 56), one WRITE of 64 B per message
+send queue: 32 slots, freed by completions (status register)
+client: last message 0 of 8 words wrong, flag 4100 (want 4100)
+client: 4100 WRITEs posted, completed 4100 (written back) / 4100 (status register), 128 waits
+one-way 64 B (ns, 4000 samples): p0 5070  p1 5095  p10 5100  p50 5110  p90 5130  p99 7260  p99.9 11925  max 22310
+post 64 B (ns, 4000 samples): p0 60  p50 70  p90 71  p99 1260  max 2260  (CPU time to post a round)
+RDMA PINGPONG PASS
+Successfully closed connection to the server

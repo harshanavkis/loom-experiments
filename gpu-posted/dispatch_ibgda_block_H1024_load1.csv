@@ -1,0 +1,20 @@
+WARN: device irdma0 is not enumerated as an mlx5 device. Skipping...
+
+WARN: device irdma1 is not enumerated as an mlx5 device. Skipping...
+
+WARN: device irdma0 is not enumerated as an mlx5 device. Skipping...
+
+WARN: device irdma1 is not enumerated as an mlx5 device. Skipping...
+
+# B1 GPU-initiated dispatch (IBGDA, packed per destination, one warp nbi put per block), H=1024 E=256 R=8 topk=8 load=1, 24 QPs/peer
+test,H,load,tokens,ctas,warps_per_cta,messages,median_us,p10_us,p90_us,GBps
+ibgda_block,1024,1,16,8,8,90,45.1,43.5,90.7,2.04
+ibgda_block,1024,1,16,20,8,90,45.9,44.4,50.3,2.01
+ibgda_block,1024,1,32,8,8,170,83.7,65.7,326.7,2.08
+ibgda_block,1024,1,32,20,8,170,67.1,65.5,73.9,2.60
+ibgda_block,1024,1,128,8,8,683,90.3,81.2,111.6,7.74
+ibgda_block,1024,1,128,20,8,683,82.2,69.4,92.5,8.50
+ibgda_block,1024,1,1024,8,8,5446,382.3,373.2,411.5,14.59
+ibgda_block,1024,1,1024,20,8,5446,329.8,313.6,348.4,16.91
+ibgda_block,1024,1,4096,8,8,21711,1382.3,1365.9,1398.0,16.08
+ibgda_block,1024,1,4096,20,8,21711,1155.7,1146.3,1173.2,19.24

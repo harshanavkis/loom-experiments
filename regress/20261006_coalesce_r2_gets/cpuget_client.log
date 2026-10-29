@@ -1,0 +1,29 @@
+client: QP exchange with 131.159.102.20 on port 19704 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x2bf4db, VADDR 0000743a2ce00000, SIZE 0000000000100000, IP 0x0a000003
+Remote: : QPN 0x000000, PSN 0xacd229, VADDR 0000745873600000, SIZE 0000000000100000, IP 0x0a000001
+Client registered
+client: ack window 128 packets
+latency (one load at a time, 1000 reps; us from issue to data):
+  ok    8 B load: median    7.43 us, p99    7.75 us, min    7.28 us
+  ok   32 B load: median    7.42 us, p99   14.85 us, min    7.27 us
+bulk (32 B streaming loads, one transfer at a time):
+  ok        64 B: median      7.42 us,  0.009 GB/s, 1.1 reads per transfer
+  ok       256 B: median      7.60 us,  0.034 GB/s, 4.5 reads per transfer
+  ok      1024 B: median     15.52 us,  0.066 GB/s, 21.9 reads per transfer
+  ok      4096 B: median     46.05 us,  0.089 GB/s, 76.9 reads per transfer
+  ok     16384 B: median    448.40 us,  0.037 GB/s, 585.0 reads per transfer
+  ok     65536 B: median   1727.42 us,  0.038 GB/s, 2437.6 reads per transfer
+  ok    262144 B: median   7578.08 us,  0.035 GB/s, 10429.0 reads per transfer
+  ok   1048576 B: median  16318.00 us,  0.064 GB/s, 27437.4 reads per transfer
+parallel (k threads at once, each 64 KiB with 32 B streaming loads):
+  ok    1 threads:    1091.1 us,  0.060 GB/s, 23912 cycles a read waited for a slot
+  ok    2 threads:    1328.4 us,  0.099 GB/s, 66955 cycles a read waited for a slot
+  ok    4 threads:    2179.7 us,  0.120 GB/s, 110673 cycles a read waited for a slot
+  ok    8 threads:    4475.4 us,  0.117 GB/s, 247210 cycles a read waited for a slot
+  ok   16 threads:   17623.8 us,  0.059 GB/s, 1013015 cycles a read waited for a slot
+  ok   32 threads:   38482.5 us,  0.054 GB/s, 2349497 cycles a read waited for a slot
+ok   error: a load past the server's export returned ffffffffffffffff, 1 rejected
+client: reader: reads 348694, answered 348694, failed 1, rejected by the server 1, cycles waiting for a slot 6333575, stray completions 0, lines 348693
+GET BENCH PASS
+Successfully closed connection to the server

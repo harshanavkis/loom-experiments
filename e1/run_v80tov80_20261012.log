@@ -1,0 +1,36 @@
+dc57636b44795aef4167aa1c91494d16  /home/harshanavkis/coyote-bitstreams/loom-ce-uwinra/cyt_top.pdi
+d6c5d31285a1a634c70e4643b0a6ebae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/land_server
+4d1d0ce9715539567b008fa9accc7b23  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/landing_client
+== 07:27:08 amy + rose: RDMA U280, V80 as programmed (uwinra)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:28:27)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:28:27)
+read amy v80 (read-ahead 0) -> rose V80: landed 3.66 3.72 3.72 | words wrong LAND SERVER PASS 
+    client: V80 window read-ahead off (word 14 = 0), axi_main read-ahead off (word 64 = 0)
+         V80 window over 42315463 cycles: 0 W beats, 0 stalled (HBM side), 0 starved (PCIe side), AW stalled 0; 0 bursts (0.0 beats), 0 partial beats; B 0, stalled 0; writes outstanding 0 cycles, mean 0.0, AW->B 0 cycles, max since reset 0
+         axi_main (static -> shell, xclk) over 56364288 cycles: 0 W beats, 0 stalled (shell not ready), 0 starved (static side), 0 AW, AW stalled 0, B 0 (snapshots every 256 cycles)
+         V80 window (aclk) reads over 42315463 cycles: 786494 AR (4.0 beats), 786494 completed; outstanding 11246895 cycles, mean 4.9, AR->last R 70 cycles (279 ns), max since reset 8; AR stalled 0, R stalled 0
+         axi_main (xclk) reads over 56364288 cycles: 786495 AR (4.0 beats), 786494 completed; outstanding 18040616 cycles, mean 6.4, AR->last R 148 cycles (443 ns), max since reset 8; AR stalled 0, R stalled 0
+read amy v80 (read-ahead 2) -> rose V80: landed 9.23 11.02 11.01 | words wrong LAND SERVER PASS 
+    client: V80 window read-ahead off (word 14 = 0), axi_main read-ahead ON (word 64 = 1)
+         V80 window over 39429165 cycles: 0 W beats, 0 stalled (HBM side), 0 starved (PCIe side), AW stalled 0; 0 bursts (0.0 beats), 0 partial beats; B 0, stalled 0; writes outstanding 0 cycles, mean 0.0, AW->B 0 cycles, max since reset 0
+         axi_main (static -> shell, xclk) over 52519680 cycles: 0 W beats, 0 stalled (shell not ready), 0 starved (static side), 0 AW, AW stalled 0, B 0 (snapshots every 256 cycles)
+         V80 window (aclk) reads over 39429165 cycles: 199950 AR (16.0 beats), 199950 completed; outstanding 4608949 cycles, mean 5.5, AR->last R 128 cycles (511 ns), max since reset 25; AR stalled 875, R stalled 0
+         axi_main (xclk) reads over 52519680 cycles: 786495 AR (4.0 beats), 786494 completed; outstanding 3923999 cycles, mean 1.8, AR->last R 9 cycles (27 ns), max since reset 8; AR stalled 6, R stalled 0
+         axi_main read-ahead (now on): 786240 stream reads, 785911 hits, 329 late; 192 passed through; 199696 ARs (out 679 ns each), 3194368 lines read ahead, 3144960 served; 193 streams, ended by a jump 189, a write 0, idle 4; 0 ARs with a nonzero ID
+read rose v80 (read-ahead 0) -> amy V80: landed 3.68 3.73 3.70 | words wrong LAND SERVER PASS 
+    client: V80 window read-ahead off (word 14 = 0), axi_main read-ahead off (word 64 = 0)
+         V80 window over 42291772 cycles: 0 W beats, 0 stalled (HBM side), 0 starved (PCIe side), AW stalled 0; 0 bursts (0.0 beats), 0 partial beats; B 0, stalled 0; writes outstanding 0 cycles, mean 0.0, AW->B 0 cycles, max since reset 16
+         axi_main (static -> shell, xclk) over 56332544 cycles: 0 W beats, 0 stalled (shell not ready), 0 starved (static side), 0 AW, AW stalled 0, B 0 (snapshots every 256 cycles)
+         V80 window (aclk) reads over 42291772 cycles: 786494 AR (4.0 beats), 786494 completed; outstanding 12594019 cycles, mean 4.3, AR->last R 69 cycles (277 ns), max since reset 8; AR stalled 0, R stalled 0
+         axi_main (xclk) reads over 56332544 cycles: 786494 AR (4.0 beats), 786494 completed; outstanding 17976135 cycles, mean 6.4, AR->last R 147 cycles (441 ns), max since reset 8; AR stalled 0, R stalled 0
+read rose v80 (read-ahead 2) -> amy V80: landed 9.47 11.02 11.02 | words wrong LAND SERVER PASS 
+    client: V80 window read-ahead off (word 14 = 0), axi_main read-ahead ON (word 64 = 1)
+         V80 window over 39346427 cycles: 0 W beats, 0 stalled (HBM side), 0 starved (PCIe side), AW stalled 0; 0 bursts (0.0 beats), 0 partial beats; B 0, stalled 0; writes outstanding 0 cycles, mean 0.0, AW->B 0 cycles, max since reset 16
+         axi_main (static -> shell, xclk) over 52409600 cycles: 0 W beats, 0 stalled (shell not ready), 0 starved (static side), 0 AW, AW stalled 0, B 0 (snapshots every 256 cycles)
+         V80 window (aclk) reads over 39346427 cycles: 200030 AR (16.0 beats), 200030 completed; outstanding 4564693 cycles, mean 5.8, AR->last R 132 cycles (530 ns), max since reset 27; AR stalled 891, R stalled 0
+         axi_main (xclk) reads over 52409600 cycles: 786494 AR (4.0 beats), 786494 completed; outstanding 3952386 cycles, mean 1.8, AR->last R 9 cycles (27 ns), max since reset 8; AR stalled 8, R stalled 0
+         axi_main read-ahead (now on): 786240 stream reads, 785930 hits, 310 late; 192 passed through; 199776 ARs (out 697 ns each), 3195648 lines read ahead, 3144960 served; 198 streams, ended by a jump 189, a write 0, idle 9; 0 ARs with a nonzero ID
+== 07:29:54 back to the standard images (V80s stay uwinra = standard)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:31:15)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (07:31:15)
+v80tov80: done 2026-10-12T07:31:15+00:00 /home/harshanavkis/loom-experiments/e1/20261012_0727_v80tov80_uwinra

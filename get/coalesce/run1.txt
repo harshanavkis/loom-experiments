@@ -1,0 +1,107 @@
+
+=== health (13:24:35)
+amy.dos.cit.tum.de:  13:24:36  up   1:18,  1 user,  load average: 5.33, 5.78, 3.03
+2
+4 | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose.dos.cit.tum.de:  13:24:36  up   1:53,  1 user,  load average: 0.15, 0.39, 0.33
+2
+8 | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== gets, no network: rose ce_get --local (reads where no window is bound, answered on the card) (13:24:37)
+ok   get     4096 bytes:       3.3 us (  1.26 GB/s); 0 of 512 words wrong; U280 16 reads (256 B each), 16 failed, 0 cycles waiting for a slot
+ok   get    16384 bytes:       5.1 us (  3.23 GB/s); 0 of 2048 words wrong; U280 64 reads (256 B each), 64 failed, 0 cycles waiting for a slot
+ok   get    65536 bytes:      13.2 us (  4.98 GB/s); 0 of 8192 words wrong; U280 256 reads (256 B each), 256 failed, 0 cycles waiting for a slot
+ok   get   262144 bytes:      45.4 us (  5.77 GB/s); 0 of 32768 words wrong; U280 1024 reads (256 B each), 1024 failed, 0 cycles waiting for a slot
+ok   get  1048576 bytes:     174.3 us (  6.02 GB/s); 0 of 131072 words wrong; U280 4096 reads (256 B each), 4096 failed, 0 cycles waiting for a slot
+ok   get  4194304 bytes:     690.4 us (  6.08 GB/s); 0 of 524288 words wrong; U280 16384 reads (256 B each), 16384 failed, 0 cycles waiting for a slot
+ok   get 16777216 bytes:    2754.8 us (  6.09 GB/s); 0 of 2097152 words wrong; U280 65536 reads (256 B each), 65536 failed, 0 cycles waiting for a slot
+CE GET PASS
+
+=== gets over the network: amy get_bench --server, rose ce_get --client (window 128) (13:24:46)
+client: ack window 128 packets
+client: window 1 onto the server's export 1 (16777216 bytes), imported into the V80 at 0x75c2e4a00000; HBM buffer 0x75c2e3a00000
+ok   get     4096 bytes:      10.8 us (  0.38 GB/s); 0 of 512 words wrong; U280 16 reads (256 B each), 0 failed, 0 cycles waiting for a slot
+ok   get    16384 bytes:      27.1 us (  0.60 GB/s); 0 of 2048 words wrong; U280 64 reads (256 B each), 0 failed, 1923 cycles waiting for a slot
+ok   get    65536 bytes:      77.7 us (  0.84 GB/s); 0 of 8192 words wrong; U280 256 reads (256 B each), 0 failed, 2082 cycles waiting for a slot
+ok   get   262144 bytes:     277.6 us (  0.94 GB/s); 0 of 32768 words wrong; U280 1024 reads (256 B each), 0 failed, 2980 cycles waiting for a slot
+ok   get  1048576 bytes:    1079.3 us (  0.97 GB/s); 0 of 131072 words wrong; U280 4096 reads (256 B each), 0 failed, 6842 cycles waiting for a slot
+ok   get  4194304 bytes:    4288.6 us (  0.98 GB/s); 0 of 524288 words wrong; U280 16384 reads (256 B each), 0 failed, 22200 cycles waiting for a slot
+ok   get 16777216 bytes:   17155.0 us (  0.98 GB/s); 0 of 2097152 words wrong; U280 65536 reads (256 B each), 0 failed, 85316 cycles waiting for a slot
+CE GET PASS
+server: responder: requests 16383, errors 0, packets 16383, completions 16383, cycles waiting to send 0, cycles waiting for data 3529735
+SERVER DONE
+reads (rose) 262128, get requests answered (amy) 16383, reads per get 16.0
+amy before/after: ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0  / ROCE TX pkgs: 49149 PSN drop cnt: 0 Retrans cnt: 0 
+rose before/after: ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0  / ROCE TX pkgs: 49149 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== gets from the CPU: amy get_bench --server, rose get_bench --client (latency, bulk, parallel to 32 threads) (13:25:07)
+client: ack window 128 packets
+latency (one load at a time, 1000 reps; us from issue to data):
+  ok    8 B load: median    7.39 us, p99    7.50 us, min    7.25 us
+  ok   32 B load: median    7.39 us, p99   13.10 us, min    7.25 us
+bulk (32 B streaming loads, one transfer at a time):
+  ok        64 B: median      7.39 us,  0.009 GB/s, 1.0 reads per transfer
+  ok       256 B: median      7.57 us,  0.034 GB/s, 4.1 reads per transfer
+  ok      1024 B: median     12.42 us,  0.082 GB/s, 16.2 reads per transfer
+  ok      4096 B: median     31.43 us,  0.130 GB/s, 68.7 reads per transfer
+  ok     16384 B: median    102.78 us,  0.159 GB/s, 271.2 reads per transfer
+  ok     65536 B: median    651.22 us,  0.101 GB/s, 1665.0 reads per transfer
+  ok    262144 B: median   2647.21 us,  0.099 GB/s, 6743.8 reads per transfer
+  ok   1048576 B: median  10434.85 us,  0.100 GB/s, 24933.4 reads per transfer
+parallel (k threads at once, each 64 KiB with 32 B streaming loads):
+  ok    1 threads:     812.6 us,  0.081 GB/s, 13335 cycles a read waited for a slot
+  ok    2 threads:    1286.5 us,  0.102 GB/s, 60894 cycles a read waited for a slot
+  ok    4 threads:    2222.4 us,  0.118 GB/s, 122962 cycles a read waited for a slot
+  ok    8 threads:    4848.4 us,  0.108 GB/s, 289132 cycles a read waited for a slot
+  ok   16 threads:   17088.5 us,  0.061 GB/s, 984893 cycles a read waited for a slot
+  ok   32 threads:   38185.1 us,  0.055 GB/s, 2210107 cycles a read waited for a slot
+ok   error: a load past the server's export returned ffffffffffffffff, 1 rejected
+GET BENCH PASS
+server: responder: requests 169075, errors 1, packets 169074, completions 169075, cycles waiting to send 0, cycles waiting for data 13496826
+SERVER DONE
+
+=== puts: rose uwin_probe, loom_pair rose<->amy (both ways, one way each) (13:25:14)
+ok   bulk: 1048576 bytes, flag seen after 733.2 us (1.43 GB/s)
+G2 PASS
+  counters: rose sent 66522 RoCE pkts, retrans 0, PSN drops 0; amy sent 66522, retrans 0, PSN drops 0
+ok   copy 0: in 16777216 B landed 2029.3 us after the barrier (8.27 GB/s), 0 words wrong; out landed at peer 10.97 GB/s (CE 10.55), 0 words wrong
+ok   copy 1: in 16777216 B landed 1661.5 us after the barrier (10.10 GB/s), 0 words wrong; out landed at peer 11.20 GB/s (CE 10.71), 0 words wrong
+ok   copy 2: in 16777216 B landed 1614.6 us after the barrier (10.39 GB/s), 0 words wrong; out landed at peer 10.86 GB/s (CE 10.71), 0 words wrong
+ok   copy 3: in 16777216 B landed 1641.2 us after the barrier (10.22 GB/s), 0 words wrong; out landed at peer 11.04 GB/s (CE 10.71), 0 words wrong
+ok   copy 4: in 16777216 B landed 1631.8 us after the barrier (10.28 GB/s), 0 words wrong; out landed at peer 10.97 GB/s (CE 10.71), 0 words wrong
+ok   copy 5: in 16777216 B landed 1580.3 us after the barrier (10.62 GB/s), 0 words wrong; out landed at peer 10.62 GB/s (CE 10.71), 0 words wrong
+ok   copy 6: in 16777216 B landed 1634.5 us after the barrier (10.26 GB/s), 0 words wrong; out landed at peer 11.00 GB/s (CE 10.71), 0 words wrong
+ok   copy 7: in 16777216 B landed 1637.1 us after the barrier (10.25 GB/s), 0 words wrong; out landed at peer 11.02 GB/s (CE 10.71), 0 words wrong
+ok   copy 0: in 16777216 B landed 1528.7 us after the barrier (10.97 GB/s), 0 words wrong; out landed at peer 8.27 GB/s (CE 8.65), 0 words wrong
+ok   copy 1: in 16777216 B landed 1498.5 us after the barrier (11.20 GB/s), 0 words wrong; out landed at peer 10.10 GB/s (CE 10.71), 0 words wrong
+ok   copy 2: in 16777216 B landed 1545.2 us after the barrier (10.86 GB/s), 0 words wrong; out landed at peer 10.39 GB/s (CE 10.71), 0 words wrong
+ok   copy 3: in 16777216 B landed 1519.2 us after the barrier (11.04 GB/s), 0 words wrong; out landed at peer 10.22 GB/s (CE 10.71), 0 words wrong
+ok   copy 4: in 16777216 B landed 1529.0 us after the barrier (10.97 GB/s), 0 words wrong; out landed at peer 10.28 GB/s (CE 10.71), 0 words wrong
+ok   copy 5: in 16777216 B landed 1580.1 us after the barrier (10.62 GB/s), 0 words wrong; out landed at peer 10.62 GB/s (CE 10.71), 0 words wrong
+ok   copy 6: in 16777216 B landed 1525.5 us after the barrier (11.00 GB/s), 0 words wrong; out landed at peer 10.26 GB/s (CE 10.71), 0 words wrong
+ok   copy 7: in 16777216 B landed 1523.0 us after the barrier (11.02 GB/s), 0 words wrong; out landed at peer 10.25 GB/s (CE 10.71), 0 words wrong
+  counters: rose sent 32776 RoCE pkts, retrans 0, PSN drops 0; amy sent 32776, retrans 0, PSN drops 0
+ok   copy 0: out landed at peer 10.99 GB/s (CE 10.59), 0 words wrong
+ok   copy 1: out landed at peer 11.05 GB/s (CE 10.71), 0 words wrong
+ok   copy 2: out landed at peer 10.90 GB/s (CE 10.71), 0 words wrong
+ok   copy 3: out landed at peer 10.94 GB/s (CE 10.71), 0 words wrong
+ok   copy 4: out landed at peer 10.88 GB/s (CE 10.71), 0 words wrong
+ok   copy 5: out landed at peer 10.86 GB/s (CE 10.71), 0 words wrong
+ok   copy 6: out landed at peer 10.89 GB/s (CE 10.71), 0 words wrong
+ok   copy 7: out landed at peer 10.89 GB/s (CE 10.71), 0 words wrong
+  counters: rose sent 35053 RoCE pkts, retrans 0, PSN drops 0; amy sent 35053, retrans 0, PSN drops 0
+ok   copy 0: in 16777216 B landed 2287.8 us after the barrier (7.33 GB/s), 0 words wrong; 
+ok   copy 1: in 16777216 B landed 1523.4 us after the barrier (11.01 GB/s), 0 words wrong; 
+ok   copy 2: in 16777216 B landed 1525.8 us after the barrier (11.00 GB/s), 0 words wrong; 
+ok   copy 3: in 16777216 B landed 1527.3 us after the barrier (10.99 GB/s), 0 words wrong; 
+ok   copy 4: in 16777216 B landed 1514.6 us after the barrier (11.08 GB/s), 0 words wrong; 
+ok   copy 5: in 16777216 B landed 1530.3 us after the barrier (10.96 GB/s), 0 words wrong; 
+ok   copy 6: in 16777216 B landed 1511.7 us after the barrier (11.10 GB/s), 0 words wrong; 
+ok   copy 7: in 16777216 B landed 1511.8 us after the barrier (11.10 GB/s), 0 words wrong; 
+
+=== health after (13:26:05)
+amy.dos.cit.tum.de:  13:26:06  up   1:19,  1 user,  load average: 2.67, 4.82, 2.94
+0 | ROCE TX pkgs: 690724 PSN drop cnt: 0 Retrans cnt: 0 
+rose.dos.cit.tum.de:  13:26:06  up   1:54,  1 user,  load average: 1.13, 0.66, 0.43
+7 | ROCE TX pkgs: 690724 PSN drop cnt: 0 Retrans cnt: 0 
+RUN-END

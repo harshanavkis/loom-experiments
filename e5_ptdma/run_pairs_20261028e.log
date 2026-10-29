@@ -1,0 +1,27 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2649/2646 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2648/2650/2650 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2655/2649 online 0-47
+362d257a301d1c3eb0748fe54e95c49c  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+2cf69357159ccb378baa86c9e2a9bb19  /home/harshanavkis/coyote-bitstreams/perf_rdma-w32c/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 16:14:03 01_amy-rose-clara_a2a_1048576 (ranks: amy rose clara)
+setup 01_amy-rose-clara_a2a_1048576: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:15:23)
+setup 01_amy-rose-clara_a2a_1048576: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:15:34)
+setup 01_amy-rose-clara_a2a_1048576: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:15:22)
+ after warm-up:
+  amy: in 49171 out 49168 | roce rx 49164 tx 49164 | psn drop 0 retrans 0 strm down 0
+  rose: in 61463 out 49168 | roce rx 49164 tx 49164 | psn drop 0 retrans 0 strm down 0
+  clara: in 73755 out 49168 | roce rx 49164 tx 49164 | psn drop 0 retrans 0 strm down 0
+ 01_amy-rose-clara_a2a_1048576: rank 0 a2a 1048576 B: 128.58 [126.60 133.47] rank 1 a2a 1048576 B: 128.80 [126.79 133.74] rank 2 a2a 1048576 B: 128.42 [126.57 133.57]  FAIL run 4: timed out  => FAIL
+ after the point:
+  amy: in 132277 out 132654 | roce rx 132269 tx 132650 | psn drop 629 retrans 384 strm down 0
+  rose: in 143911 out 132020 | roce rx 131610 tx 132016 | psn drop 0 retrans 384 strm down 1
+  clara: in 156158 out 131993 | roce rx 131564 tx 131989 | psn drop 0 retrans 404 strm down 1
+  stamps amy: data_in 480  post 0  to_stack 480  ack 479  rq_wr 41267  from_stack 41267  land_wr 41267  land_beat 41267  land_done 479  
+  stamps rose: data_in 480  post 0  to_stack 480  ack 479  rq_wr 41201  from_stack 41201  land_wr 41201  land_beat 41201  land_done 479  
+  stamps clara: data_in 480  post 0  to_stack 480  ack 478  rq_wr 41209  from_stack 41209  land_wr 41209  land_beat 41209  land_done 479  
+PAIRS DONE 16:16:40 1 of 1 points failed /home/harshanavkis/loom-experiments/e5_ptdma/20261028_1613_pairs
+bench_env off: env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency free MHz(cpu24/30/36/42) 2640/2211/2649/2647 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/2880/1500 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/2119/2340/2649 online 0-47

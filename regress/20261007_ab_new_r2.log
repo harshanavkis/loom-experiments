@@ -1,0 +1,46 @@
+regress.sh: eaf500c8 tb_loom_switch_top: T24, latency through the switch at zero load (lat lines); PLAN: the numbers, 2026-10-07
+
+=== software: rebuild on clara, copy to amy and rose (12:51:38)
+[100%] Built target p2p_bw
+[100%] Built target uwin_probe
+
+=== health (12:51:44)
+amy: up 1 day  0:45,  1 user,  load average: 0.38, 0.49, 0.30 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 1375393 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  21:01,  1 user,  load average: 0.17, 0.44, 0.33 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 1375393 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 6. put sizes: rose's V80 -> amy's host memory, bursts of 64 MiB (landed | issued by the copy engine) (12:51:46)
+-- 4096 B x 16384: landed 1.23 1.22 1.23 | issued 1.23 1.22 1.23 
+-- 16384 B x 4096: landed 4.18 4.18 4.15 | issued 4.16 4.16 4.14 
+-- 65536 B x 1024: landed 7.80 8.44 8.38 | issued 7.73 8.34 8.31 
+-- 262144 B x 256: landed 9.95 10.07 10.07 | issued 9.73 9.97 9.98 
+-- 1048576 B x 64: landed 10.34 10.76 10.75 | issued 10.12 10.66 10.64 
+-- 4194304 B x 16: landed 10.32 10.77 10.78 | issued 10.08 10.67 10.66 
+-- 16777216 B x 4: landed 10.21 10.79 10.30 | issued 9.96 10.67 10.16 
+-- 67108864 B x 1: landed 10.70 10.79 10.77 | issued 10.42 10.66 10.67 
+
+=== health after (12:52:22)
+amy: up 1 day  0:46,  1 user,  load average: 0.55, 0.53, 0.32 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 70 | ROCE TX pkgs: 1855213 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  21:01,  1 user,  load average: 0.17, 0.40, 0.32 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 40 | ROCE TX pkgs: 1855213 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261007_prog/metrics.tsv (12:52:24)
+putsize_4096_landed                        1.21       1.23    +1.7%  
+putsize_4096_issued                        1.21       1.23    +1.7%  
+putsize_16384_landed                       4.24       4.18    -1.4%  
+putsize_16384_issued                       4.22       4.16    -1.4%  
+putsize_65536_landed                       8.26       8.38    +1.5%  
+putsize_65536_issued                       8.10       8.31    +2.6%  
+putsize_262144_landed                     10.09      10.07    -0.2%  
+putsize_262144_issued                      9.98       9.97    -0.1%  
+putsize_1048576_landed                    10.76      10.75    -0.1%  
+putsize_1048576_issued                    10.65      10.64    -0.1%  
+putsize_4194304_landed                    10.78      10.77    -0.1%  
+putsize_4194304_issued                    10.65      10.66    +0.1%  
+putsize_16777216_landed                   10.78      10.30    -4.5%  
+putsize_16777216_issued                   10.65      10.16    -4.6%  
+putsize_67108864_landed                   10.77      10.77    +0.0%  
+putsize_67108864_issued                   10.67      10.66    -0.1%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261007_ab_new_r2)

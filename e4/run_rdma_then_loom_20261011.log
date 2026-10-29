@@ -1,0 +1,75 @@
+51a72c358877c316d306a48e19e75c5c  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_dispatch
+5127e6fe94cb11a2c09b55a154e0439d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build/rdma_dispatch
+baf27ad93d73c7acfa1e548dc1817c11  /home/harshanavkis/loom-experiments/perf_rdma_landing/build/rdma_pingpong
+== 09:09:58 Fig 8a RDMA (--src-v80)
+rdma 0: one-way 0 B (ns, 2000 samples): p0 4800  p1 4805  p10 4814  p50 4830  p90 4955  p99 6765  p99.9 9975  max 97820 PINGPONG PASS PINGPONG PASS 
+rdma 64: one-way 64 B (ns, 2000 samples): p0 6145  p1 6150  p10 6156  p50 6180  p90 6440  p99 9900  p99.9 12150  max 98864 PINGPONG PASS PINGPONG PASS 
+rdma 256: one-way 256 B (ns, 2000 samples): p0 6280  p1 6285  p10 6295  p50 6320  p90 6460  p99 7450  p99.9 14234  max 98930 PINGPONG PASS PINGPONG PASS 
+rdma 1024: one-way 1024 B (ns, 2000 samples): p0 6100  p1 6105  p10 6115  p50 6125  p90 6245  p99 8560  p99.9 23455  max 97970 PINGPONG PASS PINGPONG PASS 
+rdma 4096: one-way 4096 B (ns, 2000 samples): p0 6905  p1 6910  p10 6920  p50 6950  p90 7100  p99 7970  p99.9 102080  max 104254 PINGPONG PASS PINGPONG PASS 
+rdma 16384: one-way 16384 B (ns, 2000 samples): p0 10020  p1 10025  p10 10040  p50 10130  p90 10260  p99 11254  p99.9 103184  max 105184 PINGPONG PASS PINGPONG PASS 
+rdma 65536: one-way 65536 B (ns, 2000 samples): p0 23130  p1 23294  p10 23355  p50 23380  p90 23580  p99 26504  p99.9 114954  max 119180 PINGPONG PASS PINGPONG PASS 
+== 09:12:25 E4 RDMA
+rdma dispatch 0 v80 ordered: dispatch 0 tokens, 0 x 7168 B, ordered, source V80 (us, 21 runs, median [min max]): signal issued 0.21 [0.20 0.24]  completions 7.13 [7.04 7.33]  ack back 10.05 [9.80 10.21] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 1 v80 ordered: dispatch 1 tokens, 6 x 7168 B, ordered, source V80 (us, 21 runs, median [min max]): signal issued 1.98 [1.34 2.96]  completions 19.07 [18.62 19.58]  ack back 22.37 [21.45 31.53] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 16 v80 ordered: dispatch 16 tokens, 90 x 7168 B, ordered, source V80 (us, 21 runs, median [min max]): signal issued 120.71 [119.71 121.54]  completions 179.98 [179.26 180.67]  ack back 182.52 [182.01 183.24] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 128 v80 ordered:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:16:55)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:16:49)
+rdma combine 1 v80 ordered: combine 1 tokens, 6 x 14336 B, ordered, source V80 (us, 21 runs, median [min max]): signal issued 1.99 [1.33 2.96]  completions 31.24 [30.76 31.71]  ack back 34.90 [33.67 35.34] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma combine 16 v80 ordered:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:20:32)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:20:26)
+rdma combine 128 v80 ordered:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:24:05)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:23:58)
+rdma dispatch 0 v80 --flush: dispatch 0 tokens, 0 x 7168 B, flush, source V80 (us, 21 runs, median [min max]): signal issued 0.45 [0.40 0.61]  completions 0.23 [0.21 0.41]  ack back 10.17 [10.06 10.87] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 1 v80 --flush: dispatch 1 tokens, 6 x 7168 B, flush, source V80 (us, 21 runs, median [min max]): signal issued 19.14 [18.60 22.94]  completions 19.07 [18.54 22.87]  ack back 28.83 [27.79 48.15] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 16 v80 --flush: dispatch 16 tokens, 90 x 7168 B, flush, source V80 (us, 21 runs, median [min max]): signal issued 179.86 [178.88 181.70]  completions 179.75 [178.69 180.75]  ack back 189.27 [188.25 358.26] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 128 v80 --flush:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:28:42)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:28:36)
+rdma combine 1 v80 --flush: combine 1 tokens, 6 x 14336 B, flush, source V80 (us, 21 runs, median [min max]): signal issued 31.43 [30.43 32.69]  completions 31.35 [30.35 31.86]  ack back 41.17 [39.71 42.33] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma combine 16 v80 --flush:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:32:19)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:32:13)
+rdma combine 128 v80 --flush:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:35:52)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:35:44)
+rdma dispatch 0 --src-host ordered: dispatch 0 tokens, 0 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 0.21 [0.20 0.21]  completions 7.18 [7.10 7.24]  ack back 10.23 [9.94 10.46] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 1 --src-host ordered: dispatch 1 tokens, 6 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 1.81 [1.33 2.91]  completions 11.40 [10.96 12.35]  ack back 15.39 [13.78 23.25] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 16 --src-host ordered: dispatch 16 tokens, 90 x 7168 B, ordered, source host (us, 21 runs, median [min max]): signal issued 42.89 [42.39 45.92]  completions 61.49 [61.19 65.98]  ack back 64.91 [63.99 80.05] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 128 --src-host ordered:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:40:17)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:40:09)
+rdma combine 1 --src-host ordered: combine 1 tokens, 6 x 14336 B, ordered, source host (us, 21 runs, median [min max]): signal issued 2.01 [1.52 3.17]  completions 15.24 [14.83 15.37]  ack back 20.26 [17.74 21.95] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma combine 16 --src-host ordered:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:43:43)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:43:37)
+rdma combine 128 --src-host ordered:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:47:28)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:47:21)
+rdma dispatch 0 --src-host --flush: dispatch 0 tokens, 0 x 7168 B, flush, source host (us, 21 runs, median [min max]): signal issued 0.42 [0.40 0.43]  completions 0.22 [0.21 0.23]  ack back 10.18 [10.16 10.81] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 1 --src-host --flush: dispatch 1 tokens, 6 x 7168 B, flush, source host (us, 21 runs, median [min max]): signal issued 11.21 [10.94 12.16]  completions 11.14 [10.88 11.78]  ack back 20.88 [20.19 21.77] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 16 --src-host --flush: dispatch 16 tokens, 90 x 7168 B, flush, source host (us, 21 runs, median [min max]): signal issued 61.28 [60.81 65.86]  completions 61.21 [60.74 65.80]  ack back 70.80 [70.29 251.49] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma dispatch 128 --src-host --flush:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:51:53)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:51:46)
+rdma combine 1 --src-host --flush: combine 1 tokens, 6 x 14336 B, flush, source host (us, 21 runs, median [min max]): signal issued 15.02 [14.83 21.76]  completions 14.97 [14.76 21.70]  ack back 24.51 [24.11 31.85] RDMA DISPATCH PASS RDMA DISPATCH PASS 
+rdma combine 16 --src-host --flush:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:55:21)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:55:14)
+rdma combine 128 --src-host --flush:  RDMA DISPATCH FAIL RDMA DISPATCH FAIL 
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:59:05)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (09:58:59)
+== 09:59:12 Loom images
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (10:00:40)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (10:00:33)
+loom dispatch 0: dispatch 0 tokens, 0 x 7168 B (us, 21 runs, median [min max]): copies 0.02 [0.02 0.02]  signal issued 0.06 [0.06 0.06]  ack back 10.54 [10.27 10.68] DISPATCH PASS DISPATCH PASS 
+loom dispatch 1: dispatch 1 tokens, 6 x 7168 B (us, 21 runs, median [min max]): copies 3.97 [3.96 4.17]  signal issued 4.01 [4.00 4.21]  ack back 17.04 [16.60 17.41] DISPATCH PASS DISPATCH PASS 
+loom dispatch 16: dispatch 16 tokens, 90 x 7168 B (us, 21 runs, median [min max]): copies 52.88 [51.82 62.89]  signal issued 52.92 [51.86 62.93]  ack back 72.13 [71.82 87.64] DISPATCH PASS DISPATCH PASS 
+loom dispatch 128: dispatch 128 tokens, 683 x 7168 B (us, 21 runs, median [min max]): copies 449.18 [449.01 449.37]  signal issued 449.22 [449.05 449.41]  ack back 470.64 [470.36 483.05] DISPATCH PASS DISPATCH PASS 
+loom combine 1: combine 1 tokens, 6 x 14336 B (us, 21 runs, median [min max]): copies 7.54 [7.32 7.82]  signal issued 7.58 [7.36 7.86]  ack back 20.71 [20.20 21.12] DISPATCH PASS DISPATCH PASS 
+loom combine 16: combine 16 tokens, 90 x 14336 B (us, 21 runs, median [min max]): copies 110.62 [110.39 110.72]  signal issued 110.66 [110.43 110.76]  ack back 132.62 [132.40 132.80] DISPATCH PASS DISPATCH PASS 
+loom combine 128: combine 128 tokens, 683 x 14336 B (us, 21 runs, median [min max]): copies 907.83 [907.77 907.87]  signal issued 907.87 [907.81 907.91]  ack back 929.60 [929.38 929.77] DISPATCH PASS DISPATCH PASS 
+rdma_then_loom: done 2026-10-11T10:03:51+00:00 /home/harshanavkis/loom-experiments/e4/20261011_0909_like

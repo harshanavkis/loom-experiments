@@ -1,0 +1,48 @@
+warning: commands will be executed using /bin/sh
+job 161 at Tue Oct 20 19:53:00 2026
+warning: commands will be executed using /bin/sh
+job 227 at Tue Oct 20 19:53:00 2026
+hosthog: claimed amy rose until 19:52
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2174/2650/2644 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2647/2649/2647 online 0-47
+hugepages amy: 768000
+hugepages rose: 768000
+amy: users anubhav harshanavkis patrick
+top: unknown option 'CPU'
+rose: users ilgaz
+top: unknown option 'CPU'
+b5a2fb0358808ac621e99aca9540b102  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_coll
+3d5335166bf85adbb29eb3685b63c0e6  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+fbcf760ef69eea99a7a339e7b4736df2  /home/harshanavkis/coyote-bitstreams/perf_rdma-qdma/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 19:07:19 RDMA image
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (19:08:36)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (19:08:41)
+nstats setup amy: ROCE RX pkgs: 0 ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats setup rose: ROCE RX pkgs: 0 ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 19:08:51 O1 (amy sends 1, rose sends 0)
+O1: 
+nstats O1 amy: ROCE RX pkgs: 45067 ROCE TX pkgs: 45067 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats O1 rose: ROCE RX pkgs: 45067 ROCE TX pkgs: 45067 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 19:08:56 O2 (amy sends 0, rose sends 1)
+O2: 
+nstats O2 amy: ROCE RX pkgs: 90134 ROCE TX pkgs: 90134 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats O2 rose: ROCE RX pkgs: 90134 ROCE TX pkgs: 90134 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 19:09:02 B1 (amy sends 1, rose sends 1)
+B1: into amy GB/s 10.25 11.34 11.34 11.34 11.34 11.05 11.34 11.35 11.30 11.33 10.06 | into rose 10.20 11.33 11.34 11.44 11.34 11.12 11.34 11.45 11.34 11.33 10.02 
+B1: amy completions us 7405.8 1560.7 1545.5 1530.4 1541.4 1570.9 1547.5 1532.1 1544.6 1548.5 1732.7 | rose 1783.5 7311.6 7101.6 7280.8 7098.3 7324.4 7106.5 7285.1 7094.4 7294.8 7295.9 
+nstats B1 amy: ROCE RX pkgs: 180268 ROCE TX pkgs: 180268 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats B1 rose: ROCE RX pkgs: 180268 ROCE TX pkgs: 180268 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 19:09:08 B2 (amy sends 1, rose sends 1)
+B2: into amy GB/s 11.45 11.42 11.35 10.73 11.35 11.34 11.34 11.34 10.11 11.36 11.34 | into rose 11.36 11.35 11.46 10.73 11.47 11.40 11.42 11.39 10.19 11.46 11.36 
+B2: amy completions us 7213.8 7127.9 1545.5 1634.7 1547.1 1537.8 1534.8 1530.5 1718.7 1526.4 1540.9 | rose 1589.5 1517.3 7287.6 7199.7 7296.0 7099.1 7436.7 7094.3 7455.1 7087.7 7275.6 
+nstats B2 amy: ROCE RX pkgs: 270402 ROCE TX pkgs: 270402 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+nstats B2 rose: ROCE RX pkgs: 270402 ROCE TX pkgs: 270402 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 19:09:13 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (19:10:30)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (19:10:35)
+RFIRST DONE 2026-10-20T19:10:35+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261020_1907_rfirst
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2650/1775/2113 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/2898/3624 online 0-95
+hosthog: released amy
+hosthog: released rose

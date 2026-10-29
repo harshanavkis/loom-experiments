@@ -1,0 +1,20 @@
+ok   REDUCE 64 KiB in HBM, copied to host memory, every int32
+ok   STAMP before and after
+     REDUCE + COPY 64 KiB: 4411 cycles between the stamps, run 4417 cycles
+ok   WAIT, RUN_BASE 0
+ok   WAIT, RUN_BASE 1000
+ok   ABORT ends a WAIT
+     polls so far 51285
+rates, GB/s, HBM -> host memory:
+        size copies      program host-started   BUSY reads
+         256   2048         2.34         0.09         1.47
+        1024   2048         8.37         0.29         2.00
+        4096   2048        12.59         1.13         2.00
+       12288   2048        12.60         3.39         2.00
+       16384   2048        12.60         3.59         2.70
+       20480   2048        12.60         4.01         3.00
+       65536   1024        12.20         8.29         5.01
+      262144    256        12.60        10.98        16.24
+     1048576     64        12.60        12.13        60.22
+     4194304     16        12.60        12.48       235.69
+ce_prog: all passed

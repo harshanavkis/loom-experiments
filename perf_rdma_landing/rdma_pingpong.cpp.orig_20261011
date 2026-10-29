@@ -1,0 +1,204 @@
+/*
+ * rdma_pingpong - one-way latency of plain Coyote RDMA WRITEs, host to host
+ * (the E2 baseline for uwin_pingpong; perf_rdma bitstream on both U280s).
+ * ib_write_lat style: each round one CPU-posted RDMA WRITE of the message
+ * with the flag in its last 8 B, into the peer's receive half; the peer's
+ * CPU polls that flag and writes back the same way. No completions are
+ * used (the perf_rdma image reports none to the sender).
+ *
+ *   buffer (each side): [send: msg | flag] ... [receive: msg | flag] at R
+ *
+ * One-way = round trip / 2 on the client's clock; the first WARM rounds are
+ * not counted. --size 0: the 8 B flag only.
+ *
+ * --chunk C: the like-for-like of uwin_pingpong (CPU stores through Loom):
+ * per round the CPU stores each C-byte chunk (8 B stores) and posts one RDMA
+ * WRITE for it, then posts the flag as its own 8 B WRITE - one work request
+ * per chunk instead of one the NIC pulls in bulk (the bulk mode is the
+ * baseline for the copy engine's pushes).
+ *
+ * --sq N: a send queue of N slots, as in any RDMA stack: a post waits while
+ * N WRITEs are outstanding, until a completion frees a slot. Without it,
+ * bursts of >= 65 posts lose a WRITE and wedge the RoCE stack
+ * (20261007_2115_rdma_diag, old perf_rdma image). Completions: the written-back
+ * count (checkCompleted), and the shell's status register (STAT_DMA_REG + ctid,
+ * lane 3) only while the queue looks full - the old image never wrote the
+ * count back (20261007_2126_rdma_sq).
+ * --drain N: instead, after every N posts wait until the shell's command
+ * queue is empty (CTRL_REG read, as cThread::postCmd does).
+ *
+ * Usage: rdma_pingpong --server | --client IP  [--port P] [--size B] [--chunk C] [--sq N | --drain N]
+ *        [--rounds N] [--out FILE]
+ */
+#include <fcntl.h>
+#include <immintrin.h>
+#include <sys/mman.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include <coyote/cThread.hpp>
+
+static double pct(std::vector<double> v, double p) {
+    if (v.empty()) return 0;
+    std::sort(v.begin(), v.end());
+    return v[std::min(v.size() - 1, size_t(p / 100.0 * double(v.size())))];
+}
+static uint64_t pattern(uint64_t off, int side) { return 0x5244000000000000ULL ^ (off * 0x9E3779B97F4A7C15ULL) ^ uint64_t(side); }
+
+// The shell's AVX config registers, mapped a second time (cThread keeps its mapping private)
+struct ShellRegs {
+    volatile __m256i *avx = nullptr;
+    bool map(uint32_t vfid) {
+        const std::string dev = "/dev/coyote_fpga_0_v" + std::to_string(vfid);
+        const int fd = open(dev.c_str(), O_RDWR | O_SYNC);
+        if (fd < 0) return false;
+        void *p = mmap(nullptr, coyote::CNFG_AVX_REGION_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, coyote::MMAP_CNFG_AVX);
+        if (p == MAP_FAILED) return false;
+        avx = static_cast<volatile __m256i *>(p);
+        return true;
+    }
+    __attribute__((target("avx2"))) uint32_t lane(uint32_t reg, int i) const {
+        const __m256i v = avx[reg];
+        switch (i) { case 0: return uint32_t(_mm256_extract_epi32(v, 0)); case 3: return uint32_t(_mm256_extract_epi32(v, 3)); }
+        return 0;
+    }
+    uint32_t rdma_wr_done(int32_t ctid) const { return lane(uint32_t(coyote::CnfgAvxRegs::STAT_DMA_REG) + uint32_t(ctid), 3); }
+    uint32_t cmd_queue_used() const { return lane(uint32_t(coyote::CnfgAvxRegs::CTRL_REG), 0); }
+};
+
+int main(int argc, char **argv) {
+    constexpr int WARM = 100;
+    std::string ip, out;
+    bool server = false;
+    uint16_t port = coyote::DEF_PORT;
+    uint64_t size = 64, chunk = 0;
+    uint32_t sq = 0, drain = 0;
+    int rounds = 2100;
+    for (int i = 1; i < argc; i++) {
+        const std::string a = argv[i];
+        if (a == "--server")                       server = true;
+        else if (a == "--client" && i + 1 < argc)  ip = argv[++i];
+        else if (a == "--port" && i + 1 < argc)    port = uint16_t(atoi(argv[++i]));
+        else if (a == "--size" && i + 1 < argc)    size = strtoull(argv[++i], nullptr, 0);
+        else if (a == "--chunk" && i + 1 < argc)   chunk = strtoull(argv[++i], nullptr, 0);
+        else if (a == "--sq" && i + 1 < argc)      sq = uint32_t(atoi(argv[++i]));
+        else if (a == "--drain" && i + 1 < argc)   drain = uint32_t(atoi(argv[++i]));
+        else if (a == "--rounds" && i + 1 < argc)  rounds = atoi(argv[++i]);
+        else if (a == "--out" && i + 1 < argc)     out = argv[++i];
+        else { server = false; ip.clear(); break; }
+    }
+    if (server == !ip.empty() || size % 8 || chunk % 8 || (sq && drain) || size > (16ULL << 20) || rounds <= WARM) {
+        fprintf(stderr, "usage: %s --server | --client IP [--port P] [--size B, multiple of 8] [--chunk C, multiple of 8]"
+                " [--sq N | --drain N] [--rounds N > %d] [--out FILE]\n", argv[0], WARM);
+        return 2;
+    }
+    const int side = server ? 0 : 1;
+    const uint64_t R = (size + 8 + 4095) & ~4095ULL;       // the receive half
+    coyote::cThread t(0, getpid(), 0);
+    uint64_t *mem = static_cast<uint64_t *>(server ? t.initRDMA(2 * R, port) : t.initRDMA(2 * R, port, ip.c_str()));
+    if (!mem) { printf("FAIL: initRDMA\n"); return 1; }
+    memset(mem, 0, 2 * R);
+    for (uint64_t i = 0; i < size / 8; i++) mem[i] = pattern(8 * i, side);
+    volatile uint64_t *my_flag = mem + (R + size) / 8;     // the peer writes it
+    uint64_t *send_flag = mem + size / 8;
+    t.clearCompleted();
+    t.connSync(!server);                                   // both buffers ready
+
+    std::vector<uint64_t> msg(size / 8);
+    for (uint64_t i = 0; i < size / 8; i++) msg[i] = pattern(8 * i, side);
+    if (chunk) printf("chunked: %lu B writes, %lu per message + an 8 B flag write\n", (unsigned long) chunk,
+                      (unsigned long) ((size + chunk - 1) / chunk));
+    ShellRegs regs;
+    if ((sq || drain) && !regs.map(0)) { printf("FAIL: cannot map the shell registers\n"); return 1; }
+    const int32_t ctid = t.getCtid();
+    if (sq) printf("send queue: %u slots, freed by completions (status register)\n", sq);
+    if (drain) printf("drain: the command queue empties after every %u posts\n", drain);
+    bool timeout = false;
+    uint32_t posted = 0, done = 0;                       // done: the last completion count read
+    uint64_t waits = 0;                                    // posts that found the send queue full
+    auto post = [&](const coyote::rdmaSg &sg) {
+        // completions are polled only when the last count says the queue is full, as a stack
+        // reaps its CQ: the written-back count (an uncached host read, ~0.1 us - polling it every
+        // post cost 1 KiB 2.2 us, 20261007_2208_rdma_ackgap16), and the status register (~1 us
+        // MMIO) only while that still says full - the 2026-08-20 perf_rdma never wrote it back
+        if (sq && posted - done >= sq) {
+            waits++;
+            const auto tw = std::chrono::steady_clock::now();
+            while (posted - (done = std::max(t.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE),
+                                             regs.rdma_wr_done(ctid))) >= sq)
+                if (std::chrono::steady_clock::now() - tw > std::chrono::seconds(5)) { timeout = true; return; }
+        }
+        t.invoke(coyote::CoyoteOper::REMOTE_RDMA_WRITE, sg);
+        posted++;
+        if (drain && posted % drain == 0) {
+            waits++;
+            const auto tw = std::chrono::steady_clock::now();
+            while (regs.cmd_queue_used())
+                if (std::chrono::steady_clock::now() - tw > std::chrono::seconds(5)) { timeout = true; return; }
+        }
+    };
+    // bulk: one WRITE of the message and its flag; chunked: store + WRITE per chunk, then the flag
+    auto send = [&](uint64_t v) {
+        coyote::rdmaSg sg;
+        if (!chunk) {
+            *send_flag = v;
+            sg.local_offs = 0; sg.remote_offs = R; sg.len = uint32_t(size + 8);
+            post(sg);
+            return;
+        }
+        for (uint64_t off = 0; off < size && !timeout; off += chunk) {
+            const uint64_t len = std::min(chunk, size - off);
+            for (uint64_t w = off / 8; w < (off + len) / 8; w++) mem[w] = msg[w];
+            sg.local_offs = off; sg.remote_offs = R + off; sg.len = uint32_t(len);
+            post(sg);
+        }
+        *send_flag = v;
+        sg.local_offs = size; sg.remote_offs = R + size; sg.len = 8;
+        if (!timeout) post(sg);
+    };
+    std::vector<double> oneway;
+    for (int i = 1; i <= rounds && !timeout; i++) {
+        const uint64_t v = uint64_t(i);
+        if (server) {
+            const auto tw = std::chrono::steady_clock::now();
+            while (*my_flag != v) if (std::chrono::steady_clock::now() - tw > std::chrono::seconds(5)) { timeout = true; break; }
+            if (timeout) break;
+            send(v);
+        } else {
+            const auto t0 = std::chrono::steady_clock::now();
+            send(v);
+            while (!timeout && *my_flag != v) if (std::chrono::steady_clock::now() - t0 > std::chrono::seconds(5)) { timeout = true; break; }
+            const auto t1 = std::chrono::steady_clock::now();
+            if (i > WARM) oneway.push_back(std::chrono::duration<double, std::nano>(t1 - t0).count() / 2);
+        }
+    }
+    if (timeout) printf("FAIL: round timed out (flag %lu)\n", (unsigned long) *my_flag);
+    uint64_t bad = 0;
+    for (uint64_t i = 0; i < size / 8; i++) bad += (mem[R / 8 + i] != pattern(8 * i, 1 - side));
+    printf("%s: last message %lu of %lu words wrong, flag %lu (want %d)\n", server ? "server" : "client",
+           (unsigned long) bad, (unsigned long) (size / 8), (unsigned long) *my_flag, rounds);
+    printf("%s: %u WRITEs posted, completed %u (written back) / %u (status register), %lu waits\n", server ? "server" : "client",
+           posted, t.checkCompleted(coyote::CoyoteOper::REMOTE_RDMA_WRITE), regs.avx ? regs.rdma_wr_done(ctid) : 0,
+           (unsigned long) waits);
+    const int errors = timeout + (bad != 0) + (*my_flag != uint64_t(rounds));
+    if (!server && !oneway.empty()) {
+        printf("one-way %lu B (ns, %zu samples): p0 %.0f  p1 %.0f  p10 %.0f  p50 %.0f  p90 %.0f  p99 %.0f  p99.9 %.0f  max %.0f\n",
+               (unsigned long) size, oneway.size(), pct(oneway, 0), pct(oneway, 1), pct(oneway, 10), pct(oneway, 50),
+               pct(oneway, 90), pct(oneway, 99), pct(oneway, 99.9), pct(oneway, 100));
+        if (!out.empty()) {
+            FILE *f = fopen(out.c_str(), "w");
+            if (f) { for (double x : oneway) fprintf(f, "%.1f\n", x); fclose(f); }
+        }
+    }
+    t.connSync(!server);
+    printf(errors ? "RDMA PINGPONG FAIL\n" : "RDMA PINGPONG PASS\n");
+    return errors ? 1 : 0;
+}

@@ -1,0 +1,80 @@
+regress.sh: faf14ccd setup_loom_hosts.sh: set and check the PCIe read size and payload, log the host config; time out a hung JTAG, 2026-10-06
+
+=== software: rebuild on clara, copy to amy and rose (15:56:06)
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:32 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:153 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+[100%] Built target p2p_bw
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:32 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:153 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+[100%] Built target get_bench
+
+=== health (15:56:12)
+amy: up   3:49,  1 user,  load average: 1.79, 2.49, 2.67 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 327736 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:05,  1 user,  load average: 0.19, 1.68, 1.13 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 327736 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 4. gets (15:56:14)
+-- amy ce_get --local: 1048576:6.01 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose ce_get --local: 1048576:6.02 4194304:4.78 16777216:6.09 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.38 ok 16384:0.60 ok 65536:0.84 ok 262144:0.94 ok 1048576:0.96 ok 4194304:0.97 ok 16777216:0.98 CE GET PASS
+   reads 262128, gets answered 16383, reads per get 16.0; cycles waiting for data 3603099
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.43 us, p99 7.75 us, min 7.28 us;  ok 16384 B: median 448.40 us, 0.037 GB/s, 585.0 reads per t
+    ok 1 threads: 1091.1 us, 0.060 GB/s, 23912 cycles a read waited for a slot
+    ok 2 threads: 1328.4 us, 0.099 GB/s, 66955 cycles a read waited for a slot
+    ok 4 threads: 2179.7 us, 0.120 GB/s, 110673 cycles a read waited for a slot
+    ok 8 threads: 4475.4 us, 0.117 GB/s, 247210 cycles a read waited for a slot
+    ok 16 threads: 17623.8 us, 0.059 GB/s, 1013015 cycles a read waited for a slot
+    ok 32 threads: 38482.5 us, 0.054 GB/s, 2349497 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 327736 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 996198 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 327736 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 996198 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== health after (15:56:25)
+amy: up   3:50,  1 user,  load average: 1.82, 2.46, 2.66 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 23  | ROCE TX pkgs: 996198 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:05,  1 user,  load average: 0.25, 1.64, 1.12 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 22  | ROCE TX pkgs: 996198 PSN drop cnt: 0 Retrans cnt: 0 
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261006_coalesce_r2_gets)

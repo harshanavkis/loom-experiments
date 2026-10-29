@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# E5 at three ranks (2026-10-19, owner: PTDMA host ranks everywhere): amy = rank 0, rose = rank 1, clara = rank 2, data in
+# host memory. Loom (push) = ce_colln --engine ptdma (amy, rose: user-mode submit; clara: ioctl submit, it has no IOMMU so
+# ptdma_q refuses user mode); RDMA (pull) = rdma_colln --host. Same controlled environment as run_coll2_session.sh:
+# hosthog on amy/rose (never clara: shared, and this script runs there), bench_env.sh on all three (restored on EXIT with
+# ptq release and hosthog release), numactl -C 32-35 -m 1 (node 1 on all three), `bench_env.sh show` first in every log,
+# --runs 11 (1 warm-up + 10 timed), variants interleaved per point with the order rotated.
+# PARTS (default "pairs"; then "verify3 loom rdma" once the pairs passed):
+#   pairs    clara's first traffic: ptq_bench on clara (host -> host, ioctl), then ce_coll --verify amy<->clara and
+#            rose<->clara (ag, a2a, rs, ar_ring, ar_direct, bc) + two result checks per pair
+#   verify3  ce_colln --ranks 3 --verify: every collective at 4 KiB, 64 KiB, 1 MiB (+ bc (a) and (b))
+#   loom     ce_colln --ranks 3, every collective and size: ptdma, ptdma --acked (+ bc: ackst, ackst_acked, stamp, stamp_acked)
+#   rdma     RDMA image on all three; rdma_colln --ranks 3 --host [--acked]; a failed point: fresh setup of all three, 3 tries
+# The U280s end on the standard Loom image.
+#   bash ~/loom-experiments/e5_ptdma/run_coll3.sh      (on clara, in tmux)  -> e5_ptdma/<time>_coll3/
+set -u
+C=/scratch/harshanavkis/loom-proj/Coyote; source /home/harshanavkis/loom-experiments/images.sh
+source $C/scripts/fpga/hosthog_loom.sh
+CE=$C/examples/loom_ce/sw/build; T=/home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp
+PQ=/home/harshanavkis/loom-experiments/ptdma_q; BDF=0000:e8:00.2; DEV=/dev/ptq_0000_e8_00_2
+BENV=/home/harshanavkis/loom-experiments/bench_env.sh
+N="/nix/store/4sjg21zq04394ci22lj67vgpw7ykw9bg-numactl-2.0.18/bin/numactl -C 32-35 -m 1"
+RUNS=11
+HOSTS3=131.159.102.20,131.159.102.21,131.159.102.22
+declare -A IP=([amy]=131.159.102.20 [rose]=131.159.102.21 [clara]=131.159.102.22)
+PARTS=${PARTS:-pairs}
+LOOM_IMG=${LOOM_IMG:-$U280_LOOM}   # 2026-10-23: the Loom image under test (default the standard one)
+RVARS=${RVARS:-hostacked}   # 2026-10-19 owner: acked only (rdma_colln --host without acks wedges at 3 ranks); "host hostacked" for both
+COLLS=${COLLS:-ag a2a rs ar_ring ar_direct bc}; SIZES=${SIZES:-1024 4096 16384 65536 262144 1048576 4194304 16777216}
+OUT=/home/harshanavkis/loom-experiments/e5_ptdma/$(date -u +%Y%m%d_%H%M)_coll3; mkdir -p $OUT
+for s in $(ls -t /run/user/$(id -u)/vscode-ssh-auth-sock-* $HOME/.ssh/agent/s.* 2>/dev/null); do
+    SSH_AUTH_SOCK=$s timeout 5 ssh-add -l >/dev/null 2>&1 && { export SSH_AUTH_SOCK=$s; break; }; done
+on() { ssh -o ConnectTimeout=15 -n "$1.dos.cit.tum.de" "$2"; }
+has() { [[ " $PARTS " == *" $1 "* ]]; }
+ALL="amy rose clara"
+
+# ---- exclusive amy/rose, stable environment on all three, restored on any exit ----
+hog_claim 180 amy rose || { echo "COLL3 FAILED: hosthog"; exit 1; }
+PTQ=0
+ptq() { for h in $ALL; do timeout 120 ssh -o ConnectTimeout=15 -n $h.dos.cit.tum.de "$PQ/ptq_claim.sh $1 $BDF" | sed "s/^/$h: /"; done; }
+cleanup() {
+    # ranks still running on the hosts (an interrupted pair/trio: only the local ssh dies) hold the card and block setups
+    for h in $ALL; do timeout 30 ssh -o ConnectTimeout=15 -n $h.dos.cit.tum.de "sudo pkill -KILL -f '^./(ce_coll|ce_colln|rdma_coll|rdma_colln) '" ; done
+    [ $PTQ = 1 ] && { ptq release; PTQ=0; }
+    for h in $ALL; do timeout 60 ssh -o ConnectTimeout=15 -n $h.dos.cit.tum.de "$BENV off" | sed 's/^/bench_env off: /'; done
+    hog_release
+}
+trap cleanup EXIT
+trap 'echo "COLL3 FAILED: interrupted"; exit 1' INT TERM
+for h in $ALL; do timeout 60 ssh -o ConnectTimeout=15 -n $h.dos.cit.tum.de "$BENV on" | tee -a $OUT/bench_env.log; done
+for h in $ALL; do
+    timeout 30 ssh -o ConnectTimeout=15 -n $h.dos.cit.tum.de "$BENV show" | grep -q "governor [0-9]*xperformance boost 0 smt \(off\|notsupported\) numa_balancing 0 dma_latency held0" \
+        || { echo "COLL3 FAILED: bench_env on $h"; exit 1; }
+done
+md5sum $CE/ce_coll $CE/ce_colln $T/rdma_colln $PQ/ptdma_q.ko.k7.2.6 $PQ/ptdma_q.ko.k7.2.2 $PQ/ptq_bench $LOOM_IMG $U280_RDMA $BENV | tee $OUT/binaries.md5
+for h in amy rose; do rsync -a $CE/ $h.dos.cit.tum.de:$CE/; done
+
+setup() {   # <u280 image> <tag>: all three SETUP OK (V80s not used: '-')
+    local try
+    for try in 1 2; do
+        $C/scripts/fpga/setup_loom_hosts.sh $1 none $ALL > $OUT/setup_$2.log 2>&1
+        grep -E '^SETUP|FAILED' $OUT/setup_$2.log | sed "s/^/setup $2: /"
+        ! grep -q FAILED $OUT/setup_$2.log && [ "$(grep -c '^SETUP OK' $OUT/setup_$2.log)" = 3 ] && return 0
+        cp $OUT/setup_$2.log $OUT/setup_$2.try$try.log
+    done
+    return 1
+}
+rot() { local n=$1; shift; local a=("$@"); local i; for ((i = 0; i < ${#a[@]}; i++)); do echo ${a[$(( (i + n) % ${#a[@]} ))]}; done; }
+PORT=31000
+pair() {   # <tag> <server host> <client host> <c> <s> <args srv> <args cli>: ce_coll, Loom
+    local tag=$1 hs=$2 hc=$3 c=$4 s=$5 as=$6 ac=$7; PORT=$((PORT + 10)); local L=$OUT/${tag}_${hs}_${hc}_${c}_$s
+    on $hs "$BENV show; cd $CE && sudo stdbuf -oL timeout 300 $N ./ce_coll --server $as --coll $c --size $s --port $PORT" > $L.r0.log 2>&1 & local sp=$!
+    sleep 4
+    on $hc "$BENV show; cd $CE && sudo stdbuf -oL timeout 290 $N ./ce_coll --client ${IP[$hs]} $ac --coll $c --size $s --port $PORT" > $L.r1.log 2>&1
+    wait $sp
+    echo "$tag $hs-$hc $c $s: $(grep -hE 'verify:|result words wrong' $L.r0.log $L.r1.log | sed 's/blocks seen before their data (flag ahead of data)/ahead/' | tr '\n' ' ') $(grep -hoE 'COLL PASS|FAIL[^\n]*' $L.r0.log $L.r1.log | tr '\n' ' ')"
+    grep -q 'COLL PASS' $L.r0.log && grep -q 'COLL PASS' $L.r1.log
+}
+trio() {   # <tag> <c> <s> <bin dir> <bin> <args amy> <args rose> <args clara> <pass regex> <delay>
+    local tag=$1 c=$2 s=$3 dir=$4 bin=$5 dl=${10}; local -a a=("$6" "$7" "$8"); local pass=$9 r h sp=(); PORT=$((PORT + 10))
+    local L=$OUT/${tag}_${c}_$s; r=0
+    for h in $ALL; do
+        on $h "$BENV show; cd $dir && sudo stdbuf -oL timeout 300 $N ./$bin --rank $r --ranks 3 --hosts $HOSTS3 ${a[$r]} --coll $c --size $s --runs $RUNS --port $PORT" > $L.r$r.log 2>&1 &
+        sp+=($!); r=$((r + 1)); [ $h = clara ] || sleep $dl
+    done
+    wait ${sp[@]}
+    echo "$tag $c $s: $(grep -hE '^rank [0-9] [a-z_0-9]+ [0-9]+ B|verify:' $L.r0.log $L.r1.log $L.r2.log | sed 's/(us per collective, //; s/pieces seen before their data (flag ahead of data)/ahead/' | tr '\n' ' ') $(grep -hoE "$pass|FAIL[^\n]*" $L.r0.log $L.r1.log $L.r2.log | tr '\n' ' ')"
+    grep -qE "$pass" $L.r0.log && grep -qE "$pass" $L.r1.log && grep -qE "$pass" $L.r2.log
+}
+UU="--engine ptdma --ptq $DEV --ptq-user"   # amy, rose
+UI="--engine ptdma --ptq $DEV"              # clara (ioctl)
+
+if has pairs || has verify3 || has loom; then
+    echo "== $(date -u +%T) Loom image on amy, rose, clara"
+    setup $LOOM_IMG loom || { echo "COLL3 FAILED: Loom setup"; exit 1; }
+    ptq claim; PTQ=1
+    [ "$(ls -d $DEV 2>/dev/null)" = $DEV ] || { echo "COLL3 FAILED: no $DEV on clara"; exit 1; }
+fi
+if has pairs; then
+    echo "== $(date -u +%T) ptq_bench on clara (host -> host, ioctl)"
+    on clara "timeout 300 $N $PQ/ptq_bench --dev $DEV --sizes 1024,4096,65536,1048576 --iters 500" > $OUT/ptq_bench_clara.log 2>&1
+    grep -E "^size|order|PTQ" $OUT/ptq_bench_clara.log
+    grep -q "PTQ PASS" $OUT/ptq_bench_clara.log || { echo "COLL3 FAILED: ptq_bench on clara"; exit 1; }
+    ok=1
+    for hs in amy rose; do
+        echo "== $(date -u +%T) ce_coll $hs <-> clara, --verify"
+        for cs in "ag 65536" "a2a 4096" "rs 4096" "ar_ring 65536" "ar_direct 1048576" "bc 16777216"; do
+            pair verify $hs clara $cs "$UU --verify --runs 3" "$UI --verify --runs 3" || ok=0
+        done
+        pair check $hs clara ag 1048576 "$UU --runs 3" "$UI --runs 3" || ok=0
+        pair check $hs clara ar_ring 65536 "$UU --runs 3" "$UI --runs 3" || ok=0
+    done
+    [ $ok = 1 ] || { echo "COLL3 FAILED: pairs"; exit 1; }
+    echo "== $(date -u +%T) PAIRS PASS"
+fi
+if has verify3; then
+    echo "== $(date -u +%T) ce_colln --ranks 3 --verify"
+    ok=1
+    for c in $COLLS; do for s in 4096 65536 1048576; do
+        trio verify3 $c $s $CE ce_colln "$UU --verify" "$UU --verify" "$UI --verify" 'COLLN PASS' 4 || ok=0
+    done; done
+    for x in ack-store stamp; do for s in 4096 1048576; do
+        trio verify3_$x bc $s $CE ce_colln "$UU --$x --verify" "$UU --$x --verify" "$UI --$x --verify" 'COLLN PASS' 4 || ok=0
+    done; done
+    [ $ok = 1 ] || { echo "COLL3 FAILED: verify3"; exit 1; }
+fi
+declare -A LX=([ptdma]="" [ptdmaacked]="--acked" [ackst]="--ack-store" [ackst_acked]="--ack-store --acked" [stamp]="--stamp" [stamp_acked]="--stamp --acked")
+if has loom; then
+    echo "== $(date -u +%T) Loom (push), 3 ranks"
+    n=0
+    for c in $COLLS; do for s in $SIZES; do
+        vs="ptdma ptdmaacked"; [ $c = bc ] && vs="$vs ackst ackst_acked stamp stamp_acked"
+        for v in $(rot $n $vs); do
+            trio $v $c $s $CE ce_colln "$UU ${LX[$v]}" "$UU ${LX[$v]}" "$UI ${LX[$v]}" 'COLLN PASS' 4 \
+              || trio ${v}_retry $c $s $CE ce_colln "$UU ${LX[$v]}" "$UU ${LX[$v]}" "$UI ${LX[$v]}" 'COLLN PASS' 4
+        done
+        n=$((n + 1))
+    done; done
+fi
+if [ $PTQ = 1 ]; then ptq release; PTQ=0; fi
+declare -A RX=([host]="--host" [hostacked]="--host --acked")
+if has rdma; then
+    echo "== $(date -u +%T) RDMA image on amy, rose, clara"
+    setup $U280_RDMA rdma || { echo "COLL3 FAILED: RDMA setup"; exit 1; }
+    n=0
+    for c in $COLLS; do for s in $SIZES; do
+        for v in $(rot $n $RVARS); do
+            for att in 1 2 3; do
+                trio $v$([ $att -gt 1 ] && echo _try$att) $c $s $T rdma_colln "${RX[$v]}" "${RX[$v]}" "${RX[$v]}" 'RDMA COLLN PASS' 6 && break
+                setup $U280_RDMA rdma_after_${v}_${c}_${s}_$att || { echo "COLL3 FAILED: RDMA re-setup"; exit 1; }
+            done
+        done
+        n=$((n + 1))
+    done; done
+fi
+if has rdma; then echo "== $(date -u +%T) back to the Loom image"; setup $U280_LOOM back || echo "COLL3 WARN: setup back failed"; fi
+for h in $ALL; do on $h "sudo journalctl -k --since '-3h' --no-pager | grep -E 'IO_PAGE_FAULT|AMD-Vi.*fault|BUG:|Oops|ptdma_q' | tail -4" | sed "s/^/kernel $h: /"; done
+echo "COLL3 DONE $(date -Is) $OUT"

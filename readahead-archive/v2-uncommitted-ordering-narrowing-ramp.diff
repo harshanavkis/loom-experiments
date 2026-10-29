@@ -1,0 +1,343 @@
+diff --git a/examples/loom_switch/hw/src/hdl/loom_ingress.sv b/examples/loom_switch/hw/src/hdl/loom_ingress.sv
+index 29d7e512..a0af6f62 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_ingress.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_ingress.sv
+@@ -116,6 +116,11 @@ module loom_ingress #(
+     input  logic [PID_BITS-1:0]         s_get_pid,
+     input  logic [VADDR_BITS-1:0]       s_get_ref,
+     input  logic [63:0]                 s_get_word,
++    // Writes accepted (AW) and absorbed (their last beat taken, into the
++    // queue or the open packet): a get waits until every write accepted
++    // before it is absorbed (loom_read), so it cannot pass it
++    output logic [15:0]                 w_acc,
++    output logic [15:0]                 w_done,
+ 
+     // sq_wr (shared with loom_rx in vfpga_top)
+     output req_t                        wr_req,
+@@ -324,6 +329,16 @@ always_ff @(posedge aclk) begin
+     else if (part_store && !pq_full)    st_done <= st_done | st_one;
+ end
+ 
++always_ff @(posedge aclk) begin
++    if (!aresetn) begin
++        w_acc  <= '0;
++        w_done <= '0;
++    end else begin
++        if (aw_hs) w_acc <= w_acc + 1'b1;
++        if (w_end) w_done <= w_done + 1'b1;
++    end
++end
++
+ assign cnt_burst      = aw_take && s3_ok;
+ assign cnt_drop       = aw_take && !s3_ok;
+ assign cnt_store_drop = w_hs && b_ok && !w_full && (wd_bad != 8'd0);
+diff --git a/examples/loom_switch/hw/src/hdl/loom_read.sv b/examples/loom_switch/hw/src/hdl/loom_read.sv
+index 750e23f0..c1a35c9c 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_read.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_read.sv
+@@ -42,15 +42,30 @@ import lynxTypes::*;
+  *     again, another window, a read that fails),
+  *   - a write landing on this host from any peer (s_drop_pkt / s_drop_store:
+  *     loom_rx's writes to exports, not the answers to this switch's reads),
+- *   - a write into the uwin from this host (s_drop_write).
++ *   - a write into the uwin from this host through a local window, or
++ *     through an rdma window into far memory the stream may still fetch
++ *     (from its oldest held page to the window's end, compared as far
++ *     references, so another window onto the same memory counts too). Its
++ *     window comes from a lookup (uc_*) as long as a read's (ub_*), so a
++ *     write and a read taken in the same cycle are decided together, and
++ *     the read is then not answered from read-ahead.
+  * A fetch issued at or after a drop is fresh: its request leaves after what
+  * dropped the stream arrived. Reads attached to a block before a drop are
+  * still answered from it (they were issued before the reader could have
+  * seen what dropped it), and the blocks such reads need are still fetched.
+- * A new stream starts only when the dropped one's blocks have drained and
+- * nothing dropped one for RA_QUIET cycles (so constant drops, e.g. the
+- * peer's bulk puts landing, do not keep fetching blocks that are thrown
+- * away). Streams need a page-aligned window start in the uwin.
++ * A new stream starts once the dropped one's blocks have drained (and, if
++ * RA_QUIET > 0, nothing dropped one for RA_QUIET cycles). It fetches ahead
++ * at most s_d pages from the page being read: RA_D0 at the start, doubled
++ * each time the reader enters a new page, up to N_BLK, so a stream that is
++ * soon dropped fetches little for nothing. Streams need a page-aligned
++ * window start in the uwin.
++ *
++ * ORDER. Every get - a read's own or a block's - waits until every write
++ * taken (AW) before it was decided has been absorbed by loom_ingress (its
++ * last beat taken: s_w_done catches up with the count of writes taken,
++ * s_w_acc, recorded with it). loom_ingress queues a get only behind writes
++ * whose beats have arrived, so without this a read could overtake a write
++ * taken just before it.
+  *
+  * Regions: slots 0..N_SLOTS-1 (a read's own get, its lines from 0), then
+  * blocks N_SLOTS..N_SLOTS+N_BLK-1 (a page, line = the page offset).
+@@ -66,7 +81,8 @@ module loom_read #(
+     parameter integer UWIN_BITS = 27,
+     parameter integer N_SLOTS   = 64,
+     parameter integer N_BLK     = 32,      // read-ahead blocks, a power of two
+-    parameter integer RA_QUIET  = 512,     // cycles with no drop before a stream may start
++    parameter integer RA_QUIET  = 0,       // cycles with no drop before a stream may start
++    parameter integer RA_D0     = 1,       // pages a new stream may fetch ahead (the one being read)
+     parameter         BUF_MEM   = "ultra"
+ ) (
+     input  logic                        aclk,
+@@ -116,7 +132,22 @@ module loom_read #(
+     // What drops a read-ahead stream, besides reads
+     input  logic                        s_drop_store,  // an inline store landed on this host
+     input  logic                        s_drop_pkt,    // a packet landed on this host
+-    input  logic                        s_drop_write,  // this host wrote into the uwin
++
++    // Writes into the uwin (axi_udata AW), their window (loom_table uc_*)
++    // and loom_ingress's counts of them (taken, absorbed)
++    input  logic                        s_aw_hs,
++    input  logic [UWIN_BITS-1:0]        s_awaddr,
++    input  logic [7:0]                  s_awlen,
++    input  logic [2:0]                  s_awsize,
++    output logic                        uc_ce1,
++    output logic                        uc_ce2,
++    output logic [UWIN_BITS-1:0]        uc_addr,
++    input  logic                        uc_hit,
++    input  logic                        uc_route,
++    input  logic [VADDR_BITS-1:0]       uc_base,
++    input  logic [UWIN_BITS-1:0]        uc_ustart,
++    input  logic [15:0]                 s_w_acc,
++    input  logic [15:0]                 s_w_done,
+ 
+     output logic                        busy,
+ 
+@@ -146,7 +177,7 @@ localparam integer SK     = 4;         // R skid buffer
+ localparam integer UA     = UWIN_BITS + 1;              // uwin byte addresses, with a carry
+ localparam [UA-1:0] PAGE    = UA'(4096);
+ localparam [UA-1:0] RA_SPAN = UA'(N_BLK) << 12;         // the pages a stream may hold
+-localparam integer QW     = $clog2(RA_QUIET + 1);
++localparam integer QW     = $clog2(RA_QUIET + 2);
+ 
+ // ---------------------------------------------------------------------------
+ // Slots: [rp, wp) allocated, in AR order
+@@ -185,6 +216,16 @@ logic [VADDR_BITS-1:0]  l_base;
+ logic [UWIN_BITS-1:0]   l_ustart;
+ 
+ logic [QW-1:0]          quiet;              // cycles since the last drop, saturating
++logic [UA-1:0]          s_cur_pg;           // the page being read
++logic [BLK_W:0]         s_d;                // pages the stream may fetch from s_cur_pg on
++
++// Write order: a get waits for the writes taken before it (s_w_done catches
++// up with the s_w_acc recorded with it)
++logic [15:0]            a_wseq, pf_wseq;
++function automatic logic seq_ok(input logic [15:0] done, input logic [15:0] want);
++    return (16'(done - want) < 16'h8000);
++endfunction
++wire [15:0] w_now = s_w_acc + 16'(s_aw_hs);     // writes taken up to this cycle
+ 
+ // A block's get, waiting for the get port (the AR path's go first)
+ logic                   pf_v;
+@@ -206,6 +247,33 @@ assign ub_addr = {s_araddr[UWIN_BITS-1:6], 6'b0};
+ assign ub_ce1  = (ast == A_IDLE);
+ assign ub_ce2  = (ast == A_L1);
+ 
++// Writes: the same two-stage lookup (uc_*), the burst's lines alongside
++logic          w1_v, w2_v;
++logic [UA-1:0] w1_a0, w1_a1, w2_a0, w2_a1;
++wire  [14:0]   aw_lo  = {3'b0, s_awaddr[11:0]};
++wire  [14:0]   aw_al  = aw_lo & ~((15'd1 << s_awsize) - 15'd1);
++wire  [14:0]   aw_end = aw_al + ((15'(s_awlen) + 15'd1) << s_awsize);
++assign uc_addr = {s_awaddr[UWIN_BITS-1:6], 6'b0};
++assign uc_ce1  = s_aw_hs;
++assign uc_ce2  = w1_v;
++always_ff @(posedge aclk) begin
++    if (!aresetn) begin
++        w1_v <= 1'b0;
++        w2_v <= 1'b0;
++    end else begin
++        w1_v <= s_aw_hs;
++        w2_v <= w1_v;
++    end
++    if (s_aw_hs) begin
++        w1_a0 <= {1'b0, s_awaddr[UWIN_BITS-1:6], 6'b0};
++        w1_a1 <= {1'b0, s_awaddr[UWIN_BITS-1:12], 12'b0} + UA'((aw_end + 15'd63) & ~15'd63);
++    end
++    if (w1_v) begin
++        w2_a0 <= w1_a0;
++        w2_a1 <= w1_a1;
++    end
++end
++
+ // The lines the read's beats fall in: up to the line of its last beat
+ wire [14:0] ar_lo   = {3'b0, s_araddr[11:0]};
+ wire [14:0] ar_al   = ar_lo & ~((15'd1 << s_arsize) - 15'd1);
+@@ -228,19 +296,27 @@ wire [UA-1:0]       a_pg  = {1'b0, a_line[UWIN_BITS-1:12], 12'b0};
+ wire [BLK_W-1:0]    a_idx = a_pg[12 +: BLK_W];
+ 
+ wire in_l2      = (ast == A_L2);
+-wire ev_land    = s_drop_store || s_drop_pkt || s_drop_write;
++wire ev_land    = s_drop_store || s_drop_pkt;
++// A write that can make held or yet-to-be-fetched data stale: through a local
++// window (conservative), or into the far memory from the oldest held page to
++// the window's end
++wire [VADDR_BITS-1:0] w_f0 = uc_base + VADDR_BITS'(w2_a0 - {1'b0, uc_ustart});
++wire [VADDR_BITS-1:0] w_f1 = uc_base + VADDR_BITS'(w2_a1 - {1'b0, uc_ustart});
++wire [VADDR_BITS-1:0] s_f0 = s_base  + VADDR_BITS'(s_tail - {1'b0, s_ustart});
++wire [VADDR_BITS-1:0] s_f1 = s_base  + VADDR_BITS'(s_end  - {1'b0, s_ustart});
++wire ev_write   = w2_v && uc_hit && (!uc_route || ((w_f0 < s_f1) && (s_f0 < w_f1)));
+ wire ring_idle  = (s_tail == s_fetch) && (s_need <= s_fetch) && !pf_v;
+ wire a_win_s    = (ub_pid == s_pid) && (ub_base == s_base) && (ub_ustart == s_ustart);
+ wire a_win_l    = (ub_pid == l_pid) && (ub_base == l_base) && (ub_ustart == l_ustart);
+ wire a_seq      = s_act && a_ok && a_incr && a_win_s && (a_b0 == s_next);
+ wire a_room     = (a_pg - s_tail) < RA_SPAN;
+-wire a_cont     = a_seq && a_room;                 // answered from the stream
+-wire a_hold     = a_seq && !a_room;                // waits for the oldest page to be used up
++wire a_cont     = a_seq && a_room && !ev_write;    // answered from the stream
++wire a_hold     = a_seq && !a_room && !ev_write;   // waits for the oldest page to be used up
+ wire a_start    = !s_act && a_ok && a_incr && l_ok && a_win_l && (a_b0 == l_end) && ring_idle &&
+-                  (quiet == QW'(RA_QUIET)) && (ub_ustart[11:0] == 12'd0) && !ev_land;
++                  (quiet >= QW'(RA_QUIET)) && (ub_ustart[11:0] == 12'd0) && !ev_land && !ev_write;
+ wire a_attach   = in_l2 && (a_cont || a_start);
+ wire ev_read    = in_l2 && s_act && !a_cont && !a_hold;
+-wire ra_drop    = s_act && (ev_read || ev_land);
++wire ra_drop    = s_act && (ev_read || ev_land || ev_write);
+ 
+ // This read's own get (the AR path), and a block's (the prefetcher)
+ logic [PID_BITS-1:0]    a_gpid;
+@@ -248,9 +324,11 @@ logic [VADDR_BITS-1:0]  a_gref;
+ logic [63:0]            a_gword;
+ 
+ wire a_req   = (ast == A_REQ);
+-wire pf_take = pf_v && !a_req && m_get_ready;
++wire a_wok   = seq_ok(s_w_done, a_wseq);
++wire pf_wok  = seq_ok(s_w_done, pf_wseq);
++wire pf_take = pf_v && pf_wok && !a_req && m_get_ready;
+ 
+-assign m_get_valid = a_req || pf_v;
++assign m_get_valid = a_req ? a_wok : (pf_v && pf_wok);
+ assign m_get_pid   = a_req ? a_gpid  : pf_pid;
+ assign m_get_ref   = a_req ? a_gref  : pf_ref;
+ assign m_get_word  = a_req ? a_gword : {9'd0, pf_nl, RRET_EXP, 40'({REG_W'(N_SLOTS + int'(pf_idx)), 13'd0})};
+@@ -274,6 +352,7 @@ always_ff @(posedge aclk) begin
+             m_fix [wp[SLOT_W-1:0]] <= (s_arburst == 2'b00);
+             m_addr[wp[SLOT_W-1:0]] <= s_araddr[11:0];
+             m_ra  [wp[SLOT_W-1:0]] <= 1'b0;
++            a_wseq <= w_now;
+             wp  <= wp + 1'b1;
+             ast <= A_L1;
+         end
+@@ -288,7 +367,7 @@ always_ff @(posedge aclk) begin
+             end
+             ast <= (a_attach || !a_ok) ? A_IDLE : A_REQ;
+         end
+-        A_REQ: if (m_get_ready) ast <= A_IDLE;
++        A_REQ: if (m_get_ready && a_wok) ast <= A_IDLE;
+         default: ast <= A_IDLE;
+     endcase
+ end
+@@ -298,7 +377,7 @@ end
+ // ---------------------------------------------------------------------------
+ wire [UA-1:0]    f_left  = s_end - s_fetch;
+ wire             pf_go   = !pf_v && ((s_fetch - s_tail) < RA_SPAN) && (s_fetch < s_end) &&
+-                           (s_act || (s_fetch < s_need));
++                           ((s_act && (s_fetch < s_cur_pg + (UA'(s_d) << 12))) || (s_fetch < s_need));
+ wire [BLK_W-1:0] f_idx   = s_fetch[12 +: BLK_W];
+ wire [BLK_W-1:0] t_idx   = s_tail[12 +: BLK_W];
+ // The oldest page is given back once its answer is in, no attached read is
+@@ -335,8 +414,8 @@ always_ff @(posedge aclk) begin
+         for (int i = 0; i < N_BLK; i++) b_cnt[i] <= '0;
+     end else begin
+         // drops, and the quiet time after them
+-        if (ev_land || ev_read) quiet <= '0;
+-        else if (quiet != QW'(RA_QUIET)) quiet <= quiet + 1'b1;
++        if (ev_land || ev_read || ev_write) quiet <= '0;
++        else if (quiet < QW'(RA_QUIET)) quiet <= quiet + 1'b1;
+ 
+         if (ra_drop) s_act <= 1'b0;
+         else if (in_l2 && a_start) begin
+@@ -359,6 +438,14 @@ always_ff @(posedge aclk) begin
+             s_next <= a_b1;
+             if (a_start || (a_pg + PAGE > s_need)) s_need <= a_pg + PAGE;
+         end
++        // ramp: RA_D0 pages at the start, doubled on each new page entered
++        if (in_l2 && a_start) begin
++            s_cur_pg <= a_pg;
++            s_d      <= (BLK_W+1)'(RA_D0);
++        end else if (a_attach && (a_pg != s_cur_pg)) begin
++            s_cur_pg <= a_pg;
++            s_d      <= (s_d >= (BLK_W+1)'(N_BLK / 2)) ? (BLK_W+1)'(N_BLK) : (s_d << 1);
++        end
+ 
+         // pages: a stream starts on its first page; the prefetcher asks for
+         // the next; the oldest is given back
+@@ -376,6 +463,7 @@ always_ff @(posedge aclk) begin
+             pf_pid <= s_pid;
+             pf_ref <= s_base + VADDR_BITS'(s_fetch - {1'b0, s_ustart});
+             pf_nl  <= (f_left >= PAGE) ? 7'd64 : 7'(f_left[12:6]);
++            pf_wseq <= w_now;
+             b_sent[f_idx] <= 1'b1;
+             b_done[f_idx] <= 1'b0;
+             b_err [f_idx] <= 1'b0;
+@@ -404,7 +492,7 @@ always_ff @(posedge aclk) begin
+         err  <= '0;
+         sent <= '0;
+     end else begin
+-        if (a_req && m_get_ready) sent[a_slot] <= 1'b1;
++        if (a_req && a_wok && m_get_ready) sent[a_slot] <= 1'b1;
+         if (a_fail) begin
+             done[a_slot] <= 1'b1;
+             err[a_slot]  <= 1'b1;
+@@ -575,6 +663,6 @@ assign cnt_ra_start      = in_l2 && a_start;
+ assign cnt_ra_drop_read  = ev_read;
+ assign cnt_ra_drop_store = s_act && s_drop_store;
+ assign cnt_ra_drop_pkt   = s_act && s_drop_pkt;
+-assign cnt_ra_drop_write = s_act && s_drop_write;
++assign cnt_ra_drop_write = s_act && ev_write;
+ 
+ endmodule
+diff --git a/examples/loom_switch/hw/src/hdl/loom_table.sv b/examples/loom_switch/hw/src/hdl/loom_table.sv
+index 4af6679f..faa21a5b 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_table.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_table.sv
+@@ -24,7 +24,7 @@ import lynxTypes::*;
+  * stage 2 picks the lowest hit and its entry. A commit while a lookup is in
+  * flight may give that lookup the old entry. The ub_* port is the same
+  * lookup for reads (loom_read), so writes and reads never wait on each
+- * other.
++ * other; uc_* once more for loom_read's view of the writes (read-ahead).
+  */
+ module loom_table #(
+     parameter integer UWIN_BITS = 27
+@@ -76,6 +76,13 @@ module loom_table #(
+     output logic [VADDR_BITS-1:0]   ub_base,
+     output logic [UWIN_BITS-1:0]    ub_ustart,
+     output logic [LEN_BITS:0]       ub_end
++    input  logic                    uc_ce1,
++    input  logic                    uc_ce2,
++    input  logic [UWIN_BITS-1:0]    uc_addr,
++    output logic                    uc_hit,
++    output logic                    uc_route,
++    output logic [VADDR_BITS-1:0]   uc_base,
++    output logic [UWIN_BITS-1:0]    uc_ustart,
+ );
+ 
+ localparam integer N_WIN    = 16;
+@@ -159,4 +166,24 @@ always_ff @(posedge aclk) if (ub_ce2) begin
+     ub_end    <= e_end[t1_idx];
+ end
+ 
++// The write lookup for loom_read: the same two stages on uc_addr
++logic [N_WIN-1:0] v1_hit;
++always_ff @(posedge aclk) if (uc_ce1)
++    for (int i = 0; i < N_WIN; i++)
++        v1_hit[i] <= (i != 0) && e_valid[i] && (uc_addr >= e_ustart[i]) &&
++                     (END_BITS'(uc_addr) < e_end[i]);
++
++logic [3:0] v1_idx;
++always_comb begin
++    v1_idx = 4'd0;
++    for (int i = N_WIN-1; i >= 1; i--) if (v1_hit[i]) v1_idx = 4'(i);
++end
++
++always_ff @(posedge aclk) if (uc_ce2) begin
++    uc_hit    <= |v1_hit;
++    uc_route  <= e_route[v1_idx];
++    uc_base   <= e_base[v1_idx];
++    uc_ustart <= e_ustart[v1_idx];
++end
++
+ endmodule

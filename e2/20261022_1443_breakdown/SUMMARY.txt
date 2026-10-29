@@ -1,0 +1,14 @@
+# /home/harshanavkis/loom-experiments/e2/20261022_1443_breakdown: medians over runs of the per-run p50 (ns, measured)
+loom_oneway     4030  (runs 10, p50 range 4010-4045)
+loom_store        40  (runs 10, p50 range 40-40)
+csr_rtt         1410  (runs 10, p50 range 1400-1420)
+rdma_oneway     5038  (runs 10, p50 range 5010-5045)
+rdma_post         60  (runs 10, p50 range 60-60)
+rdma_cqe        7170  (runs 10, p50 range 7170-7270)
+rdma_read       7595  (runs 10, p50 range 7570-7600)
+network (READ - WRITE)           2558
+Loom store write + landing       1320   check: CSR read round trip 1410 (diff -90)
+RDMA payload read                1100
+RDMA ACK back + completion       2793
+bars (ns): RDMA seen 5038 (= one-way 5038), free 7170 (= cqe 7170); Loom seen 4030 (= one-way 4030), free 40
+wrote /home/harshanavkis/loom-experiments/e2/20261022_1443_breakdown/stages.tsv

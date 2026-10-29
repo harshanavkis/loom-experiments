@@ -1,0 +1,110 @@
+regress.sh: 987a2a75 scripts: setup_loom_hosts.sh brings the cards up from any state, 2026-10-06
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-coalesce/hw/bitstreams/cyt_top.bit / /home/harshanavkis/coyote-bitstreams/loom-ce-get/cyt_top.pdi (14:55:35)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (14:57:58)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16, V80 16.0 GT/s PCIe x16 (14:58:17)
+
+=== software: rebuild on clara, copy to amy and rose (14:58:17)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:32 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:153 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+[100%] Built target ce_remote
+CMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:32 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Warning (dev) at /scratch/harshanavkis/loom-proj/Coyote/sw/CMakeLists.txt:153 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+[100%] Built target uwin_probe
+
+=== health (14:58:34)
+amy: up   2:52,  1 user,  load average: 3.68, 2.94, 3.10 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   3:27,  1 user,  load average: 0.64, 0.50, 0.37 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (14:58:36)
+-- rose -> amy V80 HBM, 16 MiB x 8: fence ok:13.57 ok:11.64 ok:12.13 ok:12.44 ok:11.47 ok:11.45 ok:11.72 ok:11.82 | CE 8.95 10.71 10.71 10.71 10.71 10.71 10.71 10.71 
+-- rose -> amy V80 HBM, 64 MiB x 4: fence ok:10.79 ok:11.10 ok:11.12 ok:10.93 | CE 9.76 10.68 10.68 10.68 
+-- amy -> rose V80 HBM, 16 MiB x 8: fence ok:8.04 ok:11.57 ok:12.24 ok:12.08 ok:12.40 ok:10.67 ok:11.87 ok:12.09 | CE 6.61 10.71 10.71 10.71 10.71 9.78 10.71 10.71 
+-- amy -> rose V80 HBM, 64 MiB x 4: fence ok:9.37 ok:9.90 ok:10.04 ok:10.45 | CE 8.56 9.05 9.04 9.38 
+
+=== 2. puts, V80 HBM -> network -> peer host (ce_remote --bidir) (14:59:36)
+-- both: into rose 6.81 10.40 10.39 10.29 10.26 10.31 10.33 10.29  | into amy 10.54 10.85 10.85 10.97 11.01 10.95 10.92 10.97 
+-- rose_to_amy: into rose none | into amy 11.19 10.98 11.00 11.02 11.00 10.98 10.19 10.95 
+-- amy_to_rose: into rose 6.41 10.86 10.95 10.94 10.91 10.93 10.99 10.88  | into amy none
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (15:00:20)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 968.3 us (1.08 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 981.5 us (1.07 GB/s) G2 PASS 
+
+=== 4. gets (15:00:25)
+-- amy ce_get --local: 1048576:6.01 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose ce_get --local: 1048576:6.02 4194304:6.08 16777216:6.09 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.38 ok 16384:0.82 ok 65536:0.93 ok 262144:0.97 ok 1048576:0.98 ok 4194304:0.98 ok 16777216:0.98 CE GET PASS
+   reads 262128, gets answered 16383, reads per get 16.0; cycles waiting for data 3506901
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.41 us, p99 7.77 us, min 7.26 us;  ok 16384 B: median 109.93 us, 0.149 GB/s, 274.8 reads per t
+    ok 1 threads: 696.1 us, 0.094 GB/s, 12887 cycles a read waited for a slot
+    ok 2 threads: 1137.0 us, 0.115 GB/s, 50129 cycles a read waited for a slot
+    ok 4 threads: 1943.6 us, 0.135 GB/s, 101942 cycles a read waited for a slot
+    ok 8 threads: 4773.7 us, 0.110 GB/s, 265979 cycles a read waited for a slot
+    ok 16 threads: 19569.5 us, 0.054 GB/s, 1013525 cycles a read waited for a slot
+    ok 32 threads: 38878.7 us, 0.054 GB/s, 2295079 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 332583 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 904568 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 332583 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 904568 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. local puts (ce_local, 16 MiB x 3) (15:01:00)
+-- amy ce_local --self: ok:10.92 ok:10.92 ok:10.92 PASS
+-- amy ce_local --host: ok:12.58 ok:12.58 ok:12.57 PASS
+-- amy ce_local (V80 -> U280 -> host): PASS
+-- amy ce_local --land-v80: PASS
+-- rose ce_local --self: ok:10.92 ok:10.92 ok:10.92 PASS
+-- rose ce_local --host: ok:12.44 ok:12.42 ok:12.43 PASS
+-- rose ce_local (V80 -> U280 -> host): PASS
+-- rose ce_local --land-v80: PASS
+
+=== health after (15:01:33)
+amy: up   2:55,  1 user,  load average: 5.00, 3.82, 3.41 kernel BUG/Oops/AER since the start: 0  | ROCE TX pkgs: 904568 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   3:30,  1 user,  load average: 1.12, 0.86, 0.54 kernel BUG/Oops/AER since the start: 0  | ROCE TX pkgs: 904568 PSN drop cnt: 0 Retrans cnt: 0 
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261006_coalesce)

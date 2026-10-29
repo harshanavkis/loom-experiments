@@ -1,0 +1,59 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2399/2225/2649 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2057/2648/2327 online 0-47
+996a36070802aef7227ef7ca3ca0bd14  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+645dfb098470ef61a9c00ec312b49f6b  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+b9e5f1dd43bef5f2d19205c47227d2a9  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 16:25:55 RDMA, 3 ranks, a fresh setup per point and variant
+setup rdma_hoststep_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:27:13)
+setup rdma_hoststep_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:27:17)
+setup rdma_hoststep_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:27:10)
+hoststep ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 8.41 [8.35 9.59] rank 1 ag 1024 B 10 runs, median [min max]): 8.36 [8.29 9.54] rank 2 ag 1024 B 10 runs, median [min max]): 8.29 [8.24 9.48]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststagedstep_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:29:26)
+setup rdma_hoststagedstep_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:29:30)
+setup rdma_hoststagedstep_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:29:24)
+hoststagedstep ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 8.53 [8.50 8.62] rank 1 ag 1024 B 10 runs, median [min max]): 8.50 [8.46 8.60] rank 2 ag 1024 B 10 runs, median [min max]): 8.42 [8.38 8.51]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststagedstep_ag_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:31:29)
+setup rdma_hoststagedstep_ag_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:31:33)
+setup rdma_hoststagedstep_ag_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:31:27)
+hoststagedstep ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 9.12 [9.08 10.08] rank 1 ag 4096 B 10 runs, median [min max]): 9.05 [9.03 10.02] rank 2 ag 4096 B 10 runs, median [min max]): 9.01 [8.97 9.96]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststep_ag_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:33:42)
+setup rdma_hoststep_ag_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:33:47)
+setup rdma_hoststep_ag_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:33:40)
+hoststep ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 9.06 [8.94 9.93] rank 1 ag 4096 B 10 runs, median [min max]): 8.96 [8.89 9.85] rank 2 ag 4096 B 10 runs, median [min max]): 8.95 [8.83 9.81]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststep_ag_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:35:56)
+setup rdma_hoststep_ag_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:36:00)
+setup rdma_hoststep_ag_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:35:54)
+hoststep ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 10.91 [10.82 11.91] rank 1 ag 16384 B 10 runs, median [min max]): 10.87 [10.76 11.86] rank 2 ag 16384 B 10 runs, median [min max]): 10.77 [10.71 11.74]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststagedstep_ag_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:38:09)
+setup rdma_hoststagedstep_ag_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:38:13)
+setup rdma_hoststagedstep_ag_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:38:07)
+hoststagedstep ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 11.30 [11.20 14.11] rank 1 ag 16384 B 10 runs, median [min max]): 11.23 [11.13 14.04] rank 2 ag 16384 B 10 runs, median [min max]): 11.18 [11.09 13.99]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststagedstep_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:40:22)
+setup rdma_hoststagedstep_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:40:26)
+setup rdma_hoststagedstep_ag_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:40:20)
+hoststagedstep ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststagedstep_ag_65536_1 on amy: ROCE RX pkgs: 54077 ROCE TX pkgs: 54285 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+LOSS at rdma_hoststagedstep_ag_65536_1 on rose: ROCE RX pkgs: 54086 ROCE TX pkgs: 54073 PSN drop cnt: 16 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststagedstep_ag_65536_1 on clara: ROCE RX pkgs: 54064 ROCE TX pkgs: 54070 PSN drop cnt: 0 Retrans cnt: 10 STRM down: 1 
+== hoststagedstep ag 65536 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststagedstep_ag_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:42:41)
+setup rdma_hoststagedstep_ag_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:42:45)
+setup rdma_hoststagedstep_ag_65536_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (16:42:39)
+hoststagedstep_try2 ag 65536:  FAIL ru FAIL FAIL ru FAIL FAIL ru FAIL 
+LOSS at rdma_hoststagedstep_ag_65536_2 on amy: ROCE RX pkgs: 62750 ROCE TX pkgs: 62736 PSN drop cnt: 191 Retrans cnt: 0 STRM down: 0 
+LOSS at rdma_hoststagedstep_ag_65536_2 on rose: ROCE RX pkgs: 62536 ROCE TX pkgs: 62734 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 1 
+LOSS at rdma_hoststagedstep_ag_65536_2 on clara: ROCE RX pkgs: 62543 ROCE TX pkgs: 62751 PSN drop cnt: 0 Retrans cnt: 192 STRM down: 0 
+COLL3 WARN: RDMA hoststagedstep ag 65536 failed again, going on
+COLL3 FAILED: interrupted
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1495/1861/1777/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2881/2879/2875/2880 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1498/2647/1498/1500 online 0-47

@@ -1,0 +1,188 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2648/2649/2650/2647 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2649/2647/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2650/2209/2650 online 0-47
+c9c0adfd688d58ad94c08f9f2f092409  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_ackstep/ce_colln
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+784c67d69b54bcf82b62656feb11078d  /home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 21:26:01 Loom image on amy, rose, clara (/home/harshanavkis/coyote-bitstreams/loom-switch-stamp/hw/bitstreams/cyt_top.bit)
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (21:27:17)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (21:27:23)
+setup loom: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (21:27:16)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+clara: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 21:27:24 A: ptq_bench host -> host (submit and one copy, p50/p99)
+amy ioctl round 1:
+    size 64 submit p50 1.07 us | one copy p50 2.53 p99 2.98
+    size 1024 submit p50 0.87 us | one copy p50 2.00 p99 2.33
+    size 4096 submit p50 0.87 us | one copy p50 2.01 p99 2.34
+    size 16384 submit p50 0.87 us | one copy p50 2.48 p99 2.81
+    size 65536 submit p50 0.87 us | one copy p50 4.49 p99 5.06
+amy user round 1:
+    size 64 submit p50 0.30 us | one copy p50 1.45 p99 1.78
+    size 1024 submit p50 0.30 us | one copy p50 1.49 p99 1.83
+    size 4096 submit p50 0.30 us | one copy p50 1.53 p99 1.90
+    size 16384 submit p50 0.29 us | one copy p50 2.33 p99 2.65
+    size 65536 submit p50 0.30 us | one copy p50 4.30 p99 4.82
+amy ioctl round 2:
+    size 64 submit p50 0.86 us | one copy p50 1.63 p99 1.98
+    size 1024 submit p50 0.86 us | one copy p50 2.00 p99 2.32
+    size 4096 submit p50 0.87 us | one copy p50 2.00 p99 2.38
+    size 16384 submit p50 0.86 us | one copy p50 2.48 p99 2.81
+    size 65536 submit p50 0.87 us | one copy p50 4.45 p99 5.12
+amy user round 2:
+    size 64 submit p50 0.29 us | one copy p50 1.43 p99 1.75
+    size 1024 submit p50 0.29 us | one copy p50 1.49 p99 1.81
+    size 4096 submit p50 0.29 us | one copy p50 1.50 p99 1.83
+    size 16384 submit p50 0.29 us | one copy p50 2.32 p99 2.45
+    size 65536 submit p50 0.29 us | one copy p50 4.28 p99 4.74
+amy ioctl round 3:
+    size 64 submit p50 0.88 us | one copy p50 1.66 p99 2.00
+    size 1024 submit p50 0.88 us | one copy p50 2.02 p99 2.38
+    size 4096 submit p50 0.89 us | one copy p50 2.04 p99 2.37
+    size 16384 submit p50 0.89 us | one copy p50 2.51 p99 2.85
+    size 65536 submit p50 0.88 us | one copy p50 4.54 p99 9.91
+amy user round 3:
+    size 64 submit p50 0.30 us | one copy p50 1.44 p99 1.76
+    size 1024 submit p50 0.30 us | one copy p50 1.50 p99 1.82
+    size 4096 submit p50 0.30 us | one copy p50 1.52 p99 1.85
+    size 16384 submit p50 0.30 us | one copy p50 2.00 p99 2.43
+    size 65536 submit p50 0.30 us | one copy p50 4.30 p99 4.80
+clara ioctl round 1:
+    size 64 submit p50 0.91 us | one copy p50 1.77 p99 2.59
+    size 1024 submit p50 0.89 us | one copy p50 1.67 p99 2.12
+    size 4096 submit p50 0.90 us | one copy p50 2.05 p99 2.39
+    size 16384 submit p50 0.90 us | one copy p50 2.72 p99 3.19
+    size 65536 submit p50 0.90 us | one copy p50 7.08 p99 7.57
+clara ioctl round 2:
+    size 64 submit p50 0.96 us | one copy p50 1.79 p99 2.14
+    size 1024 submit p50 0.96 us | one copy p50 1.86 p99 2.19
+    size 4096 submit p50 0.96 us | one copy p50 1.80 p99 2.20
+    size 16384 submit p50 0.96 us | one copy p50 2.65 p99 3.10
+    size 65536 submit p50 0.96 us | one copy p50 7.16 p99 7.66
+== 21:27:30 B: 3 ranks, bc ag a2a x 1024 4096 16384 65536, 2 rounds
+cur_rd1 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 12.20 [12.15 12.25] rank 1 bc 1024 B: 12.10 [12.05 12.17] rank 2 bc 1024 B: 12.08 [12.01 12.13]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 13.11 [12.97 13.26] rank 1 bc 1024 B: 13.02 [12.89 13.17] rank 2 bc 1024 B: 12.94 [12.79 12.99]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 11.44 [11.40 11.73] rank 1 bc 1024 B: 11.36 [11.32 11.62] rank 2 bc 1024 B: 11.32 [11.28 11.62]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd1 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 10.65 [10.55 10.83] rank 1 bc 1024 B: 10.56 [10.49 10.73] rank 2 bc 1024 B: 10.51 [10.46 10.70]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd1 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 9.92 [9.88 10.00] rank 1 bc 1024 B: 9.83 [9.79 9.90] rank 2 bc 1024 B: 9.81 [9.76 9.88]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd1 bc 1024 [clara amy rose]: rank 0 bc 1024 B: 12.53 [12.44 12.59] rank 1 bc 1024 B: 12.43 [12.33 12.49] rank 2 bc 1024 B: 12.43 [12.35 12.50]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 13.48 [13.42 14.38] rank 1 bc 4096 B: 13.40 [13.35 14.30] rank 2 bc 4096 B: 13.37 [13.29 14.27]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 bc 4096 [amy rose clara]:  FAIL: QP 0-1: ERROR: Could  FAIL: i FAIL: barrier before pair 0-2 
+step_rd1_retry bc 4096 [amy rose clara]: rank 0 bc 4096 B: 11.72 [11.68 11.97] rank 1 bc 4096 B: 11.64 [11.59 11.88] rank 2 bc 4096 B: 11.61 [11.57 11.86]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd1 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 11.62 [11.56 11.84] rank 1 bc 4096 B: 11.54 [11.48 11.76] rank 2 bc 4096 B: 11.50 [11.44 11.71]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd1 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 10.61 [10.56 10.71] rank 1 bc 4096 B: 10.52 [10.48 10.64] rank 2 bc 4096 B: 10.49 [10.43 10.59]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd1 bc 4096 [clara amy rose]: rank 0 bc 4096 B: 13.39 [13.29 13.46] rank 1 bc 4096 B: 13.30 [13.20 13.37] rank 2 bc 4096 B: 13.29 [13.20 13.36]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 12.76 [12.71 12.89] rank 1 bc 4096 B: 12.68 [12.62 12.85] rank 2 bc 4096 B: 12.64 [12.58 12.77]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 13.37 [13.34 13.52] rank 1 bc 16384 B: 13.31 [13.27 13.43] rank 2 bc 16384 B: 13.25 [13.23 13.41]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.99 [12.89 15.05] rank 1 bc 16384 B: 12.87 [12.79 14.93] rank 2 bc 16384 B: 12.87 [12.77 14.88]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.30 [12.19 13.94] rank 1 bc 16384 B: 12.19 [12.08 13.87] rank 2 bc 16384 B: 12.17 [12.08 13.83]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd1 bc 16384 [clara amy rose]: rank 0 bc 16384 B: 15.01 [14.92 15.39] rank 1 bc 16384 B: 14.91 [14.82 15.30] rank 2 bc 16384 B: 14.92 [14.83 15.30]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 14.56 [14.50 15.17] rank 1 bc 16384 B: 14.47 [14.41 15.09] rank 2 bc 16384 B: 14.45 [14.39 15.06]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 14.97 [14.90 15.30] rank 1 bc 16384 B: 14.87 [14.80 15.20] rank 2 bc 16384 B: 14.85 [14.79 15.04]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 21.09 [20.97 22.94] rank 1 bc 65536 B: 20.98 [20.84 22.82] rank 2 bc 65536 B: 20.97 [20.85 22.81]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 20.22 [20.20 21.49] rank 1 bc 65536 B: 20.12 [20.10 21.40] rank 2 bc 65536 B: 20.10 [20.08 21.36]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd1 bc 65536 [clara amy rose]: rank 0 bc 65536 B: 23.01 [22.91 23.12] rank 1 bc 65536 B: 22.88 [22.78 22.92] rank 2 bc 65536 B: 22.91 [22.81 23.02]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 22.26 [22.23 22.34] rank 1 bc 65536 B: 22.15 [22.12 22.24] rank 2 bc 65536 B: 22.14 [22.11 22.22]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 23.04 [22.86 24.91] rank 1 bc 65536 B: 22.93 [22.75 24.80] rank 2 bc 65536 B: 22.91 [22.75 24.79]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 21.34 [21.29 21.77] rank 1 bc 65536 B: 21.24 [21.19 21.69] rank 2 bc 65536 B: 21.21 [21.17 21.65]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 ag 1024 [amy rose clara]: rank 0 ag 1024 B: 7.64 [7.57 7.77] rank 1 ag 1024 B: 7.56 [7.51 7.72] rank 2 ag 1024 B: 7.51 [7.47 7.67]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 ag 1024 [amy rose clara]: rank 0 ag 1024 B: 6.27 [6.22 6.30] rank 1 ag 1024 B: 6.20 [6.14 6.26] rank 2 ag 1024 B: 6.16 [6.12 6.20]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 ag 1024 [amy rose clara]: rank 0 ag 1024 B: 7.11 [7.01 7.32] rank 1 ag 1024 B: 7.04 [6.95 7.26] rank 2 ag 1024 B: 7.00 [6.90 7.20]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 ag 4096 [amy rose clara]: rank 0 ag 4096 B: 7.16 [7.12 7.22] rank 1 ag 4096 B: 7.11 [7.08 7.17] rank 2 ag 4096 B: 7.06 [7.02 7.13]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 ag 4096 [amy rose clara]: rank 0 ag 4096 B: 8.20 [8.17 8.51] rank 1 ag 4096 B: 8.15 [8.11 8.47] rank 2 ag 4096 B: 8.12 [8.06 8.41]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 ag 4096 [amy rose clara]: rank 0 ag 4096 B: 8.69 [8.64 8.87] rank 1 ag 4096 B: 8.64 [8.59 8.82] rank 2 ag 4096 B: 8.59 [8.53 8.78]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 9.87 [9.81 10.99] rank 1 ag 16384 B: 9.81 [9.76 10.93] rank 2 ag 16384 B: 9.76 [9.70 10.86]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 10.43 [10.36 11.45] rank 1 ag 16384 B: 10.37 [10.30 11.37] rank 2 ag 16384 B: 10.30 [10.23 11.30]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 8.91 [8.84 9.94] rank 1 ag 16384 B: 8.86 [8.79 9.87] rank 2 ag 16384 B: 8.80 [8.75 9.83]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 20.04 [19.94 20.36] rank 1 ag 65536 B: 20.00 [19.90 20.23] rank 2 ag 65536 B: 19.96 [19.86 20.27]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 19.99 [19.80 20.17] rank 1 ag 65536 B: 19.94 [19.71 20.09] rank 2 ag 65536 B: 19.91 [19.69 20.06]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 19.87 [19.70 21.70] rank 1 ag 65536 B: 19.82 [19.65 21.62] rank 2 ag 65536 B: 19.80 [19.63 21.60]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 a2a 1024 [amy rose clara]: rank 0 a2a 1024 B: 5.94 [5.88 6.90] rank 1 a2a 1024 B: 5.85 [5.78 6.84] rank 2 a2a 1024 B: 5.84 [5.78 6.81]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 a2a 1024 [amy rose clara]: rank 0 a2a 1024 B: 6.81 [6.73 6.95] rank 1 a2a 1024 B: 6.75 [6.66 6.90] rank 2 a2a 1024 B: 6.71 [6.62 6.84]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 a2a 1024 [amy rose clara]: rank 0 a2a 1024 B: 7.46 [7.38 7.68] rank 1 a2a 1024 B: 7.39 [7.33 7.61] rank 2 a2a 1024 B: 7.34 [7.28 7.52]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 a2a 4096 [amy rose clara]: rank 0 a2a 4096 B: 7.12 [7.05 7.42] rank 1 a2a 4096 B: 7.05 [6.99 7.35] rank 2 a2a 4096 B: 7.01 [6.94 7.31]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 a2a 4096 [amy rose clara]: rank 0 a2a 4096 B: 7.70 [7.64 7.78] rank 1 a2a 4096 B: 7.66 [7.58 7.71] rank 2 a2a 4096 B: 7.59 [7.53 7.67]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 a2a 4096 [amy rose clara]: rank 0 a2a 4096 B: 6.30 [6.25 6.54] rank 1 a2a 4096 B: 6.30 [6.22 6.48] rank 2 a2a 4096 B: 6.21 [6.15 6.45]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 8.83 [8.79 8.89] rank 1 a2a 16384 B: 8.78 [8.70 8.83] rank 2 a2a 16384 B: 8.72 [8.70 8.79]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 7.42 [7.30 8.36] rank 1 a2a 16384 B: 7.38 [7.26 8.31] rank 2 a2a 16384 B: 7.32 [7.20 8.25]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 8.36 [8.30 9.25] rank 1 a2a 16384 B: 8.30 [8.23 9.18] rank 2 a2a 16384 B: 8.26 [8.20 9.15]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd1 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.12 [10.03 10.18] rank 1 a2a 65536 B: 10.06 [9.96 10.12] rank 2 a2a 65536 B: 9.99 [9.92 10.04]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd1 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.95 [10.90 11.87] rank 1 a2a 65536 B: 10.90 [10.84 11.83] rank 2 a2a 65536 B: 10.85 [10.78 11.76]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd1 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 11.43 [11.34 12.40] rank 1 a2a 65536 B: 11.38 [11.30 12.34] rank 2 a2a 65536 B: 11.32 [11.25 12.30]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 12.08 [12.01 12.57] rank 1 bc 1024 B: 12.01 [11.92 12.45] rank 2 bc 1024 B: 11.96 [11.88 12.45]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 13.08 [13.03 14.02] rank 1 bc 1024 B: 13.00 [12.95 13.93] rank 2 bc 1024 B: 12.98 [12.93 13.92]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 11.29 [11.20 11.49] rank 1 bc 1024 B: 11.23 [11.14 11.43] rank 2 bc 1024 B: 11.18 [11.09 11.37]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd2 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 10.58 [10.52 10.75] rank 1 bc 1024 B: 10.51 [10.44 10.67] rank 2 bc 1024 B: 10.47 [10.40 10.64]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd2 bc 1024 [amy rose clara]: rank 0 bc 1024 B: 9.76 [9.67 10.51] rank 1 bc 1024 B: 9.68 [9.59 10.44] rank 2 bc 1024 B: 9.62 [9.55 10.38]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd2 bc 1024 [clara amy rose]: rank 0 bc 1024 B: 12.84 [12.76 13.07] rank 1 bc 1024 B: 12.74 [12.66 12.95] rank 2 bc 1024 B: 12.75 [12.68 12.97]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 13.63 [13.46 18.84] rank 1 bc 4096 B: 13.54 [13.38 18.74] rank 2 bc 4096 B: 13.49 [13.33 18.72]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 11.80 [11.75 12.05] rank 1 bc 4096 B: 11.71 [11.67 11.95] rank 2 bc 4096 B: 11.69 [11.63 11.86]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd2 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 11.61 [11.44 11.75] rank 1 bc 4096 B: 11.51 [11.39 11.66] rank 2 bc 4096 B: 11.43 [11.36 11.61]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd2 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 10.66 [10.65 10.78] rank 1 bc 4096 B: 10.58 [10.56 10.69] rank 2 bc 4096 B: 10.53 [10.52 10.64]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd2 bc 4096 [clara amy rose]: rank 0 bc 4096 B: 13.42 [13.36 13.64] rank 1 bc 4096 B: 13.33 [13.22 13.54] rank 2 bc 4096 B: 13.32 [13.25 13.53]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 bc 4096 [amy rose clara]: rank 0 bc 4096 B: 12.75 [12.70 12.84] rank 1 bc 4096 B: 12.64 [12.59 12.72] rank 2 bc 4096 B: 12.61 [12.58 12.70]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 13.57 [13.50 15.40] rank 1 bc 16384 B: 13.50 [13.43 15.33] rank 2 bc 16384 B: 13.44 [13.37 15.28]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 13.17 [13.13 13.25] rank 1 bc 16384 B: 13.08 [13.05 13.15] rank 2 bc 16384 B: 13.04 [12.99 13.12]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 12.39 [12.34 12.50] rank 1 bc 16384 B: 12.29 [12.25 12.41] rank 2 bc 16384 B: 12.26 [12.21 12.35]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd2 bc 16384 [clara amy rose]: rank 0 bc 16384 B: 15.04 [14.96 15.15] rank 1 bc 16384 B: 14.95 [14.86 15.06] rank 2 bc 16384 B: 14.90 [14.77 14.97]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 14.38 [14.28 14.51] rank 1 bc 16384 B: 14.29 [14.18 14.42] rank 2 bc 16384 B: 14.26 [14.15 14.38]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 bc 16384 [amy rose clara]: rank 0 bc 16384 B: 15.26 [15.19 15.39] rank 1 bc 16384 B: 15.18 [15.12 15.32] rank 2 bc 16384 B: 15.13 [15.06 15.26]  COLLN PASS COLLN PASS COLLN PASS 
+ackst_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 21.16 [21.04 21.31] rank 1 bc 65536 B: 21.06 [20.93 21.20] rank 2 bc 65536 B: 21.03 [20.85 21.10]  COLLN PASS COLLN PASS COLLN PASS 
+stepackst_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 20.35 [20.21 20.46] rank 1 bc 65536 B: 20.25 [20.08 20.35] rank 2 bc 65536 B: 20.20 [20.08 20.33]  COLLN PASS COLLN PASS COLLN PASS 
+rootclara_rd2 bc 65536 [clara amy rose]: rank 0 bc 65536 B: 23.02 [22.90 23.36] rank 1 bc 65536 B: 22.89 [22.77 23.22] rank 2 bc 65536 B: 22.91 [22.80 23.25]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 22.27 [22.19 22.35] rank 1 bc 65536 B: 22.16 [22.09 22.22] rank 2 bc 65536 B: 22.15 [22.06 22.21]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 23.06 [22.91 23.92] rank 1 bc 65536 B: 22.94 [22.80 23.81] rank 2 bc 65536 B: 22.93 [22.79 23.80]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 bc 65536 [amy rose clara]: rank 0 bc 65536 B: 21.32 [21.27 21.41] rank 1 bc 65536 B: 21.21 [21.15 21.30] rank 2 bc 65536 B: 21.20 [21.16 21.29]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 ag 1024 [amy rose clara]: rank 0 ag 1024 B: 7.61 [7.54 7.67] rank 1 ag 1024 B: 7.55 [7.49 7.62] rank 2 ag 1024 B: 7.51 [7.46 7.56]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 ag 1024 [amy rose clara]: rank 0 ag 1024 B: 6.23 [6.18 6.37] rank 1 ag 1024 B: 6.16 [6.13 6.30] rank 2 ag 1024 B: 6.11 [6.07 6.26]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 ag 1024 [amy rose clara]: rank 0 ag 1024 B: 7.08 [7.01 7.12] rank 1 ag 1024 B: 7.03 [6.97 7.06] rank 2 ag 1024 B: 6.98 [6.91 7.01]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 ag 4096 [amy rose clara]: rank 0 ag 4096 B: 7.20 [7.16 7.31] rank 1 ag 4096 B: 7.13 [7.09 7.24] rank 2 ag 4096 B: 7.10 [7.07 7.21]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 ag 4096 [amy rose clara]: rank 0 ag 4096 B: 8.25 [8.14 8.39] rank 1 ag 4096 B: 8.21 [8.11 8.34] rank 2 ag 4096 B: 8.11 [8.06 8.20]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 ag 4096 [amy rose clara]: rank 0 ag 4096 B: 8.73 [8.66 8.96] rank 1 ag 4096 B: 8.66 [8.57 8.89] rank 2 ag 4096 B: 8.63 [8.53 8.86]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 9.86 [9.80 12.76] rank 1 ag 16384 B: 9.79 [9.74 12.70] rank 2 ag 16384 B: 9.74 [9.69 12.63]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 10.40 [10.33 11.47] rank 1 ag 16384 B: 10.34 [10.27 11.37] rank 2 ag 16384 B: 10.28 [10.21 11.34]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 ag 16384 [amy rose clara]: rank 0 ag 16384 B: 8.99 [8.94 9.88] rank 1 ag 16384 B: 8.88 [8.80 9.80] rank 2 ag 16384 B: 8.87 [8.83 9.77]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 19.96 [19.88 20.11] rank 1 ag 65536 B: 19.92 [19.83 20.06] rank 2 ag 65536 B: 19.87 [19.76 20.00]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 20.00 [19.68 20.24] rank 1 ag 65536 B: 19.94 [19.59 20.19] rank 2 ag 65536 B: 19.91 [19.56 20.14]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 ag 65536 [amy rose clara]: rank 0 ag 65536 B: 19.86 [19.65 20.07] rank 1 ag 65536 B: 19.82 [19.62 20.01] rank 2 ag 65536 B: 19.73 [19.56 19.95]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 a2a 1024 [amy rose clara]: rank 0 a2a 1024 B: 5.99 [5.96 6.02] rank 1 a2a 1024 B: 5.93 [5.91 5.97] rank 2 a2a 1024 B: 5.86 [5.81 5.89]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 a2a 1024 [amy rose clara]: rank 0 a2a 1024 B: 6.75 [6.70 7.71] rank 1 a2a 1024 B: 6.68 [6.63 7.63] rank 2 a2a 1024 B: 6.65 [6.59 7.61]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 a2a 1024 [amy rose clara]: rank 0 a2a 1024 B: 7.43 [7.33 7.60] rank 1 a2a 1024 B: 7.39 [7.28 7.55] rank 2 a2a 1024 B: 7.32 [7.21 7.49]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 a2a 4096 [amy rose clara]: rank 0 a2a 4096 B: 7.16 [7.10 7.20] rank 1 a2a 4096 B: 7.10 [7.04 7.11] rank 2 a2a 4096 B: 7.06 [7.01 7.11]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 a2a 4096 [amy rose clara]: rank 0 a2a 4096 B: 7.73 [7.68 7.82] rank 1 a2a 4096 B: 7.70 [7.63 7.75] rank 2 a2a 4096 B: 7.62 [7.57 7.70]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 a2a 4096 [amy rose clara]: rank 0 a2a 4096 B: 6.33 [6.28 6.36] rank 1 a2a 4096 B: 6.26 [6.21 6.30] rank 2 a2a 4096 B: 6.21 [6.17 6.24]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 8.85 [8.79 9.80] rank 1 a2a 16384 B: 8.79 [8.72 9.74] rank 2 a2a 16384 B: 8.75 [8.68 9.68]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 7.38 [7.35 7.47] rank 1 a2a 16384 B: 7.31 [7.28 7.41] rank 2 a2a 16384 B: 7.26 [7.24 7.33]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 a2a 16384 [amy rose clara]: rank 0 a2a 16384 B: 8.38 [8.29 8.59] rank 1 a2a 16384 B: 8.32 [8.22 8.54] rank 2 a2a 16384 B: 8.27 [8.17 8.46]  COLLN PASS COLLN PASS COLLN PASS 
+step_rd2 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 10.03 [9.95 11.03] rank 1 a2a 65536 B: 9.98 [9.91 11.03] rank 2 a2a 65536 B: 9.92 [9.85 10.92]  COLLN PASS COLLN PASS COLLN PASS 
+cur_rd2 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 11.03 [10.95 14.62] rank 1 a2a 65536 B: 10.97 [10.89 14.57] rank 2 a2a 65536 B: 10.92 [10.84 14.49]  COLLN PASS COLLN PASS COLLN PASS 
+ioctl_rd2 a2a 65536 [amy rose clara]: rank 0 a2a 65536 B: 11.48 [11.38 12.69] rank 1 a2a 65536 B: 11.42 [11.31 12.61] rank 2 a2a 65536 B: 11.36 [11.26 12.58]  COLLN PASS COLLN PASS COLLN PASS 
+== 21:42:31 B done, 0 points failed twice
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+clara: released 0000:e8:00.2 -> ptdma
+== 21:42:33 back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (21:43:48)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (21:43:53)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (21:43:47)
+kernel amy: Oct 25 21:42:31 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) tcp_diag inet_diag xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl wmi_bmof nls_iso8859_1 nls_cp437 vfat fat ipmi_ssif evdev joydev input_leds led_class mousedev bnxt_en mac_hid sp5100_tco aesni_intel rndis_host gf128mul igb cdc_ether aead usbnet watchdog ast dca ptp ftdi_sio mii rapl acpi_cpufreq pps_core i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ptdma i2c_piix4 ipmi_msghandler virt_dma k10temp wmi button rtc_cmos i2c_smbus kvm_amd ccp xt_nat kvm br_netfilter x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic
+kernel amy: Oct 25 21:42:31 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Oct 25 21:42:31 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) tcp_diag inet_diag xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl wmi_bmof nls_iso8859_1 nls_cp437 vfat fat ipmi_ssif evdev joydev input_leds led_class mousedev bnxt_en mac_hid sp5100_tco aesni_intel rndis_host gf128mul igb cdc_ether aead usbnet watchdog ast dca ptp ftdi_sio mii rapl acpi_cpufreq pps_core i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ptdma i2c_piix4 ipmi_msghandler virt_dma k10temp wmi button rtc_cmos i2c_smbus kvm_amd ccp xt_nat kvm br_netfilter x_tables nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic
+kernel amy: Oct 25 21:42:31 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Oct 25 21:42:31 rose kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat input_leds joydev led_class mousedev bnxt_fwctl fwctl rndis_host ipmi_ssif wmi_bmof amd64_edac evdev cdc_ether edac_mce_amd mac_hid sp5100_tco usbnet fat edac_core amd_atl intel_rapl_msr intel_rapl_common watchdog aesni_intel mii gf128mul igb ftdi_sio aead dca rapl acpi_ipmi bnxt_en acpi_cpufreq ast ipmi_si ptp pps_core i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler wmi rtc_cmos virt_dma button i2c_piix4 i2c_smbus k10temp cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun veth uio loop nf_defrag_ipv4 llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid
+kernel rose: Oct 25 21:42:31 rose kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat input_leds joydev led_class mousedev bnxt_fwctl fwctl rndis_host ipmi_ssif wmi_bmof amd64_edac evdev cdc_ether edac_mce_amd mac_hid sp5100_tco usbnet fat edac_core amd_atl intel_rapl_msr intel_rapl_common watchdog aesni_intel mii gf128mul igb ftdi_sio aead dca rapl acpi_ipmi bnxt_en acpi_cpufreq ast ipmi_si ptp pps_core i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler wmi rtc_cmos virt_dma button i2c_piix4 i2c_smbus k10temp cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun veth uio loop nf_defrag_ipv4 llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid
+kernel rose: Oct 25 21:42:31 rose kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat input_leds joydev led_class mousedev bnxt_fwctl fwctl rndis_host ipmi_ssif wmi_bmof amd64_edac evdev cdc_ether edac_mce_amd mac_hid sp5100_tco usbnet fat edac_core amd_atl intel_rapl_msr intel_rapl_common watchdog aesni_intel mii gf128mul igb ftdi_sio aead dca rapl acpi_ipmi bnxt_en acpi_cpufreq ast ipmi_si ptp pps_core i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler wmi rtc_cmos virt_dma button i2c_piix4 i2c_smbus k10temp cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun veth uio loop nf_defrag_ipv4 llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid
+kernel rose: Oct 25 21:42:31 rose kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat input_leds joydev led_class mousedev bnxt_fwctl fwctl rndis_host ipmi_ssif wmi_bmof amd64_edac evdev cdc_ether edac_mce_amd mac_hid sp5100_tco usbnet fat edac_core amd_atl intel_rapl_msr intel_rapl_common watchdog aesni_intel mii gf128mul igb ftdi_sio aead dca rapl acpi_ipmi bnxt_en acpi_cpufreq ast ipmi_si ptp pps_core i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler wmi rtc_cmos virt_dma button i2c_piix4 i2c_smbus k10temp cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun veth uio loop nf_defrag_ipv4 llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid
+kernel clara: Oct 25 21:42:31 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc nls_iso8859_1 nls_cp437 vfat af_packet bnxt_fwctl fwctl amd64_edac fat edac_mce_amd edac_core ipmi_ssif igb ee1004 rndis_host amd_atl bnxt_en joydev evdev sp5100_tco intel_rapl_msr intel_rapl_common cdc_ether input_leds mousedev aesni_intel watchdog ptp gf128mul aead led_class usbnet dca ast pps_core wmi_bmof mac_hid acpi_cpufreq ftdi_sio mii rapl i2c_algo_bit acpi_ipmi ipmi_si ipmi_devintf tiny_power_button ipmi_msghandler rtc_cmos i2c_piix4 ptdma k10temp virt_dma wmi button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata
+kernel clara: Oct 25 21:42:31 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc nls_iso8859_1 nls_cp437 vfat af_packet bnxt_fwctl fwctl amd64_edac fat edac_mce_amd edac_core ipmi_ssif igb ee1004 rndis_host amd_atl bnxt_en joydev evdev sp5100_tco intel_rapl_msr intel_rapl_common cdc_ether input_leds mousedev aesni_intel watchdog ptp gf128mul aead led_class usbnet dca ast pps_core wmi_bmof mac_hid acpi_cpufreq ftdi_sio mii rapl i2c_algo_bit acpi_ipmi ipmi_si ipmi_devintf tiny_power_button ipmi_msghandler rtc_cmos i2c_piix4 ptdma k10temp virt_dma wmi button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata
+kernel clara: Oct 25 21:42:31 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc nls_iso8859_1 nls_cp437 vfat af_packet bnxt_fwctl fwctl amd64_edac fat edac_mce_amd edac_core ipmi_ssif igb ee1004 rndis_host amd_atl bnxt_en joydev evdev sp5100_tco intel_rapl_msr intel_rapl_common cdc_ether input_leds mousedev aesni_intel watchdog ptp gf128mul aead led_class usbnet dca ast pps_core wmi_bmof mac_hid acpi_cpufreq ftdi_sio mii rapl i2c_algo_bit acpi_ipmi ipmi_si ipmi_devintf tiny_power_button ipmi_msghandler rtc_cmos i2c_piix4 ptdma k10temp virt_dma wmi button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata
+kernel clara: Oct 25 21:42:31 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc nls_iso8859_1 nls_cp437 vfat af_packet bnxt_fwctl fwctl amd64_edac fat edac_mce_amd edac_core ipmi_ssif igb ee1004 rndis_host amd_atl bnxt_en joydev evdev sp5100_tco intel_rapl_msr intel_rapl_common cdc_ether input_leds mousedev aesni_intel watchdog ptp gf128mul aead led_class usbnet dca ast pps_core wmi_bmof mac_hid acpi_cpufreq ftdi_sio mii rapl i2c_algo_bit acpi_ipmi ipmi_si ipmi_devintf tiny_power_button ipmi_msghandler rtc_cmos i2c_piix4 ptdma k10temp virt_dma wmi button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat kvm x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop nf_defrag_ipv4 veth uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata
+BC3 DONE 2026-10-25T21:44:02+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261025_2125_bc3
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1496/1496/1500/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2882/3599/2869/1500 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/1398/1500 online 0-47

@@ -1,0 +1,100 @@
+regress.sh: d641b459 regress.sh: health check and comparison also after an abort; 7 ce_local copies; reads per get tolerance, 2026-10-06
+
+=== software: rebuild on clara, copy to amy and rose (18:05:44)
+[100%] Built target v80_bisect
+[100%] Built target get_bench
+
+=== health (18:05:51)
+amy: up   5:59,  1 user,  load average: 0.14, 0.33, 0.30 U280 IP 0a000001, V80 driver nodes 1  | ROCE TX pkgs: 101695 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   2:15,  0 users,  load average: 0.25, 0.54, 0.44 U280 IP 0a000003, V80 driver nodes 1  | ROCE TX pkgs: 101695 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 1. puts, V80 HBM -> network -> peer V80 HBM (ce_remote --land-v80) (18:05:53)
+-- rose -> amy V80 HBM, 16 MiB x 8: CE 6.07 10.71 10.71 10.71 10.71 10.71 10.71 10.71 (all byte-exact)
+-- rose -> amy V80 HBM, 64 MiB x 4: CE 9.12 10.68 10.68 10.68 (all byte-exact)
+-- amy -> rose V80 HBM, 16 MiB x 8: CE 5.42 10.71 10.71 10.71 10.71 10.71 10.71 10.71 (all byte-exact)
+-- amy -> rose V80 HBM, 64 MiB x 4: CE 8.65 10.21 10.68 10.44 (all byte-exact)
+
+=== 2. puts, V80 HBM -> network -> peer host (ce_remote --bidir) (18:06:12)
+-- both: into rose 9.90 11.04 11.05 11.02 11.02 11.05 11.01 10.93  | into amy 9.46 10.66 10.66 10.66 10.66 10.67 10.66 10.66 
+-- rose_to_amy: into rose none | into amy 10.93 11.02 10.89 10.79 10.82 10.82 10.82 10.80 
+-- amy_to_rose: into rose 10.22 11.14 10.90 10.81 10.89 10.85 10.88 10.88  | into amy none
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (18:06:23)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 949.3 us (1.10 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 811.6 us (1.29 GB/s) G2 PASS 
+
+=== 4. gets (18:06:24)
+-- amy ce_get --local: 1048576:6.01 4194304:6.07 16777216:6.09 CE GET PASS
+-- rose ce_get --local: 1048576:6.02 4194304:6.08 16777216:6.09 CE GET PASS
+-- rose's copy engine reads amy (window 128): ok 4096:0.38 ok 16384:0.82 ok 65536:0.92 ok 262144:0.97 ok 1048576:0.97 ok 4194304:0.98 ok 16777216:0.98 CE GET PASS
+   reads 262128, gets answered 16383, reads per get 16.0; cycles waiting for data 3547989
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.41 us, p99 7.74 us, min 7.27 us;  ok 16384 B: median 656.06 us, 0.025 GB/s, 893.6 reads per transfer
+    ok 1 threads: 953.6 us, 0.069 GB/s, 22319 cycles a read waited for a slot
+    ok 2 threads: 1359.1 us, 0.096 GB/s, 67314 cycles a read waited for a slot
+    ok 4 threads: 2266.8 us, 0.116 GB/s, 113096 cycles a read waited for a slot
+    ok 8 threads: 5218.0 us, 0.100 GB/s, 312933 cycles a read waited for a slot
+    ok 16 threads: 18902.7 us, 0.055 GB/s, 1075628 cycles a read waited for a slot
+    ok 32 threads: 36439.9 us, 0.058 GB/s, 2138478 cycles a read waited for a slot
+   GET BENCH PASS
+-- RoCE counters during gets: amy ROCE TX pkgs: 429454 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 1030977 PSN drop cnt: 0 Retrans cnt: 0  | rose ROCE TX pkgs: 429454 PSN drop cnt: 0 Retrans cnt: 0  -> ROCE TX pkgs: 1030977 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 5. local puts (ce_local, 16 MiB x 7) (18:06:36)
+-- amy ce_local --self: 10.91 10.92 10.91 10.91 10.92 10.91 10.92 PASS
+-- amy ce_local --host: 12.30 12.34 12.30 12.32 12.33 12.34 12.34 PASS
+-- amy ce_local (V80 -> U280 -> host): 10.08 10.64 10.64 10.64 10.64 10.64 10.64 PASS
+-- amy ce_local --land-v80: 10.62 10.62 10.62 10.62 10.62 10.62 10.62 PASS
+-- rose ce_local --self: 10.92 10.93 10.92 10.93 10.92 10.92 10.91 PASS
+-- rose ce_local --host: 12.58 12.58 12.58 12.58 12.57 11.02 12.57 PASS
+-- rose ce_local (V80 -> U280 -> host): 10.16 10.64 10.64 10.64 10.64 10.64 10.64 PASS
+-- rose ce_local --land-v80: 10.63 10.63 10.63 10.62 10.63 10.63 10.63 PASS
+
+=== 6. put sizes: rose's V80 -> amy's host memory, bursts of 64 MiB (landed | issued by the copy engine) (18:06:40)
+-- 4096 B x 16384: landed 1.21 1.21 1.21 | issued 1.20 1.21 1.21 
+-- 16384 B x 4096: landed 4.49 4.59 4.58 | issued 4.47 4.56 4.55 
+-- 65536 B x 1024: landed 7.88 8.22 8.21 | issued 7.82 8.15 8.15 
+-- 262144 B x 256: landed 9.78 10.11 10.17 | issued 9.59 10.01 10.06 
+
+ABORT: /home/harshanavkis/loom-experiments/regress/20261006_coalesce_clean_r2/putsize_1048576.client failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/regress/20261006_coalesce_clean_r2)
+
+=== health after (18:11:43)
+amy: up   6:05,  1 user,  load average: 0.07, 0.23, 0.26 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 130 | ROCE TX pkgs: 1317120 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   2:21,  0 users,  load average: 1.07, 0.86, 0.61 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 101 | ROCE TX pkgs: 1317120 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261006_coalesce_clean/metrics.tsv (18:11:46)
+hbm_rose_to_amy_16M_ce                    10.71      10.71    +0.0%  
+hbm_rose_to_amy_64M_ce                    10.44      10.68    +2.3%  
+hbm_amy_to_rose_16M_ce                    10.71      10.71    +0.0%  
+hbm_amy_to_rose_64M_ce                    10.44      10.44    +0.0%  
+pair_both_into_rose                       11.07      11.02    -0.5%  
+pair_both_into_amy                        10.67      10.66    -0.1%  
+pair_rose_to_amy_into_amy                 10.85      10.82    -0.3%  
+pair_amy_to_rose_into_rose                11.13      10.88    -2.2%  
+uwin_probe_amy                             1.04       1.10    +5.8%  
+uwin_probe_rose                            0.93       1.29   +38.7%  
+ceget_local_amy_16M                        6.09       6.09    +0.0%  
+ceget_local_rose_16M                       6.09       6.09    +0.0%  
+ceget_net_16M                              0.98       0.98    +0.0%  
+ceget_net_reads_per_get                    16.0       16.0    +0.0%  
+cpuget_load8_us                            7.40       7.41    +0.1%  
+cpuget_16K_reads_per_transfer             917.2      893.6    -2.6%  
+cpuget_16K                                0.030      0.025   -16.7%  
+cpuget_4threads                           0.123      0.116    -5.7%  
+ce_local_amy--self                        10.92     10.915    -0.0%  
+ce_local_amy--host                        11.26     12.335    +9.5%  CHECK
+ce_local_amy_u280host                    10.635      10.64    +0.0%  
+ce_local_amy--land-v80                    10.04      10.62    +5.8%  CHECK
+ce_local_rose--self                      10.915      10.92    +0.0%  
+ce_local_rose--host                       12.57     12.575    +0.0%  
+ce_local_rose_u280host                    10.64      10.64    +0.0%  
+ce_local_rose--land-v80                   10.63      10.63    +0.0%  
+putsize_4096_landed                        1.22       1.21    -0.8%  
+putsize_4096_issued                        1.22       1.21    -0.8%  
+putsize_16384_landed                       4.60       4.58    -0.4%  
+putsize_16384_issued                       4.53       4.55    +0.4%  
+putsize_65536_landed                       8.40       8.21    -2.3%  
+putsize_65536_issued                       8.28       8.15    -1.6%  
+putsize_262144_landed                     10.17      10.11    -0.6%  
+putsize_262144_issued                      9.99      10.01    +0.2%  
+kernel_errors_amy                            NA          0           (new)
+kernel_errors_rose                           NA          0           (new)
+2 metric(s) to CHECK
