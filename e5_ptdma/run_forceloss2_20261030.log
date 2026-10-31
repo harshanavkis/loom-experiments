@@ -1,0 +1,24 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2650/2650/2647 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+cc19567e200589b1f0b3b366e82a7237  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_remote
+77ed15cc1edfb851afe21d388ec9108d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_mqp
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+10a9a31b4ef30d2f2572d41912d82db2  /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+   switch:   %Failed to configure the band-width of interface.
+   port 1/0/9: interface 100gigaethernet 1/0/9  flow-control enable  fec mode rs  port link-type access  port default vlan 100 ! 
+== 18:21:00 LOOM loom-switch-f6m
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (18:22:24)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (18:22:22)
+grep: /home/harshanavkis/loom-experiments/e5_ptdma/20261030_1820_forceloss2/limit_none.txt: binary file matches
+   port 1/0/9: interface 100gigaethernet 1/0/9  flow-control enable  fec mode rs  port link-type access  port default vlan 100 ! 
+loom_limnone PASS: into amy 11.09 11.37 9.74 11.37 11.37 11.07 11.08 10.92 11.07 11.37 11.08 (words wrong 0) | into rose 11.11 11.42 11.13 (words wrong 0) | switch drops rose->amy +-51432996
+  amy: csrs 207=0 137=0 | ROCE RX pkgs: 90307 ROCE TX pkgs: 90307 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: csrs 207=0 137=0 | ROCE RX pkgs: 90307 ROCE TX pkgs: 90307 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   switch:   %Failed to configure the band-width of interface.
+   port 1/0/9: interface 100gigaethernet 1/0/9  flow-control enable  fec mode rs  port link-type access  port default vlan 100 ! 
+loom_lim50 PASS: into amy 11.39 11.37 11.36 11.36 11.09 11.07 11.08 11.07 11.37 11.37 11.37 (words wrong 0) | into rose 11.41 11.47 11.46 (words wrong 0) | switch drops rose->amy +0
+  amy: csrs 207=0 137=0 | ROCE RX pkgs: 180447 ROCE TX pkgs: 180447 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: csrs 207=0 137=0 | ROCE RX pkgs: 180447 ROCE TX pkgs: 180447 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   switch:   %Failed to configure the band-width of interface.
+   port 1/0/9: interface 100gigaethernet 1/0/9  flow-control enable  fec mode rs  port link-type access  port default vlan 100 ! 

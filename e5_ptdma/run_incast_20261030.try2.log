@@ -1,0 +1,43 @@
+== 22:58:50 out /home/harshanavkis/loom-experiments/e5_ptdma/20261030_2258_incast
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2649/2648/2646 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2649/2649/2649 online 0-47
+E810 UP enp1s0f0np0 irdma0 100000 Mb/s state ACTIVE mtu 9000 10.0.0.250/24
+== 22:59:23 LOOM loom-switch-f6m
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:00:49)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:00:48)
+loom_inc0 PASS: into amy 11.23 11.08 11.08 11.37 11.37 11.35 11.07 11.37 11.08 11.06 11.37 (words wrong 0) | into rose (words wrong 0) | switch drops toward amy +0 | pktgen: off
+  amy: csrs 207=0 137=0 | ROCE RX pkgs: 90148 ROCE TX pkgs: 90148 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: csrs 207=0 137=0 | ROCE RX pkgs: 90148 ROCE TX pkgs: 90148 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+loom_inc20 PASS: into amy 9.52 9.52 9.52 9.52 9.51 9.51 9.51 9.52 9.51 8.64 9.51 (words wrong 0) | into rose (words wrong 0) | switch drops toward amy +0 | pktgen: enp1s0f0np0@4 pkts-sofar: 8247878 enp1s0f0np0@5 pkts-sofar: 8247461 enp1s0f0np0@6 pkts-sofar: 8247459 enp1s0f0np0@7 pkts-sofar: 8247460 
+  amy: csrs 207=0 137=0 | ROCE RX pkgs: 33170564 ROCE TX pkgs: 180306 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: csrs 207=0 137=0 | ROCE RX pkgs: 180306 ROCE TX pkgs: 180306 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+loom_inc40 PASS: into amy 7.11 7.11 7.11 7.11 7.11 7.11 7.11 7.11 7.10 7.11 7.10 (words wrong 0) | into rose (words wrong 0) | switch drops toward amy +0 | pktgen: enp1s0f0np0@4 pkts-sofar: 16408578 enp1s0f0np0@5 pkts-sofar: 16408578 enp1s0f0np0@6 pkts-sofar: 16407744 enp1s0f0np0@7 pkts-sofar: 16407744 
+  amy: csrs 207=0 137=0 | ROCE RX pkgs: 98893347 ROCE TX pkgs: 270445 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: csrs 207=0 137=0 | ROCE RX pkgs: 270445 ROCE TX pkgs: 270445 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:03:01 RDMA perf_rdma-f6m
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:04:27)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:04:27)
+  amy: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: ROCE RX pkgs: 24582 ROCE TX pkgs: 24582 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_inc0 PASS: server: 9.06 GB/s client: 12.09 GB/s client: received 8 QPs x 64 reps, 0 words wrong server: received 8 QPs x 64 reps, 0 words wrong  | switch drops toward amy +0 | pktgen: off
+  amy: ROCE RX pkgs: 286726 ROCE TX pkgs: 286726 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: ROCE RX pkgs: 286726 ROCE TX pkgs: 286726 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_inc20 PASS: server: 7.96 GB/s client: 10.23 GB/s client: received 8 QPs x 64 reps, 0 words wrong server: received 8 QPs x 64 reps, 0 words wrong  | switch drops toward amy +0 | pktgen: enp1s0f0np0@4 pkts-sofar: 11449377 enp1s0f0np0@5 pkts-sofar: 11449793 enp1s0f0np0@6 pkts-sofar: 11449377 enp1s0f0np0@7 pkts-sofar: 11449792 
+  amy: ROCE RX pkgs: 46347209 ROCE TX pkgs: 548870 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: ROCE RX pkgs: 548870 ROCE TX pkgs: 548870 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+rdma_inc40 PASS: server: 6.42 GB/s client: 7.81 GB/s client: received 8 QPs x 64 reps, 0 words wrong server: received 8 QPs x 64 reps, 0 words wrong  | switch drops toward amy +0 | pktgen: enp1s0f0np0@4 pkts-sofar: 23277946 enp1s0f0np0@5 pkts-sofar: 23277936 enp1s0f0np0@6 pkts-sofar: 23277943 enp1s0f0np0@7 pkts-sofar: 23277947 
+  amy: ROCE RX pkgs: 139720822 ROCE TX pkgs: 811014 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+  rose: ROCE RX pkgs: 811014 ROCE TX pkgs: 811014 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 23:06:56 back to the standard Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:08:19)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:08:18)
+INCAST DONE 23:08:19 /home/harshanavkis/loom-experiments/e5_ptdma/20261030_2258_incast
+== 23:08:19 cleanup
+enp1s0f0np0@4 pkts-sofar: 23277946
+enp1s0f0np0@5 pkts-sofar: 23277936
+enp1s0f0np0@6 pkts-sofar: 23277943
+enp1s0f0np0@7 pkts-sofar: 23277947
+E810 DOWN
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2119/2653/1500/2649 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3599/3596/2898/3437 online 0-95
+== cleanup done

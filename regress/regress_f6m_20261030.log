@@ -1,0 +1,93 @@
+warning: commands will be executed using /bin/sh
+job 247 at Fri Oct 30 15:02:00 2026
+warning: commands will be executed using /bin/sh
+job 324 at Fri Oct 30 15:02:00 2026
+hosthog: claimed amy rose until 15:01
+regress.sh: 5b7808d0 tb/roce2: icrc back-to-back probe, NWR_B, RXQ, landing stall bursts, FIFO peak; 10-29 runs, 2026-10-30
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit / none (14:31:12)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (14:32:36)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:32:31)
+
+=== software: rebuild on clara, copy to amy and rose (14:32:43)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target p2p_pf
+[100%] Built target uwin_pingpong
+
+=== health (14:32:50)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 1 day 15:56,  4 users,  load average: 26.69, 29.94, 26.22 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  22:02,  0 users,  load average: 0.59, 0.42, 0.38 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (14:32:51)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 1009.1 us (1.04 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 1036.7 us (1.01 GB/s) G2 PASS 
+
+=== G. CPU gets (get_bench, rose reads amy) (14:32:56)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.43 us, p99 8.14 us, min 7.27 us;  ok 16384 B: median 103.94 us, 0.158 GB/s, 316.4 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (14:33:05)
+-- 0 B: one-way p50 4030 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4325 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 9685 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (14:33:39)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (14:33:40)
+-- 4096 B x 1024: landed 12.52 6.54 6.43 6.15 6.48 6.28 6.21 6.50 6.64 6.65 6.74 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 16.39 12.37 12.37 12.37 12.37 12.37 12.36 12.37 12.09 12.08 12.38 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 12.01 12.39 12.41 12.39 12.41 12.39 12.49 12.41 12.44 12.39 12.01 | G4 PASS G4 PASS 
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (14:34:14)
+-- PTDMA reads: 4 KiB 9.41 us, 64 KiB 4.428 GB/s, 16 MiB 11.862 GB/s; read-ahead reads 516232, blocks 34935, streams 90
+   GET BENCH PASS
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (14:34:23)
+-- ag 65536 verify: 11.53 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 8.74 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 16.14 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 142.24 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 93.98 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 20.01 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (14:35:32)
+-- amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+-- rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+
+=== PTDMA engines back to the stock driver (14:35:43)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (14:35:44)
+amy: up 1 day 15:59,  4 users,  load average: 34.14, 31.60, 27.48 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1938218 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  22:05,  0 users,  load average: 0.27, 0.34, 0.35 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1938218 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261030_loom-switch-rxq8k/metrics.tsv (14:35:46)
+uwin_probe_amy                             1.18       1.04   -11.9%  
+uwin_probe_rose                            1.04       1.01    -2.9%  
+cpuget_load8_us                            7.41       7.43    +0.3%  
+cpuget_16K                                0.184      0.158   -14.1%  
+pingpong_0_p50_ns                          4024       4030    +0.1%  
+pingpong_64_p50_ns                         4315       4325    +0.2%  
+pingpong_4096_p50_ns                      10144       9685    -4.5%  
+ptdma_put_4096_landed                     6.555       6.49    -1.0%  
+ptdma_put_1048576_landed                  12.38      12.37    -0.1%  
+ptdma_put_16777216_landed                12.385       12.4    +0.1%  
+ptdma_read_4096_us                         9.34       9.41    +0.7%  
+ptdma_read_65536                          4.446      4.428    -0.4%  
+ptdma_read_16777216                      11.863     11.862    -0.0%  
+coll_ag_1048576_us                        93.83      93.98    +0.2%  
+coll_ar_ring_65536_us                     20.56      20.01    -2.7%  
+stamps_points_off_amy                         0          0           
+stamps_points_off_rose                        0          0           
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261030_loom-switch-f6m)
+hosthog: released amy
+hosthog: released rose

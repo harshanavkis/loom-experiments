@@ -1,0 +1,307 @@
+diff --git a/hls/ib_transport_protocol/ib_transport_protocol.cpp b/hls/ib_transport_protocol/ib_transport_protocol.cpp
+index f8e419f..87108d7 100644
+--- a/hls/ib_transport_protocol/ib_transport_protocol.cpp
++++ b/hls/ib_transport_protocol/ib_transport_protocol.cpp
+@@ -508,7 +508,7 @@ void rx_exh_fsm(
+ #pragma HLS inline off
+ #pragma HLS pipeline II=1
+ 
+-	enum pe_fsmStateType {META, DMA_META, DATA};
++	enum pe_fsmStateType {META, DMA_META, DATA, ACK_MORE};
+ 	static pe_fsmStateType pe_fsmState = META;
+ 	static ibhMeta meta;
+ 	net_axis<WIDTH> currWord;
+@@ -538,8 +538,10 @@ void rx_exh_fsm(
+ 				readReqTable_upd_req.write(rxReadReqUpdate(meta.dest_qp));
+ 			}*/
+ #endif
+-			if (meta.op_code == RC_RDMA_READ_RESP_ONLY || meta.op_code == RC_RDMA_READ_RESP_FIRST || meta.op_code == RC_ACK)
++			if ((meta.op_code == RC_RDMA_READ_RESP_ONLY || meta.op_code == RC_RDMA_READ_RESP_FIRST || meta.op_code == RC_ACK)
++				&& !exHeader.getAckHeader().isNAK())
+ 			{
++				// one record per ACK update (rx_ibh_fsm sends none for a NAK; waiting for one hung here)
+ 				consumeReadInit = true;
+ 				//rx_readReqAddr_pop_req.write(mqPopReq(meta.dest_qp));
+ 			}
+@@ -751,9 +753,13 @@ void rx_exh_fsm(
+ 			// [BTH][AETH]
+ 			AckExHeader<WIDTH> ackHeader = exHeader.getAckHeader();
+ 
+-            m_axis_rx_ack_meta.write(ackMeta(meta.op_code, meta.dest_qp(19,0), readReqInit.host, 
+-                    readReqInit.host ? readReqInit.laddr(51,48) : 0, readReqInit.host ? readReqInit.laddr(53,52) : 0,
+-                    readReqInit.lst));
++            // only an ACK that released a packet (a NAK has no record; a duplicate ACK's record is invalid)
++            if (!ackHeader.isNAK() && readReqInit.valid)
++            {
++                m_axis_rx_ack_meta.write(ackMeta(meta.op_code, meta.dest_qp(19,0), readReqInit.host, 
++                        readReqInit.host ? readReqInit.laddr(51,48) : 0, readReqInit.host ? readReqInit.laddr(53,52) : 0,
++                        readReqInit.lst));
++            }
+ 
+ 			std::cout << "[RX EXH FSM " << INSTID << "]: syndrome: " << std::hex << ackHeader.getSyndrome() << std::endl;
+ #ifdef RETRANS_EN
+@@ -763,6 +769,12 @@ void rx_exh_fsm(
+ 				std::cout << "[RX EXH FSM " << INSTID << "]: receive NAK" << std::endl;
+ 				rx2retrans_req.write(retransmission(meta.dest_qp, meta.psn));
+ 			}
++			// F5: the ACK released more packets (earlier ACKs were lost): one ACK upstream for each
++			if (consumeReadInit && readReqInit.more)
++			{
++				pe_fsmState = ACK_MORE;
++				break;
++			}
+ 			/*else if (readReqMeta.oldest_outstanding_readreq < meta.psn && readReqMeta.valid)
+ 			{
+ 				//Trigger retransmit
+@@ -777,6 +789,24 @@ void rx_exh_fsm(
+ 			break;
+ 		} //switch meta_Opcode
+ 		break;
++	case ACK_MORE:
++		// further packets the same cumulative ACK released (retransmitter UPDATE_1): one ACK upstream each, so
++		// rdma_flow frees one window slot per packet and the WR's last packet completes it
++		if (!retrans2rx_init.empty())
++		{
++			retrans2rx_init.read(readReqInit);
++			if (readReqInit.valid)
++			{
++				m_axis_rx_ack_meta.write(ackMeta(meta.op_code, meta.dest_qp(19,0), readReqInit.host,
++                        readReqInit.host ? readReqInit.laddr(51,48) : 0, readReqInit.host ? readReqInit.laddr(53,52) : 0,
++                        readReqInit.lst));
++			}
++			if (!readReqInit.more)
++			{
++				pe_fsmState = META;
++			}
++		}
++		break;
+ 	} //switch
+ }
+ 
+diff --git a/hls/ib_transport_protocol/retransmitter/retransmitter.hpp b/hls/ib_transport_protocol/retransmitter/retransmitter.hpp
+index 5429fb6..10f67d4 100644
+--- a/hls/ib_transport_protocol/retransmitter/retransmitter.hpp
++++ b/hls/ib_transport_protocol/retransmitter/retransmitter.hpp
+@@ -51,11 +51,26 @@ struct retransRdInit
+     ap_uint<64> laddr;
+     ap_uint<1>  lst;
+     ap_uint<1>  host;
++    ap_uint<1>  valid;  // 0: the update released no entry (duplicate ACK, empty list): no ACK, no completion upstream
++    ap_uint<1>  more;   // 1: the same (cumulative) ACK released another packet, its record follows
+     retransRdInit() {}
+-    retransRdInit(ap_uint<64> laddr, ap_uint<1> lst, ap_uint<1> host)
+-        :laddr(laddr), lst(lst), host(host) {}
++    retransRdInit(ap_uint<64> laddr, ap_uint<1> lst, ap_uint<1> host, ap_uint<1> valid = 1, ap_uint<1> more = 0)
++        :laddr(laddr), lst(lst), host(host), valid(valid), more(more) {}
+ };
+ 
++// a is before b in the 24-bit PSN space
++inline bool psn_before(ap_uint<24> a, ap_uint<24> b)
++{
++    ap_uint<24> d = b - a;
++    return d != 0 && d < 0x800000;
++}
++
++// an ACK update the receive side (rx_exh_fsm) waits for one retrans2rx_init record for
++inline bool needs_rx_init(ibOpCode op)
++{
++    return op == RC_RDMA_READ_RESP_FIRST || op == RC_RDMA_READ_RESP_ONLY || op == RC_ACK;
++}
++
+ struct retransmission
+ {
+ 	ap_uint<16> qpn;
+@@ -303,8 +318,9 @@ void process_retransmissions(
+ #pragma HLS PIPELINE II=1
+ #pragma HLS INLINE off
+ 
+-	enum retransStateType {MAIN, INSERT_0, INSERT_1, UPDATE_0, UPDATE_1, RETRANS_0, RETRANS_1, RETRANS_2, TIMER_RETRANS_0};
++	enum retransStateType {MAIN, INSERT_0, INSERT_1, UPDATE_0, UPDATE_1, RETRANS_0, RETRANS_1, RETRANS_2, TIMER_RETRANS_0, UPDATE_2};
+ 	static retransStateType rt_state = MAIN;
++	static retransStateType rt_resume = MAIN;	// F6: where an insert taken during a retransmission returns to
+ 	static retransUpdate update;
+ 	static ap_uint<16> curr;
+ 	static ap_uint<16> newMetaIdx;
+@@ -359,7 +375,8 @@ void process_retransmissions(
+ 				ptrMeta.tail = newMetaIdx;
+ 				metaReqFifo.write(retransMetaReq(newMetaIdx, retransMetaEntry(insert)));
+ 				pointerUpdFifo.write(pointerUpdate(insert.qpn, ptrMeta));
+-				rt_state = MAIN;
++				rt_state = rt_resume;
++				rt_resume = MAIN;
+ 				std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: inserting new entry at qpn " << insert.qpn << ", last " << insert.lst << std::endl;
+ 			}
+ 			else
+@@ -378,7 +395,8 @@ void process_retransmissions(
+ 		metaReqFifo.write(retransMetaReq(newMetaIdx, retransMetaEntry(insert)));
+ 		// updates `Retrans Pointer Table` with new "tail"
+ 		pointerUpdFifo.write(pointerUpdate(insert.qpn, ptrMeta));
+-		rt_state = MAIN;
++		rt_state = rt_resume;
++		rt_resume = MAIN;
+ 		break;
+ 	case UPDATE_0:
+ 		if (!pointerRspFifo.empty())
+@@ -395,8 +413,12 @@ void process_retransmissions(
+ 			}
+ 			else
+ 			{
+-				// this should not happen
++				// no list for this QP (all released): nothing to release, but rx_exh_fsm waits for its record
+ 				std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: state UPDATE_0 invalid meta entry" << std::endl;
++				if (needs_rx_init(update.op_code))
++				{
++					retrans2rx_init.write(retransRdInit(0, 0, 0, 0));
++				}
+ 				// Release lock
+ 				pointerUpdFifo.write(pointerUpdate(update.qpn, ptrMeta));
+ 				rt_state = MAIN;
+@@ -407,16 +429,24 @@ void process_retransmissions(
+ 		if (!metaRspFifo.empty())
+ 		{
+ 			metaRspFifo.read(meta);
+-
+-            if(!meta.valid) {
+-                // Invalid state
+-                std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: state UPDATE_1 invalid state" << std::endl;
+-                break;
++            bool more = false;   // F5: an ACK is cumulative, it releases every packet up to its PSN, one record each
++
++            if(!meta.valid || (update.op_code == RC_ACK && psn_before(update.latest_acked_req, meta.psn))) {
++                // An invalid entry (was: break, i.e. stuck in UPDATE_1 with the lock held), or an ACK for a PSN before
++                // the head: a duplicate ACK (the receiver re-ACKs packets a retransmission sent twice) whose packet
++                // was already released. Release nothing; rx_exh_fsm still gets its record, marked invalid.
++                std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: state UPDATE_1 nothing to release, psn " << update.latest_acked_req << std::endl;
++                if (needs_rx_init(update.op_code))
++                {
++                    retrans2rx_init.write(retransRdInit(0, 0, 0, 0));
++                }
+             } else {
++                // the ACK covers the next packet too (an earlier ACK was lost): its PSN is past this one
++                more = update.op_code == RC_ACK && !meta.isTail && meta.psn != update.latest_acked_req;
+                 // Address forwarding
+                 if(update.op_code == RC_RDMA_READ_RESP_FIRST || update.op_code == RC_RDMA_READ_RESP_ONLY || update.op_code == RC_ACK) 
+                 {
+-                    retrans2rx_init.write(retransRdInit(meta.localAddr, meta.lst, meta.host));
++                    retrans2rx_init.write(retransRdInit(meta.localAddr, meta.lst, meta.host, 1, more));
+ 
+                     std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: state UPDATE_1 forwarding local address, laddr " << meta.localAddr << ", last" << meta.lst << std::endl;
+                 }
+@@ -445,12 +475,26 @@ void process_retransmissions(
+                 }
+             }
+ 
+-            // update the lock
+-            pointerUpdFifo.write(pointerUpdate(update.qpn, ptrMeta));
+-            // return to main
+-            rt_state = MAIN;
++            if (more)
++            {
++                // next packet of the same ACK: keep the lock, read the new head (UPDATE_2: its own cycle, so the
++                // compare and the request are not in one path)
++                rt_state = UPDATE_2;
++            }
++            else
++            {
++                // update the lock
++                pointerUpdFifo.write(pointerUpdate(update.qpn, ptrMeta));
++                // return to main
++                rt_state = MAIN;
++            }
+ 		}
+ 		break;
++	case UPDATE_2:
++		// F5: request the next head for the cumulative ACK in progress
++		metaReqFifo.write(retransMetaReq(curr));
++		rt_state = UPDATE_1;
++		break;
+ 	case RETRANS_0:
+ 		if (!pointerRspFifo.empty())
+ 		{
+@@ -468,46 +512,52 @@ void process_retransmissions(
+ 		break;
+ 	case RETRANS_1:
+ 		// loop until we get the psn "head" for retransmission
+-		if (!metaRspFifo.empty())
++		// F6: only with room for the event (was: blocking write); TX may be waiting for an insert before it takes the
++		// next event, so with the event FIFO full take that insert and come back here
++		if (!metaRspFifo.empty() && !retrans2event.full())
+ 		{
+ 			metaRspFifo.read(meta);
+ 			rt_state = MAIN;
+ 			if (meta.valid)
+ 			{
+-				if (meta.isTail)
+-				{
+-					// this should ideally not happen
+-					// requested retransmission psn not stored
+-					std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: state RETRANS_1 trying to retransmit psn that is ACKed" << std::endl;
+-					rt_state = MAIN;
+-				}
+-				else
+-				{
+-					// traversing the list
+-					metaReqFifo.write(retransMetaReq(meta.next));
+-				}
+-
+-				// check if we should start retransmitting
+ 				if (meta.psn == retrans.psn)
+ 				{
++					// found: retransmit from here to the tail
+ 					std::cout << std::hex << "[PROCESS RETRANSMISSION " << INSTID << "]: retransmitting psn " << meta.psn << std::endl;
+ 					retrans2event.write(retransEvent(meta.opCode, retrans.qpn, meta.localAddr, meta.remoteAddr, meta.length, meta.psn, meta.lst, meta.offs));
+ 					if (!meta.isTail)
+ 					{
++						metaReqFifo.write(retransMetaReq(meta.next));
+ 						rt_state = RETRANS_2;
+ 					}
+ 				}
+-				else
++				else if (!meta.isTail)
+ 				{
+ 					// keep traversing
++					metaReqFifo.write(retransMetaReq(meta.next));
+ 					rt_state = RETRANS_1;
+ 				}
++				else
++				{
++					// the tail without the requested PSN: already ACKed, nothing to resend (was: stayed in RETRANS_1
++					// waiting for a response no request was out for)
++					std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: state RETRANS_1 trying to retransmit psn that is ACKed" << std::endl;
++				}
+ 			}
+ 		}
++		else if (retrans2event.full() && !tx2retrans_insertRequest.empty() && !freeListFifo.empty())
++		{
++			newMetaIdx = freeListFifo.read();
++			tx2retrans_insertRequest.read(insert);
++			pointerReqFifo.write(pointerReq(insert.qpn, true));
++			rt_resume = RETRANS_1;
++			rt_state = INSERT_0;
++			std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: RETRANS_1 event FIFO full, inserting psn " << std::hex << insert.psn << std::endl;
++		}
+ 		break;
+ 	case RETRANS_2:
+-		// Retransmit everything until reach tail
+-		if (!metaRspFifo.empty())
++		// Retransmit everything until reach tail (F6: as RETRANS_1)
++		if (!metaRspFifo.empty() && !retrans2event.full())
+ 		{
+ 			metaRspFifo.read(meta);
+ 			rt_state = MAIN;
+@@ -523,6 +573,15 @@ void process_retransmissions(
+ 				retrans2event.write(retransEvent(meta.opCode, retrans.qpn, meta.localAddr, meta.remoteAddr, meta.length, meta.psn, meta.lst, meta.offs));
+ 			}
+ 		}
++		else if (retrans2event.full() && !tx2retrans_insertRequest.empty() && !freeListFifo.empty())
++		{
++			newMetaIdx = freeListFifo.read();
++			tx2retrans_insertRequest.read(insert);
++			pointerReqFifo.write(pointerReq(insert.qpn, true));
++			rt_resume = RETRANS_2;
++			rt_state = INSERT_0;
++			std::cout << "[PROCESS RETRANSMISSION " << INSTID << "]: RETRANS_2 event FIFO full, inserting psn " << std::hex << insert.psn << std::endl;
++		}
+ 		break;
+ 	case TIMER_RETRANS_0:
+ 		if (!pointerRspFifo.empty())

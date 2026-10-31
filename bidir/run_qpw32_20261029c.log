@@ -1,0 +1,56 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2642/2207/2241/2649 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+77ed15cc1edfb851afe21d388ec9108d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_mqp
+45a9e78a34028da774758f7277469f33  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/stamps
+d0db9959ea41be187564903df6ec635b  /home/harshanavkis/coyote-bitstreams/perf_rdma-w32/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 16:47:57 RDMA image /home/harshanavkis/coyote-bitstreams/perf_rdma-w32/hw/bitstreams/cyt_top.bit
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:49:21)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:49:20)
+round 1 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 104833.0 us = 10.24 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89139.1 us = 12.05 GB/s (start .. every completion)] 
+round 1 N=8 both: PASS [server: sent 8 QPs x 128 x 1048576 B in 104005.2 us = 10.32 GB/s (start .. every completion)] [client: sent 8 QPs x 128 x 1048576 B in 89466.2 us = 12.00 GB/s (start .. every completion)] 
+round 2 N=8 both: PASS [server: sent 8 QPs x 128 x 1048576 B in 103840.5 us = 10.34 GB/s (start .. every completion)] [client: sent 8 QPs x 128 x 1048576 B in 89274.8 us = 12.03 GB/s (start .. every completion)] 
+round 2 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 104944.4 us = 10.23 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89471.0 us = 12.00 GB/s (start .. every completion)] 
+round 3 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 105114.5 us = 10.21 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89464.6 us = 12.00 GB/s (start .. every completion)] 
+round 3 N=8 both: PASS [server: sent 8 QPs x 128 x 1048576 B in 104026.4 us = 10.32 GB/s (start .. every completion)] [client: sent 8 QPs x 128 x 1048576 B in 89458.5 us = 12.00 GB/s (start .. every completion)] 
+round 4 N=8 both: PASS [server: sent 8 QPs x 128 x 1048576 B in 104364.0 us = 10.29 GB/s (start .. every completion)] [client: sent 8 QPs x 128 x 1048576 B in 89791.1 us = 11.96 GB/s (start .. every completion)] 
+round 4 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 104888.0 us = 10.24 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89137.4 us = 12.05 GB/s (start .. every completion)] 
+round 5 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 104896.9 us = 10.24 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89472.8 us = 12.00 GB/s (start .. every completion)] 
+round 5 N=8 both: PASS [server: sent 8 QPs x 128 x 1048576 B in 103721.1 us = 10.35 GB/s (start .. every completion)] [client: sent 8 QPs x 128 x 1048576 B in 89136.8 us = 12.05 GB/s (start .. every completion)] 
+  LOSS 8b_run6 amy: ROCE RX pkgs: 5781571 ROCE TX pkgs: 5781602 PSN drop cnt: 0 Retrans cnt: 32 STRM down: 0 
+  LOSS 8b_run6 rose: ROCE RX pkgs: 5781596 ROCE TX pkgs: 5781571 PSN drop cnt: 26 Retrans cnt: 0 STRM down: 0 
+round 6 N=8 both: FAIL 
+  stamps amy: data_in 985  post 0  to_stack 985  ack 984  rq_wr 262144  from_stack 262144  land_wr 262144  land_beat 262144  land_done 1024  
+  stamps rose: data_in 1024  post 0  to_stack 1024  ack 1024  rq_wr 251964  from_stack 251964  land_wr 251964  land_beat 251964  land_done 984  
+== loss or failure -> fresh setup
+setup after_8b_6: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (16:57:57)
+setup after_8b_6: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (16:57:57)
+round 6 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 105141.1 us = 10.21 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89469.7 us = 12.00 GB/s (start .. every completion)] 
+  LOSS 16b_run7 amy: ROCE RX pkgs: 1063230 ROCE TX pkgs: 1063261 PSN drop cnt: 0 Retrans cnt: 32 STRM down: 0 
+  LOSS 16b_run7 rose: ROCE RX pkgs: 1063250 ROCE TX pkgs: 1063230 PSN drop cnt: 21 Retrans cnt: 0 STRM down: 0 
+round 7 N=16 both: FAIL 
+  stamps amy: data_in 986  post 0  to_stack 986  ack 985  rq_wr 262144  from_stack 262144  land_wr 262144  land_beat 262144  land_done 1024  
+  stamps rose: data_in 1024  post 0  to_stack 1024  ack 1024  rq_wr 252215  from_stack 252215  land_wr 252215  land_beat 252215  land_done 985  
+== loss or failure -> fresh setup
+setup after_16b_7: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (17:01:31)
+setup after_16b_7: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (17:01:31)
+round 7 N=8 both: PASS [server: sent 8 QPs x 128 x 1048576 B in 103682.5 us = 10.36 GB/s (start .. every completion)] [client: sent 8 QPs x 128 x 1048576 B in 89144.8 us = 12.04 GB/s (start .. every completion)] 
+  LOSS 8b_run8 amy: ROCE RX pkgs: 1062983 ROCE TX pkgs: 1063014 PSN drop cnt: 0 Retrans cnt: 32 STRM down: 0 
+  LOSS 8b_run8 rose: ROCE RX pkgs: 1063012 ROCE TX pkgs: 1062983 PSN drop cnt: 30 Retrans cnt: 0 STRM down: 0 
+round 8 N=8 both: FAIL 
+  stamps amy: data_in 985  post 0  to_stack 985  ack 984  rq_wr 262144  from_stack 262144  land_wr 262144  land_beat 262144  land_done 1024  
+  stamps rose: data_in 1024  post 0  to_stack 1024  ack 1024  rq_wr 251968  from_stack 251968  land_wr 251968  land_beat 251968  land_done 984  
+== loss or failure -> fresh setup
+setup after_8b_8: SETUP FAILED amy: U280 programming failed
+setup after_8b_8: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (17:04:24)
+setup after_8b_8: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (17:05:55)
+setup after_8b_8: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (17:05:56)
+round 8 N=16 both: PASS [server: sent 16 QPs x 64 x 1048576 B in 104872.9 us = 10.24 GB/s (start .. every completion)] [client: sent 16 QPs x 64 x 1048576 B in 89135.0 us = 12.05 GB/s (start .. every completion)] 
+== 17:07:06 back to the Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (17:08:28)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (17:08:28)
+QPW32 DONE 2026-10-29T17:08:30+00:00 /home/harshanavkis/loom-experiments/bidir/20261029_1647_qpw32
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2116/2593/1500/2229 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2890/1499/1498/3622 online 0-95
