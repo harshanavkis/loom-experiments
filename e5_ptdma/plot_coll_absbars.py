@@ -28,6 +28,11 @@ from matplotlib.patches import Patch
 
 BOTTOM = 1.0   # us, the bars' base on the log axis
 P.SESS[2] = ['20261028_2318_redloom', '20261028_1737_lstep', '20261028_0340_coll2f']   # first match wins
+# 2026-11-03 (owner: "don't all the runs use 32 sized window? then why not keep it consistent?"): 3 ranks = the window-32
+# runs on the fixed images (Loom loom-switch-f6m --window 32, same options as the 2-rank row, build_red: 20261031_2332_l3w32;
+# RDMA perf_rdma-f6m hoststepf, same rdma_colln: 20261031_1824_coll3). Was the 10-25 window-16 runs
+# ['20261025_2152_lstep', '20261025_1451_coll3'] (plot_coll_stage.SESS[3]).
+P.SESS[3] = ['20261031_2332_l3w32', '20261031_1824_coll3']
 # 2026-10-28 night: rs / ar_ring from 20261028_2318_redloom (quiet hosts; was 1756_redloom, amy loaded by another user's jobs)
 # 2026-10-28 later (owner: the model is validated at two ranks only -> its error strip under the two-rank row only): model =
 # the two-rank validation run (IDEAL_GBS=12.00, same-run reductions, max over ranks), not runs_astra/current.
