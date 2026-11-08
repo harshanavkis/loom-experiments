@@ -45,15 +45,16 @@ def bars(ax, n, c, w):
         ax.bar(i - w / 2, lv - BOTTOM, w, bottom=BOTTOM, color=ps.LOOM, edgecolor='k', linewidth=0.3, zorder=2)
         ax.bar(i + w / 2, rv - BOTTOM, w, bottom=BOTTOM, color=ps.RDMA, edgecolor='k', linewidth=0.3, zorder=2)
         r = rv / lv
-        ax.text(i, max(lv, rv) * 1.25, f'{r:.2f}×', rotation=90, ha='center', va='bottom', fontsize=4.6,
+        # 2026-11-08 (owner: bigger annotations on the bars): 4.6 -> 7 pt (plot_strips FONT['bar'])
+        ax.text(i, max(lv, rv) * 1.25, f'{r:.2f}×', rotation=90, ha='center', va='bottom', fontsize=ps.FONT['bar'],
                 color='#c00000' if r >= 1.005 else ('k' if r > 0.995 else '#555555'))
     ax.set_yscale('log')
-    ax.set_ylim(BOTTOM, 6e4)   # room for the labels above 16 MiB
+    ax.set_ylim(BOTTOM, 5e5)   # room for the labels above 16 MiB (2026-11-08: 6e4 -> 5e5 for the 7 pt labels)
     ps.finish(ax)
     ax.set_yticks([1, 10, 100, 1000, 10000])
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f'{v:g}'))
     ax.yaxis.set_minor_formatter(mticker.NullFormatter())
-    ps.size_ticks(ax, P.SIZES)
+    ps.size_ticks(ax, P.SIZES, step=3)   # 2026-11-08: 1 KiB, 64 KiB, 4 MiB (the text's thresholds), horizontal
 
 
 def errors(ax, n, c, w, M):
@@ -67,16 +68,17 @@ def errors(ax, n, c, w, M):
     ax.set_ylim(-10, 10)
     ax.set_yticks([-10, 0, 10])
     ps.finish(ax)
-    ps.size_ticks(ax, P.SIZES)
+    ps.size_ticks(ax, P.SIZES, step=3)
 
 
 def main(out):
     os.makedirs(out, exist_ok=True)
     rows = (('t', 2), ('e', 2), ('t', 3))
     hr = [1, 0.45, 1]
-    h = 0.34 + 0.43 + (sum(hr) + 0.15 * (len(hr) - 1)) * ps.PANEL_H
+    # 2026-11-08 (cut pass): bottom 0.43 -> 0.30 in, the tick labels are horizontal now; panels unchanged
+    h = 0.34 + 0.30 + (sum(hr) + 0.15 * (len(hr) - 1)) * ps.PANEL_H
     fig, axes = plt.subplots(len(rows), 5, figsize=(ps.W, h), sharey='row', gridspec_kw={'height_ratios': hr})
-    fig.subplots_adjust(left=0.085, right=0.995, top=1 - 0.34 / h, bottom=0.43 / h, wspace=0.12, hspace=0.15)
+    fig.subplots_adjust(left=0.085, right=0.995, top=1 - 0.34 / h, bottom=0.30 / h, wspace=0.12, hspace=0.15)
     M = R.model()
     w = 0.4
     for r, (kind, n) in enumerate(rows):
