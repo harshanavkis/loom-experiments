@@ -76,9 +76,12 @@ def main(out):
     rows = (('t', 2), ('e', 2), ('t', 3))
     hr = [1, 0.45, 1]
     # 2026-11-08 (cut pass): bottom 0.43 -> 0.30 in, the tick labels are horizontal now; panels unchanged
-    h = 0.34 + 0.30 + (sum(hr) + 0.15 * (len(hr) - 1)) * ps.PANEL_H
+    # 2026-11-09 (owner, cut pass: "push the legend for figure 9 into the first subplot"): the top band holds only the
+    # panel titles (0.34 -> TOP in); the legend sits in the two-rank all-gather panel's upper-left corner.
+    TOP = 0.16
+    h = TOP + 0.30 + (sum(hr) + 0.15 * (len(hr) - 1)) * ps.PANEL_H
     fig, axes = plt.subplots(len(rows), 5, figsize=(ps.W, h), sharey='row', gridspec_kw={'height_ratios': hr})
-    fig.subplots_adjust(left=0.085, right=0.995, top=1 - 0.34 / h, bottom=0.30 / h, wspace=0.12, hspace=0.15)
+    fig.subplots_adjust(left=0.085, right=0.995, top=1 - TOP / h, bottom=0.30 / h, wspace=0.12, hspace=0.15)
     M = R.model()
     w = 0.4
     for r, (kind, n) in enumerate(rows):
@@ -95,8 +98,10 @@ def main(out):
     # 2026-10-28 (owner): no "(measured)" and no "label: RDMA / Loom" entry (the caption says both)
     hd = [Patch(facecolor=ps.LOOM, edgecolor='k', linewidth=0.3), Patch(facecolor=ps.RDMA, edgecolor='k', linewidth=0.3)]
     lab = ['Loom', 'RDMA']
-    fig.legend(hd, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=2, frameon=False, fontsize=ps.FONT['legend'],
-               columnspacing=1.2, handletextpad=0.4)
+    # 2026-11-09: was fig.legend(hd, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=2, frameon=False,
+    # fontsize=ps.FONT['legend'], columnspacing=1.2, handletextpad=0.4) in a 0.34 in band above the panels.
+    axes[0][0].legend(hd, lab, loc='upper left', ncol=1, frameon=False, fontsize=ps.FONT['legend'], handlelength=1.2,
+                      handletextpad=0.4, labelspacing=0.15, borderaxespad=0.25)
     ps.save(fig, out, 'coll-absbars')
 
 
