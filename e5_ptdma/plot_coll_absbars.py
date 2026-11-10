@@ -27,6 +27,13 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 BOTTOM = 1.0   # us, the bars' base on the log axis
+# 2026-11-10 (owner: "reduce the height of plots in figure 9? same with its legend"): Fig 9's own panel height (was
+# plot_strips PANEL_H = 0.58 in, shared with Figs 8/10/11), legend 7 -> 6 pt, log axis top 5e5 -> YMAX so the 7 pt ratio
+# labels stay inside the shorter panels. Backup plot_coll_absbars.py.pre_short3_20261110.
+PANEL9 = float(os.environ.get('PANEL9', 0.48))
+YMAX = float(os.environ.get('YMAX9', 3e6))
+LEG9 = float(os.environ.get('LEG9', 6.0))
+BOT9 = float(os.environ.get('BOT9', 0.38))   # 2026-11-10 (owner: "reduce the gap between 'Data per rank' and the x axis"): was 0.30 in
 P.SESS[2] = ['20261028_2318_redloom', '20261028_1737_lstep', '20261028_0340_coll2f']   # first match wins
 # 2026-11-03 (owner: "don't all the runs use 32 sized window? then why not keep it consistent?"): 3 ranks = the window-32
 # runs on the fixed images (Loom loom-switch-f6m --window 32, same options as the 2-rank row, build_red: 20261031_2332_l3w32;
@@ -49,12 +56,12 @@ def bars(ax, n, c, w):
         ax.text(i, max(lv, rv) * 1.25, f'{r:.2f}×', rotation=90, ha='center', va='bottom', fontsize=ps.FONT['bar'],
                 color='#c00000' if r >= 1.005 else ('k' if r > 0.995 else '#555555'))
     ax.set_yscale('log')
-    ax.set_ylim(BOTTOM, 5e5)   # room for the labels above 16 MiB (2026-11-08: 6e4 -> 5e5 for the 7 pt labels)
+    ax.set_ylim(BOTTOM, YMAX)   # 2026-11-10: was 5e5; room for the labels above 16 MiB (2026-11-08: 6e4 -> 5e5 for the 7 pt labels)
     ps.finish(ax)
     ax.set_yticks([1, 10, 100, 1000, 10000])
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f'{v:g}'))
     ax.yaxis.set_minor_formatter(mticker.NullFormatter())
-    ps.size_ticks(ax, P.SIZES, step=3)   # 2026-11-08: 1 KiB, 64 KiB, 4 MiB (the text's thresholds), horizontal
+    ps.size_ticks(ax, P.SIZES, rotate=True)   # 2026-11-10 (owner: missing x tick labels): every size, rotated; was step=3 (1 KiB, 64 KiB, 4 MiB, horizontal)
 
 
 def errors(ax, n, c, w, M):
@@ -68,7 +75,7 @@ def errors(ax, n, c, w, M):
     ax.set_ylim(-10, 10)
     ax.set_yticks([-10, 0, 10])
     ps.finish(ax)
-    ps.size_ticks(ax, P.SIZES, step=3)
+    ps.size_ticks(ax, P.SIZES, rotate=True)   # 2026-11-10: was step=3
 
 
 def main(out):
@@ -79,9 +86,9 @@ def main(out):
     # 2026-11-09 (owner, cut pass: "push the legend for figure 9 into the first subplot"): the top band holds only the
     # panel titles (0.34 -> TOP in); the legend sits in the two-rank all-gather panel's upper-left corner.
     TOP = 0.16
-    h = TOP + 0.30 + (sum(hr) + 0.15 * (len(hr) - 1)) * ps.PANEL_H
+    h = TOP + BOT9 + (sum(hr) + 0.15 * (len(hr) - 1)) * PANEL9   # 2026-11-10: was 0.30 + ... * ps.PANEL_H
     fig, axes = plt.subplots(len(rows), 5, figsize=(ps.W, h), sharey='row', gridspec_kw={'height_ratios': hr})
-    fig.subplots_adjust(left=0.085, right=0.995, top=1 - TOP / h, bottom=0.30 / h, wspace=0.12, hspace=0.15)
+    fig.subplots_adjust(left=0.085, right=0.995, top=1 - TOP / h, bottom=BOT9 / h, wspace=0.12, hspace=0.15)
     M = R.model()
     w = 0.4
     for r, (kind, n) in enumerate(rows):
@@ -94,13 +101,13 @@ def main(out):
                 ax.set_title(name, fontsize=ps.FONT['title'], color='navy', fontweight='bold', pad=2.5)
             if col == 0:
                 ax.set_ylabel(f'{n} ranks\nTime [µs]' if kind == 't' else 'Model\nerr. [%]', fontsize=ps.FONT['label'])
-    fig.text(0.53, 0.015, 'Data per rank', ha='center', fontsize=ps.FONT['label'])
+    fig.text(0.53, 0.012 / h, 'Data per rank', ha='center', va='bottom', fontsize=ps.FONT['label'])   # 2026-11-10: was y 0.015, baseline
     # 2026-10-28 (owner): no "(measured)" and no "label: RDMA / Loom" entry (the caption says both)
     hd = [Patch(facecolor=ps.LOOM, edgecolor='k', linewidth=0.3), Patch(facecolor=ps.RDMA, edgecolor='k', linewidth=0.3)]
     lab = ['Loom', 'RDMA']
     # 2026-11-09: was fig.legend(hd, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=2, frameon=False,
     # fontsize=ps.FONT['legend'], columnspacing=1.2, handletextpad=0.4) in a 0.34 in band above the panels.
-    axes[0][0].legend(hd, lab, loc='upper left', ncol=1, frameon=False, fontsize=ps.FONT['legend'], handlelength=1.2,
+    axes[0][0].legend(hd, lab, loc='upper left', ncol=2, frameon=False, fontsize=LEG9, handlelength=1.2, columnspacing=0.8,   # 2026-11-10: was ncol 1, ps.FONT['legend'] (one row clears the ratio labels)
                       handletextpad=0.4, labelspacing=0.15, borderaxespad=0.25)
     ps.save(fig, out, 'coll-absbars')
 
