@@ -33,6 +33,9 @@ BOTTOM = 1.0   # us, the bars' base on the log axis
 PANEL9 = float(os.environ.get('PANEL9', 0.48))
 YMAX = float(os.environ.get('YMAX9', 3e6))
 LEG9 = float(os.environ.get('LEG9', 6.0))
+# 2026-11-10 (owner: "use the same color scheme? think figure 9 has different colors compared to rest"): bars as Fig 10's
+# (plot_strips strip_b / panel_moe: the system color at alpha 0.55, black 0.4 pt edges; was full color, 0.3 pt edges)
+BAR_A = float(os.environ.get('BAR_A9', 0.55))
 BOT9 = float(os.environ.get('BOT9', 0.38))   # 2026-11-10 (owner: "reduce the gap between 'Data per rank' and the x axis"): was 0.30 in
 P.SESS[2] = ['20261028_2318_redloom', '20261028_1737_lstep', '20261028_0340_coll2f']   # first match wins
 # 2026-11-03 (owner: "don't all the runs use 32 sized window? then why not keep it consistent?"): 3 ranks = the window-32
@@ -49,12 +52,12 @@ R.VAL = os.path.expanduser('~/loom-experiments/val_model/runs_astra/20261028_icr
 def bars(ax, n, c, w):
     for i, s in enumerate(P.SIZES):
         lv, rv = P.med(P.SESS[n], P.loom_v(n, c), c, s), P.med(P.SESS[n], P.REG_V[n], c, s)
-        ax.bar(i - w / 2, lv - BOTTOM, w, bottom=BOTTOM, color=ps.LOOM, edgecolor='k', linewidth=0.3, zorder=2)
-        ax.bar(i + w / 2, rv - BOTTOM, w, bottom=BOTTOM, color=ps.RDMA, edgecolor='k', linewidth=0.3, zorder=2)
+        ax.bar(i - w / 2, lv - BOTTOM, w, bottom=BOTTOM, color=ps.LOOM, alpha=BAR_A, edgecolor='k', linewidth=0.4, zorder=2)
+        ax.bar(i + w / 2, rv - BOTTOM, w, bottom=BOTTOM, color=ps.RDMA, alpha=BAR_A, edgecolor='k', linewidth=0.4, zorder=2)
         r = rv / lv
         # 2026-11-08 (owner: bigger annotations on the bars): 4.6 -> 7 pt (plot_strips FONT['bar'])
         ax.text(i, max(lv, rv) * 1.25, f'{r:.2f}×', rotation=90, ha='center', va='bottom', fontsize=ps.FONT['bar'],
-                color='#c00000' if r >= 1.005 else ('k' if r > 0.995 else '#555555'))
+                color='firebrick' if r >= 1.005 else ('k' if r > 0.995 else '#555555'))   # 2026-11-10: red as Fig 10's labels (was #c00000)
     ax.set_yscale('log')
     ax.set_ylim(BOTTOM, YMAX)   # 2026-11-10: was 5e5; room for the labels above 16 MiB (2026-11-08: 6e4 -> 5e5 for the 7 pt labels)
     ps.finish(ax)
@@ -70,7 +73,7 @@ def errors(ax, n, c, w, M):
                                  (w / 2, 'rdma', P.med(P.SESS[n], P.REG_V[n], c, s), ps.RDMA)):
             mo = M.get((n, sy, c, s))
             if mo:
-                ax.bar(i + dx, 100 * (mo - v) / v, w, color=color, edgecolor='k', linewidth=0.3, zorder=2)
+                ax.bar(i + dx, 100 * (mo - v) / v, w, color=color, alpha=BAR_A, edgecolor='k', linewidth=0.4, zorder=2)
     ax.axhline(0, color='k', linewidth=0.6)
     ax.set_ylim(-10, 10)
     ax.set_yticks([-10, 0, 10])
@@ -103,7 +106,7 @@ def main(out):
                 ax.set_ylabel(f'{n} ranks\nTime [µs]' if kind == 't' else 'Model\nerr. [%]', fontsize=ps.FONT['label'])
     fig.text(0.53, 0.012 / h, 'Data per rank', ha='center', va='bottom', fontsize=ps.FONT['label'])   # 2026-11-10: was y 0.015, baseline
     # 2026-10-28 (owner): no "(measured)" and no "label: RDMA / Loom" entry (the caption says both)
-    hd = [Patch(facecolor=ps.LOOM, edgecolor='k', linewidth=0.3), Patch(facecolor=ps.RDMA, edgecolor='k', linewidth=0.3)]
+    hd = [Patch(facecolor=ps.LOOM, alpha=BAR_A, edgecolor='k', linewidth=0.4), Patch(facecolor=ps.RDMA, alpha=BAR_A, edgecolor='k', linewidth=0.4)]
     lab = ['Loom', 'RDMA']
     # 2026-11-09: was fig.legend(hd, lab, loc='upper center', bbox_to_anchor=(0.53, 1.0), ncol=2, frameon=False,
     # fontsize=ps.FONT['legend'], columnspacing=1.2, handletextpad=0.4) in a 0.34 in band above the panels.
