@@ -37,16 +37,20 @@ LEG9 = float(os.environ.get('LEG9', 6.0))
 # (plot_strips strip_b / panel_moe: the system color at alpha 0.55, black 0.4 pt edges; was full color, 0.3 pt edges)
 BAR_A = float(os.environ.get('BAR_A9', 0.55))
 BOT9 = float(os.environ.get('BOT9', 0.38))   # 2026-11-10 (owner: "reduce the gap between 'Data per rank' and the x axis"): was 0.30 in
-P.SESS[2] = ['20261028_2318_redloom', '20261028_1737_lstep', '20261028_0340_coll2f']   # first match wins
+# 2026-11-12 (pre-submission rerun on the f6m images, owner: "just update the paper"): two ranks = the symlink dir built by
+# make_fig9_2r_f6m_20261112.py (tonight's complete runs; rs / ar_ring 1-16 MiB = the median of 5 program starts per system);
+# three ranks = the f6m rerun. The previous figure: SESS2=20261028_2318_redloom,20261028_1737_lstep,20261028_0340_coll2f
+# SESS3=20261031_2332_l3w32,20261031_1824_coll3 VAL9=<runs_astra>/20261028_icrc_new/compare.tsv (backup .pre_rerun_20261112).
+P.SESS[2] = os.environ.get('SESS2', '20261112_fig9_2r_f6m').split(',')   # first match wins
 # 2026-11-03 (owner: "don't all the runs use 32 sized window? then why not keep it consistent?"): 3 ranks = the window-32
 # runs on the fixed images (Loom loom-switch-f6m --window 32, same options as the 2-rank row, build_red: 20261031_2332_l3w32;
 # RDMA perf_rdma-f6m hoststepf, same rdma_colln: 20261031_1824_coll3). Was the 10-25 window-16 runs
 # ['20261025_2152_lstep', '20261025_1451_coll3'] (plot_coll_stage.SESS[3]).
-P.SESS[3] = ['20261031_2332_l3w32', '20261031_1824_coll3']
+P.SESS[3] = os.environ.get('SESS3', '20261111_2147_l3w32,20261111_2228_coll3').split(',')
 # 2026-10-28 night: rs / ar_ring from 20261028_2318_redloom (quiet hosts; was 1756_redloom, amy loaded by another user's jobs)
 # 2026-10-28 later (owner: the model is validated at two ranks only -> its error strip under the two-rank row only): model =
 # the two-rank validation run (IDEAL_GBS=12.00, same-run reductions, max over ranks), not runs_astra/current.
-R.VAL = os.path.expanduser('~/loom-experiments/val_model/runs_astra/20261028_icrc_new/compare.tsv')   # 2026-10-28 night (was icrc_redmax)
+R.VAL = os.environ.get('VAL9', os.path.expanduser('~/loom-experiments/val_model/runs_astra/20261112_f6m/compare.tsv'))   # 2026-10-28 night (was icrc_redmax)
 
 
 def bars(ax, n, c, w):

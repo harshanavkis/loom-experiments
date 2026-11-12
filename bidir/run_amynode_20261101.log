@@ -1,0 +1,24 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2646/2650/2269/2641 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2649/2649 online 0-47
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+77ed15cc1edfb851afe21d388ec9108d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_mqp
+10a9a31b4ef30d2f2572d41912d82db2  /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 01:17:59 RDMA image /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit, amy <-> rose, cases N1 N0 N0C x 3
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (01:19:24)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (01:19:22)
+round 1 N1 (amy -C 32-35 -m 1): PASS amy sends 12.09 GB/s rose sends (into amy) 9.22 GB/s | amy: Node 1 MemFree: 253579288 kB Node 1 FilePages: 651588572 kB manos 497% 
+round 1 N0 (amy -C 32-35 -m 0): PASS amy sends 7.90 GB/s rose sends (into amy) 6.56 GB/s | amy: Node 1 MemFree: 253578528 kB Node 1 FilePages: 651588596 kB manos 497% 
+round 1 N0C (amy -C 16-19 -m 0): PASS amy sends 12.06 GB/s rose sends (into amy) 9.19 GB/s | amy: Node 1 MemFree: 253590776 kB Node 1 FilePages: 651588988 kB harshan+ 200% manos 497% 
+round 2 N1 (amy -C 32-35 -m 1): PASS amy sends 12.00 GB/s rose sends (into amy) 9.15 GB/s | amy: Node 1 MemFree: 253614964 kB Node 1 FilePages: 651588884 kB harshan+ 200% manos 497% 
+round 2 N0 (amy -C 32-35 -m 0): PASS amy sends 5.44 GB/s rose sends (into amy) 4.77 GB/s | amy: Node 1 MemFree: 253623228 kB Node 1 FilePages: 651588988 kB manos 497% 
+round 2 N0C (amy -C 16-19 -m 0): PASS amy sends 12.06 GB/s rose sends (into amy) 9.19 GB/s | amy: Node 1 MemFree: 253626740 kB Node 1 FilePages: 651588956 kB manos 497% 
+round 3 N1 (amy -C 32-35 -m 1): PASS amy sends 12.09 GB/s rose sends (into amy) 9.21 GB/s | amy: Node 1 MemFree: 253631144 kB Node 1 FilePages: 651588904 kB harshan+ 200% manos 497% 
+round 3 N0 (amy -C 32-35 -m 0): PASS amy sends 12.06 GB/s rose sends (into amy) 9.19 GB/s | amy: Node 1 MemFree: 253640128 kB Node 1 FilePages: 651588944 kB manos 497% 
+round 3 N0C (amy -C 16-19 -m 0): PASS amy sends 12.06 GB/s rose sends (into amy) 9.18 GB/s | amy: Node 1 MemFree: 253644796 kB Node 1 FilePages: 651589004 kB manos 497% 
+== 01:20:50 back to the Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (01:22:12)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (01:22:10)
+AMYNODE DONE 2026-11-01T01:22:22+00:00 /home/harshanavkis/loom-experiments/bidir/20261101_0117_amynode
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2116/1948/1635/2118 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2894/1500/3624 online 0-95

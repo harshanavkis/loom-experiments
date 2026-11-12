@@ -1,0 +1,278 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2650/2241/2646 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2116/2093/2649/2650 online 0-47
+996a36070802aef7227ef7ca3ca0bd14  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_coll
+1a549e85c0dd45489ded21fc4afe6adf  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build/ce_colln
+362d257a301d1c3eb0748fe54e95c49c  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/rdma_colln
+c22a7f1dafc88e5dadffb6f4e8ba3301  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_hp/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+a6ca842528ed273775b4a6df78b0dfa4  /home/harshanavkis/loom-experiments/ptdma_q/ptq_bench
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+10a9a31b4ef30d2f2572d41912d82db2  /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 22:28:46 RDMA, 3 ranks, a fresh setup per point and variant
+setup rdma_hoststepf_ag_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:30:05)
+setup rdma_hoststepf_ag_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:30:09)
+setup rdma_hoststepf_ag_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:30:02)
+hoststepf ag 1024: rank 0 ag 1024 B 10 runs, median [min max]): 8.17 [8.13 8.21] rank 1 ag 1024 B 10 runs, median [min max]): 8.13 [8.09 8.19] rank 2 ag 1024 B 10 runs, median [min max]): 8.04 [8.02 8.08]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:32:17)
+setup rdma_hoststepf_ag_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:32:21)
+setup rdma_hoststepf_ag_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:32:14)
+hoststepf ag 4096: rank 0 ag 4096 B 10 runs, median [min max]): 8.79 [8.75 9.72] rank 1 ag 4096 B 10 runs, median [min max]): 8.75 [8.71 9.66] rank 2 ag 4096 B 10 runs, median [min max]): 8.68 [8.64 9.58]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:34:28)
+setup rdma_hoststepf_ag_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:34:32)
+setup rdma_hoststepf_ag_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:34:25)
+hoststepf ag 16384: rank 0 ag 16384 B 10 runs, median [min max]): 10.88 [10.80 12.00] rank 1 ag 16384 B 10 runs, median [min max]): 10.84 [10.76 11.96] rank 2 ag 16384 B 10 runs, median [min max]): 10.76 [10.69 11.89]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:36:39)
+setup rdma_hoststepf_ag_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:36:43)
+setup rdma_hoststepf_ag_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:36:36)
+hoststepf ag 65536: rank 0 ag 65536 B 10 runs, median [min max]): 19.32 [19.27 19.48] rank 1 ag 65536 B 10 runs, median [min max]): 19.25 [19.17 19.40] rank 2 ag 65536 B 10 runs, median [min max]): 19.25 [19.16 19.37]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:38:51)
+setup rdma_hoststepf_ag_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:38:55)
+setup rdma_hoststepf_ag_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:38:48)
+hoststepf ag 262144: rank 0 ag 262144 B 10 runs, median [min max]): 57.72 [57.31 60.92] rank 1 ag 262144 B 10 runs, median [min max]): 57.52 [57.07 60.76] rank 2 ag 262144 B 10 runs, median [min max]): 57.33 [56.99 60.61]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:41:02)
+setup rdma_hoststepf_ag_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:41:06)
+setup rdma_hoststepf_ag_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:40:59)
+hoststepf ag 1048576: rank 0 ag 1048576 B 10 runs, median [min max]): 200.63 [199.52 204.02] rank 1 ag 1048576 B 10 runs, median [min max]): 200.28 [199.29 203.61] rank 2 ag 1048576 B 10 runs, median [min max]): 200.07 [199.15 203.50]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:43:14)
+setup rdma_hoststepf_ag_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:43:18)
+setup rdma_hoststepf_ag_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:43:11)
+hoststepf ag 4194304: rank 0 ag 4194304 B 10 runs, median [min max]): 916.02 [908.49 921.16] rank 1 ag 4194304 B 10 runs, median [min max]): 922.13 [913.63 926.94] rank 2 ag 4194304 B 10 runs, median [min max]): 921.27 [912.44 924.73]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ag_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:45:26)
+setup rdma_hoststepf_ag_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:45:30)
+setup rdma_hoststepf_ag_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:45:22)
+hoststepf ag 16777216: rank 0 ag 16777216 B 10 runs, median [min max]): 3880.60 [3832.39 4047.42] rank 1 ag 16777216 B 10 runs, median [min max]): 3912.16 [3844.74 4084.77] rank 2 ag 16777216 B 10 runs, median [min max]): 3910.87 [3862.48 4083.75]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:47:37)
+setup rdma_hoststepf_a2a_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:47:41)
+setup rdma_hoststepf_a2a_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:47:34)
+hoststepf a2a 1024: rank 0 a2a 1024 B 10 runs, median [min max]): 8.04 [7.99 8.14] rank 1 a2a 1024 B 10 runs, median [min max]): 7.99 [7.92 8.08] rank 2 a2a 1024 B 10 runs, median [min max]): 7.92 [7.86 8.02]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:49:48)
+setup rdma_hoststepf_a2a_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:49:53)
+setup rdma_hoststepf_a2a_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:49:45)
+hoststepf a2a 4096: rank 0 a2a 4096 B 10 runs, median [min max]): 8.15 [8.12 8.26] rank 1 a2a 4096 B 10 runs, median [min max]): 8.10 [8.06 8.20] rank 2 a2a 4096 B 10 runs, median [min max]): 8.05 [8.02 8.16]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:52:05)
+setup rdma_hoststepf_a2a_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:52:10)
+setup rdma_hoststepf_a2a_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:52:03)
+hoststepf a2a 16384: rank 0 a2a 16384 B 10 runs, median [min max]): 9.27 [9.21 10.24] rank 1 a2a 16384 B 10 runs, median [min max]): 9.21 [9.16 10.19] rank 2 a2a 16384 B 10 runs, median [min max]): 9.15 [9.10 10.13]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:54:17)
+setup rdma_hoststepf_a2a_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:54:21)
+setup rdma_hoststepf_a2a_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:54:14)
+hoststepf a2a 65536: rank 0 a2a 65536 B 10 runs, median [min max]): 12.06 [12.00 14.94] rank 1 a2a 65536 B 10 runs, median [min max]): 12.00 [11.94 14.87] rank 2 a2a 65536 B 10 runs, median [min max]): 11.89 [11.85 14.80]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:56:29)
+setup rdma_hoststepf_a2a_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:56:32)
+setup rdma_hoststepf_a2a_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:56:26)
+hoststepf a2a 262144: rank 0 a2a 262144 B 10 runs, median [min max]): 23.67 [23.54 30.29] rank 1 a2a 262144 B 10 runs, median [min max]): 23.43 [23.20 29.89] rank 2 a2a 262144 B 10 runs, median [min max]): 23.27 [23.13 29.88]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (22:58:41)
+setup rdma_hoststepf_a2a_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (22:58:44)
+setup rdma_hoststepf_a2a_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (22:58:36)
+hoststepf a2a 1048576: rank 0 a2a 1048576 B 10 runs, median [min max]): 77.19 [76.89 82.11] rank 1 a2a 1048576 B 10 runs, median [min max]): 77.04 [76.84 81.97] rank 2 a2a 1048576 B 10 runs, median [min max]): 76.94 [76.62 81.52]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:00:52)
+setup rdma_hoststepf_a2a_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:00:56)
+setup rdma_hoststepf_a2a_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:00:49)
+hoststepf a2a 4194304: rank 0 a2a 4194304 B 10 runs, median [min max]): 280.68 [279.52 283.78] rank 1 a2a 4194304 B 10 runs, median [min max]): 279.48 [278.00 281.58] rank 2 a2a 4194304 B 10 runs, median [min max]): 278.16 [277.11 281.46]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_a2a_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:03:03)
+setup rdma_hoststepf_a2a_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:03:07)
+setup rdma_hoststepf_a2a_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:03:00)
+hoststepf a2a 16777216: rank 0 a2a 16777216 B 10 runs, median [min max]): 1218.95 [1211.26 1228.26] rank 1 a2a 16777216 B 10 runs, median [min max]): 1226.85 [1218.72 1235.06] rank 2 a2a 16777216 B 10 runs, median [min max]): 1226.10 [1217.94 1233.65]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:05:15)
+setup rdma_hoststepf_rs_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:05:18)
+setup rdma_hoststepf_rs_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:05:11)
+hoststepf rs 1024: rank 0 rs 1024 B 10 runs, median [min max]): 8.14 [8.09 8.31] rank 1 rs 1024 B 10 runs, median [min max]): 8.08 [8.03 8.26] rank 2 rs 1024 B 10 runs, median [min max]): 8.03 [7.97 8.18]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:07:26)
+setup rdma_hoststepf_rs_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:07:30)
+setup rdma_hoststepf_rs_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:07:23)
+hoststepf rs 4096: rank 0 rs 4096 B 10 runs, median [min max]): 8.52 [8.46 8.59] rank 1 rs 4096 B 10 runs, median [min max]): 8.52 [8.45 8.61] rank 2 rs 4096 B 10 runs, median [min max]): 8.42 [8.39 8.47]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:09:39)
+setup rdma_hoststepf_rs_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:09:41)
+setup rdma_hoststepf_rs_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:09:34)
+hoststepf rs 16384: rank 0 rs 16384 B 10 runs, median [min max]): 9.98 [9.89 10.94] rank 1 rs 16384 B 10 runs, median [min max]): 9.93 [9.83 10.89] rank 2 rs 16384 B 10 runs, median [min max]): 9.87 [9.78 10.84]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:11:49)
+setup rdma_hoststepf_rs_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:11:53)
+setup rdma_hoststepf_rs_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:11:46)
+hoststepf rs 65536: rank 0 rs 65536 B 10 runs, median [min max]): 14.18 [14.14 14.28] rank 1 rs 65536 B 10 runs, median [min max]): 14.14 [14.09 14.21] rank 2 rs 65536 B 10 runs, median [min max]): 14.07 [14.04 14.16]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:14:01)
+setup rdma_hoststepf_rs_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:14:04)
+setup rdma_hoststepf_rs_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:13:57)
+hoststepf rs 262144: rank 0 rs 262144 B 10 runs, median [min max]): 31.60 [31.45 39.33] rank 1 rs 262144 B 10 runs, median [min max]): 31.42 [31.28 39.21] rank 2 rs 262144 B 10 runs, median [min max]): 31.18 [31.08 38.93]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:16:12)
+setup rdma_hoststepf_rs_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:16:16)
+setup rdma_hoststepf_rs_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:16:08)
+hoststepf rs 1048576: rank 0 rs 1048576 B 10 runs, median [min max]): 107.93 [107.34 109.30] rank 1 rs 1048576 B 10 runs, median [min max]): 107.78 [107.33 109.24] rank 2 rs 1048576 B 10 runs, median [min max]): 107.59 [107.06 108.96]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:18:24)
+setup rdma_hoststepf_rs_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:18:27)
+setup rdma_hoststepf_rs_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:18:20)
+hoststepf rs 4194304: rank 0 rs 4194304 B 10 runs, median [min max]): 466.74 [447.66 479.09] rank 1 rs 4194304 B 10 runs, median [min max]): 469.30 [449.37 481.25] rank 2 rs 4194304 B 10 runs, median [min max]): 460.31 [439.24 470.37]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_rs_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:20:35)
+setup rdma_hoststepf_rs_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:20:38)
+setup rdma_hoststepf_rs_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:20:32)
+hoststepf rs 16777216: rank 0 rs 16777216 B 10 runs, median [min max]): 1816.03 [1717.36 1899.84] rank 1 rs 16777216 B 10 runs, median [min max]): 1816.09 [1727.13 1887.20] rank 2 rs 16777216 B 10 runs, median [min max]): 1815.45 [1727.16 1884.16]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:22:47)
+setup rdma_hoststepf_ar_ring_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:22:50)
+setup rdma_hoststepf_ar_ring_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:22:43)
+hoststepf ar_ring 1024: rank 0 ar_ring 1024 B 10 runs, median [min max]): 31.52 [31.42 31.64] rank 1 ar_ring 1024 B 10 runs, median [min max]): 31.44 [31.34 31.57] rank 2 ar_ring 1024 B 10 runs, median [min max]): 31.39 [31.32 31.53]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:24:58)
+setup rdma_hoststepf_ar_ring_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:25:02)
+setup rdma_hoststepf_ar_ring_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:24:55)
+hoststepf ar_ring 4096: rank 0 ar_ring 4096 B 10 runs, median [min max]): 31.57 [31.44 31.85] rank 1 ar_ring 4096 B 10 runs, median [min max]): 31.50 [31.38 31.79] rank 2 ar_ring 4096 B 10 runs, median [min max]): 31.47 [31.31 31.75]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:27:10)
+setup rdma_hoststepf_ar_ring_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:27:13)
+setup rdma_hoststepf_ar_ring_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:27:06)
+hoststepf ar_ring 16384: rank 0 ar_ring 16384 B 10 runs, median [min max]): 34.86 [34.74 35.83] rank 1 ar_ring 16384 B 10 runs, median [min max]): 34.81 [34.70 35.76] rank 2 ar_ring 16384 B 10 runs, median [min max]): 34.73 [34.61 35.70]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:29:21)
+setup rdma_hoststepf_ar_ring_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:29:25)
+setup rdma_hoststepf_ar_ring_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:29:18)
+hoststepf ar_ring 65536: rank 0 ar_ring 65536 B 10 runs, median [min max]): 41.76 [41.53 43.80] rank 1 ar_ring 65536 B 10 runs, median [min max]): 41.69 [41.47 43.72] rank 2 ar_ring 65536 B 10 runs, median [min max]): 41.65 [41.43 43.64]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:31:32)
+setup rdma_hoststepf_ar_ring_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:31:36)
+setup rdma_hoststepf_ar_ring_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:31:30)
+hoststepf ar_ring 262144: rank 0 ar_ring 262144 B 10 runs, median [min max]): 71.07 [70.49 71.54] rank 1 ar_ring 262144 B 10 runs, median [min max]): 70.86 [70.43 71.33] rank 2 ar_ring 262144 B 10 runs, median [min max]): 70.44 [70.18 71.11]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:33:44)
+setup rdma_hoststepf_ar_ring_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:33:48)
+setup rdma_hoststepf_ar_ring_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:33:41)
+hoststepf ar_ring 1048576: rank 0 ar_ring 1048576 B 10 runs, median [min max]): 220.31 [212.20 227.08] rank 1 ar_ring 1048576 B 10 runs, median [min max]): 219.98 [211.80 226.72] rank 2 ar_ring 1048576 B 10 runs, median [min max]): 219.93 [211.81 226.64]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:35:55)
+setup rdma_hoststepf_ar_ring_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:35:59)
+setup rdma_hoststepf_ar_ring_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:35:52)
+hoststepf ar_ring 4194304: rank 0 ar_ring 4194304 B 10 runs, median [min max]): 739.33 [721.49 777.13] rank 1 ar_ring 4194304 B 10 runs, median [min max]): 736.79 [718.83 774.58] rank 2 ar_ring 4194304 B 10 runs, median [min max]): 736.79 [719.22 774.90]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_ring_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:38:07)
+setup rdma_hoststepf_ar_ring_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:38:10)
+setup rdma_hoststepf_ar_ring_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:38:04)
+hoststepf ar_ring 16777216: rank 0 ar_ring 16777216 B 10 runs, median [min max]): 3006.56 [2914.37 3149.09] rank 1 ar_ring 16777216 B 10 runs, median [min max]): 3001.20 [2907.07 3144.45] rank 2 ar_ring 16777216 B 10 runs, median [min max]): 3003.12 [2912.08 3146.49]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_ar_direct_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:40:19)
+setup rdma_hoststepf_ar_direct_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:40:22)
+setup rdma_hoststepf_ar_direct_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:40:15)
+hoststepf ar_direct 1024: rank 0 ar_direct 1024 B 10 runs, median [min max]): 8.26 [8.20 8.41] rank 1 ar_direct 1024 B 10 runs, median [min max]): 8.21 [8.16 8.36] rank 2 ar_direct 1024 B 10 runs, median [min max]): 8.16 [8.11 8.22]  FAIL FAIL FAIL 
+== hoststepf ar_direct 1024 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_1024_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:42:30)
+setup rdma_hoststepf_ar_direct_1024_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:42:34)
+setup rdma_hoststepf_ar_direct_1024_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:42:27)
+hoststepf_try2 ar_direct 1024: rank 0 ar_direct 1024 B 10 runs, median [min max]): 8.39 [8.35 8.49] rank 1 ar_direct 1024 B 10 runs, median [min max]): 8.34 [8.29 8.43] rank 2 ar_direct 1024 B 10 runs, median [min max]): 8.28 [8.24 8.37]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 1024 failed again, going on
+setup rdma_hoststepf_ar_direct_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:44:41)
+setup rdma_hoststepf_ar_direct_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:44:45)
+setup rdma_hoststepf_ar_direct_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:44:38)
+hoststepf ar_direct 4096: rank 0 ar_direct 4096 B 10 runs, median [min max]): 9.42 [9.32 10.46] rank 1 ar_direct 4096 B 10 runs, median [min max]): 9.38 [9.28 10.45] rank 2 ar_direct 4096 B 10 runs, median [min max]): 9.32 [9.21 10.34]  FAIL FAIL FAIL 
+== hoststepf ar_direct 4096 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_4096_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:46:53)
+setup rdma_hoststepf_ar_direct_4096_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:46:58)
+setup rdma_hoststepf_ar_direct_4096_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:46:50)
+hoststepf_try2 ar_direct 4096: rank 0 ar_direct 4096 B 10 runs, median [min max]): 9.31 [9.26 11.29] rank 1 ar_direct 4096 B 10 runs, median [min max]): 9.28 [9.22 11.24] rank 2 ar_direct 4096 B 10 runs, median [min max]): 9.20 [9.15 11.18]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 4096 failed again, going on
+setup rdma_hoststepf_ar_direct_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:49:05)
+setup rdma_hoststepf_ar_direct_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:49:09)
+setup rdma_hoststepf_ar_direct_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:49:02)
+hoststepf ar_direct 16384: rank 0 ar_direct 16384 B 10 runs, median [min max]): 12.77 [12.66 13.74] rank 1 ar_direct 16384 B 10 runs, median [min max]): 12.71 [12.68 13.68] rank 2 ar_direct 16384 B 10 runs, median [min max]): 12.66 [12.61 13.63]  FAIL FAIL FAIL 
+== hoststepf ar_direct 16384 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_16384_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:51:16)
+setup rdma_hoststepf_ar_direct_16384_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:51:20)
+setup rdma_hoststepf_ar_direct_16384_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:51:13)
+hoststepf_try2 ar_direct 16384:  FAIL: QP 0-1: ERROR: Could  FAIL: i FAIL: barrier before pair 0-2 
+COLL3 WARN: RDMA hoststepf ar_direct 16384 failed again, going on
+setup rdma_hoststepf_ar_direct_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:53:47)
+setup rdma_hoststepf_ar_direct_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:53:51)
+setup rdma_hoststepf_ar_direct_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:53:43)
+hoststepf ar_direct 65536: rank 0 ar_direct 65536 B 10 runs, median [min max]): 25.18 [25.08 25.32] rank 1 ar_direct 65536 B 10 runs, median [min max]): 25.13 [25.02 25.26] rank 2 ar_direct 65536 B 10 runs, median [min max]): 25.09 [24.96 25.22]  FAIL FAIL FAIL 
+== hoststepf ar_direct 65536 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:55:58)
+setup rdma_hoststepf_ar_direct_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:56:02)
+setup rdma_hoststepf_ar_direct_65536_2: SETUP FAILED clara: U280 programming failed
+setup rdma_hoststepf_ar_direct_65536_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:57:30)
+setup rdma_hoststepf_ar_direct_65536_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:57:33)
+setup rdma_hoststepf_ar_direct_65536_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:57:26)
+hoststepf_try2 ar_direct 65536: rank 0 ar_direct 65536 B 10 runs, median [min max]): 27.78 [27.70 27.94] rank 1 ar_direct 65536 B 10 runs, median [min max]): 27.71 [27.60 27.88] rank 2 ar_direct 65536 B 10 runs, median [min max]): 27.64 [27.56 27.81]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 65536 failed again, going on
+setup rdma_hoststepf_ar_direct_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:59:41)
+setup rdma_hoststepf_ar_direct_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:59:45)
+setup rdma_hoststepf_ar_direct_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (23:59:37)
+hoststepf ar_direct 262144: rank 0 ar_direct 262144 B 10 runs, median [min max]): 83.55 [82.56 85.51] rank 1 ar_direct 262144 B 10 runs, median [min max]): 83.57 [82.44 85.34] rank 2 ar_direct 262144 B 10 runs, median [min max]): 83.30 [82.30 85.23]  FAIL FAIL FAIL 
+== hoststepf ar_direct 262144 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_262144_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:01:52)
+setup rdma_hoststepf_ar_direct_262144_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:01:56)
+setup rdma_hoststepf_ar_direct_262144_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:01:49)
+hoststepf_try2 ar_direct 262144: rank 0 ar_direct 262144 B 10 runs, median [min max]): 83.72 [82.74 86.05] rank 1 ar_direct 262144 B 10 runs, median [min max]): 83.58 [82.60 85.33] rank 2 ar_direct 262144 B 10 runs, median [min max]): 83.32 [82.61 85.57]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 262144 failed again, going on
+setup rdma_hoststepf_ar_direct_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:04:04)
+setup rdma_hoststepf_ar_direct_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:04:08)
+setup rdma_hoststepf_ar_direct_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:04:00)
+hoststepf ar_direct 1048576: rank 0 ar_direct 1048576 B 10 runs, median [min max]): 307.49 [305.95 311.34] rank 1 ar_direct 1048576 B 10 runs, median [min max]): 307.33 [305.90 310.92] rank 2 ar_direct 1048576 B 10 runs, median [min max]): 307.20 [305.44 311.07]  FAIL FAIL FAIL 
+== hoststepf ar_direct 1048576 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_1048576_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:06:16)
+setup rdma_hoststepf_ar_direct_1048576_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:06:20)
+setup rdma_hoststepf_ar_direct_1048576_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:06:12)
+hoststepf_try2 ar_direct 1048576: rank 0 ar_direct 1048576 B 10 runs, median [min max]): 320.03 [311.56 335.30] rank 1 ar_direct 1048576 B 10 runs, median [min max]): 319.72 [311.04 335.27] rank 2 ar_direct 1048576 B 10 runs, median [min max]): 319.22 [311.14 334.50]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 1048576 failed again, going on
+setup rdma_hoststepf_ar_direct_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:08:27)
+setup rdma_hoststepf_ar_direct_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:08:32)
+setup rdma_hoststepf_ar_direct_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:08:24)
+hoststepf ar_direct 4194304: rank 0 ar_direct 4194304 B 10 runs, median [min max]): 1235.34 [1230.68 1316.78] rank 1 ar_direct 4194304 B 10 runs, median [min max]): 1238.92 [1234.14 1331.46] rank 2 ar_direct 4194304 B 10 runs, median [min max]): 1237.35 [1232.62 1329.16]  FAIL FAIL FAIL 
+== hoststepf ar_direct 4194304 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_4194304_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:10:38)
+setup rdma_hoststepf_ar_direct_4194304_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:10:42)
+setup rdma_hoststepf_ar_direct_4194304_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:10:35)
+hoststepf_try2 ar_direct 4194304: rank 0 ar_direct 4194304 B 10 runs, median [min max]): 1256.55 [1232.07 1296.57] rank 1 ar_direct 4194304 B 10 runs, median [min max]): 1262.85 [1234.08 1300.33] rank 2 ar_direct 4194304 B 10 runs, median [min max]): 1260.80 [1232.86 1315.18]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 4194304 failed again, going on
+setup rdma_hoststepf_ar_direct_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:12:50)
+setup rdma_hoststepf_ar_direct_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:12:53)
+setup rdma_hoststepf_ar_direct_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:12:46)
+hoststepf ar_direct 16777216: rank 0 ar_direct 16777216 B 10 runs, median [min max]): 8680.06 [8606.26 8732.14] rank 1 ar_direct 16777216 B 10 runs, median [min max]): 8797.64 [8729.09 8856.92] rank 2 ar_direct 16777216 B 10 runs, median [min max]): 9020.13 [8945.22 9071.79]  FAIL FAIL FAIL 
+== hoststepf ar_direct 16777216 failed or lost packets -> one fresh setup + redo
+setup rdma_hoststepf_ar_direct_16777216_2: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:15:02)
+setup rdma_hoststepf_ar_direct_16777216_2: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:15:06)
+setup rdma_hoststepf_ar_direct_16777216_2: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:14:59)
+hoststepf_try2 ar_direct 16777216: rank 0 ar_direct 16777216 B 10 runs, median [min max]): 8705.03 [8544.41 8780.82] rank 1 ar_direct 16777216 B 10 runs, median [min max]): 8829.09 [8660.43 8915.89] rank 2 ar_direct 16777216 B 10 runs, median [min max]): 9043.84 [8878.24 9148.55]  FAIL FAIL FAIL 
+COLL3 WARN: RDMA hoststepf ar_direct 16777216 failed again, going on
+setup rdma_hoststepf_bc_1024_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:17:15)
+setup rdma_hoststepf_bc_1024_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:17:18)
+setup rdma_hoststepf_bc_1024_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:17:11)
+hoststepf bc 1024: rank 0 bc 1024 B 10 runs, median [min max]): 11.13 [10.95 11.71] rank 1 bc 1024 B 10 runs, median [min max]): 11.10 [10.94 11.63] rank 2 bc 1024 B 10 runs, median [min max]): 11.04 [10.89 11.61]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_4096_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:19:26)
+setup rdma_hoststepf_bc_4096_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:19:30)
+setup rdma_hoststepf_bc_4096_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:19:22)
+hoststepf bc 4096: rank 0 bc 4096 B 10 runs, median [min max]): 11.86 [11.69 12.14] rank 1 bc 4096 B 10 runs, median [min max]): 11.81 [11.62 12.09] rank 2 bc 4096 B 10 runs, median [min max]): 11.73 [11.58 12.03]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_16384_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:21:37)
+setup rdma_hoststepf_bc_16384_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:21:41)
+setup rdma_hoststepf_bc_16384_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:21:34)
+hoststepf bc 16384: rank 0 bc 16384 B 10 runs, median [min max]): 13.93 [13.88 13.99] rank 1 bc 16384 B 10 runs, median [min max]): 13.86 [13.79 13.89] rank 2 bc 16384 B 10 runs, median [min max]): 13.84 [13.79 13.91]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_65536_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:23:49)
+setup rdma_hoststepf_bc_65536_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:23:53)
+setup rdma_hoststepf_bc_65536_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:23:46)
+hoststepf bc 65536: rank 0 bc 65536 B 10 runs, median [min max]): 21.83 [21.73 21.91] rank 1 bc 65536 B 10 runs, median [min max]): 21.75 [21.67 21.83] rank 2 bc 65536 B 10 runs, median [min max]): 21.68 [21.59 21.77]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_262144_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:26:00)
+setup rdma_hoststepf_bc_262144_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:26:04)
+setup rdma_hoststepf_bc_262144_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:25:57)
+hoststepf bc 262144: rank 0 bc 262144 B 10 runs, median [min max]): 54.88 [53.69 62.10] rank 1 bc 262144 B 10 runs, median [min max]): 54.33 [53.20 61.51] rank 2 bc 262144 B 10 runs, median [min max]): 54.45 [53.27 61.65]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_1048576_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:28:11)
+setup rdma_hoststepf_bc_1048576_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:28:15)
+setup rdma_hoststepf_bc_1048576_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:28:08)
+hoststepf bc 1048576: rank 0 bc 1048576 B 10 runs, median [min max]): 182.18 [182.02 189.18] rank 1 bc 1048576 B 10 runs, median [min max]): 180.44 [180.25 187.45] rank 2 bc 1048576 B 10 runs, median [min max]): 181.70 [181.43 188.72]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_4194304_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:30:23)
+setup rdma_hoststepf_bc_4194304_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:30:26)
+setup rdma_hoststepf_bc_4194304_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:30:20)
+hoststepf bc 4194304: rank 0 bc 4194304 B 10 runs, median [min max]): 695.47 [695.28 696.36] rank 1 bc 4194304 B 10 runs, median [min max]): 660.82 [660.55 661.54] rank 2 bc 4194304 B 10 runs, median [min max]): 693.75 [693.28 694.63]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+setup rdma_hoststepf_bc_16777216_1: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:32:34)
+setup rdma_hoststepf_bc_16777216_1: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:32:38)
+setup rdma_hoststepf_bc_16777216_1: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:32:31)
+hoststepf bc 16777216: rank 0 bc 16777216 B 10 runs, median [min max]): 2782.23 [2748.89 2800.16] rank 1 bc 16777216 B 10 runs, median [min max]): 2644.85 [2611.05 2663.12] rank 2 bc 16777216 B 10 runs, median [min max]): 2780.39 [2747.09 2798.00]  RDMA COLLN PASS RDMA COLLN PASS RDMA COLLN PASS 
+== 00:33:27 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:34:43)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:34:47)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:34:39)
+kernel amy: Nov 11 22:26:17 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) unix_diag netlink_diag tcp_diag inet_diag act_mirred cls_u32 sch_ingress vhost_net tap nf_conntrack_netlink xt_tcpudp vhost_vsock vmw_vsock_virtio_transport_common vhost vhost_iotlb vsock overlay xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat wmi_bmof bnxt_en ipmi_ssif evdev aesni_intel sp5100_tco rndis_host igb input_leds gf128mul joydev fat watchdog cdc_ether aead led_class usbnet ptp mousedev ast ftdi_sio mac_hid mii acpi_cpufreq dca pps_core rapl i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos i2c_piix4 wmi ptdma button i2c_smbus virt_dma k10temp kvm_amd ccp kvm xt_nat x_tables
+kernel amy: Nov 11 22:26:17 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) unix_diag netlink_diag tcp_diag inet_diag act_mirred cls_u32 sch_ingress vhost_net tap nf_conntrack_netlink xt_tcpudp vhost_vsock vmw_vsock_virtio_transport_common vhost vhost_iotlb vsock overlay xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat wmi_bmof bnxt_en ipmi_ssif evdev aesni_intel sp5100_tco rndis_host igb input_leds gf128mul joydev fat watchdog cdc_ether aead led_class usbnet ptp mousedev ast ftdi_sio mac_hid mii acpi_cpufreq dca pps_core rapl i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos i2c_piix4 wmi ptdma button i2c_smbus virt_dma k10temp kvm_amd ccp kvm xt_nat x_tables
+kernel amy: Nov 11 22:26:17 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) unix_diag netlink_diag tcp_diag inet_diag act_mirred cls_u32 sch_ingress vhost_net tap nf_conntrack_netlink xt_tcpudp vhost_vsock vmw_vsock_virtio_transport_common vhost vhost_iotlb vsock overlay xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat wmi_bmof bnxt_en ipmi_ssif evdev aesni_intel sp5100_tco rndis_host igb input_leds gf128mul joydev fat watchdog cdc_ether aead led_class usbnet ptp mousedev ast ftdi_sio mac_hid mii acpi_cpufreq dca pps_core rapl i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos i2c_piix4 wmi ptdma button i2c_smbus virt_dma k10temp kvm_amd ccp kvm xt_nat x_tables
+kernel amy: Nov 11 22:26:17 amy kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) unix_diag netlink_diag tcp_diag inet_diag act_mirred cls_u32 sch_ingress vhost_net tap nf_conntrack_netlink xt_tcpudp vhost_vsock vmw_vsock_virtio_transport_common vhost vhost_iotlb vsock overlay xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet cfg80211 amd64_edac edac_mce_amd rfkill edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl nls_iso8859_1 nls_cp437 vfat wmi_bmof bnxt_en ipmi_ssif evdev aesni_intel sp5100_tco rndis_host igb input_leds gf128mul joydev fat watchdog cdc_ether aead led_class usbnet ptp mousedev ast ftdi_sio mac_hid mii acpi_cpufreq dca pps_core rapl i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos i2c_piix4 wmi ptdma button i2c_smbus virt_dma k10temp kvm_amd ccp kvm xt_nat x_tables
+kernel rose: Nov 11 22:26:17 rose kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs nls_iso8859_1 nls_cp437 vfat af_packet amd64_edac bnxt_fwctl input_leds edac_mce_amd fwctl ipmi_ssif joydev edac_core mousedev wmi_bmof led_class ee1004 evdev amd_atl mac_hid rndis_host fat cdc_ether intel_rapl_msr intel_rapl_common aesni_intel igb gf128mul sp5100_tco watchdog ftdi_sio usbnet mii aead dca rapl acpi_ipmi acpi_cpufreq bnxt_en ipmi_si ast ptp ipmi_devintf i2c_algo_bit pps_core tiny_power_button ipmi_msghandler rtc_cmos wmi ptdma button virt_dma i2c_piix4 i2c_smbus k10temp cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables nf_nat kvm bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun nf_defrag_ipv4 veth loop uio llc vivaldi_fmap fuse
+kernel rose: Nov 11 22:26:17 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Nov 11 22:26:17 rose kernel: Modules linked in: ptdma_q(O) loom_coyote(O) coyote_driver_versal(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs nls_iso8859_1 nls_cp437 vfat af_packet amd64_edac bnxt_fwctl input_leds edac_mce_amd fwctl ipmi_ssif joydev edac_core mousedev wmi_bmof led_class ee1004 evdev amd_atl mac_hid rndis_host fat cdc_ether intel_rapl_msr intel_rapl_common aesni_intel igb gf128mul sp5100_tco watchdog ftdi_sio usbnet mii aead dca rapl acpi_ipmi acpi_cpufreq bnxt_en ipmi_si ast ptp ipmi_devintf i2c_algo_bit pps_core tiny_power_button ipmi_msghandler rtc_cmos wmi ptdma button virt_dma i2c_piix4 i2c_smbus k10temp cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables nf_nat kvm bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun nf_defrag_ipv4 veth loop uio llc vivaldi_fmap fuse
+kernel rose: Nov 11 22:26:17 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Nov 11 22:26:17 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs nls_iso8859_1 nls_cp437 vfat ipmi_ssif bnxt_fwctl fwctl amd64_edac af_packet edac_mce_amd edac_core bnxt_en joydev rndis_host fat amd_atl sp5100_tco cdc_ether mousedev igb evdev intel_rapl_msr watchdog input_leds intel_rapl_common usbnet ptp aesni_intel led_class gf128mul aead wmi_bmof mac_hid ftdi_sio acpi_cpufreq dca mii pps_core rapl ast i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 wmi virt_dma k10temp button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter kvm x_tables nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth uio nf_defrag_ipv4 irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata scsi_mod nvme
+kernel clara: Nov 11 22:26:17 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs nls_iso8859_1 nls_cp437 vfat ipmi_ssif bnxt_fwctl fwctl amd64_edac af_packet edac_mce_amd edac_core bnxt_en joydev rndis_host fat amd_atl sp5100_tco cdc_ether mousedev igb evdev intel_rapl_msr watchdog input_leds intel_rapl_common usbnet ptp aesni_intel led_class gf128mul aead wmi_bmof mac_hid ftdi_sio acpi_cpufreq dca mii pps_core rapl ast i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 wmi virt_dma k10temp button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter kvm x_tables nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth uio nf_defrag_ipv4 irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata scsi_mod nvme
+kernel clara: Nov 11 22:26:17 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs nls_iso8859_1 nls_cp437 vfat ipmi_ssif bnxt_fwctl fwctl amd64_edac af_packet edac_mce_amd edac_core bnxt_en joydev rndis_host fat amd_atl sp5100_tco cdc_ether mousedev igb evdev intel_rapl_msr watchdog input_leds intel_rapl_common usbnet ptp aesni_intel led_class gf128mul aead wmi_bmof mac_hid ftdi_sio acpi_cpufreq dca mii pps_core rapl ast i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 wmi virt_dma k10temp button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter kvm x_tables nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth uio nf_defrag_ipv4 irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata scsi_mod nvme
+kernel clara: Nov 11 22:26:17 clara kernel: Modules linked in: ptdma_q(O) loom_coyote(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs nls_iso8859_1 nls_cp437 vfat ipmi_ssif bnxt_fwctl fwctl amd64_edac af_packet edac_mce_amd edac_core bnxt_en joydev rndis_host fat amd_atl sp5100_tco cdc_ether mousedev igb evdev intel_rapl_msr watchdog input_leds intel_rapl_common usbnet ptp aesni_intel led_class gf128mul aead wmi_bmof mac_hid ftdi_sio acpi_cpufreq dca mii pps_core rapl ast i2c_algo_bit acpi_ipmi ipmi_si tiny_power_button ipmi_devintf ipmi_msghandler rtc_cmos ptdma i2c_piix4 wmi virt_dma k10temp button i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter kvm x_tables nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth uio nf_defrag_ipv4 irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci libata scsi_mod nvme
+COLL3 DONE 2026-11-12T00:34:57+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261111_2228_coll3
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1499/1499/1499/2117 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/2650/3598 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/1499/1500 online 0-47

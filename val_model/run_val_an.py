@@ -115,9 +115,10 @@ SYS = {
 }
 
 
-def config(out, name, delay_ns, n=2, gbps=100.0):   # n hosts on one switch (node n)
+def config(out, name, delay_ns, n=2, gbps=100.0, host_gbps=None):   # n hosts on one switch (node n); host_gbps {h: Gbps} per host
     topo = f'{out}/topo_{name}.txt'
-    open(topo, 'w').write(f'{n + 1} 1 {n}\n{n}\n' + ''.join(f'{h} {n} {gbps:.4f}Gbps {delay_ns / 1e6:.6f}ms 0\n' for h in range(n)))
+    hg = host_gbps or {}
+    open(topo, 'w').write(f'{n + 1} 1 {n}\n{n}\n' + ''.join(f'{h} {n} {hg.get(h, gbps):.4f}Gbps {delay_ns / 1e6:.6f}ms 0\n' for h in range(n)))
     kv = dict(COMMON, **SYS[name.split('_')[0]], TOPOLOGY_FILE=topo)
     lines = []
     for l in open(BASE):

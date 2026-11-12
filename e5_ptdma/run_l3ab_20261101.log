@@ -1,0 +1,87 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2514/1955/2167 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2035/2649/2650/2650 online 0-47
+8ec4d8ff916aaf4ebba1e8adb52f14f9  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_red/ce_colln
+bb7fb6c542739a28f7112add93c4eaa2  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build/csrs
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+42addc6242483bd4eeaa1e1c695c519a  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.2
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 00:28:54 Loom image on amy, rose, clara (/home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit), 3 ranks, window 16 vs 32 A/B
+boot ids: amy 8c08aa1a-66cb-4a51-8010-523d9701c750 rose 23b33048-1150-4e92-a3d0-a760d22070f7 clara d049cb72-1908-4d0e-9375-5d6e511f45fa
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:30:17)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:30:16)
+setup loom: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:30:09)
+== 00:30:41 A/B window 16 vs 32, 3 ranks, ag a2a at 1024 65536 262144 1048576 4194304 16777216, 2 rounds
+w16_r1 ag 1024: rank 0 ag 1024 B: 6.26 [6.24 7.24] rank 1 ag 1024 B: 6.20 [6.19 7.19] rank 2 ag 1024 B: 6.15 [6.12 7.13]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 ag 1024: rank 0 ag 1024 B: 6.26 [6.21 6.26] rank 1 ag 1024 B: 6.21 [6.16 6.21] rank 2 ag 1024 B: 6.15 [6.11 6.17]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 ag 65536: rank 0 ag 65536 B: 19.98 [18.93 21.00] rank 1 ag 65536 B: 19.94 [18.87 20.97] rank 2 ag 65536 B: 19.90 [18.81 20.92]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 ag 65536: rank 0 ag 65536 B: 17.78 [17.73 17.83] rank 1 ag 65536 B: 17.71 [17.68 17.77] rank 2 ag 65536 B: 17.67 [17.62 17.72]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 ag 262144: rank 0 ag 262144 B: 57.23 [56.47 57.59] rank 1 ag 262144 B: 57.05 [56.25 57.43] rank 2 ag 262144 B: 56.75 [56.02 57.06]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 ag 262144: rank 0 ag 262144 B: 54.73 [53.93 54.94] rank 1 ag 262144 B: 54.64 [53.89 54.86] rank 2 ag 262144 B: 54.26 [53.54 54.51]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 ag 1048576: rank 0 ag 1048576 B: 212.37 [210.68 221.67] rank 1 ag 1048576 B: 212.32 [210.66 221.76] rank 2 ag 1048576 B: 212.01 [210.33 221.50]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 ag 1048576: rank 0 ag 1048576 B: 219.16 [218.13 346.15] rank 1 ag 1048576 B: 219.22 [218.17 346.23] rank 2 ag 1048576 B: 218.95 [217.89 346.18]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 ag 4194304: rank 0 ag 4194304 B: 856.01 [845.86 894.77] rank 1 ag 4194304 B: 855.77 [846.59 897.35] rank 2 ag 4194304 B: 854.31 [844.77 895.42]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 ag 4194304: rank 0 ag 4194304 B: 960.98 [955.41 980.59] rank 1 ag 4194304 B: 967.88 [961.20 987.74] rank 2 ag 4194304 B: 965.89 [960.37 986.02]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 ag 16777216: rank 0 ag 16777216 B: 3397.88 [3373.12 3579.93] rank 1 ag 16777216 B: 3417.97 [3380.99 3580.05] rank 2 ag 16777216 B: 3415.20 [3378.72 3577.39]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +-72890511 CRC +0; clara discards +-52398610 CRC +0; 
+w32_r1 ag 16777216: rank 0 ag 16777216 B: 4087.19 [4062.52 4154.58] rank 1 ag 16777216 B: 4126.86 [4098.75 4189.18] rank 2 ag 16777216 B: 4120.28 [4095.77 4185.88]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 a2a 1024: rank 0 a2a 1024 B: 6.04 [5.92 6.22] rank 1 a2a 1024 B: 5.99 [5.87 6.17] rank 2 a2a 1024 B: 5.86 [5.82 6.13]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 a2a 1024: rank 0 a2a 1024 B: 5.97 [5.93 6.01] rank 1 a2a 1024 B: 5.91 [5.86 5.95] rank 2 a2a 1024 B: 5.85 [5.81 5.91]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 a2a 65536: rank 0 a2a 65536 B: 10.09 [10.05 11.97] rank 1 a2a 65536 B: 10.03 [10.00 11.93] rank 2 a2a 65536 B: 9.98 [9.94 11.86]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 a2a 65536: rank 0 a2a 65536 B: 10.12 [10.10 10.19] rank 1 a2a 65536 B: 10.06 [10.04 10.14] rank 2 a2a 65536 B: 10.00 [9.98 10.09]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 a2a 262144: rank 0 a2a 262144 B: 22.85 [22.74 30.68] rank 1 a2a 262144 B: 22.61 [22.52 26.46] rank 2 a2a 262144 B: 22.43 [22.31 30.27]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 a2a 262144: rank 0 a2a 262144 B: 22.08 [21.90 25.76] rank 1 a2a 262144 B: 21.92 [21.73 25.59] rank 2 a2a 262144 B: 21.67 [21.49 25.32]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 a2a 1048576: rank 0 a2a 1048576 B: 73.58 [73.27 82.62] rank 1 a2a 1048576 B: 73.39 [73.06 82.27] rank 2 a2a 1048576 B: 73.08 [72.85 82.18]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 a2a 1048576: rank 0 a2a 1048576 B: 71.67 [71.20 71.87] rank 1 a2a 1048576 B: 71.62 [71.08 71.79] rank 2 a2a 1048576 B: 71.33 [70.85 71.55]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 a2a 4194304: rank 0 a2a 4194304 B: 285.12 [280.15 287.41] rank 1 a2a 4194304 B: 284.46 [280.03 287.65] rank 2 a2a 4194304 B: 282.63 [278.59 285.92]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 a2a 4194304: rank 0 a2a 4194304 B: 299.32 [297.28 334.13] rank 1 a2a 4194304 B: 300.89 [299.24 337.29] rank 2 a2a 4194304 B: 299.34 [297.90 335.71]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r1 a2a 16777216: rank 0 a2a 16777216 B: 1121.65 [1113.35 1147.96] rank 1 a2a 16777216 B: 1123.59 [1115.44 1146.32] rank 2 a2a 16777216 B: 1121.73 [1113.16 1144.52]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r1 a2a 16777216: rank 0 a2a 16777216 B: 1298.15 [1291.71 1323.69] rank 1 a2a 16777216 B: 1308.68 [1301.64 1319.77] rank 2 a2a 16777216 B: 1306.61 [1299.95 1321.96]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 ag 1024: rank 0 ag 1024 B: 6.28 [6.22 7.18] rank 1 ag 1024 B: 6.23 [6.19 7.13] rank 2 ag 1024 B: 6.17 [6.13 7.07]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 ag 1024: rank 0 ag 1024 B: 6.28 [6.23 7.30] rank 1 ag 1024 B: 6.23 [6.21 7.26] rank 2 ag 1024 B: 6.18 [6.14 7.21]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 ag 65536: rank 0 ag 65536 B: 17.73 [17.64 18.88] rank 1 ag 65536 B: 17.67 [17.58 18.82] rank 2 ag 65536 B: 17.61 [17.53 18.77]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 ag 65536: rank 0 ag 65536 B: 19.83 [19.03 20.85] rank 1 ag 65536 B: 19.80 [19.00 20.83] rank 2 ag 65536 B: 19.72 [18.91 20.77]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 ag 262144: rank 0 ag 262144 B: 55.16 [54.47 59.37] rank 1 ag 262144 B: 55.10 [54.35 59.19] rank 2 ag 262144 B: 54.80 [54.02 58.95]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 ag 262144: rank 0 ag 262144 B: 57.05 [56.61 58.11] rank 1 ag 262144 B: 56.85 [56.45 57.87] rank 2 ag 262144 B: 56.56 [56.16 57.77]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +-52398610 CRC +0; 
+w32_r2 ag 1048576: rank 0 ag 1048576 B: 218.41 [218.02 219.28] rank 1 ag 1048576 B: 218.56 [217.99 219.18] rank 2 ag 1048576 B: 218.05 [217.74 218.53]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 ag 1048576: rank 0 ag 1048576 B: 209.36 [208.86 216.87] rank 1 ag 1048576 B: 209.20 [208.26 216.50] rank 2 ag 1048576 B: 208.99 [208.38 216.42]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 ag 4194304: rank 0 ag 4194304 B: 945.16 [941.31 960.57] rank 1 ag 4194304 B: 952.04 [947.74 967.50] rank 2 ag 4194304 B: 949.79 [945.61 965.58]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 ag 4194304: rank 0 ag 4194304 B: 837.97 [827.97 906.18] rank 1 ag 4194304 B: 836.80 [826.08 905.64] rank 2 ag 4194304 B: 835.39 [825.65 903.61]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 ag 16777216: rank 0 ag 16777216 B: 4061.86 [4025.22 4070.95] rank 1 ag 16777216 B: 4084.73 [4058.24 4105.26] rank 2 ag 16777216 B: 4082.77 [4057.39 4103.22]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 ag 16777216: rank 0 ag 16777216 B: 3381.77 [3328.76 3424.15] rank 1 ag 16777216 B: 3383.29 [3335.53 3422.68] rank 2 ag 16777216 B: 3380.39 [3334.79 3420.82]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 a2a 1024: rank 0 a2a 1024 B: 5.94 [5.90 6.09] rank 1 a2a 1024 B: 5.89 [5.85 5.99] rank 2 a2a 1024 B: 5.84 [5.80 5.98]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 a2a 1024: rank 0 a2a 1024 B: 5.93 [5.90 5.95] rank 1 a2a 1024 B: 5.87 [5.84 5.90] rank 2 a2a 1024 B: 5.84 [5.80 5.87]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 a2a 65536: rank 0 a2a 65536 B: 10.15 [10.03 11.02] rank 1 a2a 65536 B: 10.11 [9.99 10.99] rank 2 a2a 65536 B: 10.03 [9.92 10.92]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 a2a 65536: rank 0 a2a 65536 B: 10.14 [10.07 11.05] rank 1 a2a 65536 B: 10.10 [10.03 11.02] rank 2 a2a 65536 B: 10.05 [9.98 10.96]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 a2a 262144: rank 0 a2a 262144 B: 22.16 [21.96 31.19] rank 1 a2a 262144 B: 21.98 [21.84 31.04] rank 2 a2a 262144 B: 21.54 [21.43 30.69]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 a2a 262144: rank 0 a2a 262144 B: 23.23 [22.66 31.39] rank 1 a2a 262144 B: 23.05 [22.44 31.21] rank 2 a2a 262144 B: 22.81 [22.24 30.99]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 a2a 1048576: rank 0 a2a 1048576 B: 71.46 [71.20 71.77] rank 1 a2a 1048576 B: 71.18 [71.01 71.44] rank 2 a2a 1048576 B: 71.00 [70.79 71.32]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 a2a 1048576: rank 0 a2a 1048576 B: 74.17 [73.32 83.47] rank 1 a2a 1048576 B: 73.98 [73.14 83.26] rank 2 a2a 1048576 B: 73.75 [72.93 82.94]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 a2a 4194304: rank 0 a2a 4194304 B: 298.95 [297.37 321.61] rank 1 a2a 4194304 B: 301.42 [300.08 325.67] rank 2 a2a 4194304 B: 299.41 [298.32 323.61]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 a2a 4194304: rank 0 a2a 4194304 B: 289.10 [282.62 333.04] rank 1 a2a 4194304 B: 287.43 [281.68 331.23] rank 2 a2a 4194304 B: 285.23 [280.27 329.15]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w32_r2 a2a 16777216: rank 0 a2a 16777216 B: 1314.57 [1311.56 1318.50] rank 1 a2a 16777216 B: 1325.90 [1321.90 1329.86] rank 2 a2a 16777216 B: 1323.67 [1319.96 1327.64]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+w16_r2 a2a 16777216: rank 0 a2a 16777216 B: 1137.03 [1123.80 1172.43] rank 1 a2a 16777216 B: 1135.67 [1122.82 1173.75] rank 2 a2a 16777216 B: 1135.23 [1121.15 1172.13]  COLLN PASS COLLN PASS COLLN PASS | switch: amy discards +0 CRC +0; rose discards +0 CRC +0; clara discards +0 CRC +0; 
+== 00:56:29 all points clean
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+clara: released 0000:e8:00.2 -> ptdma
+== 00:56:30 back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (00:57:53)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (00:57:52)
+setup back: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (00:57:45)
+kernel amy: Nov 01 00:53:28 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Nov 01 00:53:29 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Nov 01 00:53:29 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel amy: Nov 01 00:53:30 amy kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Nov 01 00:54:32 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Nov 01 00:54:32 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Nov 01 00:54:32 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel rose: Nov 01 00:54:32 rose kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Nov 01 00:50:15 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Nov 01 00:50:15 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Nov 01 00:50:15 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+kernel clara: Nov 01 00:50:15 clara kernel:  ? ptq_ioctl+0x252/0x1018 [ptdma_q]
+L3AB DONE 2026-11-01T00:58:09+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261101_0028_l3ab
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2649/1500/1500/2472 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/3597/1497/3619 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2116/1887/1845/1629 online 0-47

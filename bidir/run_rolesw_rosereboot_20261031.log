@@ -1,0 +1,23 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2645/2646/2649/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+77ed15cc1edfb851afe21d388ec9108d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_mqp
+10a9a31b4ef30d2f2572d41912d82db2  /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 23:28:07 RDMA image /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:29:32)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:29:36)
+round 1 A (server rose): PASS rose: = 9.21 GB/s amy: = 12.09 GB/s | amy load: manos 496% 
+round 1 B (server amy): PASS rose: = 9.14 GB/s amy: = 11.99 GB/s | amy load: manos 496% root 114% 
+round 2 A (server rose): PASS rose: = 9.19 GB/s amy: = 12.09 GB/s | amy load: manos 496% 
+round 2 B (server amy): PASS rose: = 9.20 GB/s amy: = 12.09 GB/s | amy load: manos 496% 
+round 3 A (server rose): PASS rose: = 9.19 GB/s amy: = 12.09 GB/s | amy load: manos 496% 
+round 3 B (server amy): PASS rose: = 9.14 GB/s amy: = 12.00 GB/s | amy load: manos 496% 
+round 4 A (server rose): PASS rose: = 9.20 GB/s amy: = 12.09 GB/s | amy load: manos 496% 
+round 4 B (server amy): PASS rose: = 9.13 GB/s amy: = 11.96 GB/s | amy load: harshan+ 300% manos 496% 
+== 23:30:54 back to the Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (23:32:16)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (23:32:15)
+ROLESW DONE 2026-10-31T23:32:26+00:00 /home/harshanavkis/loom-experiments/bidir/20261031_2327_rolesw
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2115/1500/2118/2647 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3597/1500/3597/3596 online 0-95

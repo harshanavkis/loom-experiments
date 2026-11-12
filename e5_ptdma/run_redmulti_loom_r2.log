@@ -1,0 +1,32 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2647/2650/2119 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2647/2649/2649 online 0-47
+8ec4d8ff916aaf4ebba1e8adb52f14f9  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_red/ce_colln
+e40f7cd703fb0334af416be25c38c143  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_colln
+f67c7f3cea4bf8d1d97b197f5eb831d2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 06:20:07 Loom image (/home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit), with the per-step wait
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (06:21:25)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (06:21:29)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+warm2 ag 4096 [amy rose]: rank 0: 0 of 1022 result words wrong rank 0 ag 4096 B: 6.31 [6.28 6.43] rank 1: 0 of 1022 result words wrong rank 1 ag 4096 B: 6.20 [6.18 6.32]        2 COLLN PASS 
+warm2 rs 4096 [amy rose]: rank 0: 0 of 510 result words wrong rank 0 reduce 2048 B: 2000 calls, median 280.0 ns [p10 260.0 p90 290.0] rank 0 rs 4096 B: 6.03 [5.96 6.07] rank 1: 0 of 510 result words wrong rank 1 reduce 2048 B: 2000 calls, median 300.0 ns [p10 280.0 p90 310.0] rank 1 rs 4096 B: 5.94 [5.90 6.01]        2 COLLN PASS 
+== 06:21:49 Loom, 2 ranks
+stepfid_2 rs 1048576 [amy rose]: rank 0: 0 of 131070 result words wrong rank 0 reduce 524288 B: 500 calls, median 24500.0 ns [p10 24410.0 p90 24770.0] rank 0 rs 1048576 B: 75.36 [75.01 75.49] rank 1: 0 of 131070 result words wrong rank 1 reduce 524288 B: 500 calls, median 24520.0 ns [p10 24410.0 p90 24789.0] rank 1 rs 1048576 B: 74.90 [74.59 75.20]        2 COLLN PASS 
+stepfid_2 rs 4194304 [amy rose]: rank 0: 0 of 524286 result words wrong rank 0 reduce 2097152 B: 100 calls, median 97670.0 ns [p10 97310.0 p90 103770.0] rank 0 rs 4194304 B: 281.58 [280.85 284.04] rank 1: 0 of 524286 result words wrong rank 1 reduce 2097152 B: 100 calls, median 97779.0 ns [p10 97329.0 p90 98539.0] rank 1 rs 4194304 B: 279.75 [279.11 282.69]        2 COLLN PASS 
+stepfid_2 rs 16777216 [amy rose]: rank 0: 0 of 2097150 result words wrong rank 0 reduce 8388608 B: 100 calls, median 390729.0 ns [p10 389569.0 p90 405009.0] rank 0 rs 16777216 B: 1113.03 [1106.50 1163.25] rank 1: 0 of 2097150 result words wrong rank 1 reduce 8388608 B: 100 calls, median 396397.0 ns [p10 390107.0 p90 430337.0] rank 1 rs 16777216 B: 1110.21 [1102.93 1160.76]        2 COLLN PASS 
+stepfid_2 ar_ring 1048576 [amy rose]: rank 0: 0 of 262140 result words wrong rank 0 reduce 524288 B: 500 calls, median 24510.0 ns [p10 24390.0 p90 24920.0] rank 0 ar_ring 1048576 B: 125.41 [124.62 127.28] rank 1: 0 of 262140 result words wrong rank 1 reduce 524288 B: 500 calls, median 24540.0 ns [p10 24430.0 p90 24799.0] rank 1 ar_ring 1048576 B: 125.12 [124.08 126.99]        2 COLLN PASS 
+stepfid_2 ar_ring 4194304 [amy rose]: rank 0: 0 of 1048572 result words wrong rank 0 reduce 2097152 B: 100 calls, median 97609.0 ns [p10 97280.0 p90 98180.0] rank 0 ar_ring 4194304 B: 496.34 [492.88 529.71] rank 1: 0 of 1048572 result words wrong rank 1 reduce 2097152 B: 100 calls, median 132899.0 ns [p10 129039.0 p90 140749.0] rank 1 ar_ring 4194304 B: 493.45 [489.90 526.82]        2 COLLN PASS 
+stepfid_2 ar_ring 16777216 [amy rose]: rank 0: 0 of 4194300 result words wrong rank 0 reduce 8388608 B: 100 calls, median 394079.0 ns [p10 391299.0 p90 404379.0] rank 0 ar_ring 16777216 B: 1819.04 [1814.80 1891.56] rank 1: 0 of 4194300 result words wrong rank 1 reduce 8388608 B: 100 calls, median 393407.0 ns [p10 390357.0 p90 407117.0] rank 1 ar_ring 16777216 B: 1813.77 [1810.75 1886.13]        2 COLLN PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 06:22:19 0 points failed twice; back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (06:23:36)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (06:23:39)
+REDSHIFT DONE 2026-11-12T06:23:43+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261112_0619_redloom
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1454/1497/1730/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 3598/2650/2650/2650 online 0-95

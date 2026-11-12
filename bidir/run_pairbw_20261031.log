@@ -1,0 +1,28 @@
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2471/2452/2651 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2649/2649 online 0-47
+env clara: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/1999/2649/2650 online 0-47
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+77ed15cc1edfb851afe21d388ec9108d  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_mqp
+10a9a31b4ef30d2f2572d41912d82db2  /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 01:04:11 RDMA image /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit, pairs amy:rose rose:clara amy:clara
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (01:05:36)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (01:05:35)
+setup rdma: SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (01:05:27)
+round 1 amy<->rose (server amy): PASS amy sends 12.04 GB/s rose sends 9.21 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose harshan+ 400% MemFree: 252G FilePages: 0G | clara harshan+ 304% MemFree: 139G FilePages: 7G | 
+round 1 rose<->clara (server rose): PASS rose sends 10.60 GB/s clara sends 10.08 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose MemFree: 252G FilePages: 0G | clara harshan+ 204% MemFree: 139G FilePages: 7G | 
+round 1 amy<->clara (server amy): PASS amy sends 12.09 GB/s clara sends 9.20 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose harshan+ 400% MemFree: 252G FilePages: 0G | clara MemFree: 139G FilePages: 7G | 
+round 2 amy<->rose (server rose): PASS amy sends 12.00 GB/s rose sends 9.14 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose harshan+ 400% MemFree: 252G FilePages: 0G | clara MemFree: 139G FilePages: 7G | 
+round 2 rose<->clara (server clara): PASS rose sends 10.53 GB/s clara sends 10.02 GB/s | load: amy harshan+ 200% manos 497% MemFree: 242G FilePages: 621G | rose MemFree: 252G FilePages: 0G | clara MemFree: 139G FilePages: 7G | 
+round 2 amy<->clara (server clara): PASS amy sends 12.00 GB/s clara sends 9.13 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose MemFree: 252G FilePages: 0G | clara harshan+ 310% MemFree: 139G FilePages: 7G | 
+round 3 amy<->rose (server amy): PASS amy sends 12.09 GB/s rose sends 9.20 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose MemFree: 252G FilePages: 0G | clara harshan+ 309% MemFree: 139G FilePages: 7G | 
+round 3 rose<->clara (server rose): PASS rose sends 10.61 GB/s clara sends 10.09 GB/s | load: amy harshan+ 200% manos 497% MemFree: 242G FilePages: 621G | rose MemFree: 252G FilePages: 0G | clara harshan+ 304% MemFree: 139G FilePages: 7G | 
+round 3 amy<->clara (server amy): PASS amy sends 12.00 GB/s clara sends 9.14 GB/s | load: amy manos 497% MemFree: 242G FilePages: 621G | rose MemFree: 252G FilePages: 0G | clara MemFree: 139G FilePages: 7G | 
+== 01:07:28 back to the Loom image
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (01:08:50)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (01:08:49)
+SETUP OK clara: U280 0a000002 8.0 GT/s PCIe x16 (01:08:41)
+PAIRBW DONE 2026-11-01T01:09:00+00:00 /home/harshanavkis/loom-experiments/bidir/20261101_0103_pairbw
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2647/1513/2115/2647 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2878/3590/3580 online 0-95
+bench_env off: env clara: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1499/1498/2119/1500 online 0-47

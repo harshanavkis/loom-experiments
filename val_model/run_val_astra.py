@@ -155,7 +155,16 @@ def main():
     # IDEAL_GBS (2026-10-28): the ideal both-way rate (default the link's 12.25; 12.00 counts the reverse ACK bytes, 1 per packet)
     ig = float(os.environ.get('IDEAL_GBS', V.LINE_GBS))
     rate = lambda sy, n, c: V.LINE_GBS if c == 'bc' else ig if ideal else tw if n == 2 else perm[sy]
-    ccfg = {(sy, n, c): V.config(out, f'{sy}_n{n}_{c}', d, n, 100 * rate(sy, n, c) / V.LINE_GBS)
+    # HOSTCAP3 (2026-11-01, owner: "model clara's cap"): 'sys:host:GB/s,...' = a host's link rate in the 3-rank two-way
+    # collectives (every card sends and lands at once): clara (host 2) sends only ~10.1-10.3 GB/s while it lands (node-1
+    # memory ~20 GB/s of traffic, membw/20261101_0123_mt.log; MEASURED both ways in bidir/20261101_*_lpairbw/_pairbw/_clara);
+    # bc (clara only lands) keeps the link
+    hcap = {}
+    for x in filter(None, os.environ.get('HOSTCAP3', '').split(',')):
+        sy, h, g = x.split(':')
+        hcap.setdefault(sy, {})[int(h)] = 100 * float(g) / V.LINE_GBS
+    ccfg = {(sy, n, c): V.config(out, f'{sy}_n{n}_{c}', d, n, 100 * rate(sy, n, c) / V.LINE_GBS,
+                                 hcap.get(sy) if n == 3 and c == 'tw' else None)
             for sy in ('loom', 'rdma') for n in (2, 3) for c in ('bc', 'tw')}
     r3cfg, r3log = {}, []
     if RS and os.environ.get('REDSHIFT_RATE', '1') != '0' and not ideal:   # REDSHIFT_RATE=0: the reductions only (10-27: the rate by size
@@ -209,7 +218,8 @@ def main():
            f'# fitted: link delay {d:.0f} ns per link, so that Loom 8 B one-way = {want:.2f} us measured (sim with 0 delay '
            f'{s0:.2f} us -> {s1:.2f} us); collectives: two-way {tw:.2f} GB/s, 3 ranks {perm["loom"]:.2f} / {perm["rdma"]:.2f} '
            f'(Loom / RDMA), bc the link {V.LINE_GBS:.2f}; Loom engine {V.PT_NS} ns + submits {V.SUB_NS}; reductions {V.REDB}; '
-           f'{COUNT} collectives per run; configs + system json in {out}',
+           f'{COUNT} collectives per run; configs + system json in {out}'
+           + (f'; HOSTCAP3 {os.environ["HOSTCAP3"]} (GB/s per host link, 3-rank two-way collectives)' if hcap else ''),
            *(['# REDSHIFT ' + RS + ': in-place reductions; 3-rank rate by size:'] + ['#   ' + x for x in r3log] if RS else []),
            '\nE2 one-way, us (measured median of 4,000; ASTRA-sim)']
     if NOWAIT:

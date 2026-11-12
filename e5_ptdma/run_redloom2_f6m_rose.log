@@ -1,0 +1,28 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/2647/2650/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2649/2649/2649/2649 online 0-47
+8ec4d8ff916aaf4ebba1e8adb52f14f9  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_red/ce_colln
+e40f7cd703fb0334af416be25c38c143  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/rdma_colln
+f67c7f3cea4bf8d1d97b197f5eb831d2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_red/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 01:09:23 Loom image (/home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit), with the per-step wait
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (01:10:42)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (01:10:45)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+warm2 ag 4096 [amy rose]: rank 0: 0 of 1022 result words wrong rank 0 ag 4096 B: 6.26 [6.23 6.35] rank 1: 0 of 1022 result words wrong rank 1 ag 4096 B: 6.17 [6.16 6.28]        2 COLLN PASS 
+warm2 rs 4096 [amy rose]: rank 0: 0 of 510 result words wrong rank 0 reduce 2048 B: 2000 calls, median 260.0 ns [p10 250.0 p90 271.0] rank 0 rs 4096 B: 6.07 [6.00 6.16] rank 1: 0 of 510 result words wrong rank 1 reduce 2048 B: 2000 calls, median 300.0 ns [p10 289.0 p90 310.0] rank 1 rs 4096 B: 5.95 [5.90 6.08]        2 COLLN PASS 
+== 01:11:05 Loom, 2 ranks
+stepfid_2 rs 16777216 [amy rose]: rank 0: 0 of 2097150 result words wrong rank 0 reduce 8388608 B: 100 calls, median 396729.0 ns [p10 390209.0 p90 405849.0] rank 0 rs 16777216 B: 1121.43 [1107.43 1141.97] rank 1: 0 of 2097150 result words wrong rank 1 reduce 8388608 B: 100 calls, median 391066.0 ns [p10 389636.0 p90 426915.0] rank 1 rs 16777216 B: 1119.21 [1105.48 1135.83]        2 COLLN PASS 
+stepfid_2 ar_ring 16777216 [amy rose]: rank 0: 0 of 4194300 result words wrong rank 0 reduce 8388608 B: 100 calls, median 390970.0 ns [p10 389950.0 p90 402010.0] rank 0 ar_ring 16777216 B: 1812.50 [1810.85 1847.33] rank 1: 0 of 4194300 result words wrong rank 1 reduce 8388608 B: 100 calls, median 390865.0 ns [p10 389636.0 p90 397475.0] rank 1 ar_ring 16777216 B: 1810.61 [1809.48 1844.54]        2 COLLN PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+== 01:11:16 0 points failed twice; back to the standard Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (01:12:32)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (01:12:36)
+REDSHIFT DONE 2026-11-12T01:12:41+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261112_0109_redloom
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/2650/2648/1599 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/1500/1500 online 0-95
