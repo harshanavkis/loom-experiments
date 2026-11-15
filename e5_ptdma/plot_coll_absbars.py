@@ -32,7 +32,8 @@ BOTTOM = 1.0   # us, the bars' base on the log axis
 # labels stay inside the shorter panels. Backup plot_coll_absbars.py.pre_short3_20261110.
 PANEL9 = float(os.environ.get('PANEL9', 0.48))
 YMAX = float(os.environ.get('YMAX9', 3e6))
-LEG9 = float(os.environ.get('LEG9', 6.0))
+# 2026-11-15 (owner: legends must match Fig 8's 5 pt in all plots): 6.0 -> 5.0
+LEG9 = float(os.environ.get('LEG9', 5.0))
 # 2026-11-10 (owner: "use the same color scheme? think figure 9 has different colors compared to rest"): bars as Fig 10's
 # (plot_strips strip_b / panel_moe: the system color at alpha 0.55, black 0.4 pt edges; was full color, 0.3 pt edges)
 BAR_A = float(os.environ.get('BAR_A9', 0.55))
