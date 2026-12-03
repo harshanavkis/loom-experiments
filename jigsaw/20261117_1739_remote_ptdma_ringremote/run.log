@@ -1,0 +1,259 @@
+warning: commands will be executed using /bin/sh
+job 267 at Tue Nov 17 19:40:00 2026
+warning: commands will be executed using /bin/sh
+job 363 at Tue Nov 17 19:40:00 2026
+hosthog: claimed amy rose until 19:39
+== 17:39:04 binaries, image
+a8e92a8e00976d5acf5fd9fd2b0d06af  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/remote_ptdma
+569fa7dbeb296e32b180966fd24de34d  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/coyote/libcoyote.so
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+HEAD d2c7391f tb: retransmission-fix runs, three-node landing bursts, drain CSR test
+ examples/loom_switch/hw/tb/tb_loom_switch_top.sv | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+== 17:39:06 cards: /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit on amy + rose (V80s untouched)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (17:40:26)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (17:40:30)
+== 17:40:49 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+reset_method: []
+vfio-pci
+== 17:40:49 r0_regs: rose read-ahead on, amy --phases regs
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 22300 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xe3b633, VADDR 000076569d400000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x51e7cf, VADDR 00007c3d04400000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== regs
+  register        rose (vfio)   amy (Loom load)   load us
+  Q_CONTROL                0x2            0x2     12.17
+  Q_TAIL_LO         0xfffff000     0xfffff000     11.28
+  Q_HEAD_LO         0xfffff000     0xfffff000     11.28
+  Q_INT_ENABLE               0              0     11.26
+  Q_INT_STATUS               0              0     11.27
+  Q_STATUS                   0              0     11.25
+  Q_INT_STATUS_RD            0              0     11.25
+  queue init by 8 B pairs: CONTROL 0x10032 (want 0x10030, bit 1 = halted status) TAIL 0 HEAD 0 (want 0) INT_ENABLE 0 (want 0)
+  write HEAD + read back x10000: 0 reads saw the old value (read passed the write); read p50 11.14 p99 15.99 us
+  load Q_STATUS x10000: p50 11.20 p99 15.18 us
+  regs PASS
+drv (amy) Loom counters (deltas):
+    bursts            10009
+    stores            10009
+    W wait: no aw     22086
+    bursts 1 beat     10009
+    misaligned        10004
+    reads taken              20012
+    reads answered           20012
+    answer lines             20012
+    gets sent                20012
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 91, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0xfffff000 Q_HEAD_LO 0xfffff000 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0
+dev: QP exchange on port 22300 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x7c3d02200000 = export 1; read-ahead on
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 0 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0 Q_HEAD_LO 0 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0
+dev (rose) Loom counters (deltas):
+    responder jobs           20012
+    responder packets        20012
+    responder starve cycles  24747707
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+== 17:40:55 r3_dir_ra_on: rose read-ahead on, amy --phases wr,rd --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 22302 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x130768, VADDR 00007527fe000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x371449, VADDR 000077a08e200000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    21.46 p99    28.35 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size      256: one copy p50    21.46 p99    28.42 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size     4096: one copy p50    19.59 p99    26.32 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   0.52 min   0.49 max   0.52, wrong words 0
+  size    65536: one copy p50    30.14 p99    36.03 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   7.83 min   7.66 max   8.10, wrong words 0
+  size  1048576: one copy p50   105.85 p99   112.46 us | head ahead of data 7 (late 7, never 0) | wrong words 0 | x16: GB/s p50  11.77 min  10.83 max  11.82, wrong words 0
+  wr PASS
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    29.25 p99    35.63 us | wrong words 0
+  size      256: one copy p50    29.25 p99    35.26 us | wrong words 0
+  size     4096: one copy p50    29.25 p99    35.27 us | wrong words 0 | x16: GB/s p50   0.42 min   0.22 max   0.42, wrong words 0
+  size    65536: one copy p50    43.18 p99    49.85 us | wrong words 0 | x16: GB/s p50   2.23 min   1.59 max   2.25, wrong words 0
+  size  1048576: one copy p50   132.06 p99   139.49 us | wrong words 0 | x16: GB/s p50   9.07 min   8.29 max   9.11, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            10185
+    stores            10185
+    net out bp        7373
+    W wait: no aw     22393
+    bursts 1 beat     10185
+    misaligned        32
+    reads taken              51361
+    reads answered           51361
+    answer lines             51361
+    gets sent                51361
+    responder jobs           457620
+    responder packets        457620
+    responder wait cycles    9412520
+    responder starve cycles  6789942
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 91, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0 Q_HEAD_LO 0 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0
+dev: QP exchange on port 22302 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x77a08c000000 = export 1; read-ahead on
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 61 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev (rose) Loom counters (deltas):
+    bursts            5767760
+    rdma packets      362371
+    idle flushes      2019
+    W wait: no aw     2866359
+    W wait: fifo      4598039
+    bursts 1 beat     1000
+    bursts 2-4        5766760
+    reads taken              5779680
+    reads answered           5779680
+    answer lines             28317720
+    ra reads                 5692160
+    ra blocks                437600
+    ra starts                2640
+    ra drop: read            600
+    ra drop: store landed    2040
+    gets sent                457620
+    responder jobs           51361
+    responder packets        51361
+    responder wait cycles    3209762
+    responder starve cycles  47594321
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+== 17:41:04 r4_dir_ra_off: rose read-ahead off, amy --phases rd --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 22304 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xc78d7f, VADDR 000070e7bd400000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x726694, VADDR 00007bf8aea00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead off
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    32.07 p99    38.77 us | wrong words 0
+  size      256: one copy p50    32.07 p99    38.50 us | wrong words 0
+  size     4096: one copy p50    29.69 p99    37.27 us | wrong words 0 | x16: GB/s p50   0.40 min   0.40 max   0.42, wrong words 0
+  size    65536: one copy p50    88.16 p99    93.87 us | wrong words 0 | x16: GB/s p50   1.00 min   0.85 max   1.00, wrong words 0
+  size  1048576: one copy p50  1029.80 p99  1221.08 us | wrong words 0 | x16: GB/s p50   1.04 min   1.00 max   1.04, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            5093
+    stores            5093
+    net out bp        416967
+    W wait: no aw     11183
+    bursts 1 beat     5093
+    misaligned        16
+    reads taken              157050
+    reads answered           157050
+    answer lines             157050
+    gets sent                157050
+    responder jobs           390572
+    responder packets        390572
+    responder wait cycles    307
+    responder starve cycles  78358734
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 91, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x8 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev: QP exchange on port 22304 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x7bf8ac800000 = export 1; read-ahead off
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 61 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev (rose) Loom counters (deltas):
+    reads taken              5773720
+    reads answered           5773720
+    answer lines             23074000
+    gets sent                390572
+    responder jobs           157050
+    responder packets        157050
+    responder starve cycles  143606453
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+[96764.697679] CPU: 32 UID: 0 PID: 3128451 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[96764.697760]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[96764.697771]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[96764.697783]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+[96764.697939] WARNING: include/linux/rwsem.h:81 at __get_user_pages+0x7c9/0x1130, CPU#32: remote_ptdma/3128451
+[96764.697944] Modules linked in: loom_coyote(O) coyote_driver_versal(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl sp5100_tco watchdog wmi_bmof nls_iso8859_1 nls_cp437 vfat ipmi_ssif fat input_leds evdev joydev led_class aesni_intel rndis_host mousedev bnxt_en gf128mul cdc_ether igb aead usbnet ptp mac_hid acpi_cpufreq 8250_pci ftdi_sio dca ast mii rapl pps_core acpi_ipmi i2c_algo_bit ipmi_si tiny_power_button ipmi_devintf rtc_cmos ipmi_msghandler ptdma i2c_piix4 virt_dma wmi i2c_smbus button k10temp kvm_amd ccp kvm xt_nat x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+[96764.698092]  libata scsi_mod nvme scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: loom_coyote(O)]
+[96764.698117] CPU: 32 UID: 0 PID: 3128451 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[96764.698186]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[96764.698196]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[96764.698208]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+[96764.698362] WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#32: remote_ptdma/3128451
+[96764.698377] Modules linked in: loom_coyote(O) coyote_driver_versal(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl sp5100_tco watchdog wmi_bmof nls_iso8859_1 nls_cp437 vfat ipmi_ssif fat input_leds evdev joydev led_class aesni_intel rndis_host mousedev bnxt_en gf128mul cdc_ether igb aead usbnet ptp mac_hid acpi_cpufreq 8250_pci ftdi_sio dca ast mii rapl pps_core acpi_ipmi i2c_algo_bit ipmi_si tiny_power_button ipmi_devintf rtc_cmos ipmi_msghandler ptdma i2c_piix4 virt_dma wmi i2c_smbus button k10temp kvm_amd ccp kvm xt_nat x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+[96764.698523]  libata scsi_mod nvme scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: loom_coyote(O)]
+[96764.698545] CPU: 32 UID: 0 PID: 3128451 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[96764.698623]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[96764.698633]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[96764.698644]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+[96764.698805] WARNING: include/linux/rwsem.h:81 at __anon_vma_prepare+0x1ba/0x220, CPU#32: remote_ptdma/3128451
+[96764.698812] Modules linked in: loom_coyote(O) coyote_driver_versal(O) xt_conntrack xt_MASQUERADE xfrm_user xfrm_algo xt_set ip_set nft_chain_nat xt_addrtype nft_compat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio netfs sunrpc af_packet cfg80211 rfkill amd64_edac edac_mce_amd edac_core amd_atl sch_fq_codel intel_rapl_msr intel_rapl_common bnxt_fwctl fwctl sp5100_tco watchdog wmi_bmof nls_iso8859_1 nls_cp437 vfat ipmi_ssif fat input_leds evdev joydev led_class aesni_intel rndis_host mousedev bnxt_en gf128mul cdc_ether igb aead usbnet ptp mac_hid acpi_cpufreq 8250_pci ftdi_sio dca ast mii rapl pps_core acpi_ipmi i2c_algo_bit ipmi_si tiny_power_button ipmi_devintf rtc_cmos ipmi_msghandler ptdma i2c_piix4 virt_dma wmi i2c_smbus button k10temp kvm_amd ccp kvm xt_nat x_tables br_netfilter nf_nat bridge nf_conntrack igb_uio(O) atkbd libps2 nf_defrag_ipv6 stp serio tun loop veth nf_defrag_ipv4 uio irqbypass llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci libahci
+[96764.698961]  libata scsi_mod nvme scsi_common nvme_core nvme_keyring xhci_pci nvme_auth xhci_hcd zfs(PO) dm_mod spl(O) efivarfs autofs4 [last unloaded: loom_coyote(O)]
+[96764.698984] CPU: 32 UID: 0 PID: 3128451 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[96764.699096]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[96764.699107]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[96764.699119]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+-- dmesg rose since the start:
+[  241.674207] CPU: 33 UID: 0 PID: 10685 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[  241.674283]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[  241.674294]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[  241.674305]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+[  241.674465] WARNING: include/linux/rwsem.h:81 at __get_user_pages+0x7c9/0x1130, CPU#33: remote_ptdma/10685
+[  241.674470] Modules linked in: loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat fat rndis_host joydev bnxt_fwctl evdev cdc_ether input_leds mousedev amd64_edac fwctl edac_mce_amd edac_core wmi_bmof usbnet led_class mac_hid mii sp5100_tco amd_atl ipmi_ssif watchdog intel_rapl_msr intel_rapl_common ftdi_sio aesni_intel igb gf128mul aead dca rapl bnxt_en acpi_cpufreq ptp acpi_ipmi ast pps_core ipmi_si i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler rtc_cmos virt_dma wmi button i2c_piix4 k10temp i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[  241.674620]  libahci libata scsi_mod nvme scsi_common nvme_core xhci_pci nvme_keyring nvme_auth xhci_hcd zfs(PO) vfio_pci vfio_pci_core irqbypass vfio_iommu_type1 vfio dm_mod iommufd spl(O) efivarfs autofs4 [last unloaded: ptdma_q(O)]
+[  241.674651] CPU: 33 UID: 0 PID: 10685 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[  241.674715]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[  241.674726]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[  241.674736]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+[  241.674894] WARNING: include/linux/rwsem.h:81 at find_vma+0x58/0x70, CPU#33: remote_ptdma/10685
+[  241.674899] Modules linked in: loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat fat rndis_host joydev bnxt_fwctl evdev cdc_ether input_leds mousedev amd64_edac fwctl edac_mce_amd edac_core wmi_bmof usbnet led_class mac_hid mii sp5100_tco amd_atl ipmi_ssif watchdog intel_rapl_msr intel_rapl_common ftdi_sio aesni_intel igb gf128mul aead dca rapl bnxt_en acpi_cpufreq ptp acpi_ipmi ast pps_core ipmi_si i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler rtc_cmos virt_dma wmi button i2c_piix4 k10temp i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[  241.675040]  libahci libata scsi_mod nvme scsi_common nvme_core xhci_pci nvme_keyring nvme_auth xhci_hcd zfs(PO) vfio_pci vfio_pci_core irqbypass vfio_iommu_type1 vfio dm_mod iommufd spl(O) efivarfs autofs4 [last unloaded: ptdma_q(O)]
+[  241.675071] CPU: 33 UID: 0 PID: 10685 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[  241.675145]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[  241.675155]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[  241.675166]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+[  241.675329] WARNING: include/linux/rwsem.h:81 at __anon_vma_prepare+0x1ba/0x220, CPU#33: remote_ptdma/10685
+[  241.675334] Modules linked in: loom_coyote(O) xfrm_user xfrm_algo xt_set ip_set xt_addrtype xt_CHECKSUM xt_MASQUERADE xt_conntrack ipt_REJECT nf_reject_ipv4 xt_tcpudp nft_compat nft_chain_nat nf_tables rpcsec_gss_krb5 krb5 auth_rpcgss nfsv4 dns_resolver nfs lockd grace nfs_localio sunrpc netfs af_packet nls_iso8859_1 nls_cp437 vfat fat rndis_host joydev bnxt_fwctl evdev cdc_ether input_leds mousedev amd64_edac fwctl edac_mce_amd edac_core wmi_bmof usbnet led_class mac_hid mii sp5100_tco amd_atl ipmi_ssif watchdog intel_rapl_msr intel_rapl_common ftdi_sio aesni_intel igb gf128mul aead dca rapl bnxt_en acpi_cpufreq ptp acpi_ipmi ast pps_core ipmi_si i2c_algo_bit ipmi_devintf ptdma tiny_power_button ipmi_msghandler rtc_cmos virt_dma wmi button i2c_piix4 k10temp i2c_smbus cfg80211 rfkill sch_fq_codel kvm_amd ccp xt_nat br_netfilter x_tables kvm nf_nat bridge nf_conntrack atkbd igb_uio(O) libps2 nf_defrag_ipv6 stp serio tun veth loop nf_defrag_ipv4 uio llc vivaldi_fmap fuse configfs dmi_sysfs hid_generic usbhid hid ahci
+[  241.675475]  libahci libata scsi_mod nvme scsi_common nvme_core xhci_pci nvme_keyring nvme_auth xhci_hcd zfs(PO) vfio_pci vfio_pci_core irqbypass vfio_iommu_type1 vfio dm_mod iommufd spl(O) efivarfs autofs4 [last unloaded: ptdma_q(O)]
+[  241.675512] CPU: 33 UID: 0 PID: 10685 Comm: remote_ptdma Tainted: P        W  O        7.2.6 #1-NixOS PREEMPT(lazy) 
+[  241.675614]  tlb_get_user_pages.cold+0x59/0x57b [loom_coyote]
+[  241.675624]  mmu_handler_gup.cold+0x2c/0x1b4 [loom_coyote]
+[  241.675635]  vfpga_dev_ioctl+0xb27/0xc80 [loom_coyote]
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261117_1739_remote_ptdma_ringremote)
+rose 0000:e9:00.2 -> ptdma
+hosthog: released amy
+hosthog: released rose

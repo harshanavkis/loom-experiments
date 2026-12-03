@@ -1,0 +1,21 @@
+warning: commands will be executed using /bin/sh
+job 356 at Tue Nov 17 17:38:00 2026
+hosthog: claimed rose until 17:37
+e1:00.0 Memory controller: Xilinx Corporation Device 913f
+loom_coyote          2326528  0
+vfio-pci
+== 17:17:34 selftest
+vfio: 0000:e8:00.2 group 89, BAR2 524288 B, command 0x6
+selftest 1 DRAM -> DRAM               NOT DONE after 100000.9 us: Q_STATUS 0x413 Q_INT_STATUS 0xa HEAD 0 | dst wrong words 512 of 512
+  rose Loom counters (deltas):
+selftest 2 DRAM -> uwin (p2p write)   NOT DONE after 100001.0 us: Q_STATUS 0x413 Q_INT_STATUS 0xa HEAD 0
+  rose Loom counters (deltas):
+selftest 3 uwin -> DRAM (p2p read)    NOT DONE after 100000.1 us: Q_STATUS 0x413 Q_INT_STATUS 0xa HEAD 0 | dst wrong words 512 of 512
+  rose Loom counters (deltas):
+SELFTEST: a copy did not complete
+-- dmesg rose since the selftest (IOMMU / vfio / PCIe errors):
+[491451.823415] vfio-pci 0000:e8:00.2: resetting
+[491451.925264] vfio-pci 0000:e8:00.2: reset done
+SELFTEST DONE /home/harshanavkis/loom-experiments/jigsaw/20261117_1717_selftest_rose
+rose 0000:e8:00.2 -> ptdma
+hosthog: released rose

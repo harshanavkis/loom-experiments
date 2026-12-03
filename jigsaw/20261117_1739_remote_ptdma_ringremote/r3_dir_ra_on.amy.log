@@ -1,0 +1,40 @@
+drv: QP exchange with 131.159.102.21 on port 22302 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x130768, VADDR 00007527fe000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x371449, VADDR 000077a08e200000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    21.46 p99    28.35 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size      256: one copy p50    21.46 p99    28.42 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size     4096: one copy p50    19.59 p99    26.32 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   0.52 min   0.49 max   0.52, wrong words 0
+  size    65536: one copy p50    30.14 p99    36.03 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   7.83 min   7.66 max   8.10, wrong words 0
+  size  1048576: one copy p50   105.85 p99   112.46 us | head ahead of data 7 (late 7, never 0) | wrong words 0 | x16: GB/s p50  11.77 min  10.83 max  11.82, wrong words 0
+  wr PASS
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    29.25 p99    35.63 us | wrong words 0
+  size      256: one copy p50    29.25 p99    35.26 us | wrong words 0
+  size     4096: one copy p50    29.25 p99    35.27 us | wrong words 0 | x16: GB/s p50   0.42 min   0.22 max   0.42, wrong words 0
+  size    65536: one copy p50    43.18 p99    49.85 us | wrong words 0 | x16: GB/s p50   2.23 min   1.59 max   2.25, wrong words 0
+  size  1048576: one copy p50   132.06 p99   139.49 us | wrong words 0 | x16: GB/s p50   9.07 min   8.29 max   9.11, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            10185
+    stores            10185
+    net out bp        7373
+    W wait: no aw     22393
+    bursts 1 beat     10185
+    misaligned        32
+    reads taken              51361
+    reads answered           51361
+    answer lines             51361
+    gets sent                51361
+    responder jobs           457620
+    responder packets        457620
+    responder wait cycles    9412520
+    responder starve cycles  6789942
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server

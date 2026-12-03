@@ -1,0 +1,51 @@
+warning: commands will be executed using /bin/sh
+job 368 at Thu Dec  3 11:22:00 2026
+hosthog: claimed rose until 11:21
+== 11:01:37 no Loom driver on rose: setup /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:03:00)
+e1:00.0 Memory controller: Xilinx Corporation Device 913f
+loom_coyote          2334720  0
+reset_method: []
+vfio-pci
+== 11:03:09 selftest
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+selftest: buffer at IOVA 0x40000000, uwin at IOVA 0x50000000
+selftest 1 DRAM -> DRAM               DONE after 5.5 us: Q_STATUS 0 Q_INT_STATUS 0x9 HEAD 0x40000020 | dst wrong words 0 of 512
+  rose Loom counters (deltas):
+selftest 2 DRAM -> uwin (p2p write)   DONE after 4.5 us: Q_STATUS 0 Q_INT_STATUS 0x9 HEAD 0x40000020
+  rose Loom counters (deltas):
+    bursts dropped    16
+    W wait: no aw     20
+    drop: no window   16
+    bursts 2-4        16
+selftest 3 uwin -> DRAM (p2p read)    DONE after 5.2 us: Q_STATUS 0 Q_INT_STATUS 0x9 HEAD 0x40000020 | dst wrong words 512 of 512 (all ones)
+  rose Loom counters (deltas):
+    reads taken              16
+    reads answered           16
+    reads failed (all ones)  16
+SELFTEST: all three copies completed
+ERROR: Failed to send close connection request to the serverSuccessfully closed connection to the server
+
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+selftest: buffer at IOVA 0x200000000, uwin at IOVA 0x210000000
+selftest 1 DRAM -> DRAM               DONE after 10.0 us: Q_STATUS 0 Q_INT_STATUS 0x9 HEAD 0x20 | dst wrong words 0 of 512
+  rose Loom counters (deltas):
+selftest 2 DRAM -> uwin (p2p write)   DONE after 6.5 us: Q_STATUS 0 Q_INT_STATUS 0x9 HEAD 0x20
+  rose Loom counters (deltas):
+    bursts dropped    16
+    W wait: no aw     21
+    drop: no window   16
+    bursts 2-4        16
+selftest 3 uwin -> DRAM (p2p read)    DONE after 7.4 us: Q_STATUS 0 Q_INT_STATUS 0x9 HEAD 0x20 | dst wrong words 512 of 512 (all ones)
+  rose Loom counters (deltas):
+    reads taken              16
+    reads answered           16
+    reads failed (all ones)  16
+SELFTEST: all three copies completed
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+-- dmesg rose since the selftest (IOMMU / vfio / PCIe errors):
+SELFTEST DONE /home/harshanavkis/loom-experiments/jigsaw/20261203_1101_selftest_rose
+rose 0000:e9:00.2 -> ptdma
+hosthog: released rose
+SELFTEST-WRAPPER-END

@@ -1,0 +1,33 @@
+drv: QP exchange with 131.159.102.21 on port 22308 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x1d8fe3, VADDR 00007802e6000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x2fe1ce, VADDR 0000720684600000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead off
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    32.08 p99    40.35 us | wrong words 0
+  size      256: one copy p50    32.10 p99    38.41 us | wrong words 0
+  size     4096: one copy p50    29.65 p99    35.36 us | wrong words 0 | x16: GB/s p50   0.41 min   0.19 max   0.42, wrong words 0
+  size    65536: one copy p50    88.13 p99    95.48 us | wrong words 0 | x16: GB/s p50   1.00 min   0.84 max   1.00, wrong words 0
+  size  1048576: one copy p50  1028.77 p99  1216.11 us | wrong words 0 | x16: GB/s p50   1.04 min   1.00 max   1.04, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            5093
+    stores            5093
+    net out bp        329922
+    W wait: no aw     11302
+    bursts 1 beat     5093
+    misaligned        16
+    reads taken              156941
+    reads answered           156941
+    answer lines             156941
+    gets sent                156941
+    responder jobs           391576
+    responder packets        391576
+    responder wait cycles    235
+    responder starve cycles  77550682
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
