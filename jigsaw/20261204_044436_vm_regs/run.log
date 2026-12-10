@@ -1,0 +1,101 @@
+warning: commands will be executed using /bin/sh
+job 570 at Fri Dec  4 05:45:00 2026
+warning: commands will be executed using /bin/sh
+job 382 at Fri Dec  4 05:45:00 2026
+hosthog: claimed amy rose until 05:44
+== 04:44:36 binaries, guest image
+68e71cc529dc1a097e97ce561858f017  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/remote_ptdma
+9b5e5a3ff80033280548f9e849003c5d  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/loom_vfu
+d5d976af83c1858cef934988202514f1  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/coyote/libcoyote.so
+0bf7ae16dc6ce5a96979a5377053a436  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/vm/out/initrd.cpio.gz
+26b72b232898b73bbe800cd9015dba3c  /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit
+HEAD b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32
+amy: kernel + hugetlbfs ok
+== 04:44:39 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+vfio-pci
+== 04:44:39 rose agent, amy server, QEMU (guest mode regs)
+-- guest (QEMU rc 0):
+[    0.005111] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.005122] kvm-guest: KVM setup pv remote TLB flush
+[    0.005126] kvm-guest: setup PV sched yield
+[    0.010741] kvm-guest: PV spinlocks enabled
+[    0.237393] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.239274] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.241659] kvm-guest: setup PV IPIs
+[    0.875437] RAS: Correctable Errors collector initialized.
+guest: kernel 6.18.63, mode regs
+guest: pci  0x8086:0x29c0 class 0x060000
+guest: pci  0x1022:0x1498 class 0x108000
+guest: pci  0x8086:0x2918 class 0x060100
+guest: pci  0x8086:0x2922 class 0x010601
+guest: pci  0x8086:0x2930 class 0x0c0500
+guest: PTDMA  BAR2 at 0x00000000feb00000
+guest: BAR2+0x1000 = 0x00000022
+guest: BAR2+0x1004 = 0xFFFF8000
+guest: BAR2+0x1008 = 0xFFFF8000
+guest: BAR2+0x100c = 0x00000000
+guest: BAR2+0x1010 = 0x0000000C
+guest: BAR2+0x1100 = 0x00000000
+guest: BAR2+0x1104 = 0x00000000
+guest: done
+-- amy loom_vfu:
+vfu: QP exchange with 131.159.102.21 on port 22400 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xd9e9de, VADDR 000074cec0600000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xa4b361, VADDR 000072634e400000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+vfu: device 1022:1498, BAR2 524288 B through window 1, BAR5 8192 B (MSI-X table), 1 vectors; guest RAM 120 MiB (/dev/hugepages/loom_vm_ram) = export 1, interrupt line = export 2
+vfu: BAR2 first registers through Loom: 0x22 0xffff8000 0
+vfu: listening on /tmp/loom_vfu.sock
+vfu: QEMU attached
+vfu: DMA map guest [0, 0x7800000)
+vfu: DMA map guest [0xfffc0000, 0x100000000)
+vfu: reset (type 0)
+vfu: DMA map guest [0, 0xc0000)
+vfu: DMA map guest [0xc0000, 0xe0000)
+vfu: DMA map guest [0xe0000, 0x100000)
+vfu: DMA map guest [0x100000, 0x7800000)
+vfu: DMA map guest [0, 0xd8000)
+vfu: DMA map guest [0xd8000, 0xe0000)
+vfu: DMA map guest [0xe0000, 0xf0000)
+vfu: DMA map guest [0xf0000, 0x7800000)
+vfu: DMA map guest [0, 0x7800000)
+vfu: DMA map guest [0xfeb00000, 0xfeb80000)
+vfu: DMA map guest [0, 0xc3000)
+vfu: DMA map guest [0xc3000, 0xd8000)
+vfu: DMA map guest [0xd8000, 0xf0000)
+vfu: DMA map guest [0xf0000, 0x100000)
+vfu: DMA map guest [0x100000, 0x7800000)
+vfu: DMA map guest [0xc3000, 0xe8000)
+vfu: DMA map guest [0xe8000, 0xf0000)
+vfu: DMA map guest [0xfeb00000, 0xfeb80000)
+vfu: reset (type 1)
+vfu: client gone (Transport endpoint is not connected)
+vfu: config reads 170 writes 48 | BAR2 through the socket: reads 0 writes 0 | BAR5 0 | DMA maps 20 | resets 2 | interrupts forwarded 0, without an eventfd 0
+vfu (amy) Loom ingress counters (deltas):
+vfu: reset (type 1)
+LOOM VFU DONE
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+-- rose agent:
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev vm: 0000:e9:00.2 BAR2 524288 B, BAR5 8192 B, MSI-X vectors 1 (forwarded 1)
+dev vm: QP exchange on port 22400 ...
+Server registered
+irq: dev vm: entry 0 -> amy, read back: address 0000000000_07e00000 data 0x1a5e0001 vector control 0
+dev vm: IOVA [0, 128 MiB) -> uwin; window 1 -> amy's guest RAM (120 MiB), window 2 -> amy's interrupt line; BAR2 = export 1; read-ahead on
+dev vm: ready; idle until the VM is done
+dev vm: VM done; host interrupts (should be 0) 0
+dev vm: PTDMA at the end (local, vfio): Q_CONTROL 0x22 Q_TAIL_LO 0xffff8000 Q_HEAD_LO 0xffff8000 Q_INT_ENABLE 0 Q_INT_STATUS 0xc Q_STATUS 0 Q_INT_STATUS_RD 0
+dev vm (rose) Loom counters (deltas):
+    responder jobs           10
+    responder packets        10
+REMOTE PTDMA DEV VM DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+VM RUN DONE (/home/harshanavkis/loom-experiments/jigsaw/20261204_044436_vm_regs)
+rose 0000:e9:00.2 -> ptdma
+hosthog: released amy
+hosthog: released rose

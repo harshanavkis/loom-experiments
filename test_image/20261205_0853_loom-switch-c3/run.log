@@ -1,0 +1,31 @@
+warning: commands will be executed using /bin/sh
+job 716 at Sat Dec  5 10:54:00 2026
+warning: commands will be executed using /bin/sh
+job 426 at Sat Dec  5 10:54:00 2026
+hosthog: claimed amy rose until 10:53
+image /home/harshanavkis/coyote-bitstreams/loom-switch-c3/hw/bitstreams/cyt_top.bit md5 d9c55ee7; HEAD 9eea0e10 driver: the uwin is the upper half of the bypass BAR (its real length; kernel maps onl
+baseline /home/harshanavkis/loom-experiments/test_image/20261205_0231_loom-switch-c3/regress/metrics.tsv
+== 08:53:36 software
+build_sw  ok
+== 08:53:47 cards
+setup     ok: amy 8.0 GT/s PCIe x16;rose 8.0 GT/s PCIe x16;
+== 08:55:10 regress
+regress   FAIL: ABORT: loom_bigwin failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs  2 metric(s) to CHECK
+ amy: ok bulk: 1048576 bytes, flag seen after 820.5 us (1.28 GB/s) G2 PASS 
+ rose: ok bulk: 1048576 bytes, flag seen after 1113.0 us (0.94 GB/s) G2 PASS 
+ U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+ 
+  CHECK bigwin_uwin_mib NA NA CHECK (no result)
+  CHECK bigwin_bulk_top_gbs NA NA CHECK (no result)
+  (cards set up again after the abort)
+== 08:56:56 ra new
+ra_new    PASS (new start rule)
+  16384 B: median 10.73 us 1.527 GB/s, min 10.49 p10 10.56 p90 12.31 max 17.70 (n 100)
+  65536 B: median 14.73 us 4.449 GB/s, min 14.52 p10 14.59 p90 14.84 max 22.54 (n 100)
+== 08:57:09 ra old
+ra_old    PASS (old (RD_CTL[10]) start rule)
+  16384 B: median 17.57 us 0.933 GB/s, min 10.53 p10 10.63 p90 17.75 max 208.61 (n 100)
+  65536 B: median 22.37 us 2.930 GB/s, min 14.70 p10 15.59 p90 22.54 max 32.06 (n 100)
+== 08:57:23 ptdma ptdma_pairs
+hosthog: released amy
+hosthog: released rose

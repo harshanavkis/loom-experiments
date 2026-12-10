@@ -1,0 +1,45 @@
+hosthog: under the parent's claim (amy rose until 20:32)
+regress.sh: 9fd961ee examples/loom_switch: loom_bigwin reports store issue time and the read behind them, --u64 (8 B stores); regress step W runs on the card's NUMA node, 2026-12-05
+
+=== software: rebuild on clara, copy to amy and rose (20:21:21)
+[100%] Built target ce_coll
+[100%] Built target uwin_wc64
+
+=== health (20:21:25)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up   0:14,  0 users,  load average: 0.75, 0.53, 0.32 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+WARNING: amy booted 14 min ago: CPU-side numbers (uwin_probe, CPU gets) have been off in the first ~15 min after a boot
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up   0:13,  0 users,  load average: 0.80, 0.62, 0.45 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+WARNING: rose booted 14 min ago: CPU-side numbers (uwin_probe, CPU gets) have been off in the first ~15 min after a boot
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (20:21:26)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 751.8 us (1.39 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 924.9 us (1.13 GB/s) G2 PASS 
+
+=== B. exact bytes (loom_bytes, amy's stores and loads -> rose's memory) (20:21:27)
+-- U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+
+=== W. a window anywhere in the uwin (loom_bigwin, amy's window at the top of its uwin and at 0 -> rose's memory) (20:21:30)
+-- bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.27 GB/s (top) vs 0.26 GB/s (low) LOOM BIGWIN FAIL
+   top (uwin 0x1fe0000000): loads at 7 points: 0 wrong; stores: 16 bytes wrong
+   top (uwin 0x1fe0000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.27 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   low (uwin 0): loads at 7 points: 0 wrong; stores: 0 bytes wrong
+   low (uwin 0): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.26 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+
+ABORT: loom_bigwin failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/test_image/20261205_2019_loom-switch-w38/regress)
+
+=== health after (20:21:34)
+amy: up   0:14,  0 users,  load average: 0.63, 0.51, 0.31 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 440668 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:13,  0 users,  load average: 0.76, 0.62, 0.45 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 440668 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261205_0858_loom-switch-c3/regress/metrics.tsv (20:21:35)
+uwin_probe_amy                             1.29       1.39    +7.8%  
+uwin_probe_rose                            1.15       1.13    -1.7%  
+bytes_stores_exact                          256        256    +0.0%  
+bytes_end_loads_exact                         0          0           
+bigwin_uwin_mib                             128     131072 +102300.0%  CHECK
+bigwin_bulk_top_gbs                        0.23       0.27   +17.4%  CHECK
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK

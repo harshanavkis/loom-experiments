@@ -1,0 +1,28 @@
+drv: QP exchange with 131.159.102.21 on port 23000 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x5a8b10, VADDR 0000736724000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x9c8855, VADDR 00007f8d69e00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size  1048576: one copy p50   104.94 p99   113.35 us | head ahead of data 28 (late 28, never 0) | late by p50 1.15 max 8.49 us, first word missing 0, last 21 | wrong words 0 | x16: GB/s p50  11.80 min  10.49 max  11.86, wrong words 0
+  wr PASS
+drv (amy) Loom counters (deltas):
+    bursts            30019
+    stores            30019
+    W wait: no aw     93805
+    bursts 1 beat     30019
+    misaligned        4
+    reads taken              271067
+    reads answered           271067
+    answer lines             271067
+    gets sent                271067
+    responder jobs           30160
+    responder packets        30160
+    responder wait cycles    3
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server

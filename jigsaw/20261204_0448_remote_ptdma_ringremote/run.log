@@ -1,0 +1,91 @@
+warning: commands will be executed using /bin/sh
+job 573 at Fri Dec  4 06:49:00 2026
+warning: commands will be executed using /bin/sh
+job 385 at Fri Dec  4 06:49:00 2026
+hosthog: claimed amy rose until 06:48
+== 04:48:47 binaries, image
+3e6a9df7708bd82d2b72e1b9d00d07a2  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/remote_ptdma
+d5d976af83c1858cef934988202514f1  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/coyote/libcoyote.so
+26b72b232898b73bbe800cd9015dba3c  /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit
+HEAD b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32
+ examples/loom_switch/hw/src/hdl/loom_ctrl.sv     |  17 +-
+ examples/loom_switch/hw/src/hdl/loom_ingress.sv  | 309 +++++---
+ examples/loom_switch/hw/src/hdl/loom_mask_run.sv |  27 +
+ examples/loom_switch/hw/src/hdl/loom_rd.sv       | 195 +++--
+ examples/loom_switch/hw/src/hdl/loom_read.sv     |  60 +-
+ examples/loom_switch/hw/src/hdl/loom_rx.sv       | 343 ++++++---
+ examples/loom_switch/hw/src/vfpga_top.svh        |  54 +-
+ examples/loom_switch/hw/tb/run_tbs.sh            |   2 +-
+ examples/loom_switch/hw/tb/tb_loom_ingress.sv    | 168 +++--
+ examples/loom_switch/hw/tb/tb_loom_switch_top.sv | 911 +++++++++++++++++++++--
+ 10 files changed, 1633 insertions(+), 453 deletions(-)
+== 04:48:48 cards: /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit on amy + rose (V80s untouched)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (04:50:07)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (04:50:08)
+rose U280 DevCtl: RlxdOrd-
+== 04:50:22 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+reset_method: []
+vfio-pci
+== 04:50:23 rw_ra_on: rose read-ahead on, amy --phases wr --sizes 1048576 --iters 3000 --bw-iters 50
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 22300 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xb6043b, VADDR 00007463a0800000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x093c84, VADDR 000076640f400000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size  1048576: one copy p50   108.47 p99   115.45 us | head ahead of data 6 (late 6, never 0) | wrong words 0 | x16: GB/s p50  11.78 min  10.41 max  11.83, wrong words 0
+  wr PASS
+drv (amy) Loom counters (deltas):
+    bursts            3059
+    stores            3059
+    W wait: no aw     9177
+    bursts 1 beat     3059
+    misaligned        4
+    reads taken              32390
+    reads answered           32390
+    answer lines             32390
+    gets sent                32390
+    responder jobs           3800
+    responder packets        3800
+    responder wait cycles    12
+REMOTE PTDMA PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0xffff8000 Q_HEAD_LO 0xffff8000 Q_INT_ENABLE 0 Q_INT_STATUS 0x8 Q_STATUS 0 Q_INT_STATUS_RD 0x20
+dev: QP exchange on port 22300 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x76640d200000 = export 1; read-ahead on
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 0 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x400 Q_HEAD_LO 0x400 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x20
+dev (rose) Loom counters (deltas):
+    bursts            15564800
+    rdma packets      978862
+    idle flushes      2667
+    W wait: no aw     5057940
+    W wait: fifo      15324088
+    bursts 2-4        15564800
+    reads taken              3800
+    reads answered           3800
+    answer lines             3800
+    gets sent                3800
+    responder jobs           32390
+    responder packets        32390
+    responder wait cycles    582954
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261204_0448_remote_ptdma_ringremote)
+rose 0000:e9:00.2 -> ptdma
+hosthog: released amy
+hosthog: released rose

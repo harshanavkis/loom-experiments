@@ -1,0 +1,38 @@
+hosthog: under the parent's claim (amy rose until 08:56)
+== 07:00:08 binaries, image
+30fd47bc132e77dd8e2d4abd02ffadd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/remote_ptdma
+d5d976af83c1858cef934988202514f1  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/coyote/libcoyote.so
+26b72b232898b73bbe800cd9015dba3c  /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit
+HEAD d9a263a9 examples/loom_switch: GPU_DRIVERS.md moved here from examples/jigsaw (it is about Loom's read ordering)
+ examples/loom_switch/hw/src/hdl/loom_ctrl.sv     |   52 +-
+ examples/loom_switch/hw/src/hdl/loom_ingress.sv  |  339 ++++---
+ examples/loom_switch/hw/src/hdl/loom_mask_run.sv |   43 +
+ examples/loom_switch/hw/src/hdl/loom_rd.sv       |  195 +++-
+ examples/loom_switch/hw/src/hdl/loom_read.sv     |   60 +-
+ examples/loom_switch/hw/src/hdl/loom_rx.sv       |  358 ++++++--
+ examples/loom_switch/hw/src/vfpga_top.svh        |   60 +-
+ examples/loom_switch/hw/tb/run_tbs.sh            |    2 +-
+ examples/loom_switch/hw/tb/tb_loom_ingress.sv    |  169 ++--
+ examples/loom_switch/hw/tb/tb_loom_switch_top.sv | 1025 ++++++++++++++++++++--
+ 10 files changed, 1849 insertions(+), 454 deletions(-)
+== 07:00:10 cards: set up by the caller with /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit
+== 07:00:22 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+reset_method: []
+vfio-pci
+== 07:00:23 ro_ra_on: rose read-ahead on, amy --phases order --order-size 1048576 --iters 300
+-- amy (rc 255):
+drv: QP exchange with 131.159.102.21 on port 22300 ...
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ERROR: Could not connect to master: 131.159.102.21:22300
+timeout: the monitored command dumped core
+-- rose (rc 255):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0xfffee000 Q_HEAD_LO 0xfffee000 Q_INT_ENABLE 0 Q_INT_STATUS 0x8 Q_STATUS 0 Q_INT_STATUS_RD 0x20
+dev: QP exchange on port 22300 ...
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  ERROR: Could not bind a socket
+timeout: the monitored command dumped core
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+REMOTE PTDMA RUN DONE: a part FAILED (/home/harshanavkis/loom-experiments/jigsaw/20261204_0700_remote_ptdma_ringremote)
+rose 0000:e9:00.2 -> ptdma

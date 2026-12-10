@@ -1,0 +1,12 @@
+HEAD 933cb4be examples/loom_switch: read-ahead starts a new stream once the dropped one's wanted blocks are requested (old entries stay in the ring before it; RD_CTL[10] keeps the old rule); TB timed wire, T58 back-to-back copies with a bound, T59 new-rule cases; DESIGN.md 28
+ examples/loom_switch/hw/src/hdl/loom_ctrl.sv     |   59 +-
+ examples/loom_switch/hw/src/hdl/loom_ingress.sv  |  339 ++++--
+ examples/loom_switch/hw/src/hdl/loom_mask_run.sv |   43 +
+ examples/loom_switch/hw/src/hdl/loom_rd.sv       |  195 ++-
+ examples/loom_switch/hw/src/hdl/loom_read.sv     |  127 +-
+ examples/loom_switch/hw/src/hdl/loom_rx.sv       |  358 ++++--
+ examples/loom_switch/hw/src/vfpga_top.svh        |   66 +-
+ examples/loom_switch/hw/tb/run_tbs.sh            |    2 +-
+ examples/loom_switch/hw/tb/tb_loom_ingress.sv    |  169 ++-
+ examples/loom_switch/hw/tb/tb_loom_switch_top.sv | 1389 ++++++++++++++++++++--
+ 10 files changed, 2259 insertions(+), 488 deletions(-)

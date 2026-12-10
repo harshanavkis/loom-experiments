@@ -1,0 +1,27 @@
+== 06:05:22 order 1 MiB x3000 (flag behind data, no register read)
+== 06:06:59 ro_ra_on: rose read-ahead on, amy --phases order --order-size 1048576 --iters 3000
+== order (copy 1048576 B + 8 B flag per doorbell)
+  3000 data+flag pairs, last flag seen 3000, 0 flags ahead of their data
+  order PASS
+REMOTE PTDMA PASS
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261204_0605_remote_ptdma_ringremote)
+== 06:07:20 VM dmatest 1 MiB buffers x1000 (interrupts)
+== 06:07:24 rose agent, amy server, QEMU (guest mode dmatest)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576
+[    0.010853] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576
+[    0.010905] Unknown kernel command line parameters "jig=dmatest dt_iters=1000 dt_size=1048576", will be passed to user space.
+guest: kernel 6.18.63, mode dmatest
+[    2.012809] dmatest: Added 1 threads using dma0chan0
+[    2.014653] dmatest: Started 1 threads using dma0chan0
+[    6.434264] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1351.03 iops 699068 KB/s (0)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576
+[    0.010853] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576
+[    0.010905] Unknown kernel command line parameters "jig=dmatest dt_iters=1000 dt_size=1048576", will be passed to user space.
+[    0.965931]     jig=dmatest
+[    2.012809] dmatest: Added 1 threads using dma0chan0
+[    2.014653] dmatest: Started 1 threads using dma0chan0
+[    6.434264] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1351.03 iops 699068 KB/s (0)
+vfu: config reads 177 writes 53 | BAR2 through the socket: reads 0 writes 0 | BAR5 0 | DMA maps 20 | resets 2 | interrupts forwarded 1000, without an eventfd 0
+dev vm: VM done; host interrupts (should be 0) 0
+VM RUN DONE (/home/harshanavkis/loom-experiments/jigsaw/20261204_060720_vm_dmatest)
+CHAIN IRQ1M DONE 06:07:37

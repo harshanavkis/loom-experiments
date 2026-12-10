@@ -1,0 +1,14 @@
+drv: QP exchange with 131.159.102.21 on port 23008 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x6f3e0e, VADDR 00007ab877400000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x53123f, VADDR 0000752612e00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead off
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    32.34 p99    36.42 us | wrong words 0
+  size      256: one copy p50    32.33 p99    32.54 us | wrong words 0
+  size     4096: one copy p50    29.96 p99    37.35 us | wrong words 0 | x16: GB/s p50   0.42 min   0.39 max   0.42, wrong words 0
+  size    65536: one copy p50    88.40 p99    93.81 us | wrong words 0 | x16: GB/s p50   1.00 min   0.84 max   1.00, wrong words 0
+rose 0000:e9:00.2 -> ptdma

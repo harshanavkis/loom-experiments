@@ -1,0 +1,35 @@
+warning: commands will be executed using /bin/sh
+job 373 at Thu Dec  3 17:12:00 2026
+hosthog: claimed rose until 17:11
+e1:00.0 Memory controller: Xilinx Corporation Device 913f
+loom_coyote          2334720  0
+reset_method: []
+vfio-pci
+== 16:51:24 irq
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+irq: buffer at IOVA 0x40000000 (interrupt word at +0x3000), uwin at IOVA 0x50000000
+irq: vfio BAR5 8192 B, mmap yes, MSIX_MAPPABLE yes; MSI-X vectors 1
+irq: MSI-X control on the device before SET_IRQS 000000
+irq: MSI-X control on the device after SET_IRQS  0x8000 (bit 15 = enable, bit 14 = function mask)
+irq: entry 0 as the kernel wrote it:    address 0000000000_fee00000 data 0000000000 vector control 0
+irq 0 kernel's entry: copy 4096 B done, Q_INT_STATUS 0x9, host interrupts (eventfd) 1, word 0
+irq: 1 entry 0 rewritten, read back:    address 0000000000_40003000 data 0x1a5e0001 vector control 0
+irq 1 size       64: 1000 copies, word seen 1000, doorbell -> word p50 6.55 p99 7.10 us | interrupt ahead of data 0 (late 0, never 0) | wrong words 0 | host interrupts 0
+irq 1 size     4096: 1000 copies, word seen 1000, doorbell -> word p50 5.67 p99 8.47 us | interrupt ahead of data 0 (late 0, never 0) | wrong words 1 | host interrupts 0
+irq: 2 entry 0 -> uwin, read back:      address 0000000000_50000040 data 0x1a5e0001 vector control 0
+irq 2 16 copies done 16, word in rose's memory 0, host interrupts 0
+  rose Loom counters (deltas):
+    bursts dropped    16
+    W wait: no aw     37
+    drop: no window   16
+    bursts 1 beat     16
+irq: 3 entry 0 restored, read back:     address 0000000000_fee00000 data 0000000000 vector control 0
+irq 3 kernel's entry: copy 4096 B done, host interrupts 1
+irq: pending bits (PBA) 0
+irq: MSI-X control on the device after MSI-X off 000000
+IRQ CHECK FAIL
+-- dmesg rose since the irq (IOMMU / vfio / PCIe errors):
+IRQ DONE /home/harshanavkis/loom-experiments/jigsaw/20261203_1651_irq_rose
+rose 0000:e9:00.2 -> ptdma
+hosthog: released rose
+exit 0

@@ -1,0 +1,18 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x6cc7d6, VADDR 00007e7c65e00000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x387c69, VADDR 000073ca30400000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+uwin 131072 MiB (0x2000000000 bytes); window 1: 512 MiB onto rose's export 1, at uwin offset 0x1fe0000000 (top) and 0 (low)
+  top: byte 0x10000004 after the stores: 0x4 want 0x92
+  top: byte 0x10000005 after the stores: 0xee want 0x82
+  top: byte 0x10000006 after the stores: 0xff want 0xd0
+  top: byte 0x10000007 after the stores: 0xc0 want 0xd6
+top (uwin 0x1fe0000000): loads at 7 points: 0 wrong; stores: 16 bytes wrong
+top: bulk stores issued in 62631 us, the read behind them back at 62682 us (32 B streaming stores)
+top (uwin 0x1fe0000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.27 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+low (uwin 0): loads at 7 points: 0 wrong; stores: 0 bytes wrong
+low: bulk stores issued in 63537 us, the read behind them back at 63588 us (32 B streaming stores)
+low (uwin 0): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.26 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.27 GB/s (top) vs 0.26 GB/s (low)
+LOOM BIGWIN FAIL
+Successfully closed connection to the server

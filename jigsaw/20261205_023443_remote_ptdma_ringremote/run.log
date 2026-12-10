@@ -1,0 +1,352 @@
+hosthog: under the parent's claim (amy rose until 04:31)
+== 02:34:44 binaries, image
+cc0d9af737b81f414776868caa2ca679  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/remote_ptdma
+d5d976af83c1858cef934988202514f1  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/coyote/libcoyote.so
+d9c55ee7d8135113796597d2157935d9  /home/harshanavkis/coyote-bitstreams/loom-switch-c3/hw/bitstreams/cyt_top.bit
+HEAD 195ba8ca examples/loom_switch: remote_ptdma --ra-drain (rose agent, bare metal and --vm: read-ahead's old start rule, RD_CTL[10])
+ examples/loom_switch/hw/src/hdl/loom_ctrl.sv       |   59 +-
+ examples/loom_switch/hw/src/hdl/loom_ingress.sv    |  339 +++--
+ examples/loom_switch/hw/src/hdl/loom_mask_run.sv   |   43 +
+ examples/loom_switch/hw/src/hdl/loom_rd.sv         |  195 ++-
+ examples/loom_switch/hw/src/hdl/loom_read.sv       |  127 +-
+ examples/loom_switch/hw/src/hdl/loom_rx.sv         |  358 +++--
+ examples/loom_switch/hw/src/vfpga_top.svh          |   66 +-
+ examples/loom_switch/hw/tb/run_tbs.sh              |    9 +-
+ examples/loom_switch/hw/tb/sim_qdma_ecc.sv         |    6 +
+ examples/loom_switch/hw/tb/tb_loom_ingress.sv      |  169 ++-
+ examples/loom_switch/hw/tb/tb_loom_switch_top.sv   | 1389 ++++++++++++++++++--
+ examples/loom_switch/hw/tb/tb_qdma_wr_done.sv      |  197 +++
+ hw/bd/ultrascale_plus/cr_pci_qdma.tcl              |    5 +
+ hw/hdl/static/qdma_wr_wrapper.sv                   |   77 +-
+ .../ultrascale_plus/static_top_qdma_tmplt.txt      |    7 +-
+ hw/templates/versal/static_top_tmplt.txt           |    1 +
+ 16 files changed, 2546 insertions(+), 501 deletions(-)
+== 02:34:45 cards: set up by the caller with /home/harshanavkis/coyote-bitstreams/loom-switch-c3/hw/bitstreams/cyt_top.bit
+== 02:34:59 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+reset_method: []
+vfio-pci
+== 02:35:00 r0_regs: rose read-ahead on, amy --phases regs
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 23000 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xb45ccc, VADDR 000072d05d600000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x76cc83, VADDR 000074b1d0e00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== regs
+  register        rose (vfio)   amy (Loom load)   load us
+  Q_CONTROL                0x2            0x2     12.00
+  Q_TAIL_LO         0xfffb5000     0xfffb5000     11.17
+  Q_HEAD_LO         0xfffb5000     0xfffb5000     11.18
+  Q_INT_ENABLE               0              0     11.19
+  Q_INT_STATUS               0              0     11.20
+  Q_STATUS                   0              0     11.21
+  Q_INT_STATUS_RD         0x68           0x68     11.21
+  queue init by 8 B pairs: CONTROL 0x10032 (want 0x10030, bit 1 = halted status) TAIL 0 HEAD 0 (want 0) INT_ENABLE 0 (want 0)
+  write HEAD + read back x10000: 0 reads saw the old value (read passed the write); read p50 11.38 p99 17.72 us
+  load Q_STATUS x10000: p50 11.14 p99 16.39 us
+  regs PASS
+drv (amy) Loom counters (deltas):
+    bursts            10009
+    stores            10009
+    W wait: no aw     30027
+    bursts 1 beat     10009
+    misaligned        10004
+    reads taken              20012
+    reads answered           20012
+    answer lines             20012
+    gets sent                20012
+REMOTE PTDMA PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0xfffb5000 Q_HEAD_LO 0xfffb5000 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0x68
+dev: QP exchange on port 23000 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x74b1cec00000 = export 1; read-ahead on
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 0 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0 Q_HEAD_LO 0 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0x68
+dev (rose) Loom counters (deltas):
+    responder jobs           20012
+    responder packets        20012
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+== 02:35:05 r1_ra_on: rose read-ahead on, amy --phases lat,order,bw --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 23002 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x415da3, VADDR 0000735b10400000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x18e061, VADDR 00007dae7f400000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== lat (one copy per doorbell; doorbell -> head done)
+  size       64: one copy p50    32.25 p99    38.81 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size      256: one copy p50    32.25 p99    38.43 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size     4096: one copy p50    29.51 p99    36.89 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size    65536: one copy p50    89.39 p99    96.44 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size  1048576: one copy p50  1003.23 p99  1193.17 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  lat PASS
+== order (copy 65536 B + 8 B flag per doorbell)
+  1000 data+flag pairs, last flag seen 1000, 0 flags ahead of their data
+  order PASS
+== bw (16 copies per doorbell)
+  size     4096 x 16: GB/s p50   0.38 min   0.36 max   0.38 | wrong words 0
+  size    65536 x 16: GB/s p50   0.96 min   0.81 max   0.96 | wrong words 0
+  size  1048576 x 16: GB/s p50   1.05 min   1.03 max   1.05 | wrong words 0
+  bw PASS
+drv (amy) Loom counters (deltas):
+    bursts            6097
+    stores            6097
+    W wait: no aw     18291
+    bursts 1 beat     6097
+    misaligned        18
+    reads taken              157342
+    reads answered           157342
+    answer lines             157342
+    gets sent                157342
+    responder jobs           1639044
+    responder packets        1639044
+    responder wait cycles    5454
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0 Q_HEAD_LO 0 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0x68
+dev: QP exchange on port 23002 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x7dae7d200000 = export 1; read-ahead on
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 0 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev (rose) Loom counters (deltas):
+    bursts            6024760
+    rdma packets      580961
+    stores            1000
+    idle flushes      388053
+    W wait: no aw     8249652
+    bursts 1 beat     2000
+    bursts 2-4        6022760
+    reads taken              6032720
+    reads answered           6032720
+    answer lines             94094756
+    ra reads                 4044393
+    ra blocks                1346427
+    ra starts                165898
+    ra drop: uwin write      165898
+    gets sent                1639044
+    responder jobs           157342
+    responder packets        157342
+    turns with the bus busy  1238
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+== 02:35:13 r2_ra_off: rose read-ahead off, amy --phases lat,bw --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 23004 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x14ddcd, VADDR 000071f7f3c00000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xed9166, VADDR 0000710898600000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead off
+== lat (one copy per doorbell; doorbell -> head done)
+  size       64: one copy p50    32.25 p99    39.59 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size      256: one copy p50    32.25 p99    38.28 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size     4096: one copy p50    29.51 p99    37.07 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size    65536: one copy p50    89.87 p99    99.17 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size  1048576: one copy p50  1036.54 p99  1227.49 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  lat PASS
+== bw (16 copies per doorbell)
+  size     4096 x 16: GB/s p50   0.38 min   0.36 max   0.38 | wrong words 0
+  size    65536 x 16: GB/s p50   0.96 min   0.95 max   0.96 | wrong words 0
+  size  1048576 x 16: GB/s p50   1.03 min   1.01 max   1.03 | wrong words 0
+  bw PASS
+drv (amy) Loom counters (deltas):
+    bursts            5093
+    stores            5093
+    W wait: no aw     15279
+    bursts 1 beat     5093
+    misaligned        16
+    reads taken              156864
+    reads answered           156864
+    answer lines             156864
+    gets sent                156864
+    responder jobs           439469
+    responder packets        439469
+    responder wait cycles    1317
+REMOTE PTDMA PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x8 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev: QP exchange on port 23004 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x710896400000 = export 1; read-ahead off
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 0 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev (rose) Loom counters (deltas):
+    bursts            5767760
+    rdma packets      434429
+    idle flushes      134707
+    W wait: no aw     7771225
+    bursts 1 beat     1000
+    bursts 2-4        5766760
+    reads taken              5773720
+    reads answered           5773720
+    answer lines             23074000
+    gets sent                439469
+    responder jobs           156864
+    responder packets        156864
+    turns with the bus busy  780
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+== 02:35:20 r3_dir_ra_on: rose read-ahead on, amy --phases wr,rd --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 23006 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x2a52c6, VADDR 0000707546600000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x6941d3, VADDR 00007b39d0600000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    21.67 p99    31.65 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size      256: one copy p50    21.66 p99    29.72 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size     4096: one copy p50    19.85 p99    26.18 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   0.51 min   0.49 max   0.52, wrong words 0
+  size    65536: one copy p50    31.14 p99    35.77 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   7.59 min   7.58 max   8.00, wrong words 0
+  size  1048576: one copy p50   102.25 p99   112.21 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50  12.03 min  10.89 max  12.05, wrong words 0
+  wr PASS
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    29.53 p99    37.57 us | wrong words 0
+  size      256: one copy p50    29.53 p99    38.13 us | wrong words 0
+  size     4096: one copy p50    29.53 p99    37.07 us | wrong words 0 | x16: GB/s p50   0.42 min   0.19 max   0.42, wrong words 0
+  size    65536: one copy p50    41.62 p99    47.40 us | wrong words 0 | x16: GB/s p50   2.35 min   1.66 max   2.35, wrong words 0
+  size  1048576: one copy p50   125.00 p99   129.83 us | wrong words 0 | x16: GB/s p50   9.48 min   8.23 max   9.50, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            10185
+    stores            10185
+    W wait: no aw     30555
+    bursts 1 beat     10185
+    misaligned        32
+    reads taken              46819
+    reads answered           46819
+    answer lines             46819
+    gets sent                46819
+    responder jobs           457620
+    responder packets        457620
+    responder wait cycles    12
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x8 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev: QP exchange on port 23006 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x7b39ce400000 = export 1; read-ahead on
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 61 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev (rose) Loom counters (deltas):
+    bursts            5767760
+    rdma packets      367860
+    idle flushes      4105
+    net out bp        353460
+    W wait: no aw     6689448
+    W wait: fifo      253931
+    bursts 1 beat     1000
+    bursts 2-4        5766760
+    reads taken              5779680
+    reads answered           5779680
+    answer lines             28317720
+    ra reads                 5692800
+    ra blocks                437640
+    ra starts                2640
+    ra drop: read            600
+    ra drop: store landed    2040
+    gets sent                457620
+    responder jobs           46819
+    responder packets        46819
+    turns with the bus busy  2837
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+== 02:35:29 r4_dir_ra_off: rose read-ahead off, amy --phases rd --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+-- amy (rc 0):
+drv: QP exchange with 131.159.102.21 on port 23008 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x8fa088, VADDR 0000758f54e00000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xa94565, VADDR 00007f8958400000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead off
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    32.29 p99    40.34 us | wrong words 0
+  size      256: one copy p50    32.28 p99    37.27 us | wrong words 0
+  size     4096: one copy p50    29.91 p99    36.12 us | wrong words 0 | x16: GB/s p50   0.42 min   0.19 max   0.42, wrong words 0
+  size    65536: one copy p50    88.29 p99    94.53 us | wrong words 0 | x16: GB/s p50   1.00 min   0.84 max   1.00, wrong words 0
+  size  1048576: one copy p50  1033.10 p99  1225.38 us | wrong words 0 | x16: GB/s p50   1.03 min   1.01 max   1.03, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            5093
+    stores            5093
+    W wait: no aw     15279
+    bursts 1 beat     5093
+    misaligned        16
+    reads taken              156983
+    reads answered           156983
+    answer lines             156983
+    gets sent                156983
+    responder jobs           385553
+    responder packets        385553
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+-- rose (rc 0):
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev: PTDMA after init (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x8 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev: QP exchange on port 23008 ...
+Server registered
+dev: local buffer 64 MiB at IOVA 0x110000000
+dev: IOVA [0x100000000, 0x102000000) -> uwin [0, 0x2000000); BAR2 imported at VA 0x7f8956200000 = export 1; read-ahead off
+dev: ready; idle until the driver is done (answers poison/check requests on its own buffer)
+dev: 61 poison/check requests answered
+dev: driver done
+dev: PTDMA at the end (local, vfio): Q_CONTROL 0x2 Q_TAIL_LO 0x800 Q_HEAD_LO 0x800 Q_INT_ENABLE 0 Q_INT_STATUS 0x9 Q_STATUS 0 Q_INT_STATUS_RD 0x40
+dev (rose) Loom counters (deltas):
+    reads taken              5773720
+    reads answered           5773720
+    answer lines             23074000
+    gets sent                385553
+    responder jobs           156983
+    responder packets        156983
+REMOTE PTDMA DEV DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261205_023443_remote_ptdma_ringremote)
+rose 0000:e9:00.2 -> ptdma

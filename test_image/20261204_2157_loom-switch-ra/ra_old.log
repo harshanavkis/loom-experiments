@@ -1,0 +1,38 @@
+hosthog: under the parent's claim (amy rose until 23:57)
+regress.sh: f2f8eb28 static (U280 QDMA): a host write is done when the QDMA has written it (axis_c2h_dmawr_cmp), not when it accepted it, 2026-12-04
+
+=== software: rebuild on clara, copy to amy and rose (22:00:19)
+[100%] Built target p2p_pf
+[100%] Built target stamps
+
+=== health (22:00:24)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 1 day  9:12,  4 users,  load average: 0.44, 0.44, 0.34 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 3196203 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 10:59,  1 user,  load average: 0.45, 0.42, 0.28 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 3196203 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (22:00:25)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (22:00:25)
+-- PTDMA reads: 4 KiB 9.14 us, 64 KiB 3.038 GB/s, 16 MiB 11.863 GB/s; read-ahead reads 8720358, blocks 560758, streams 600
+   64 KiB flag times: min 14.62 p10 21.44 p90 21.69 max 21.98 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (22:00:30)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (22:00:31)
+amy: up 1 day  9:12,  4 users,  load average: 0.45, 0.44, 0.34 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 4528409 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 10:59,  1 user,  load average: 0.41, 0.41, 0.28 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 4528409 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261204_2157_loom-switch-ra/ra_new/metrics.tsv (22:00:32)
+ptdma_read_4096_us                         9.14       9.14    +0.0%  
+ptdma_read_65536                          4.477      3.038   -32.1%  CHECK
+ptdma_read_16777216                      11.861     11.863    +0.0%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+1 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261204_2157_loom-switch-ra/ra_old)

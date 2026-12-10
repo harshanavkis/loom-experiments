@@ -1,0 +1,38 @@
+hosthog: under the parent's claim (amy rose until 23:12)
+regress.sh: abf3a508 examples/loom_switch: ptdma_q and uwin_ptdma take the uwin as the upper half of BAR4 (on w38 BAR4 + 0x0800_0000 is a hole: get_bench --ptq timed out); loom_bigwin: distinct points, expected bytes in the order written (the w38 FAIL was the test's own model), 2026-12-09
+
+=== software: rebuild on clara, copy to amy and rose (21:15:50)
+[100%] Built target ce_colln
+[100%] Built target loom_bytes
+
+=== health (21:15:55)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 4 days  1:08,  4 users,  load average: 1.50, 2.07, 2.43 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 3673848 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 4 days  1:08,  1 user,  load average: 2.24, 2.31, 2.24 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 3673848 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (21:15:55)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (21:15:56)
+-- PTDMA reads: 4 KiB 9.15 us, 64 KiB 3.030 GB/s, 16 MiB 11.861 GB/s; read-ahead reads 8720086, blocks 560741, streams 600
+   64 KiB flag times: min 14.53 p10 21.51 p90 21.81 max 26.96 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (21:16:01)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (21:16:02)
+amy: up 4 days  1:08,  4 users,  load average: 1.50, 2.05, 2.42 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 5008296 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 4 days  1:08,  1 user,  load average: 2.22, 2.31, 2.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 5008296 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261209_2112_loom-switch-w38/ra_new/metrics.tsv (21:16:03)
+ptdma_read_4096_us                         9.17       9.15    -0.2%  
+ptdma_read_65536                          4.483      3.030   -32.4%  CHECK
+ptdma_read_16777216                      11.863     11.861    -0.0%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+1 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261209_2112_loom-switch-w38/ra_old)

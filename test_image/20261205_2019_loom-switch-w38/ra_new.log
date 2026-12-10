@@ -1,0 +1,38 @@
+hosthog: under the parent's claim (amy rose until 20:32)
+regress.sh: 9fd961ee examples/loom_switch: loom_bigwin reports store issue time and the read behind them, --u64 (8 B stores); regress step W runs on the card's NUMA node, 2026-12-05
+
+=== software: rebuild on clara, copy to amy and rose (20:22:57)
+[100%] Built target ce_dispatch
+[100%] Built target loom_bigwin
+
+=== health (20:23:02)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up   0:15,  0 users,  load average: 0.69, 0.60, 0.37 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up   0:15,  0 users,  load average: 0.85, 0.72, 0.50 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (20:23:03)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (20:23:03)
+-- PTDMA reads: 4 KiB  us, 64 KiB  GB/s, 16 MiB  GB/s; read-ahead reads 0, blocks 0, streams 0
+   64 KiB flag times: | GET BENCH FAIL
+
+ABORT: get_bench --ptq failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/test_image/20261205_2019_loom-switch-w38/ra_new)
+
+=== PTDMA engines back to the stock driver (20:23:15)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (20:23:17)
+amy: up   0:15,  0 users,  load average: 0.53, 0.57, 0.36 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 237870 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up   0:15,  0 users,  load average: 0.73, 0.70, 0.50 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 237870 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261205_2019_loom-switch-w38/regress/metrics.tsv (20:23:19)
+ptdma_read_4096_us                           NA         NA           CHECK (no result)
+ptdma_read_65536                             NA         NA           CHECK (no result)
+ptdma_read_16777216                          NA         NA           CHECK (no result)
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+3 metric(s) to CHECK

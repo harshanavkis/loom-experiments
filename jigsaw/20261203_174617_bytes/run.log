@@ -1,0 +1,43 @@
+warning: commands will be executed using /bin/sh
+job 482 at Thu Dec  3 18:17:00 2026
+warning: commands will be executed using /bin/sh
+job 377 at Thu Dec  3 18:17:00 2026
+hosthog: claimed amy rose until 18:16
+d7184756bf317c09c08379ab24e0c276  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/loom_bytes
+d5d976af83c1858cef934988202514f1  /scratch/harshanavkis/loom-proj/Coyote/examples/jigsaw/sw/build/coyote/libcoyote.so
+33bafffc097e0c66cc108bcf40ba8d33  /home/harshanavkis/coyote-bitstreams/loom-switch-f6m/hw/bitstreams/cyt_top.bit
+HEAD 1a7ecadd examples/jigsaw: VM, unmodified QEMU (vfio-user-pci) with PTDMA from rose through Loom (loom_vfu, remote_ptdma --dev --vm, guest initramfs); the guest reads its registers
+== 17:46:19 loom_bytes
+-- amy:
+U1 stores (CPU store -> amy's window -> rose's memory), per size: 64 offsets each
+  size   exact   not landed   partly landed   neighbours changed
+     1 B      0           64               0                    0
+     2 B      0           64               0                    0
+     4 B      0           64               0                    0
+     8 B      8           56               0                    0
+U5 loads at the end of export 2 (it ends at 0x1004): exact read = the pattern, read to the line's end = all ones
+  1 B at 0x1003:               0xff  want               0x36  ALL ONES (read past the export)
+  2 B at 0x1002:             0xffff  want             0x360f  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  8 B at  0xff8:  0x50cf3fae1e8efd6  want  0x50cf3fae1e8efd6  exact
+loads (amy's window -> rose's memory), every offset of a line
+  1 B: 0 of 64 wrong
+  2 B: 0 of 63 wrong
+  4 B: 0 of 61 wrong
+  8 B: 0 of 57 wrong
+probe (amy) ingress counters (deltas):
+    bursts            267
+    stores            8
+    partial words     259
+    W wait: no aw     598
+    bursts 1 beat     267
+    misaligned        252
+LOOM BYTES FAIL
+-- rose:
+mem: exports 1 (1048576 B) and 2 (0x1004 B) ready
+mem (rose): rx drops 0; ingress counters (deltas):
+LOOM BYTES MEM DONE
+BYTES DONE (/home/harshanavkis/loom-experiments/jigsaw/20261203_174617_bytes)
+hosthog: released amy
+hosthog: released rose

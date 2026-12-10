@@ -1,0 +1,38 @@
+hosthog: under the parent's claim (amy rose until 10:54)
+regress.sh: b02d2750 examples/loom_switch: get_bench dma spread (min/p10/p90/max), --dma-reps, --dma-gap; regress.sh step R prints the 64 KiB spread, DMA_REPS and GB_EXTRA, 2026-12-04
+
+=== software: rebuild on clara, copy to amy and rose (08:56:29)
+[100%] Built target v80_bisect
+[100%] Built target stamps
+
+=== health (08:56:34)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  20:08,  4 users,  load average: 0.88, 0.58, 0.47 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 1341580 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  21:55,  2 users,  load average: 0.53, 0.50, 0.39 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 1341580 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (08:56:35)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (08:56:36)
+-- PTDMA reads: 4 KiB 9.13 us, 64 KiB 2.939 GB/s, 16 MiB 11.690 GB/s; read-ahead reads 8720358, blocks 560758, streams 600
+   64 KiB flag times: min 14.63 p10 22.22 p90 22.46 max 22.86 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (08:56:41)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (08:56:41)
+amy: up  20:08,  4 users,  load average: 0.89, 0.60, 0.47 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2701930 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  21:55,  2 users,  load average: 0.48, 0.49, 0.39 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2701930 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261204_0854_loom-switch-exord/ra_new/metrics.tsv (08:56:43)
+ptdma_read_4096_us                         9.22       9.13    -1.0%  
+ptdma_read_65536                          2.918      2.939    +0.7%  
+ptdma_read_16777216                      11.630     11.690    +0.5%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261204_0854_loom-switch-exord/ra_old)

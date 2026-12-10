@@ -1,0 +1,32 @@
+hosthog: under the parent's claim (amy rose until 10:54)
+regress.sh: b02d2750 examples/loom_switch: get_bench dma spread (min/p10/p90/max), --dma-reps, --dma-gap; regress.sh step R prints the 64 KiB spread, DMA_REPS and GB_EXTRA, 2026-12-04
+
+=== software: rebuild on clara, copy to amy and rose (08:56:10)
+[100%] Built target ce_colln
+[100%] Built target uwin_ptdma
+
+=== health (08:56:21)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  20:08,  4 users,  load average: 0.67, 0.53, 0.45 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  21:55,  2 users,  load average: 0.59, 0.51, 0.39 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (08:56:22)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (08:56:22)
+-- PTDMA reads: 4 KiB 9.22 us, 64 KiB 2.918 GB/s, 16 MiB 11.630 GB/s; read-ahead reads 8720390, blocks 560760, streams 600
+   64 KiB flag times: min 14.68 p10 22.38 p90 22.63 max 31.17 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (08:56:27)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (08:56:28)
+amy: up  20:08,  4 users,  load average: 0.70, 0.54, 0.45 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1341580 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  21:55,  2 users,  load average: 0.62, 0.52, 0.39 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1341580 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/test_image/20261204_0854_loom-switch-exord/ra_new to compare with (08:56:29)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261204_0854_loom-switch-exord/ra_new)

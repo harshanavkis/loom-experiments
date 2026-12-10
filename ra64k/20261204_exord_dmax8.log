@@ -1,0 +1,44 @@
+warning: commands will be executed using /bin/sh
+job 585 at Fri Dec  4 07:36:00 2026
+warning: commands will be executed using /bin/sh
+job 397 at Fri Dec  4 07:36:00 2026
+hosthog: claimed amy rose until 07:35
+regress.sh: 4a3161ef examples/loom_switch: RTL and TB comments point at jigsaw/DESIGN.md (comments only), 2026-12-04
+
+=== software: rebuild on clara, copy to amy and rose (07:25:26)
+[100%] Built target ce_selfping
+[100%] Built target uwin_ptdma
+
+=== health (07:25:30)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  18:37,  4 users,  load average: 0.30, 0.23, 0.24 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 6647087 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  20:24,  1 user,  load average: 0.16, 0.26, 0.31 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 6647087 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (07:25:31)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (07:25:32)
+-- PTDMA reads: 4 KiB 9.16 us, 64 KiB 3.410 GB/s, 16 MiB 4.813 GB/s; read-ahead reads 8722278, blocks 548878, streams 600
+   64 KiB flag times: min 19.07 p10 19.12 p90 19.41 max 26.32 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (07:25:37)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (07:25:38)
+amy: up  18:37,  4 users,  load average: 0.27, 0.22, 0.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 7973631 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  20:24,  1 user,  load average: 0.13, 0.25, 0.31 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 7973631 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/ra64k/20261204_exord_dmax16/metrics.tsv (07:25:39)
+ptdma_read_4096_us                         9.14       9.16    +0.2%  
+ptdma_read_65536                          4.477      3.410   -23.8%  CHECK
+ptdma_read_16777216                       9.046      4.813   -46.8%  CHECK
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/ra64k/20261204_exord_dmax8)
+hosthog: released amy
+hosthog: released rose

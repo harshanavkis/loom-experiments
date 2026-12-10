@@ -1,0 +1,162 @@
+== 04:46:51 rw 1 MiB x3000, relaxed ordering off at: []
+HEAD b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32
+== 04:48:29 rw_ra_on: rose read-ahead on, amy --phases wr --sizes 1048576 --iters 3000 --bw-iters 50
+  size  1048576: one copy p50   104.93 p99   113.34 us | head ahead of data 3 (late 3, never 0) | wrong words 0 | x16: GB/s p50  11.84 min  10.43 max  11.87, wrong words 0
+  wr PASS
+REMOTE PTDMA PASS
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261204_0446_remote_ptdma_ringremote)
+== 04:48:46 rw 1 MiB x3000, relaxed ordering off at: [rose]
+HEAD b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32
+rose U280 DevCtl: RlxdOrd-
+== 04:50:23 rw_ra_on: rose read-ahead on, amy --phases wr --sizes 1048576 --iters 3000 --bw-iters 50
+  size  1048576: one copy p50   108.47 p99   115.45 us | head ahead of data 6 (late 6, never 0) | wrong words 0 | x16: GB/s p50  11.78 min  10.41 max  11.83, wrong words 0
+  wr PASS
+REMOTE PTDMA PASS
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261204_0448_remote_ptdma_ringremote)
+== 04:50:40 rw 1 MiB x3000, relaxed ordering off at: [amy rose]
+HEAD b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32
+amy U280 DevCtl: RlxdOrd-
+rose U280 DevCtl: RlxdOrd-
+== 04:52:17 rw_ra_on: rose read-ahead on, amy --phases wr --sizes 1048576 --iters 3000 --bw-iters 50
+  size  1048576: one copy p50   108.41 p99   115.93 us | head ahead of data 1 (late 1, never 0) | wrong words 0 | x16: GB/s p50  11.78 min  10.37 max  11.83, wrong words 0
+  wr PASS
+REMOTE PTDMA PASS
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261204_0450_remote_ptdma_ringremote)
+== 04:52:35 w32 (order fixed) r0 r1 r3
+== 04:52:35 binaries, image
+HEAD b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32
+== 04:52:37 cards: /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit on amy + rose (V80s untouched)
+== 04:54:11 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+== 04:54:12 r0_regs: rose read-ahead on, amy --phases regs
+== regs
+  queue init by 8 B pairs: CONTROL 0x10032 (want 0x10030, bit 1 = halted status) TAIL 0 HEAD 0 (want 0) INT_ENABLE 0 (want 0)
+  write HEAD + read back x10000: 0 reads saw the old value (read passed the write); read p50 11.43 p99 16.58 us
+  regs PASS
+REMOTE PTDMA PASS
+== 04:54:18 r1_ra_on: rose read-ahead on, amy --phases lat,order,bw --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+== lat (one copy per doorbell; doorbell -> head done)
+  size       64: one copy p50    32.37 p99    39.62 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size      256: one copy p50    32.36 p99    40.15 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size     4096: one copy p50    29.56 p99    36.20 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size    65536: one copy p50    80.49 p99    93.77 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size  1048576: one copy p50  1025.30 p99  1213.54 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  lat PASS
+== order (copy 65536 B + 8 B flag per doorbell)
+  order PASS
+== bw (16 copies per doorbell)
+  size     4096 x 16: GB/s p50   0.39 min   0.38 max   0.39 | wrong words 0
+  size    65536 x 16: GB/s p50   0.97 min   0.96 max   0.97 | wrong words 0
+  size  1048576 x 16: GB/s p50   1.05 min   1.02 max   1.05 | wrong words 0
+  bw PASS
+REMOTE PTDMA PASS
+== 04:54:25 r3_dir_ra_on: rose read-ahead on, amy --phases wr,rd --sizes 64,256,4096,65536,1048576 --iters 1000 --bw-iters 20
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    21.77 p99    30.30 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size      256: one copy p50    21.76 p99    30.14 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size     4096: one copy p50    19.89 p99    27.72 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   0.51 min   0.51 max   0.52, wrong words 0
+  size    65536: one copy p50    30.87 p99    38.76 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   7.61 min   7.59 max   8.01, wrong words 0
+  size  1048576: one copy p50   112.92 p99   121.22 us | head ahead of data 7 (late 7, never 0) | wrong words 0 | x16: GB/s p50  11.82 min  11.76 max  11.88, wrong words 0
+  wr PASS
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    29.58 p99    37.66 us | wrong words 0
+  size      256: one copy p50    29.59 p99    37.61 us | wrong words 0
+  size     4096: one copy p50    29.58 p99    36.60 us | wrong words 0 | x16: GB/s p50   0.42 min   0.39 max   0.42, wrong words 0
+  size    65536: one copy p50    43.19 p99    49.75 us | wrong words 0 | x16: GB/s p50   2.22 min   1.61 max   2.22, wrong words 0
+  size  1048576: one copy p50   133.41 p99   139.65 us | wrong words 0 | x16: GB/s p50   9.11 min   8.28 max   9.12, wrong words 0
+  rd PASS
+REMOTE PTDMA PASS
+REMOTE PTDMA RUN DONE: all parts passed (/home/harshanavkis/loom-experiments/jigsaw/20261204_0452_remote_ptdma_ringremote)
+== 04:54:45 regress (2nd)
+warning: commands will be executed using /bin/sh
+job 576 at Fri Dec  4 05:25:00 2026
+warning: commands will be executed using /bin/sh
+job 388 at Fri Dec  4 05:25:00 2026
+hosthog: claimed amy rose until 05:24
+regress.sh: b34ce6ac examples/jigsaw: loom_bytes (U1 stores of 1-8 B at every offset, U5 load sizes; f6m drops them, as in simulation) and remote_ptdma --w32, 2026-12-04
+
+=== setup: /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit / none (04:54:46)
+SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (04:56:05)
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (04:56:05)
+
+=== software: rebuild on clara, copy to amy and rose (04:56:07)
+[100%] Built target ce_colln
+[100%] Built target stamps
+
+=== health (04:56:12)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  16:08,  4 users,  load average: 0.60, 0.69, 0.57 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  17:55,  1 user,  load average: 0.81, 0.89, 0.74 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (04:56:13)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 1069.0 us (0.98 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 1073.6 us (0.98 GB/s) G2 PASS 
+
+=== G. CPU gets (get_bench, rose reads amy) (04:56:13)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.41 us, p99 7.49 us, min 7.25 us;  ok 16384 B: median 88.30 us, 0.186 GB/s, 292.8 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (04:56:18)
+-- 0 B: one-way p50 4055 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4320 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 9865 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (04:56:31)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (04:56:32)
+-- 4096 B x 1024: landed 4.72 5.14 7.06 6.93 6.77 6.89 6.91 6.96 6.89 6.96 7.00 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 11.74 12.41 12.41 12.40 12.40 12.40 12.38 12.40 12.40 12.43 12.40 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 11.73 12.40 12.41 12.40 12.40 12.40 12.39 12.39 11.40 12.39 12.38 | G4 PASS G4 PASS 
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (04:56:45)
+-- PTDMA reads: 4 KiB 9.14 us, 64 KiB 3.037 GB/s, 16 MiB 11.861 GB/s; read-ahead reads 515848, blocks 34911, streams 90
+   GET BENCH PASS
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (04:56:49)
+-- ag 65536 verify: 11.70 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 8.65 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 16.21 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 144.17 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 94.14 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 20.32 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (04:57:15)
+-- amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+-- rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+
+=== PTDMA engines back to the stock driver (04:57:20)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (04:57:21)
+amy: up  16:09,  4 users,  load average: 0.37, 0.60, 0.54 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1921111 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  17:56,  1 user,  load average: 0.38, 0.74, 0.70 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1921111 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261030_loom-switch-f6m/metrics.tsv (04:57:22)
+uwin_probe_amy                             1.04       0.98    -5.8%  
+uwin_probe_rose                            1.01       0.98    -3.0%  
+cpuget_load8_us                            7.43       7.41    -0.3%  
+cpuget_16K                                0.158      0.186   +17.7%  
+pingpong_0_p50_ns                          4030       4055    +0.6%  
+pingpong_64_p50_ns                         4325       4320    -0.1%  
+pingpong_4096_p50_ns                       9685       9865    +1.9%  
+ptdma_put_4096_landed                      6.49       6.92    +6.6%  CHECK
+ptdma_put_1048576_landed                  12.37       12.4    +0.2%  
+ptdma_put_16777216_landed                  12.4     12.395    -0.0%  
+ptdma_read_4096_us                         9.41       9.14    -2.9%  
+ptdma_read_65536                          4.428      3.037   -31.4%  CHECK
+ptdma_read_16777216                      11.862     11.861    -0.0%  
+coll_ag_1048576_us                        93.98      94.14    +0.2%  
+coll_ar_ring_65536_us                     20.01      20.32    +1.5%  
+stamps_points_off_amy                         0          0           
+stamps_points_off_rose                        0          0           
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/regress/20261204_loom-switch-exord_2)
+hosthog: released amy
+hosthog: released rose
+CHAIN RO DONE 04:57:23

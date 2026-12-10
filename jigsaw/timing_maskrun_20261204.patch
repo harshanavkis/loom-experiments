@@ -1,0 +1,213 @@
+diff --git a/examples/loom_switch/hw/src/hdl/loom_ingress.sv b/examples/loom_switch/hw/src/hdl/loom_ingress.sv
+index 8e1c4fc3..5abdec83 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_ingress.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_ingress.sv
+@@ -624,10 +624,10 @@ xpm_fifo_axis #(
+ // ---------------------------------------------------------------------------
+ // Send: request, then the rdma header (a get's whole message; a masked
+ // write's line follows), then the payload. A local masked write: a request
+-// and a beat per run (O_RUN, O_RBEAT), its line popped with the last run.
++// and a beat per run (O_RCALC: the run into registers, O_RUN, O_RBEAT), its line popped with the last run.
+ // loom_rd's turn: O_RD until it is done (or the route drains).
+ // ---------------------------------------------------------------------------
+-typedef enum logic [2:0] { O_IDLE, O_REQ, O_HDR, O_DATA, O_RUN, O_RBEAT, O_RD } ostate_t;
++typedef enum logic [2:0] { O_IDLE, O_REQ, O_HDR, O_DATA, O_RUN, O_RBEAT, O_RD, O_RCALC } ostate_t;
+ ostate_t ostate;
+ pkt_t    o;
+ logic [BEAT_W-1:0] o_left;
+@@ -636,7 +636,8 @@ logic [63:0] o_mask;                  // a local masked write: its bytes not yet
+ logic    o_first;                     // ... none written yet
+ logic [5:0]  r_start, run_start;      // the run being written; the next run of o_mask
+ logic [6:0]  r_len, run_len;
+-logic [63:0] run_rest;
++logic [63:0] run_rest, r_rest;        // ... the bytes after it
++logic        r_lastrun;               // ... and it is the last run (timing: the run search only feeds registers, O_RCALC)
+ 
+ loom_mask_run inst_run (.mask(o_mask), .start(run_start), .len(run_len), .rest(run_rest));
+ 
+@@ -655,7 +656,7 @@ always_ff @(posedge aclk) begin
+             o_mask  <= pq_head.data;
+             o_first <= 1'b1;
+             ostate  <= pq_head.rd ? O_RD :
+-                       (pq_head.store && !pq_head.get && !pq_head.route) ? O_RUN : O_REQ;
++                       (pq_head.store && !pq_head.get && !pq_head.route) ? O_RCALC : O_REQ;
+         end
+         O_RD: if (rd_done || drain) ostate <= O_IDLE;
+         O_REQ: if ((wr_valid && wr_ready) || o_drop) begin
+@@ -667,15 +668,18 @@ always_ff @(posedge aclk) begin
+             o_left <= o_left - 1'b1;
+             if (o_last) ostate <= O_IDLE;
+         end
+-        O_RUN: if (wr_valid && wr_ready) begin
+-            r_start <= run_start;
+-            r_len   <= run_len;
+-            ostate  <= O_RBEAT;
++        O_RCALC: begin                // the next run of o_mask, into registers
++            r_start   <= run_start;
++            r_len     <= run_len;
++            r_rest    <= run_rest;
++            r_lastrun <= (run_rest == 64'd0);
++            ostate    <= O_RUN;
+         end
++        O_RUN: if (wr_valid && wr_ready) ostate <= O_RBEAT;
+         O_RBEAT: if (df_tvalid && m_host_tready) begin
+-            o_mask  <= run_rest;
++            o_mask  <= r_rest;
+             o_first <= 1'b0;
+-            ostate  <= (run_rest == 64'd0) ? O_IDLE : O_RUN;
++            ostate  <= r_lastrun ? O_IDLE : O_RCALC;
+         end
+         default: ostate <= O_IDLE;
+     endcase
+@@ -703,8 +707,8 @@ always_comb begin
+         wr_req.opcode = LOCAL_WRITE;
+         wr_req.strm   = LOCAL_STRM;
+         wr_req.dest   = HOST_DEST;
+-        wr_req.vaddr  = (ostate == O_RUN) ? o.va + VADDR_BITS'(run_start) : o.va;
+-        wr_req.len    = (ostate == O_RUN) ? LEN_BITS'(run_len) : o_bytes;
++        wr_req.vaddr  = (ostate == O_RUN) ? o.va + VADDR_BITS'(r_start) : o.va;
++        wr_req.len    = (ostate == O_RUN) ? LEN_BITS'(r_len) : o_bytes;
+     end
+     wr_valid = ((ostate == O_REQ) && (!o.route || (win_ok && !drain))) || (ostate == O_RUN);
+ end
+@@ -739,7 +743,7 @@ wire [63:0] hdr_q1 = {{(64-VADDR_BITS){1'b0}}, o.va};
+ wire [63:0] hdr_q2 = o.data;
+ 
+ assign df_tready = ((ostate == O_DATA) && (o_rdy || o_drop)) ||
+-                   ((ostate == O_RBEAT) && m_host_tready && (run_rest == 64'd0));
++                   ((ostate == O_RBEAT) && m_host_tready && r_lastrun);
+ 
+ always_comb begin
+     m_host_tdata  = (ostate == O_RBEAT) ? (df_tdata >> {r_start, 3'b000}) : df_tdata;
+diff --git a/examples/loom_switch/hw/src/hdl/loom_mask_run.sv b/examples/loom_switch/hw/src/hdl/loom_mask_run.sv
+index b92ed949..752b3bdd 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_mask_run.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_mask_run.sv
+@@ -5,6 +5,11 @@
+  * written to the host as one write per run of consecutive bytes, lowest
+  * address first. start = the run's first byte, len = its bytes (1-64), rest
+  * = the mask without it. mask = 0: len 0, rest 0.
++ *
++ * Shallow: a byte starts a run if its lower neighbour is clear and ends one
++ * if its upper neighbour is clear. Runs alternate, so the first run goes from
++ * the lowest start flag to the lowest end flag. The lowest set bit of a word
++ * and the bits below it come from one subtraction (x ^ (x - 1)); no shifter.
+  */
+ module loom_mask_run (
+     input  logic [63:0] mask,
+@@ -13,15 +18,26 @@ module loom_mask_run (
+     output logic [63:0] rest
+ );
+ 
+-logic [63:0] up;      // the mask from start on
++logic [63:0] s_fl, e_fl;      // run starts, run ends
++logic [63:0] s_low, e_low;    // the lowest start, the lowest end and every bit below it
++logic [63:0] s_one, e_one;    // the lowest start, the lowest end (one-hot)
++logic [5:0]  e_idx;
+ 
+ always_comb begin
++    s_fl  = mask & ~{mask[62:0], 1'b0};
++    e_fl  = mask & ~{1'b0, mask[63:1]};
++    s_low = s_fl ^ (s_fl - 64'd1);
++    e_low = e_fl ^ (e_fl - 64'd1);
++    s_one = s_fl & s_low;
++    e_one = e_fl & e_low;
+     start = 6'd0;
+-    for (int i = 63; i >= 0; i--) if (mask[i]) start = 6'(i);
+-    up  = mask >> start;
+-    len = 7'd64;
+-    for (int i = 63; i >= 0; i--) if (!up[i]) len = 7'(i);
+-    rest = (len == 7'd64) ? 64'd0 : (mask & ~((~(64'hFFFF_FFFF_FFFF_FFFF << len)) << start));
++    e_idx = 6'd0;
++    for (int i = 0; i < 64; i++) begin
++        if (s_one[i]) start = start | 6'(i);
++        if (e_one[i]) e_idx = e_idx | 6'(i);
++    end
++    len   = (mask == 64'd0) ? 7'd0 : (7'(e_idx) - 7'(start) + 7'd1);
++    rest  = mask & ~e_low;
+ end
+ 
+ endmodule
+diff --git a/examples/loom_switch/hw/src/hdl/loom_rx.sv b/examples/loom_switch/hw/src/hdl/loom_rx.sv
+index 3794c197..813c5e6c 100644
+--- a/examples/loom_switch/hw/src/hdl/loom_rx.sv
++++ b/examples/loom_switch/hw/src/hdl/loom_rx.sv
+@@ -284,7 +284,7 @@ assign e_pop = l_load;
+ // ---------------------------------------------------------------------------
+ // Data side
+ // ---------------------------------------------------------------------------
+-typedef enum logic [2:0] { D_IDLE, D_WRITE, D_DROP, D_INL_HDR, D_MRUN, D_MBEAT, D_MDROP, D_RRET } dstate_t;
++typedef enum logic [3:0] { D_IDLE, D_WRITE, D_DROP, D_INL_HDR, D_MRUN, D_MBEAT, D_MDROP, D_RRET, D_MCALC } dstate_t;
+ dstate_t dstate;
+ logic [BTS_W-1:0]      d_left;
+ logic [LINE_W-1:0]     d_line;
+@@ -295,7 +295,8 @@ logic [63:0]           x_mask;
+ logic                  x_first;
+ logic [5:0]            r_start, run_start;
+ logic [6:0]            r_len, run_len;
+-logic [63:0]           run_rest;
++logic [63:0]           run_rest, r_rest;   // the bytes after the run
++logic                  r_last;             // the run is the last (timing: the run search only feeds registers, D_MCALC)
+ 
+ loom_mask_run inst_run (.mask(x_mask), .start(run_start), .len(run_len), .rest(run_rest));
+ 
+@@ -423,8 +424,8 @@ always_comb begin
+     wr_req.dest   = 1;            // this module's own host stream (axis_host_send[1])
+     if (run_post) begin
+         wr_req.pid   = x_pid;
+-        wr_req.vaddr = x_va + VADDR_BITS'(run_start);
+-        wr_req.len   = LEN_BITS'(run_len);
++        wr_req.vaddr = x_va + VADDR_BITS'(r_start);
++        wr_req.len   = LEN_BITS'(r_len);
+         wr_req.last  = 1'b1;
+     end else begin
+         wr_req.pid   = l_pid;
+@@ -522,20 +523,25 @@ always_ff @(posedge aclk) begin
+                     if (!rel_full) begin dstate <= D_IDLE; g_block <= 1'b0; end
+                 end else if (rr_is && rel_full) begin
+                     // wait for room for the completion
+-                end else if (m_ok)                  dstate <= D_MRUN;
++                end else if (m_ok)                  dstate <= D_MCALC;
+                 else if (d_left == BTS_W'(2))       dstate <= D_MDROP;
+                 else begin dstate <= D_IDLE; g_block <= 1'b0; end
+             end
+-            D_MRUN: if (run_post && wr_ready) begin
++            D_MCALC: begin            // the next run of x_mask, into registers
+                 r_start <= run_start;
+                 r_len   <= run_len;
++                r_rest  <= run_rest;
++                r_last  <= (run_rest == 64'd0);
++                dstate  <= D_MRUN;
++            end
++            D_MRUN: if (run_post && wr_ready) begin
+                 x_first <= 1'b0;
+                 dstate  <= D_MBEAT;
+             end
+             D_MBEAT: if (m_tready) begin
+-                x_mask <= run_rest;
+-                if (run_rest == 64'd0) begin dstate <= D_IDLE; g_block <= 1'b0; end
+-                else dstate <= D_MRUN;
++                x_mask <= r_rest;
++                if (r_last) begin dstate <= D_IDLE; g_block <= 1'b0; end
++                else dstate <= D_MCALC;
+             end
+             D_MDROP: if (s_tvalid) begin
+                 dstate  <= D_IDLE;
+@@ -554,7 +560,7 @@ always_comb begin
+                (dstate == D_DROP) || (dstate == D_MDROP) ||
+                ((dstate == D_RRET) && ((d_left != BTS_W'(1)) || !rel_full)) ||
+                ((dstate == D_INL_HDR) && !((g_is || rr_is) && rel_full)) ||
+-               ((dstate == D_MBEAT) && m_tready && (run_rest == 64'd0)) ||
++               ((dstate == D_MBEAT) && m_tready && r_last) ||
+                nothing;
+ 
+     if (dstate == D_MBEAT) begin
+@@ -575,7 +581,7 @@ end
+ assign busy = !nothing || !rel_empty;
+ 
+ wire w_end = (dstate == D_WRITE) && s_tvalid && m_tready && (d_left == BTS_W'(1));
+-assign cnt_rx_fwd       = w_end || ((dstate == D_MBEAT) && m_tready && (run_rest == 64'd0));
++assign cnt_rx_fwd       = w_end || ((dstate == D_MBEAT) && m_tready && r_last);
+ assign cnt_rx_drop      = (l_pass && (l_kind == K_DROP)) || (i_here && !g_is && !m_ok && !rr_is) ||
+                           (i_here && rr_is && !rr_ok);
+ assign cnt_rx_orphan    = nothing && s_tvalid;

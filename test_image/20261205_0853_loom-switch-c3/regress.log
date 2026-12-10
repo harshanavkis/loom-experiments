@@ -1,0 +1,39 @@
+hosthog: under the parent's claim (amy rose until 10:53)
+regress.sh: 9eea0e10 driver: the uwin is the upper half of the bypass BAR (its real length; kernel maps only the first 128 MB); mmap MMAP_UWIN_AT + offset, cThread::mapUwinAt; loom_switch: uwin_bytes(), loom_bigwin, regress.sh step W, 2026-12-05
+
+=== software: rebuild on clara, copy to amy and rose (08:55:10)
+[100%] Built target ce_colln
+[100%] Built target uwin_ptdma
+
+=== health (08:55:24)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 1 day 20:07,  4 users,  load average: 0.72, 0.37, 0.25 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 21:54,  1 user,  load average: 0.63, 0.37, 0.25 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (08:55:25)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 820.5 us (1.28 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 1113.0 us (0.94 GB/s) G2 PASS 
+
+=== B. exact bytes (loom_bytes, amy's stores and loads -> rose's memory) (08:55:26)
+-- U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+
+=== W. a window anywhere in the uwin (loom_bigwin, amy's window at the top of its uwin and at 0 -> rose's memory) (08:55:29)
+--  
+
+ABORT: loom_bigwin failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/test_image/20261205_0853_loom-switch-c3/regress)
+
+=== health after (08:55:33)
+amy: up 1 day 20:07,  4 users,  load average: 0.77, 0.39, 0.26 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 834 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 21:54,  1 user,  load average: 0.53, 0.36, 0.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 834 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261205_0231_loom-switch-c3/regress/metrics.tsv (08:55:34)
+uwin_probe_amy                             1.28       1.28    +0.0%  
+uwin_probe_rose                            0.90       0.94    +4.4%  
+bytes_stores_exact                          256        256    +0.0%  
+bytes_end_loads_exact                         0          0           
+bigwin_uwin_mib                              NA         NA           CHECK (no result)
+bigwin_bulk_top_gbs                          NA         NA           CHECK (no result)
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+2 metric(s) to CHECK

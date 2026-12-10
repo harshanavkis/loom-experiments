@@ -1,0 +1,39 @@
+warning: commands will be executed using /bin/sh
+job 581 at Fri Dec  4 07:42:00 2026
+warning: commands will be executed using /bin/sh
+job 393 at Fri Dec  4 07:42:00 2026
+hosthog: claimed amy rose until 07:41
+regress.sh: 4a3161ef examples/loom_switch: RTL and TB comments point at jigsaw/DESIGN.md (comments only), 2026-12-04
+
+=== software: rebuild on clara, copy to amy and rose (07:21:59)
+[100%] Built target ce_pingpong
+[100%] Built target read_probe
+
+=== health (07:22:03)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  18:34,  4 users,  load average: 0.17, 0.19, 0.24 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 1277725 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  20:21,  1 user,  load average: 0.48, 0.31, 0.33 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 1277725 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (07:22:04)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (07:22:05)
+-- PTDMA reads: 4 KiB 9.21 us, 64 KiB 2.915 GB/s, 16 MiB 11.633 GB/s; read-ahead reads 8720070, blocks 560740, streams 600
+   64 KiB flag times: min 14.63 p10 22.38 p90 22.60 max 206.26 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (07:22:10)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (07:22:10)
+amy: up  18:34,  4 users,  load average: 0.21, 0.20, 0.25 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2629473 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  20:21,  1 user,  load average: 0.44, 0.30, 0.33 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2629473 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/ra64k/20261204_exord_r100 to compare with (07:22:12)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/ra64k/20261204_exord_r100)
+hosthog: released amy
+hosthog: released rose
+EXIT 0

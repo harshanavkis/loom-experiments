@@ -1,0 +1,38 @@
+09:08:07 chain w38: waiting for the stager (waitw38)
+build build_dec05_w38 ended 2026-12-05T19:01:34+00:00
+commit:     9eea0e10dff4bb55057ae05c0b4a47583300db2b (master)
+post-route: WNS=-0.909 | TNS=-10800.734| WHS=0.005  | THS=0.000  |
+image: /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/hw/build_dec05_w38/bitstreams/cyt_top.bit md5 aeea6e1f
+staged: /home/harshanavkis/coyote-bitstreams/loom-switch-w38/hw/bitstreams/cyt_top.bit
+19:02:14 static staged: /home/harshanavkis/coyote-bitstreams/loom-switch-w38/static
+    localparam integer AXI_BPSS_BAR_BITS = 38;   // the bypass BAR (BPSS_BAR_BITS); the uwin is its upper half
+warning: commands will be executed using /bin/sh
+job 721 at Sat Dec  5 20:33:00 2026
+warning: commands will be executed using /bin/sh
+job 431 at Sat Dec  5 20:33:00 2026
+hosthog: claimed amy rose until 20:32
+19:02:16 setup 1 with w38
+   amy BAR4: none
+   rose BAR4: none
+20:02:21 BAR4 not right on: amy rose -> one warm reboot each (the image stays on the card)
+20:08:12 amy back:  20:08:11  up   0:00,  0 users,  load average: 1.79, 0.71, 0.26
+   amy BAR4: 	Region 4: Memory at 4c000000000 (64-bit, prefetchable) [disabled] [size=256G]
+20:08:13 rose back:  20:08:12  up   0:00,  0 users,  load average: 4.34, 1.34, 0.46
+   rose BAR4: 	Region 4: Memory at 4c000000000 (64-bit, prefetchable) [disabled] [size=256G]
+hosthog: released amy
+hosthog: released rose
+hosthog: under the parent's claim (amy rose until 20:32)
+20:18:14 setup 2 with w38
+   SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (20:19:36)
+   SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (20:19:39)
+   amy BAR4: 	Region 4: Memory at 4c000000000 (64-bit, prefetchable) [size=256G]
+   rose BAR4: 	Region 4: Memory at 4c000000000 (64-bit, prefetchable) [size=256G]
+20:19:46 BAR4 256G on amy and rose; driver: [  764.883463] user data window: 137438953472 bytes per vFPGA at BAR offset 0x2000000000 (bypass BAR 274877906944 bytes)
+20:19:46 test_image.sh w38
+20:30:09 CHAIN DONE: summary /home/harshanavkis/loom-experiments/test_image/20261205_2019_loom-switch-w38/summary.txt
+image /home/harshanavkis/coyote-bitstreams/loom-switch-w38/hw/bitstreams/cyt_top.bit md5 aeea6e1f; HEAD 9fd961ee examples/loom_switch: loom_bigwin reports store issue time and the read behind them, -
+regress   FAIL: ABORT: loom_bigwin failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs  2 metric(s) to CHECK
+ bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.27 GB/s (top) vs 0.26 GB/s (low) LOOM BIGWIN FAIL
+  CHECK bigwin_uwin_mib 128 131072 +102300.0% CHECK
+  CHECK bigwin_bulk_top_gbs 0.23 0.27 +17.4% CHECK
+TEST DONE 20:30:09: 4 failure line(s); summary /home/harshanavkis/loom-experiments/test_image/20261205_2019_loom-switch-w38/summary.txt

@@ -1,0 +1,35 @@
+drv: QP exchange with 131.159.102.21 on port 23000 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xb45ccc, VADDR 000072d05d600000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x76cc83, VADDR 000074b1d0e00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== regs
+  register        rose (vfio)   amy (Loom load)   load us
+  Q_CONTROL                0x2            0x2     12.00
+  Q_TAIL_LO         0xfffb5000     0xfffb5000     11.17
+  Q_HEAD_LO         0xfffb5000     0xfffb5000     11.18
+  Q_INT_ENABLE               0              0     11.19
+  Q_INT_STATUS               0              0     11.20
+  Q_STATUS                   0              0     11.21
+  Q_INT_STATUS_RD         0x68           0x68     11.21
+  queue init by 8 B pairs: CONTROL 0x10032 (want 0x10030, bit 1 = halted status) TAIL 0 HEAD 0 (want 0) INT_ENABLE 0 (want 0)
+  write HEAD + read back x10000: 0 reads saw the old value (read passed the write); read p50 11.38 p99 17.72 us
+  load Q_STATUS x10000: p50 11.14 p99 16.39 us
+  regs PASS
+drv (amy) Loom counters (deltas):
+    bursts            10009
+    stores            10009
+    W wait: no aw     30027
+    bursts 1 beat     10009
+    misaligned        10004
+    reads taken              20012
+    reads answered           20012
+    answer lines             20012
+    gets sent                20012
+REMOTE PTDMA PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server

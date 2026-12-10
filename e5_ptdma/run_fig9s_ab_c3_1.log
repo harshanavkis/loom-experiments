@@ -1,0 +1,73 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2648/2646/2648/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2649/2649 online 0-47
+bde3920825abe09fce43770efdd0caf1  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_fid/ce_pingpong
+b5f25b6eb797da76f1b14cb187c1ff10  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_fid/ce_remote
+2ff887332f7f118b69248658d088d149  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_ce/sw/build_fid/ce_dispatch
+7cb95e36a187040e422170923dfcef76  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/uwin_pingpong
+f07e50117ec6c594c739b94877f7bd4e  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/rdma_pingpong
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+864b8dd93e45f1b852c5547ea58c4b49  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/rdma_dispatch
+d5ad264efb1c555be07e20a358650cfe  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/landing_client
+e357e961e6605a18e0a3712f9bfb6ff2  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/land_server
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+d9c55ee7d8135113796597d2157935d9  /home/harshanavkis/coyote-bitstreams/loom-switch-c3/hw/bitstreams/cyt_top.bit
+df2fc502abce25b8afb3e1fe2c88c827  /home/harshanavkis/coyote-bitstreams/perf_rdma-stamp-noila/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+== 07:22:03 Loom image
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (07:23:21)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (07:23:26)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+== 07:23:35 E2 Loom: CPU stores and PTDMA, interleaved
+rm: cannot remove '/tmp/e2_stores_0.txt': Operation not permitted
+e2_stores_0: one-way 0 B (ns, 4000 samples): p0 4020  p1 4025  p10 4030  p50 4040  p90 4055  p99 5625  p99.9 10960  max 12824| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_0.txt': Operation not permitted
+e2_ptdma_0: one-way 0 B (ns, 4000 samples): p0 5145  p1 5154  p10 5165  p50 5195  p90 5210  p99 6445  p99.9 10510  max 98829| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_64.txt': Operation not permitted
+e2_ptdma_64: one-way 64 B (ns, 4000 samples): p0 5135  p1 5145  p10 5160  p50 5185  p90 5200  p99 6155  p99.9 9084  max 102174| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_64.txt': Operation not permitted
+e2_stores_64: one-way 64 B (ns, 4000 samples): p0 3965  p1 3974  p10 3980  p50 3994  p90 4005  p99 4676  p99.9 8065  max 19544| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_256.txt': Operation not permitted
+e2_stores_256: one-way 256 B (ns, 4000 samples): p0 4225  p1 4235  p10 4240  p50 4250  p90 4265  p99 5910  p99.9 9530  max 19794| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_256.txt': Operation not permitted
+e2_ptdma_256: one-way 256 B (ns, 4000 samples): p0 5210  p1 5220  p10 5234  p50 5285  p90 5305  p99 7435  p99.9 13240  max 100215| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_1024.txt': Operation not permitted
+e2_ptdma_1024: one-way 1024 B (ns, 4000 samples): p0 4945  p1 4960  p10 4970  p50 5016  p90 5050  p99 6875  p99.9 12605  max 102515| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_1024.txt': Operation not permitted
+e2_stores_1024: one-way 1024 B (ns, 4000 samples): p0 4484  p1 4505  p10 4525  p50 4550  p90 4585  p99 5915  p99.9 10135  max 19440| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_4096.txt': Operation not permitted
+e2_stores_4096: one-way 4096 B (ns, 4000 samples): p0 16255  p1 18025  p10 18135  p50 18315  p90 18585  p99 19990  p99.9 103525  max 114740| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_4096.txt': Operation not permitted
+e2_ptdma_4096: one-way 4096 B (ns, 4000 samples): p0 5804  p1 5815  p10 5845  p50 5865  p90 5900  p99 7260  p99.9 12185  max 15050| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_16384.txt': Operation not permitted
+e2_ptdma_16384: one-way 16384 B (ns, 4000 samples): p0 6874  p1 6890  p10 6900  p50 6940  p90 6955  p99 7895  p99.9 15005  max 101954| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_16384.txt': Operation not permitted
+e2_stores_16384: one-way 16384 B (ns, 4000 samples): p0 57285  p1 62154  p10 64375  p50 66704  p90 70250  p99 70830  p99.9 72885  max 74185| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_stores_65536.txt': Operation not permitted
+e2_stores_65536: one-way 65536 B (ns, 4000 samples): p0 267354  p1 272179  p10 276174  p50 279329  p90 283444  p99 286144  p99.9 349249  max 359148| PINGPONG PASS PINGPONG PASS 
+rm: cannot remove '/tmp/e2_ptdma_65536.txt': Operation not permitted
+e2_ptdma_65536: one-way 65536 B (ns, 4000 samples): p0 10870  p1 10885  p10 10895  p50 10905  p90 10935  p99 13480  p99.9 98574  max 107200| PINGPONG PASS PINGPONG PASS 
+== 07:24:45 E1 Loom: PTDMA same data, acked
+e1_loom_4096 x 1024: landed 4.98 5.29 7.17 7.14 7.13 7.13 7.13 7.12 7.13 7.14 7.16 | acked 4.52 4.74 6.31 6.29 6.30 6.30 6.30 6.30 6.31 6.30 6.30 | G4 PASS G4 PASS 
+e1_loom_8192 x 1024: landed 7.50 7.27 10.57 10.42 10.45 10.69 10.61 10.53 10.56 10.84 10.67 | acked 6.96 6.79 9.62 9.57 9.53 9.73 9.65 9.61 9.62 9.84 9.68 | G4 PASS G4 PASS 
+e1_loom_16384 x 1024: landed 11.27 11.60 12.89 12.85 12.87 12.87 12.88 12.86 12.88 12.86 12.87 | acked 10.61 10.90 12.11 12.11 12.11 12.11 12.11 12.12 12.11 12.12 12.11 | G4 PASS G4 PASS 
+e1_loom_65536 x 1024: landed 11.47 12.37 12.37 12.37 12.38 12.38 12.45 12.37 12.37 12.37 12.37 | acked 11.28 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 | G4 PASS G4 PASS 
+e1_loom_262144 x 256: landed 11.66 12.38 12.38 12.37 12.37 12.37 12.37 12.37 12.37 12.37 12.45 | acked 11.46 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 | G4 PASS G4 PASS 
+e1_loom_1048576 x 64: landed 11.34 12.38 12.37 12.38 12.38 12.38 12.37 12.39 12.39 12.38 12.38 | acked 11.17 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 12.18 | G4 PASS G4 PASS 
+e1_loom_4194304 x 16: landed 11.69 12.38 12.36 12.38 12.39 12.38 12.38 12.39 12.39 12.39 12.38 | acked 11.48 12.19 12.19 12.19 12.19 12.19 12.19 12.19 12.19 12.19 12.19 | G4 PASS G4 PASS 
+e1_loom_16777216 x 4: landed 12.09 12.39 12.38 12.40 12.38 12.39 12.38 12.38 12.40 11.62 12.39 | acked 11.86 12.19 12.19 12.19 12.19 12.19 12.19 12.19 12.19 11.43 12.19 | G4 PASS G4 PASS 
+e1_loom_67108864 x 1: landed 12.40 12.39 12.40 11.58 12.41 12.40 12.40 12.07 11.70 12.45 12.40 | acked 12.18 12.19 12.19 11.41 12.19 12.19 12.19 11.87 11.53 12.19 12.19 | G4 PASS G4 PASS 
+== 07:25:25 E4 Loom: PTDMA dispatch / combine
+e4_loom_dispatch_t0: dispatch 0 tokens, 0 x 7168 B (us, 21 runs, median [min max]): copies 0.08 [0.04 0.40]  signal issued 0.50 [0.16 1.04]  ack back 9.81 [9.41 10.08]  engine done 2.28 [2.06| DISPATCH PASS DISPATCH PASS 
+e4_loom_dispatch_t1: dispatch 1 tokens, 6 x 7168 B (us, 21 runs, median [min max]): copies 0.38 [0.25 0.99]  signal issued 0.43 [0.29 1.05]  ack back 17.30 [17.01 18.04]  engine done 8.98 [8.| DISPATCH PASS DISPATCH PASS 
+e4_loom_dispatch_t16: dispatch 16 tokens, 90 x 7168 B (us, 21 runs, median [min max]): copies 2.48 [1.71 2.80]  signal issued 2.53 [1.75 2.88]  ack back 89.17 [80.27 89.91]  engine done 80.73 | DISPATCH PASS DISPATCH PASS 
+e4_loom_dispatch_t128: dispatch 128 tokens, 683 x 7168 B (us, 21 runs, median [min max]): copies 435.13 [415.65 484.53]  signal issued 435.20 [415.72 484.59]  ack back 542.73 [518.37 617.12]  e| DISPATCH PASS DISPATCH PASS 
+e4_loom_combine_t1: combine 1 tokens, 6 x 14336 B (us, 21 runs, median [min max]): copies 0.50 [0.13 1.11]  signal issued 0.56 [0.17 1.16]  ack back 19.36 [19.11 19.96]  engine done 10.86 [1| DISPATCH PASS DISPATCH PASS 
+e4_loom_combine_t16: combine 16 tokens, 90 x 14336 B (us, 21 runs, median [min max]): copies 2.50 [1.69 2.89]  signal issued 2.57 [1.72 2.94]  ack back 116.86 [116.42 126.89]  engine done 107| DISPATCH PASS DISPATCH PASS 
+e4_loom_combine_t128: combine 128 tokens, 683 x 14336 B (us, 21 runs, median [min max]): copies 654.07 [653.48 663.20]  signal issued 654.10 [653.52 663.27]  ack back 818.56 [812.81 860.11]  e| DISPATCH PASS DISPATCH PASS 
+amy: released 0000:e8:00.2 -> ptdma
+rose: released 0000:e8:00.2 -> ptdma
+FIG9S DONE 2026-12-05T07:26:03+00:00 /home/harshanavkis/loom-experiments/e5_ptdma/20261205_0721_fig9s_ab_c3_1
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 2060/2647/1567/1500 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/3596/3597/1500 online 0-95

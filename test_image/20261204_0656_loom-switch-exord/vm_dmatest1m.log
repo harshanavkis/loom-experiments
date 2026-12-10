@@ -1,0 +1,122 @@
+hosthog: under the parent's claim (amy rose until 08:56)
+== 07:01:06 binaries, guest image
+30fd47bc132e77dd8e2d4abd02ffadd7  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/remote_ptdma
+215c762397cff03c9bfeeab648c82ddd  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/loom_vfu
+d5d976af83c1858cef934988202514f1  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/coyote/libcoyote.so
+1a14dd2cce4b755a2aa954372620bf99  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/vm/out/initrd.cpio.gz
+26b72b232898b73bbe800cd9015dba3c  /home/harshanavkis/coyote-bitstreams/loom-switch-exord/hw/bitstreams/cyt_top.bit
+HEAD d9a263a9 examples/loom_switch: GPU_DRIVERS.md moved here from examples/jigsaw (it is about Loom's read ordering)
+amy: kernel + hugetlbfs ok
+== 07:01:08 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+vfio-pci
+== 07:01:09 rose agent, amy server, QEMU (guest mode dmatest)
+-- guest (QEMU rc 0):
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=100 dt_size=1048576
+[    0.005155] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.005167] kvm-guest: KVM setup pv remote TLB flush
+[    0.005171] kvm-guest: setup PV sched yield
+[    0.010729] kvm-guest: PV spinlocks enabled
+[    0.010734] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=100 dt_size=1048576
+[    0.010783] Unknown kernel command line parameters "jig=dmatest dt_iters=100 dt_size=1048576", will be passed to user space.
+[    0.246772] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.248727] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.251191] kvm-guest: setup PV IPIs
+[    0.876443] RAS: Correctable Errors collector initialized.
+guest: kernel 6.18.63, mode dmatest
+guest: pci  0x8086:0x29c0 class 0x060000
+guest: pci  0x1022:0x1498 class 0x108000
+guest: pci  0x8086:0x2918 class 0x060100
+guest: pci  0x8086:0x2922 class 0x010601
+guest: pci  0x8086:0x2930 class 0x0c0500
+[    2.020232] dmatest: Added 1 threads using dma0chan0
+[    2.021967] dmatest: Started 1 threads using dma0chan0
+[    2.501749] dmatest: dma0chan0-copy0: summary 100 tests, 0 failures 1181.97 iops 632889 KB/s (0)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=100 dt_size=1048576
+[    0.010734] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=100 dt_size=1048576
+[    0.010783] Unknown kernel command line parameters "jig=dmatest dt_iters=100 dt_size=1048576", will be passed to user space.
+[    0.982884]     jig=dmatest
+[    2.020232] dmatest: Added 1 threads using dma0chan0
+[    2.021967] dmatest: Started 1 threads using dma0chan0
+[    2.501749] dmatest: dma0chan0-copy0: summary 100 tests, 0 failures 1181.97 iops 632889 KB/s (0)
+guest: done
+-- amy loom_vfu:
+vfu: QP exchange with 131.159.102.21 on port 22400 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x4d9793, VADDR 000077a046400000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x5b8baa, VADDR 00007315eea00000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+vfu: device 1022:1498, BAR2 524288 B through window 1, BAR5 8192 B (MSI-X table), 1 vectors; guest RAM 120 MiB (/dev/hugepages/loom_vm_ram) = export 1, interrupt line = export 2
+vfu: BAR2 first registers through Loom: 0x22 0xfffea000 0
+vfu: listening on /tmp/loom_vfu.sock
+vfu: QEMU attached
+vfu: DMA map guest [0, 0x7800000)
+vfu: DMA map guest [0xfffc0000, 0x100000000)
+vfu: reset (type 0)
+vfu: DMA map guest [0, 0xc0000)
+vfu: DMA map guest [0xc0000, 0xe0000)
+vfu: DMA map guest [0xe0000, 0x100000)
+vfu: DMA map guest [0x100000, 0x7800000)
+vfu: DMA map guest [0, 0xd8000)
+vfu: DMA map guest [0xd8000, 0xe0000)
+vfu: DMA map guest [0xe0000, 0xf0000)
+vfu: DMA map guest [0xf0000, 0x7800000)
+vfu: DMA map guest [0, 0x7800000)
+vfu: DMA map guest [0xfeb00000, 0xfeb80000)
+vfu: DMA map guest [0, 0xc3000)
+vfu: DMA map guest [0xc3000, 0xd8000)
+vfu: DMA map guest [0xd8000, 0xf0000)
+vfu: DMA map guest [0xf0000, 0x100000)
+vfu: DMA map guest [0x100000, 0x7800000)
+vfu: DMA map guest [0xc3000, 0xe8000)
+vfu: DMA map guest [0xe8000, 0xf0000)
+vfu: DMA map guest [0xfeb00000, 0xfeb80000)
+vfu: reset (type 1)
+vfu: client gone (Transport endpoint is not connected)
+vfu: config reads 177 writes 53 | BAR2 through the socket: reads 0 writes 0 | BAR5 0 | DMA maps 20 | resets 2 | interrupts forwarded 100, without an eventfd 0
+vfu (amy) Loom ingress counters (deltas):
+    bursts            613
+    stores            613
+    W wait: no aw     1839
+    bursts 1 beat     613
+    misaligned        510
+vfu: reset (type 1)
+LOOM VFU DONE
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+-- rose agent:
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev vm: 0000:e9:00.2 BAR2 524288 B, BAR5 8192 B, MSI-X vectors 1 (forwarded 1)
+dev vm: QP exchange on port 22400 ...
+Server registered
+irq: dev vm: entry 0 -> amy, read back: address 0000000000_07e00000 data 0x1a5e0001 vector control 0
+dev vm: IOVA [0, 128 MiB) -> uwin; window 1 -> amy's guest RAM (120 MiB), window 2 -> amy's interrupt line; BAR2 = export 1; read-ahead on
+dev vm: ready; idle until the VM is done
+dev vm: VM done; host interrupts (should be 0) 0
+dev vm: PTDMA at the end (local, vfio): Q_CONTROL 0x21 Q_TAIL_LO 0x56cb080 Q_HEAD_LO 0x56cb080 Q_INT_ENABLE 0x3 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0x64
+dev vm (rose) Loom counters (deltas):
+    bursts            214386
+    rdma packets      13484
+    stores            297
+    idle flushes      100
+    W wait: no aw     297860
+    W wait: stores    98
+    bursts 1 beat     154
+    bursts 2-4        214232
+    misaligned        98
+    reads taken              214392
+    reads answered           214392
+    answer lines             1718483
+    ra reads                 71270
+    ra blocks                17915
+    ra starts                4460
+    ra drop: uwin write      4460
+    gets sent                27034
+    responder jobs           405
+    responder packets        405
+REMOTE PTDMA DEV VM DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+VM RUN DONE (/home/harshanavkis/loom-experiments/jigsaw/20261204_070105_vm_dmatest)
+rose 0000:e9:00.2 -> ptdma

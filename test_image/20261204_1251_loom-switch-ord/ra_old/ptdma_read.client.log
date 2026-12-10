@@ -1,0 +1,39 @@
+client: QP exchange with 131.159.102.20 on port 19702 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x9c2bee, VADDR 000072cca9400000, SIZE 0000000000100000, IP 0x0a000003
+Remote: : QPN 0x000000, PSN 0x0eff4f, VADDR 000076c65ec00000, SIZE 0000000000100000, IP 0x0a000001
+Client registered
+client: ack window 128 packets
+client: read-ahead on, at most 0 pages ahead, 16 at a stream's start (0 = default), old (RD_CTL[10]) start rule
+latency (one load at a time, 1000 reps; us from issue to data):
+  ok    8 B load: median    7.35 us, p99   13.92 us, min    7.21 us
+  ok   32 B load: median    7.34 us, p99    7.42 us, min    7.20 us
+bulk (32 B streaming loads, one transfer at a time):
+  ok        64 B: median      7.34 us,  0.009 GB/s, 1.1 reads per transfer
+  ok       256 B: median      7.32 us,  0.035 GB/s, 4.0 reads per transfer
+  ok      1024 B: median      8.57 us,  0.119 GB/s, 16.2 reads per transfer
+  ok      4096 B: median     23.59 us,  0.174 GB/s, 67.3 reads per transfer
+dma (/dev/ptq_0000_e8_00_2 (user mode) reads window 1 into host memory, one transfer at a time):
+  ok         64 B: median      7.94 us,  0.008 GB/s (head register 8.30 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead; us min 7.82 p10 7.93 p90 8.07 max 15.45 (n 100)
+  ok        256 B: median      8.06 us,  0.032 GB/s (head register 8.42 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead; us min 7.91 p10 8.04 p90 8.11 max 9.02 (n 100)
+  ok       1024 B: median      8.39 us,  0.122 GB/s (head register 8.75 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead; us min 8.12 p10 8.19 p90 8.45 max 11.54 (n 100)
+  ok       4096 B: median      9.16 us,  0.447 GB/s (head register 9.52 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead; us min 8.87 p10 8.94 p90 9.48 max 17.06 (n 100)
+  ok      16384 B: median     17.53 us,  0.935 GB/s (head register 17.88 us), 64.8 reads per transfer (2245 B each), 0 cycles waiting for a slot, 29.6 from read-ahead; us min 10.48 p10 10.60 p90 17.72 max 18.44 (n 100)
+  ok      65536 B: median     21.60 us,  3.034 GB/s (head register 21.96 us), 256.8 reads per transfer (757 B each), 0 cycles waiting for a slot, 218.1 from read-ahead; us min 14.64 p10 21.47 p90 21.76 max 22.77 (n 100)
+  ok     262144 B: median     33.09 us,  7.922 GB/s (head register 33.46 us), 1024.8 reads per transfer (382 B each), 0 cycles waiting for a slot, 999.9 from read-ahead; us min 32.87 p10 32.94 p90 33.45 max 39.48 (n 100)
+  ok    1048576 B: median     98.92 us, 10.600 GB/s (head register 99.27 us), 4096.8 reads per transfer (287 B each), 0 cycles waiting for a slot, 4073.7 from read-ahead; us min 98.73 p10 98.78 p90 99.02 max 103.95 (n 100)
+  ok    4194304 B: median    362.04 us, 11.585 GB/s (head register 362.40 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16359.4 from read-ahead; us min 361.84 p10 361.91 p90 363.73 max 554.08 (n 100)
+  ok   16777216 B: median   1414.38 us, 11.862 GB/s (head register 1414.73 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65520.0 from read-ahead; us min 1414.15 p10 1414.32 p90 1414.59 max 1597.90 (n 100)
+Successfully closed connection to the server
+parallel (k threads at once, each 64 KiB with 32 B streaming loads):
+ERROR: Failed to send close connection request to the server
+  ok    1 threads:     951.9 us,  0.069 GB/s, 0 cycles a read waited for a slot
+  ok    2 threads:     970.1 us,  0.135 GB/s, 0 cycles a read waited for a slot
+  ok    4 threads:    1608.4 us,  0.163 GB/s, 0 cycles a read waited for a slot
+  ok    8 threads:    3315.1 us,  0.158 GB/s, 0 cycles a read waited for a slot
+  ok   16 threads:    6659.1 us,  0.157 GB/s, 0 cycles a read waited for a slot
+  ok   32 threads:   13829.7 us,  0.152 GB/s, 0 cycles a read waited for a slot
+ok   error: a load past the server's export returned ffffffffffffffff, 1 rejected
+client: reader: reads 8871840, answered 8871840, failed 1, rejected by the server 1, cycles waiting for a slot 0, stray completions 0, lines 36093369, read-ahead reads 8720054, blocks 560739, streams 600, drops by a read 600, by a store 0, by a packet 0, by a write 0
+GET BENCH PASS
+Successfully closed connection to the server

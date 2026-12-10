@@ -1,0 +1,34 @@
+hosthog: under the parent's claim (amy rose until 08:56)
+regress.sh: d9a263a9 examples/loom_switch: GPU_DRIVERS.md moved here from examples/jigsaw (it is about Loom's read ordering), 2026-12-04
+
+=== software: rebuild on clara, copy to amy and rose (06:58:10)
+[100%] Built target ce_colln
+[100%] Built target read_probe
+
+=== health (06:58:20)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  18:10,  4 users,  load average: 0.48, 0.36, 0.24 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  19:57,  1 user,  load average: 0.53, 0.38, 0.24 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (06:58:21)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 1225.6 us (0.86 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 1000.5 us (1.05 GB/s) G2 PASS 
+
+=== B. exact bytes (loom_bytes, amy's stores and loads -> rose's memory) (06:58:21)
+-- U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+
+=== health after (06:58:24)
+amy: up  18:10,  4 users,  load average: 0.44, 0.35, 0.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 769 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  19:57,  1 user,  load average: 0.49, 0.38, 0.24 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 769 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/regress/20261204_loom-switch-exord_2/metrics.tsv (06:58:26)
+uwin_probe_amy                             0.98       0.86   -12.2%  
+uwin_probe_rose                            0.98       1.05    +7.1%  
+bytes_stores_exact                           NA        256           (new)
+bytes_end_loads_exact                        NA          0           (new)
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261204_0656_loom-switch-exord/regress)
