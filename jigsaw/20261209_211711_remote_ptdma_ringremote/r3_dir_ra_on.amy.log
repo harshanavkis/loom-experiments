@@ -1,0 +1,39 @@
+drv: QP exchange with 131.159.102.21 on port 23024 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x91d36b, VADDR 000073b5c2600000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xbe0bd0, VADDR 00007de6c7200000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 4 B stores (--w32)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== wr (device -> host: rose's memory -> amy's, only writes cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    21.96 p99    28.91 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size      256: one copy p50    21.96 p99    27.39 us | head ahead of data 0 (late 0, never 0) | wrong words 0
+  size     4096: one copy p50    20.07 p99    26.04 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   0.51 min   0.48 max   0.52, wrong words 0
+  size    65536: one copy p50    31.20 p99    36.90 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50   7.59 min   7.56 max   7.76, wrong words 0
+  size  1048576: one copy p50   102.27 p99   109.47 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50  12.05 min  11.96 max  12.05, wrong words 0
+  wr PASS
+== rd (host -> device: amy's memory -> rose's, only reads cross Loom; one copy per doorbell, then 16 per doorbell)
+  size       64: one copy p50    29.76 p99    37.09 us | wrong words 0
+  size      256: one copy p50    29.76 p99    35.60 us | wrong words 0
+  size     4096: one copy p50    29.76 p99    35.45 us | wrong words 0 | x16: GB/s p50   0.42 min   0.40 max   0.42, wrong words 0
+  size    65536: one copy p50    41.66 p99    47.57 us | wrong words 0 | x16: GB/s p50   2.35 min   1.62 max   2.35, wrong words 0
+  size  1048576: one copy p50   124.65 p99   129.61 us | wrong words 0 | x16: GB/s p50   9.50 min   8.58 max   9.50, wrong words 0
+  rd PASS
+drv (amy) Loom counters (deltas):
+    bursts            20370
+    stores            20370
+    W wait: no aw     61110
+    bursts 1 beat     20370
+    misaligned        10217
+    reads taken              46812
+    reads answered           46812
+    answer lines             46812
+    gets sent                46812
+    responder jobs           457620
+    responder packets        457620
+    responder wait cycles    9
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server

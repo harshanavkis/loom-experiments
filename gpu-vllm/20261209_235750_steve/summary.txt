@@ -1,0 +1,36 @@
+== 23:57:50 steve: NVIDIA H200 NVL, 595.71.05, 27069 MiB, 143771 MiB, 99 %
+  other GPU process: 272095, sebastianrogg/heads-gap-30-dil4, 27060 MiB
+== 23:57:50 CUDA hello world + host-facing features
+  device NVIDIA H200 NVL, compute 9.0, 143157 MiB, 132 SMs, PCI 0000:15:00.0
+    hostNativeAtomicSupported                0
+    canMapHostMemory                         1
+    unifiedAddressing                        1
+    concurrentManagedAccess                  1
+    pageableMemoryAccess                     1
+    pageableMemoryAccessUsesHostPageTables   0
+    hostRegisterSupported                    1
+    gpuDirectRDMASupported                   1
+    memoryPoolsSupported                     1
+  hello from the GPU
+  kernel printf (hello)              PASS
+  vector add, 16 Mi floats           PASS
+    pinned copies: H2D 55.5 GB/s, D2H 57.2 GB/s
+  pinned memcpy                      PASS
+    pageable copies: H2D 10.5 GB/s, D2H 8.7 GB/s
+  pageable memcpy                    PASS
+  zero-copy mapped host memory       PASS
+  managed memory (UVM faults)        PASS
+    host counter 819200 (expected 819200)
+  system-scope atomics on host       PASS
+  HELLO DONE (0 failed)
+== interrupts per nvidia MSI-X vector during the run:
+  IRQ 907: +0
+  IRQ 908: +87
+  IRQ 909: +0
+  IRQ 910: +0
+  IRQ 911: +0
+  IRQ 912: +0
+  IRQ 913: +0
+  IRQ 914: +0
+== kernel messages (Xid, NVRM errors) during the run: 0
+STEVE GPU DONE 23:57:54 (/home/harshanavkis/loom-experiments/gpu-vllm/20261209_235750_steve)

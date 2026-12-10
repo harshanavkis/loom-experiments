@@ -1,0 +1,39 @@
+07:18:54 DevCtl2 at start: 1440
+07:18:56 PAUSED pid 272095 (sebastianrogg/heads-gap-30-dil4): state TNl+
+07:19:26 GPU idle: util 0%
+== 07:19:26 baseline, 10-bit tags ON (DevCtl2 1440)
+on: /home/harshanavkis/loom-experiments/gpu-vllm/20261210_071926_steve
+== 07:22:44 10-bit tags OFF (DevCtl2 0440)
+off: /home/harshanavkis/loom-experiments/gpu-vllm/20261210_072244_steve
+DevCtl2 after the OFF run: 0440 (bit 12 still clear: yes)
+-- 10-bit tags on:
+    pinned copies: H2D 55.5 GB/s, D2H 57.3 GB/s
+    pageable copies: H2D 11.2 GB/s, D2H 11.6 GB/s
+  HELLO DONE (0 failed)
+  OFFLINE DONE: 64 prompts, 4992 tokens in 0.28 s = 17671 tok/s
+  server up after 75 s
+  app streaming: 81 chunks, ends with [DONE]: 1
+  app structured output: valid JSON {'name': 'NVIDIA H200', 'memory_gb': 80, 'vendor': 'NVIDIA Corporation (NVIDIA Corp.
+  bench Successful requests:                     100       
+  bench Failed requests:                         0         
+  bench Output token throughput (tok/s):         1997.10   
+  bench Mean TTFT (ms):                          164.67    
+  bench Mean TPOT (ms):                          6.05      
+== kernel messages (Xid, NVRM errors) during the run: 0
+-- 10-bit tags off:
+    pinned copies: H2D 55.1 GB/s, D2H 57.3 GB/s
+    pageable copies: H2D 10.9 GB/s, D2H 11.4 GB/s
+  HELLO DONE (0 failed)
+  OFFLINE DONE: 64 prompts, 4992 tokens in 0.26 s = 18948 tok/s
+  server up after 75 s
+  app streaming: 81 chunks, ends with [DONE]: 1
+  app structured output: valid JSON {'name': 'NVIDIA H200', 'memory_gb': 80, 'vendor': 'NVIDIA Corporation (NVIDIA Corp.
+  bench Successful requests:                     100       
+  bench Failed requests:                         0         
+  bench Output token throughput (tok/s):         1959.43   
+  bench Mean TTFT (ms):                          186.10    
+  bench Mean TPOT (ms):                          6.03      
+== kernel messages (Xid, NVRM errors) during the run: 0
+TAG10 DONE 07:25:30 (/home/harshanavkis/loom-experiments/gpu-vllm/20261210_071854_tag10)
+07:26:00 RESTORED DevCtl2 1440 (original 1440)
+07:26:00 RESUMED pid 272095: state SNl+

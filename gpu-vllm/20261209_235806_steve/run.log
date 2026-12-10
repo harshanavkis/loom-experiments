@@ -1,0 +1,59 @@
+== 23:58:06 steve: NVIDIA H200 NVL, 595.71.05, 65153 MiB, 143771 MiB, 100 %
+  other GPU process: 272095, sebastianrogg/heads-gap-30-dil4, 65144 MiB
+== 23:58:06 CUDA hello world + host-facing features
+  device NVIDIA H200 NVL, compute 9.0, 143157 MiB, 132 SMs, PCI 0000:15:00.0
+    hostNativeAtomicSupported                0
+    canMapHostMemory                         1
+    unifiedAddressing                        1
+    concurrentManagedAccess                  1
+    pageableMemoryAccess                     1
+    pageableMemoryAccessUsesHostPageTables   0
+    hostRegisterSupported                    1
+    gpuDirectRDMASupported                   1
+    memoryPoolsSupported                     1
+  hello from the GPU
+  kernel printf (hello)              PASS
+  vector add, 16 Mi floats           PASS
+    pinned copies: H2D 55.5 GB/s, D2H 57.0 GB/s
+  pinned memcpy                      PASS
+    pageable copies: H2D 10.1 GB/s, D2H 8.3 GB/s
+  pageable memcpy                    PASS
+  zero-copy mapped host memory       PASS
+  managed memory (UVM faults)        PASS
+    host counter 819200 (expected 819200)
+  system-scope atomics on host       PASS
+  HELLO DONE (0 failed)
+== 23:58:11 vLLM offline generation (Qwen/Qwen2.5-0.5B-Instruct, gpu_memory_utilization 0.2)
+  PROMPT: Explain what a PCIe BAR is in one sentence. 
+  OUTPUT: A PCIe BAR (Bus Address Register) is a register in the PCIe (Peripheral Component Interconnect Express) bus architecture that stores the address of the first byte of the bus address space. It is used to map the physical address space of a device to the virtual address space of the PCIe bus. The BAR 
+  PROMPT: Write a haiku about a GPU in a remote server. 
+  OUTPUT: The server is located in a remote location, and the GPU is running a demanding task. The server is experiencing high traffic, and the GPU is struggling to keep up. The server is feeling overwhelmed, and the GPU is struggling to perform. The server is feeling the strain, and the GPU is struggling to 
+  PROMPT: What is 17 * 23? Answer with the number only. 
+  OUTPUT: 391 What is the value of 17 * 23? The answer is 391. Answer: 391.
+  PROMPT: Name three uses of DMA. 
+  OUTPUT: 1. Data transfer between the CPU and the memory 2. Data transfer between the CPU and the I/O devices 3. Data transfer between the CPU and the I/O controller  What is the purpose of DMA in computer systems? DMA (Direct Memory Access) is a method of transferring data between a CPU and external devices
+  OFFLINE DONE: 64 prompts, 5002 tokens in 0.49 s = 10240 tok/s
+== 23:59:35 vLLM server (Qwen/Qwen2.5-7B-Instruct, OpenAI API on 127.0.0.1:18000, gpu_memory_utilization 0.3)
+  server up after 115 s
+   BAR1 Memory Usage  Total : 262144 MiB  Used : 107283 MiB  Free : 154861 MiB 
+  app chat: Attaching a GPU to a different server via a PCIe switch allows for the utilization of powerful GPUs in servers that may not natively support them, enhancing computational capabilities without hardware upgrades. This setup also provides flexibility and scalability, enabling efficient resource allocat
+  app streaming: 81 chunks, ends with [DONE]: 1
+  app structured output: valid JSON {'name': 'NVIDIA H200', 'memory_gb': 80, 'vendor': 'NVIDIA Corporation (NVIDIA Corp.)'}
+  bench WARNING 12-10 00:01:47 [cpu.py:608] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+  bench Successful requests:                     100       
+  bench Failed requests:                         0         
+  bench Benchmark duration (s):                  14.48     
+  bench Output token throughput (tok/s):         883.85    
+  bench Mean TTFT (ms):                          347.34    
+  bench Mean TPOT (ms):                          13.87     
+== interrupts per nvidia MSI-X vector during the run:
+  IRQ 907: +1197
+  IRQ 908: +88
+  IRQ 909: +0
+  IRQ 910: +0
+  IRQ 911: +0
+  IRQ 912: +0
+  IRQ 913: +0
+  IRQ 914: +0
+== kernel messages (Xid, NVRM errors) during the run: 0
+STEVE GPU DONE 00:02:07 (/home/harshanavkis/loom-experiments/gpu-vllm/20261209_235806_steve)

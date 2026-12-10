@@ -1,0 +1,59 @@
+== 08:57:26 steve: NVIDIA H200 NVL, 595.71.05, 65153 MiB, 143771 MiB, 100 %
+  other GPU process: 272095, sebastianrogg/heads-gap-30-dil4, 65144 MiB
+== 08:57:26 CUDA hello world + host-facing features
+  device NVIDIA H200 NVL, compute 9.0, 143157 MiB, 132 SMs, PCI 0000:15:00.0
+    hostNativeAtomicSupported                0
+    canMapHostMemory                         1
+    unifiedAddressing                        1
+    concurrentManagedAccess                  1
+    pageableMemoryAccess                     1
+    pageableMemoryAccessUsesHostPageTables   0
+    hostRegisterSupported                    1
+    gpuDirectRDMASupported                   1
+    memoryPoolsSupported                     1
+  hello from the GPU
+  kernel printf (hello)              PASS
+  vector add, 16 Mi floats           PASS
+    pinned copies: H2D 55.5 GB/s, D2H 57.2 GB/s
+  pinned memcpy                      PASS
+    pageable copies: H2D 10.8 GB/s, D2H 8.9 GB/s
+  pageable memcpy                    PASS
+  zero-copy mapped host memory       PASS
+  managed memory (UVM faults)        PASS
+    host counter 819200 (expected 819200)
+  system-scope atomics on host       PASS
+  HELLO DONE (0 failed)
+== 08:57:30 vLLM offline generation (Qwen/Qwen2.5-0.5B-Instruct, gpu_memory_utilization 0.2)
+  PROMPT: Explain what a PCIe BAR is in one sentence. 
+  OUTPUT: A PCIe BAR (Bus Address Register) is a register in the PCIe (Peripheral Component Interconnect Express) bus architecture that stores the address of the first byte of the bus address space. It is used to map the physical address space of a device to the virtual address space of the PCIe bus. The BAR 
+  PROMPT: Write a haiku about a GPU in a remote server. 
+  OUTPUT: The server is located in a remote location, and the GPU is running a demanding task. The server is connected to the GPU via a network, and the GPU is constantly processing data. The server and GPU are connected by a cable, and the cable is thick and heavy. The server and GPU are connected by a cable
+  PROMPT: What is 17 * 23? Answer with the number only. 
+  OUTPUT: 441 What is the answer? 441 The answer is 441.
+  PROMPT: Name three uses of DMA. 
+  OUTPUT: 1. Data transfer between the CPU and the memory 2. Data transfer between the CPU and the I/O devices 3. Data transfer between the CPU and the I/O controller  What is the purpose of DMA in computer systems? DMA (Direct Memory Access) is a method of transferring data between a CPU and external devices
+  OFFLINE DONE: 64 prompts, 4992 tokens in 0.43 s = 11714 tok/s
+== 08:58:35 vLLM server (Qwen/Qwen2.5-7B-Instruct, OpenAI API on 127.0.0.1:18000, gpu_memory_utilization 0.3)
+  server up after 80 s
+   BAR1 Memory Usage  Total : 262144 MiB  Used : 107283 MiB  Free : 154861 MiB 
+  app chat: Attaching a GPU to a different server via a PCIe switch can improve resource utilization by allowing powerful GPUs to be shared among multiple servers, and it can also enhance flexibility in server configuration and scalability.
+  app streaming: 81 chunks, ends with [DONE]: 1
+  app structured output: valid JSON {'name': 'NVIDIA H200', 'memory_gb': 80, 'vendor': 'NVIDIA Corporation (NVIDIA Corp.)'}
+  bench WARNING 12-10 09:00:11 [cpu.py:608] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+  bench Successful requests:                     100       
+  bench Failed requests:                         0         
+  bench Benchmark duration (s):                  14.46     
+  bench Output token throughput (tok/s):         885.04    
+  bench Mean TTFT (ms):                          348.40    
+  bench Mean TPOT (ms):                          13.84     
+== interrupts per nvidia MSI-X vector during the run:
+  IRQ 907: +1183
+  IRQ 908: +86
+  IRQ 909: +0
+  IRQ 910: +0
+  IRQ 911: +0
+  IRQ 912: +0
+  IRQ 913: +0
+  IRQ 914: +0
+== kernel messages (Xid, NVRM errors) during the run: 0
+STEVE GPU DONE 09:00:31 (/home/harshanavkis/loom-experiments/gpu-vllm/20261210_085726_steve)

@@ -1,0 +1,37 @@
+drv: QP exchange with 131.159.102.21 on port 23004 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x939033, VADDR 00007ed33f200000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xd73e3e, VADDR 000078de47000000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 8 B pairs
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead off
+== lat (one copy per doorbell; doorbell -> head done)
+  size       64: one copy p50    32.30 p99    37.66 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size      256: one copy p50    32.30 p99    38.30 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size     4096: one copy p50    29.56 p99    34.93 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size    65536: one copy p50    90.03 p99    97.02 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size  1048576: one copy p50  1034.29 p99  1226.53 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  lat PASS
+== bw (16 copies per doorbell)
+  size     4096 x 16: GB/s p50   0.37 min   0.36 max   0.38 | wrong words 0
+  size    65536 x 16: GB/s p50   0.96 min   0.94 max   0.96 | wrong words 0
+  size  1048576 x 16: GB/s p50   1.03 min   1.01 max   1.03 | wrong words 0
+  bw PASS
+drv (amy) Loom counters (deltas):
+    bursts            5093
+    stores            5093
+    W wait: no aw     15279
+    bursts 1 beat     5093
+    misaligned        16
+    reads taken              156276
+    reads answered           156276
+    answer lines             156276
+    gets sent                156276
+    responder jobs           433443
+    responder packets        433443
+    responder wait cycles    1151
+REMOTE PTDMA PASS
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
