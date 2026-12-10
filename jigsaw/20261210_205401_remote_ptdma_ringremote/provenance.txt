@@ -1,0 +1,30 @@
+HEAD 515fea2d loom_switch: 1 GiB huge pages (TLBL_BITS 30) - the driver refuses huge pages of another size; tools and setup follow the shell's page; DESIGN.md 32
+ cmake/FindCoyoteHW.cmake                           |   13 +
+ examples/loom_switch/hw/src/hdl/loom_ctrl.sv       |   70 +-
+ examples/loom_switch/hw/src/hdl/loom_ingress.sv    |  357 +++--
+ examples/loom_switch/hw/src/hdl/loom_mask_run.sv   |   43 +
+ examples/loom_switch/hw/src/hdl/loom_rd.sv         |  195 ++-
+ examples/loom_switch/hw/src/hdl/loom_read.sv       |  131 +-
+ examples/loom_switch/hw/src/hdl/loom_rx.sv         |  358 +++--
+ examples/loom_switch/hw/src/hdl/loom_table.sv      |   12 +-
+ examples/loom_switch/hw/src/vfpga_top.svh          |   97 +-
+ examples/loom_switch/hw/tb/.gitignore              |    2 +
+ examples/loom_switch/hw/tb/run_tbs.sh              |   28 +-
+ examples/loom_switch/hw/tb/shell_ctrl_uwin/run.sh  |   10 +-
+ .../hw/tb/shell_ctrl_uwin/sim_shell_ctrl.tcl       |    9 +-
+ .../hw/tb/shell_ctrl_uwin/tb_shell_ctrl_uwin.sv    |   17 +-
+ .../hw/tb/sim_axis_register_slice_512.sv           |   51 +
+ examples/loom_switch/hw/tb/sim_meta_reg.sv         |   43 +
+ examples/loom_switch/hw/tb/sim_qdma_ecc.sv         |    6 +
+ examples/loom_switch/hw/tb/tb_loom_ingress.sv      |  182 ++-
+ examples/loom_switch/hw/tb/tb_loom_switch_top.sv   | 1575 ++++++++++++++++++--
+ examples/loom_switch/hw/tb/tb_qdma_wr_done.sv      |  197 +++
+ examples/loom_switch/hw/tb/tb_shell_cred_wr.sv     |  312 ++++
+ hw/bd/ultrascale_plus/cr_ctrl.tcl                  |   13 +-
+ hw/bd/ultrascale_plus/cr_pci_qdma.tcl              |   23 +-
+ hw/hdl/static/qdma_wr_wrapper.sv                   |   77 +-
+ hw/hdl/user/dest/dest_req_arb.sv                   |    5 +-
+ hw/templates/common/lynx_pkg_tmplt.txt             |    2 +-
+ .../ultrascale_plus/static_top_qdma_tmplt.txt      |    7 +-
+ hw/templates/versal/static_top_tmplt.txt           |    1 +
+ 28 files changed, 3271 insertions(+), 565 deletions(-)

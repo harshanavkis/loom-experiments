@@ -1,0 +1,31 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 515fea2d loom_switch: 1 GiB huge pages (TLBL_BITS 30) - the driver refuses huge pages of another size; tools and setup follow the shell's page; DESIGN.md 32, 2026-12-10
+
+=== software: rebuild on clara, copy to amy and rose (20:58:12)
+[100%] Built target ce_selfping
+[100%] Built target csrs
+
+=== health (20:58:17)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up   8:28,  0 users,  load average: 0.62, 0.67, 0.47 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 35915539 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  21:13,  0 users,  load average: 1.38, 1.45, 1.31 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 35915539 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== H. a 4G window (loom_bigwin --len 4G --raw: rose's export, amy's window mapped as loom_vfu maps a VM device's BAR) (20:58:18)
+-- bigwin: uwin 131072 MiB, window 4096 MiB at 0x1f00000000: bulk 0.50 GB/s (top) vs 0.49 GB/s (low) LOOM BIGWIN PASS
+   top: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.033 s
+   top (uwin 0x1f00000000): loads at 15 points: 0 wrong; stores: 0 bytes wrong
+   top (uwin 0x1f00000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.50 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   low: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.022 s
+   low (uwin 0): loads at 15 points: 0 wrong; stores: 0 bytes wrong
+   low (uwin 0): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.49 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   rose mem: 4096 MiB of huge pages allocated and mapped in 0.3 s, the pattern written in 0.1 s
+   rose mem: export 1 = 4096 MiB at 0x7cd822c00000
+
+=== health after (20:58:22)
+amy: up   8:28,  0 users,  load average: 0.57, 0.66, 0.46 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 36414930 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  21:13,  0 users,  load average: 1.35, 1.45, 1.31 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 36414930 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/jigsaw/20261210_205812_steph_4G/regress to compare with (20:58:23)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/jigsaw/20261210_205812_steph_4G/regress)
