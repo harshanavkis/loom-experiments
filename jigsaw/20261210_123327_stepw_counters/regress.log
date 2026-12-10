@@ -1,0 +1,29 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 23fb1f68 examples/loom_switch: loom_bigwin --len / --raw and regress.sh step H (a 64 GiB window); DESIGN.md 31, 2026-12-10
+
+=== software: rebuild on clara, copy to amy and rose (12:33:28)
+unpacking 'https://github.com/NixOS/nixpkgs/archive/refs/tags/25.11.tar.gz' into the Git cache...
+[100%] Built target p2p_bw_u280
+[100%] Built target loom_bigwin
+
+=== health (12:33:33)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up   0:03,  0 users,  load average: 0.58, 0.84, 0.40 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+WARNING: amy booted 3 min ago: CPU-side numbers (uwin_probe, CPU gets) have been off in the first ~15 min after a boot
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  12:48,  0 users,  load average: 0.39, 0.34, 0.24 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== W. a window anywhere in the uwin (loom_bigwin, amy's window at the top of its uwin and at 0 -> rose's memory) (12:33:34)
+-- bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.23 GB/s (top) vs 0.23 GB/s (low) LOOM BIGWIN PASS
+   top (uwin 0x1fe0000000): loads at 6 points: 0 wrong; stores: 0 bytes wrong
+   top (uwin 0x1fe0000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.23 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   low (uwin 0): loads at 6 points: 0 wrong; stores: 0 bytes wrong
+   low (uwin 0): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.23 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+
+=== health after (12:33:38)
+amy: up   0:03,  0 users,  load average: 0.54, 0.83, 0.40 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 498877 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  12:48,  0 users,  load average: 0.44, 0.35, 0.25 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 498877 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/jigsaw/20261210_123327_stepw_counters/regress to compare with (12:33:39)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/jigsaw/20261210_123327_stepw_counters/regress)
