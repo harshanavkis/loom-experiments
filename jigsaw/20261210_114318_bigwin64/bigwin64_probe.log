@@ -1,0 +1,18 @@
+Queue pair: 
+Local: : QPN 0x000001, PSN 0x47cab4, VADDR 00007dcc0ae00000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000001, PSN 0xc05bcc, VADDR 00007df297600000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+uwin 131072 MiB (0x2000000000 bytes); window 1: 65536 MiB onto rose's export 1, at uwin offset 0x1000000000 (top) and 0 (low)
+top: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.365 s
+  top: byte 0x80000044 after the stores: 0x18 want 0xc
+  top: byte 0x80000045 after the stores: 0x9c want 0xee
+  top: byte 0x80000046 after the stores: 0x61 want 0xff
+  top: byte 0x80000047 after the stores: 0xd2 want 0xc0
+top (uwin 0x1000000000): loads at 27 points: 0 wrong; stores: 92 bytes wrong
+top: bulk stores issued in 71113 us, the read behind them back at 272543 us (32 B streaming stores)
+top (uwin 0x1000000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.06 GB/s (CPU stores to the read behind them), 2097152 of 2097152 words wrong
+low: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.359 s
+  low: load at 0: 0xffffffffffffffff want 0xa42e166aa42e066a
+  low: load at 0x8: 0xffffffffffffffff want 0x3a196fd3db647a7f
+  low: load at 0x10: 0xffffffffffffffff want 0x9840e5185abafe40
+  low: load at 0x18: 0xffffffffffffffff want 0x7e887b46d9f17255

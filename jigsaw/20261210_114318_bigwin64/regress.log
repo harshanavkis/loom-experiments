@@ -1,0 +1,27 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: d6f5b510 examples/loom_switch/jigsaw: run_vm.sh boots the GPU guest through Loom; guest RAM at an unplanned address fails the run, 2026-12-10
+
+=== software: rebuild on clara, copy to amy and rose (11:43:19)
+[100%] Built target ce_dispatch
+[100%] Built target read_probe
+
+=== health (11:43:23)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 4 days 15:35,  4 users,  load average: 3.26, 3.87, 4.22 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 22665215 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  11:58,  0 users,  load average: 0.08, 0.14, 0.18 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 22665215 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== H. a 64 GiB window (loom_bigwin --len 64G --raw: rose's 64 GiB, amy's window mapped as loom_vfu maps a VM device's BAR) (11:43:24)
+--  
+   top: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.365 s
+   top (uwin 0x1000000000): loads at 27 points: 0 wrong; stores: 92 bytes wrong
+   top (uwin 0x1000000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.06 GB/s (CPU stores to the read behind them), 2097152 of 2097152 words wrong
+   low: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.359 s
+   rose mem: 65536 MiB of huge pages allocated and mapped in 4.8 s, the pattern written in 1.2 s
+   rose mem: export 1 = 65536 MiB at 0x7de297600000
+
+ABORT: loom_bigwin 64 GiB failed or hit its timeout; the cards need setup_loom_hosts.sh before more runs (logs /home/harshanavkis/loom-experiments/jigsaw/20261210_114318_bigwin64)
+
+=== health after (11:44:15)
+ssh: connect to host amy.dos.cit.tum.de port 22: No route to host
+ssh: connect to host amy.dos.cit.tum.de port 22: No route to host
