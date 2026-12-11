@@ -1,0 +1,233 @@
+hosthog: OFF (NO_HOG)
+env amy: governor 48xperformance boost 0 smt notsupported numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2650/1934/2356/2650 online 0-47
+env rose: governor 48xperformance boost 0 smt off numa_balancing 0 dma_latency held0 MHz(cpu24/30/36/42) 2647/2647/2650/2650 online 0-47
+336b6c59b993a55bcef5655c6aae6f08  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+f07e50117ec6c594c739b94877f7bd4e  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/rdma_pingpong
+f7452d66a1b5e033275b6874c447cdae  /home/harshanavkis/loom-experiments/perf_rdma_landing/build_fid/bidir_rdma
+b4b511d644160bcde41dbd57f4722ba3  /home/harshanavkis/loom-experiments/ptdma_q/ptdma_q.ko.k7.2.6
+10e22e59336ca964f001463ddafaa156  /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit
+10a9a31b4ef30d2f2572d41912d82db2  /home/harshanavkis/coyote-bitstreams/perf_rdma-f6m/hw/bitstreams/cyt_top.bit
+d39f189c48f07dce152908adda6bfea2  /home/harshanavkis/loom-experiments/bench_env.sh
+amy: 336b6c59b993a55bcef5655c6aae6f08  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+rose: 336b6c59b993a55bcef5655c6aae6f08  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/sw/build_fid/get_bench
+== 10:53:48 Loom: get_bench (loads + PTDMA reads), rose serves, amy reads
+setup loom: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:55:08)
+setup loom: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:55:13)
+amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+run 1 get: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.42 us, p99    7.77 us, min    7.27 us
+      ok   32 B load: median    7.40 us, p99    7.75 us, min    7.23 us
+      ok        64 B: median      7.40 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.40 us,  0.035 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      8.63 us,  0.119 GB/s, 16.2 reads per transfer
+      ok      4096 B: median     33.65 us,  0.122 GB/s, 78.2 reads per transfer
+      ok     16384 B: median     91.51 us,  0.179 GB/s, 319.6 reads per transfer
+      ok     65536 B: median    605.51 us,  0.108 GB/s, 1797.0 reads per transfer
+      ok    262144 B: median   2251.04 us,  0.116 GB/s, 6882.2 reads per transfer
+      ok   1048576 B: median   9211.84 us,  0.114 GB/s, 26465.0 reads per transfer
+      ok   4194304 B: median  38171.77 us,  0.110 GB/s, 110447.0 reads per transfer
+      ok   16777216 B: median 460244.89 us,  0.036 GB/s, 508699.8 reads per transfer
+      ok         64 B: median      8.01 us,  0.008 GB/s (head register 8.37 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      8.11 us,  0.032 GB/s (head register 8.48 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       1024 B: median      8.43 us,  0.121 GB/s (head register 8.79 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       4096 B: median      9.33 us,  0.439 GB/s (head register 9.70 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      16384 B: median     10.68 us,  1.534 GB/s (head register 11.05 us), 64.8 reads per transfer (2243 B each), 0 cycles waiting for a slot, 38.2 from read-ahead
+      ok      65536 B: median     14.66 us,  4.470 GB/s (head register 15.06 us), 256.8 reads per transfer (751 B each), 0 cycles waiting for a slot, 235.2 from read-ahead
+      ok     262144 B: median     34.01 us,  7.708 GB/s (head register 34.39 us), 1024.8 reads per transfer (382 B each), 0 cycles waiting for a slot, 1001.0 from read-ahead
+      ok    1048576 B: median    101.56 us, 10.325 GB/s (head register 101.95 us), 4096.8 reads per transfer (288 B each), 0 cycles waiting for a slot, 4069.2 from read-ahead
+      ok    4194304 B: median    371.85 us, 11.280 GB/s (head register 372.21 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16360.4 from read-ahead
+      ok   16777216 B: median   1436.55 us, 11.679 GB/s (head register 1436.91 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65520.0 from read-ahead
+      ok    1 threads:     786.7 us,  0.083 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     786.2 us,  0.167 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1698.1 us,  0.154 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3508.1 us,  0.149 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6145.9 us,  0.171 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   14199.5 us,  0.148 GB/s, 0 cycles a read waited for a slot
+run 1 getnora: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.37 us, p99    7.74 us, min    7.21 us
+      ok   32 B load: median    7.35 us, p99    7.68 us, min    7.20 us
+      ok        64 B: median      7.34 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.34 us,  0.035 GB/s, 4.0 reads per transfer
+      ok      1024 B: median      8.57 us,  0.119 GB/s, 16.2 reads per transfer
+      ok      4096 B: median     33.42 us,  0.123 GB/s, 76.2 reads per transfer
+      ok     16384 B: median    102.72 us,  0.160 GB/s, 298.6 reads per transfer
+      ok     65536 B: median    581.70 us,  0.113 GB/s, 1770.8 reads per transfer
+      ok    262144 B: median   2297.82 us,  0.114 GB/s, 6882.2 reads per transfer
+      ok   1048576 B: median   9099.79 us,  0.115 GB/s, 25909.4 reads per transfer
+      ok   4194304 B: median  37581.94 us,  0.112 GB/s, 109411.4 reads per transfer
+      ok   16777216 B: median 347071.37 us,  0.048 GB/s, 492614.8 reads per transfer
+      ok         64 B: median      8.53 us,  0.008 GB/s (head register 9.01 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      8.69 us,  0.029 GB/s (head register 9.17 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       1024 B: median      9.01 us,  0.114 GB/s (head register 9.49 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       4096 B: median      9.65 us,  0.424 GB/s (head register 10.08 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      16384 B: median     22.73 us,  0.721 GB/s (head register 23.10 us), 64.8 reads per transfer (253 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      65536 B: median     65.38 us,  1.002 GB/s (head register 65.75 us), 256.8 reads per transfer (255 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok     262144 B: median    256.06 us,  1.024 GB/s (head register 256.44 us), 1024.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    1048576 B: median   1018.05 us,  1.030 GB/s (head register 1018.43 us), 4096.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    4194304 B: median   4065.91 us,  1.032 GB/s (head register 4066.28 us), 16384.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok   16777216 B: median  16413.04 us,  1.022 GB/s (head register 16413.42 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    1 threads:     870.8 us,  0.075 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     852.6 us,  0.154 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1815.7 us,  0.144 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3170.5 us,  0.165 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6045.4 us,  0.173 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   16264.2 us,  0.129 GB/s, 0 cycles a read waited for a slot
+run 2 get: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.36 us, p99    7.68 us, min    7.22 us
+      ok   32 B load: median    7.35 us, p99    7.66 us, min    7.19 us
+      ok        64 B: median      7.34 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.33 us,  0.035 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      8.59 us,  0.119 GB/s, 16.4 reads per transfer
+      ok      4096 B: median     33.77 us,  0.121 GB/s, 80.1 reads per transfer
+      ok     16384 B: median     92.52 us,  0.177 GB/s, 295.6 reads per transfer
+      ok     65536 B: median    587.09 us,  0.112 GB/s, 1786.2 reads per transfer
+      ok    262144 B: median   2301.89 us,  0.114 GB/s, 6962.0 reads per transfer
+      ok   1048576 B: median   9103.43 us,  0.115 GB/s, 25954.6 reads per transfer
+      ok   4194304 B: median  37702.53 us,  0.111 GB/s, 109927.2 reads per transfer
+      ok   16777216 B: median 381005.01 us,  0.044 GB/s, 501368.6 reads per transfer
+      ok         64 B: median      8.00 us,  0.008 GB/s (head register 8.37 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      8.12 us,  0.032 GB/s (head register 8.49 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       1024 B: median      8.44 us,  0.121 GB/s (head register 8.81 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       4096 B: median      9.36 us,  0.438 GB/s (head register 9.74 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      16384 B: median     10.63 us,  1.541 GB/s (head register 11.00 us), 64.8 reads per transfer (2232 B each), 0 cycles waiting for a slot, 38.2 from read-ahead
+      ok      65536 B: median     14.68 us,  4.464 GB/s (head register 15.12 us), 256.8 reads per transfer (752 B each), 0 cycles waiting for a slot, 235.2 from read-ahead
+      ok     262144 B: median     34.01 us,  7.708 GB/s (head register 34.39 us), 1024.8 reads per transfer (382 B each), 0 cycles waiting for a slot, 1001.0 from read-ahead
+      ok    1048576 B: median    101.57 us, 10.324 GB/s (head register 101.94 us), 4096.8 reads per transfer (288 B each), 0 cycles waiting for a slot, 4069.2 from read-ahead
+      ok    4194304 B: median    372.23 us, 11.268 GB/s (head register 372.60 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16360.4 from read-ahead
+      ok   16777216 B: median   1435.62 us, 11.686 GB/s (head register 1435.99 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65520.0 from read-ahead
+      ok    1 threads:     854.4 us,  0.077 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     780.8 us,  0.168 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1665.8 us,  0.157 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3456.9 us,  0.152 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6939.4 us,  0.151 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   13392.1 us,  0.157 GB/s, 0 cycles a read waited for a slot
+run 2 getnora: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.36 us, p99    7.76 us, min    7.22 us
+      ok   32 B load: median    7.34 us, p99   10.35 us, min    7.19 us
+      ok        64 B: median      7.33 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.32 us,  0.035 GB/s, 4.2 reads per transfer
+      ok      1024 B: median      8.57 us,  0.119 GB/s, 16.5 reads per transfer
+      ok      4096 B: median     33.28 us,  0.123 GB/s, 77.9 reads per transfer
+      ok     16384 B: median    109.02 us,  0.150 GB/s, 314.4 reads per transfer
+      ok     65536 B: median    579.59 us,  0.113 GB/s, 1760.0 reads per transfer
+      ok    262144 B: median   2276.43 us,  0.115 GB/s, 6956.0 reads per transfer
+      ok   1048576 B: median   9131.27 us,  0.115 GB/s, 25900.6 reads per transfer
+      ok   4194304 B: median  37610.20 us,  0.112 GB/s, 110012.2 reads per transfer
+      ok   16777216 B: median 366257.25 us,  0.046 GB/s, 498733.4 reads per transfer
+      ok         64 B: median      7.98 us,  0.008 GB/s (head register 8.35 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      8.12 us,  0.032 GB/s (head register 8.48 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       1024 B: median      8.43 us,  0.121 GB/s (head register 8.80 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       4096 B: median      9.33 us,  0.439 GB/s (head register 9.69 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      16384 B: median     22.67 us,  0.723 GB/s (head register 23.04 us), 64.8 reads per transfer (253 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      65536 B: median     65.09 us,  1.007 GB/s (head register 65.46 us), 256.8 reads per transfer (255 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok     262144 B: median    254.84 us,  1.029 GB/s (head register 255.20 us), 1024.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    1048576 B: median   1013.59 us,  1.035 GB/s (head register 1014.03 us), 4096.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    4194304 B: median   4048.67 us,  1.036 GB/s (head register 4049.04 us), 16384.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok   16777216 B: median  16161.24 us,  1.038 GB/s (head register 16161.62 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    1 threads:     797.5 us,  0.082 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     849.1 us,  0.154 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1630.6 us,  0.161 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3522.4 us,  0.149 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6379.3 us,  0.164 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   13172.4 us,  0.159 GB/s, 0 cycles a read waited for a slot
+run 3 get: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.38 us, p99    7.45 us, min    7.22 us
+      ok   32 B load: median    7.36 us, p99    7.41 us, min    7.20 us
+      ok        64 B: median      7.35 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.34 us,  0.035 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      8.61 us,  0.119 GB/s, 16.0 reads per transfer
+      ok      4096 B: median     33.20 us,  0.123 GB/s, 76.1 reads per transfer
+      ok     16384 B: median     95.31 us,  0.172 GB/s, 300.8 reads per transfer
+      ok     65536 B: median    579.13 us,  0.113 GB/s, 1758.6 reads per transfer
+      ok    262144 B: median   2295.66 us,  0.114 GB/s, 6945.8 reads per transfer
+      ok   1048576 B: median   9054.15 us,  0.116 GB/s, 25924.8 reads per transfer
+      ok   4194304 B: median  37225.15 us,  0.113 GB/s, 110141.6 reads per transfer
+      ok   16777216 B: median 367575.83 us,  0.046 GB/s, 498545.8 reads per transfer
+      ok         64 B: median      8.01 us,  0.008 GB/s (head register 8.38 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      8.13 us,  0.031 GB/s (head register 8.50 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       1024 B: median      8.45 us,  0.121 GB/s (head register 8.82 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       4096 B: median      9.36 us,  0.438 GB/s (head register 9.73 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      16384 B: median     10.68 us,  1.534 GB/s (head register 11.05 us), 64.8 reads per transfer (2254 B each), 0 cycles waiting for a slot, 38.2 from read-ahead
+      ok      65536 B: median     14.74 us,  4.446 GB/s (head register 15.12 us), 256.8 reads per transfer (750 B each), 0 cycles waiting for a slot, 235.2 from read-ahead
+      ok     262144 B: median     34.20 us,  7.665 GB/s (head register 34.57 us), 1024.8 reads per transfer (382 B each), 0 cycles waiting for a slot, 1001.0 from read-ahead
+      ok    1048576 B: median    101.70 us, 10.310 GB/s (head register 102.08 us), 4096.8 reads per transfer (288 B each), 0 cycles waiting for a slot, 4069.2 from read-ahead
+      ok    4194304 B: median    372.02 us, 11.274 GB/s (head register 372.39 us), 16384.8 reads per transfer (264 B each), 0 cycles waiting for a slot, 16360.4 from read-ahead
+      ok   16777216 B: median   1435.63 us, 11.686 GB/s (head register 1436.00 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 65520.0 from read-ahead
+      ok    1 threads:     774.5 us,  0.085 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     830.2 us,  0.158 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1714.4 us,  0.153 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3245.0 us,  0.162 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6282.0 us,  0.167 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   14496.9 us,  0.145 GB/s, 0 cycles a read waited for a slot
+run 3 getnora: 28 ok lines,  GET BENCH PASS
+      ok    8 B load: median    7.35 us, p99    7.47 us, min    7.21 us
+      ok   32 B load: median    7.34 us, p99    7.48 us, min    7.20 us
+      ok        64 B: median      7.33 us,  0.009 GB/s, 1.0 reads per transfer
+      ok       256 B: median      7.32 us,  0.035 GB/s, 4.1 reads per transfer
+      ok      1024 B: median      8.56 us,  0.120 GB/s, 16.2 reads per transfer
+      ok      4096 B: median     33.69 us,  0.122 GB/s, 80.3 reads per transfer
+      ok     16384 B: median    108.97 us,  0.150 GB/s, 319.4 reads per transfer
+      ok     65536 B: median    577.73 us,  0.113 GB/s, 1767.0 reads per transfer
+      ok    262144 B: median   2254.30 us,  0.116 GB/s, 6881.4 reads per transfer
+      ok   1048576 B: median   9002.96 us,  0.116 GB/s, 25877.6 reads per transfer
+      ok   4194304 B: median  37698.80 us,  0.111 GB/s, 110280.6 reads per transfer
+      ok   16777216 B: median 363361.11 us,  0.046 GB/s, 497899.2 reads per transfer
+      ok         64 B: median      8.02 us,  0.008 GB/s (head register 8.39 us), 1.0 reads per transfer (64 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok        256 B: median      8.10 us,  0.032 GB/s (head register 8.48 us), 1.8 reads per transfer (146 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       1024 B: median      8.42 us,  0.122 GB/s (head register 8.78 us), 4.8 reads per transfer (216 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok       4096 B: median      9.33 us,  0.439 GB/s (head register 9.70 us), 16.8 reads per transfer (245 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      16384 B: median     22.62 us,  0.724 GB/s (head register 22.99 us), 64.8 reads per transfer (253 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok      65536 B: median     65.12 us,  1.006 GB/s (head register 65.49 us), 256.8 reads per transfer (255 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok     262144 B: median    254.99 us,  1.028 GB/s (head register 255.36 us), 1024.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    1048576 B: median   1013.57 us,  1.035 GB/s (head register 1013.96 us), 4096.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    4194304 B: median   4048.58 us,  1.036 GB/s (head register 4048.96 us), 16384.8 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok   16777216 B: median  16190.89 us,  1.036 GB/s (head register 16191.26 us), 65536.0 reads per transfer (256 B each), 0 cycles waiting for a slot, 0.0 from read-ahead
+      ok    1 threads:     960.9 us,  0.068 GB/s, 0 cycles a read waited for a slot
+      ok    2 threads:     868.4 us,  0.151 GB/s, 0 cycles a read waited for a slot
+      ok    4 threads:    1803.5 us,  0.145 GB/s, 0 cycles a read waited for a slot
+      ok    8 threads:    3550.4 us,  0.148 GB/s, 0 cycles a read waited for a slot
+      ok   16 threads:    6400.7 us,  0.164 GB/s, 0 cycles a read waited for a slot
+      ok   32 threads:   13259.2 us,  0.158 GB/s, 0 cycles a read waited for a slot
+amy: released 0000:e8:00.2 -> ptdma
+== 10:56:03 RDMA: rdma_pingpong --read, amy reads rose
+setup rdma: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (10:57:22)
+setup rdma: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (10:57:27)
+run 1 8 B: PASS read 8 B round trip (ns, 2000 samples): p0 7520  p1 7530  p10 7550  p50 7560  p90 7570  p99 8550  max 155020  (p50 0.001 GB/s) 
+run 1 64 B: PASS read 64 B round trip (ns, 2000 samples): p0 7460  p1 7480  p10 7490  p50 7500  p90 7549  p99 8520  max 50490  (p50 0.009 GB/s) 
+run 1 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7571  p1 7590  p10 7610  p50 7630  p90 7670  p99 8650  max 197390  (p50 0.034 GB/s) 
+run 1 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7790  p1 7800  p10 7809  p50 7830  p90 7870  p99 8831  max 52900  (p50 0.131 GB/s) 
+run 1 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 8050  p1 8060  p10 8080  p50 8090  p90 8131  p99 9210  max 21889  (p50 0.506 GB/s) 
+run 1 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9090  p1 9110  p10 9120  p50 9150  p90 9191  p99 10060  max 50170  (p50 1.791 GB/s) 
+run 1 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13080  p1 13100  p10 13120  p50 13150  p90 13190  p99 15620  max 46720  (p50 4.984 GB/s) 
+run 1 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29119  p1 29140  p10 29180  p50 29200  p90 29240  p99 33030  max 62300  (p50 8.978 GB/s) 
+run 1 1048576 B: PASS read 1048576 B round trip (ns, 2000 samples): p0 93339  p1 93350  p10 93370  p50 93400  p90 93450  p99 100310  max 239750  (p50 11.227 GB/s) 
+run 1 4194304 B: PASS read 4194304 B round trip (ns, 2000 samples): p0 350119  p1 350130  p10 350140  p50 350160  p90 350199  p99 351069  max 529858  (p50 11.978 GB/s) 
+run 1 16777216 B: PASS read 16777216 B round trip (ns, 2000 samples): p0 1377007  p1 1377027  p10 1377047  p50 1377077  p90 1377267  p99 1379267  max 1551177  (p50 12.183 GB/s) 
+run 2 64 B: PASS read 64 B round trip (ns, 2000 samples): p0 7480  p1 7490  p10 7500  p50 7510  p90 7530  p99 8520  max 44730  (p50 0.009 GB/s) 
+run 2 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7600  p1 7610  p10 7620  p50 7640  p90 7650  p99 8630  max 52800  (p50 0.034 GB/s) 
+run 2 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7780  p1 7790  p10 7800  p50 7820  p90 7840  p99 8840  max 200409  (p50 0.131 GB/s) 
+run 2 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 7960  p1 7970  p10 7980  p50 8009  p90 8040  p99 8911  max 193569  (p50 0.511 GB/s) 
+run 2 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9000  p1 9030  p10 9040  p50 9060  p90 9080  p99 9960  max 53840  (p50 1.808 GB/s) 
+run 2 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 12980  p1 13029  p10 13060  p50 13100  p90 13150  p99 14160  max 202680  (p50 5.003 GB/s) 
+run 2 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29020  p1 29030  p10 29060  p50 29089  p90 29111  p99 37020  max 65120  (p50 9.012 GB/s) 
+run 2 1048576 B: PASS read 1048576 B round trip (ns, 2000 samples): p0 93209  p1 93230  p10 93249  p50 93270  p90 93319  p99 97649  max 230320  (p50 11.242 GB/s) 
+run 2 4194304 B: PASS read 4194304 B round trip (ns, 2000 samples): p0 350159  p1 350189  p10 350209  p50 350239  p90 350269  p99 351379  max 523139  (p50 11.976 GB/s) 
+run 2 16777216 B: PASS read 16777216 B round trip (ns, 2000 samples): p0 1377067  p1 1377087  p10 1377117  p50 1377207  p90 1377267  p99 1385067  max 1522746  (p50 12.182 GB/s) 
+run 2 8 B: PASS read 8 B round trip (ns, 2000 samples): p0 7479  p1 7509  p10 7510  p50 7520  p90 7540  p99 8520  max 52180  (p50 0.001 GB/s) 
+run 3 256 B: PASS read 256 B round trip (ns, 2000 samples): p0 7609  p1 7629  p10 7640  p50 7650  p90 7660  p99 8650  max 41320  (p50 0.033 GB/s) 
+run 3 1024 B: PASS read 1024 B round trip (ns, 2000 samples): p0 7759  p1 7770  p10 7790  p50 7830  p90 7840  p99 8830  max 194479  (p50 0.131 GB/s) 
+run 3 4096 B: PASS read 4096 B round trip (ns, 2000 samples): p0 7999  p1 8000  p10 8010  p50 8030  p90 8080  p99 9690  max 44160  (p50 0.510 GB/s) 
+run 3 16384 B: PASS read 16384 B round trip (ns, 2000 samples): p0 9110  p1 9130  p10 9169  p50 9190  p90 9220  p99 10090  max 200610  (p50 1.783 GB/s) 
+run 3 65536 B: PASS read 65536 B round trip (ns, 2000 samples): p0 13140  p1 13160  p10 13179  p50 13190  p90 13220  p99 14339  max 59420  (p50 4.969 GB/s) 
+run 3 262144 B: PASS read 262144 B round trip (ns, 2000 samples): p0 29120  p1 29160  p10 29170  p50 29190  p90 29220  p99 33370  max 221100  (p50 8.981 GB/s) 
+run 3 1048576 B: PASS read 1048576 B round trip (ns, 2000 samples): p0 93240  p1 93360  p10 93379  p50 93390  p90 93420  p99 96959  max 246930  (p50 11.228 GB/s) 
+run 3 4194304 B: PASS read 4194304 B round trip (ns, 2000 samples): p0 349949  p1 349959  p10 349979  p50 350009  p90 350250  p99 351119  max 520929  (p50 11.983 GB/s) 
+run 3 16777216 B: PASS read 16777216 B round trip (ns, 2000 samples): p0 1377007  p1 1377037  p10 1377086  p50 1377197  p90 1377227  p99 1378286  max 1519267  (p50 12.182 GB/s) 
+run 3 8 B: PASS read 8 B round trip (ns, 2000 samples): p0 7500  p1 7510  p10 7520  p50 7540  p90 7560  p99 8520  max 38870  (p50 0.001 GB/s) 
+run 3 64 B: PASS read 64 B round trip (ns, 2000 samples): p0 7470  p1 7480  p10 7500  p50 7510  p90 7520  p99 8500  max 62230  (p50 0.009 GB/s) 
+== 11:00:28 back to the Loom image
+setup back: SETUP OK amy: U280 0a000001 8.0 GT/s PCIe x16 (11:01:50)
+setup back: SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (11:01:54)
+READS DONE 2026-12-11T11:02:00+00:00 /home/harshanavkis/loom-experiments/e2/20261211_1053_reads
+bench_env off: env amy: governor 48xschedutil boost 0 smt notsupported numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1499/1498/2111 online 0-47
+bench_env off: env rose: governor 96xschedutil boost 1 smt on numa_balancing 1 dma_latency free MHz(cpu24/30/36/42) 1500/1500/3599/1500 online 0-95
