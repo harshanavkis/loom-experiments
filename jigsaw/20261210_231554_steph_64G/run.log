@@ -1,0 +1,56 @@
+== 23:15:54 step H at 64G; rose counters before
+36  1073796
+112  897729
+113  176067
+114  0
+122  1089588
+123  293237
+124  1089588
+125  5339470
+126  87
+131  175064
+132  0
+133  0
+134  907114848
+135  1089588
+-- bigwin: uwin 131072 MiB, window 65536 MiB at 0x1000000000: bulk 0.53 GB/s (top) vs 0.53 GB/s (low) LOOM BIGWIN PASS
+   top: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.355 s
+   top (uwin 0x1000000000): loads at 27 points: 0 wrong; stores: 0 bytes wrong
+   top (uwin 0x1000000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.53 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   low: window mapped (own fd at MMAP_UWIN_AT + offset, as loom_vfu) in 0.359 s
+   low (uwin 0): loads at 27 points: 0 wrong; stores: 0 bytes wrong
+   low (uwin 0): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.53 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   rose mem: 65536 MiB of huge pages allocated and mapped in 3.1 s, the pattern written in 1.1 s
+   rose mem: export 1 = 65536 MiB at 0x724cc0000000
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/jigsaw/20261210_231554_steph_64G/regress)
+== 23:16:12 rose counters after
+36  1540525
+112  1364304
+113  176221
+114  0
+122  1556317
+123  293576
+124  1556317
+125  6319682
+126  89
+131  175064
+132  0
+133  0
+134  1723275535
+135  1556317
+word 36 delta 466729
+word 112 delta 466575
+word 113 delta 154
+word 114 delta 0
+word 122 delta 466729
+word 123 delta 339
+word 124 delta 466729
+word 125 delta 980212
+word 126 delta 2
+word 131 delta 0
+word 132 delta 0
+word 133 delta 0
+word 134 delta 816160687
+word 135 delta 466729
+rose: loom_rx forwarded 466729 writes, the MMU took 466729: none lost
+STEPH COUNTERS DONE (/home/harshanavkis/loom-experiments/jigsaw/20261210_231554_steph_64G)

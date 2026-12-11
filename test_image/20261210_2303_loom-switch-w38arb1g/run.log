@@ -1,0 +1,116 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+image /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit md5 10e22e59; HEAD e7bc2e43 sw/src/cThread: initRDMA's server socket reuses its port (SO_REUSEADDR)
+baseline /home/harshanavkis/loom-experiments/test_image/20261210_2049_loom-switch-w38arb/regress/metrics.tsv
+== 23:03:02 software
+build_sw  ok
+== 23:03:14 cards
+setup     ok: amy 8.0 GT/s PCIe x16;rose 8.0 GT/s PCIe x16;
+== 23:06:05 regress
+regress   PASS 0 metric(s) to CHECK
+ amy: ok bulk: 1048576 bytes, flag seen after 993.5 us (1.06 GB/s) G2 PASS 
+ rose: ok bulk: 1048576 bytes, flag seen after 1034.3 us (1.01 GB/s) G2 PASS 
+ U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+ bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.23 GB/s (top) vs 0.24 GB/s (low) LOOM BIGWIN PASS
+ CPU gets (rose reads amy): ok 8 B load: median 7.35 us, p99 7.99 us, min 7.20 us; ok 16384 B: median 88.77 us, 0.185 GB/s, 294.8 reads per transfer
+ 0 B: one-way p50 3980 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+ 64 B: one-way p50 4240 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+ 4096 B: one-way p50 9310 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+ 4096 B x 1024: landed 5.20 6.06 7.38 6.46 5.80 7.15 7.43 7.42 7.08 6.70 7.34 | G4 PASS G4 PASS 
+ 1048576 B x 64: landed 12.14 12.39 12.38 12.38 12.38 12.41 12.39 12.39 12.38 12.37 12.38 | G4 PASS G4 PASS 
+ 16777216 B x 4: landed 11.40 12.41 12.40 12.40 12.39 12.41 12.39 12.40 12.46 12.40 12.40 | G4 PASS G4 PASS 
+ PTDMA reads: 4 KiB 9.19 us, 64 KiB 4.477 GB/s, 16 MiB 11.861 GB/s; read-ahead reads 516392, blocks 34945, streams 90
+ ag 65536 verify: 11.22 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ a2a 65536 verify: 8.52 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ bc 65536 verify: 15.82 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ ar_ring 1048576 verify: 125.43 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ ag 1048576: 93.71 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+ ar_ring 65536: 18.47 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+ amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+ rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+== 23:07:32 ra new
+ra_new    PASS (new start rule)
+  16384 B: median 10.57 us 1.550 GB/s, min 10.41 p10 10.46 p90 12.13 max 17.61 (n 100)
+  65536 B: median 14.56 us 4.501 GB/s, min 14.42 p10 14.46 p90 14.63 max 21.52 (n 100)
+== 23:07:45 ra old
+ra_old    PASS (old (RD_CTL[10]) start rule)
+  16384 B: median 17.38 us 0.943 GB/s, min 10.41 p10 10.50 p90 17.65 max 19.05 (n 100)
+  65536 B: median 21.53 us 3.044 GB/s, min 14.57 p10 21.43 p90 21.78 max 25.97 (n 100)
+== 23:07:59 ptdma ptdma_pairs
+ptdma_pairs  all parts passed  (/home/harshanavkis/loom-experiments/jigsaw/20261210_230759_remote_ptdma_ringremote)
+  r0_regs: write HEAD + read back x10000: 0 reads saw the old value (read passed the write); read p50 11.38 p99 16.51 us
+  r0_regs: regs PASS
+  r1_ra_on: size 1048576: one copy p50 1018.20 p99 1209.36 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  r1_ra_on: 1000 data+flag pairs, last flag seen 1000, 0 flags ahead of their data
+  r1_ra_on: size 1048576 x 16: GB/s p50 1.04 min 1.02 max 1.05 | wrong words 0
+    ORD counter:  turns with the bus busy 750
+  r2_ra_off: size 1048576: one copy p50 1043.23 p99 1229.99 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  r2_ra_off: size 1048576 x 16: GB/s p50 1.02 min 1.00 max 1.02 | wrong words 0
+    ORD counter:  turns with the bus busy 1405
+  r3_dir_ra_on: size 1048576: one copy p50 102.32 p99 112.42 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50 12.04 min 11.96 max 12.05, wrong words 0
+  r3_dir_ra_on: size 1048576: one copy p50 124.60 p99 129.76 us | wrong words 0 | x16: GB/s p50 9.46 min 8.62 max 9.49, wrong words 0
+    ORD counter:  turns with the bus busy 2934
+  r4_dir_ra_off: size 1048576: one copy p50 1032.52 p99 1220.38 us | wrong words 0 | x16: GB/s p50 1.04 min 1.01 max 1.04, wrong words 0
+== 23:09:26 ptdma ptdma_w32
+ptdma_w32  all parts passed  (/home/harshanavkis/loom-experiments/jigsaw/20261210_230926_remote_ptdma_ringremote)
+  r0_regs: write HEAD + read back x10000: 0 reads saw the old value (read passed the write); read p50 11.37 p99 16.53 us
+  r0_regs: regs PASS
+  r1_ra_on: size 1048576: one copy p50 1019.11 p99 1206.75 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  r1_ra_on: 1000 data+flag pairs, last flag seen 1000, 0 flags ahead of their data
+  r1_ra_on: size 1048576 x 16: GB/s p50 1.05 min 1.04 max 1.05 | wrong words 0
+    ORD counter:  turns with the bus busy 578
+  r3_dir_ra_on: size 1048576: one copy p50 102.30 p99 111.94 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50 11.97 min 10.61 max 12.05, wrong words 0
+  r3_dir_ra_on: size 1048576: one copy p50 124.68 p99 129.70 us | wrong words 0 | x16: GB/s p50 9.47 min 8.55 max 9.51, wrong words 0
+    ORD counter:  turns with the bus busy 2873
+== 23:10:37 ptdma order_polled
+order_polled  all parts passed  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231037_remote_ptdma_ringremote)
+  rw_ra_on: size 1048576: one copy p50 102.37 p99 112.37 us | head ahead of data 0 (late 0, never 0) | wrong words 0 | x16: GB/s p50 11.98 min 11.93 max 12.05, wrong words 0
+    ORD counter:  turns with the bus busy 9072
+== 23:11:31 ptdma order_flag
+order_flag  all parts passed  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231131_remote_ptdma_ringremote)
+  ro_ra_on: 3000 data+flag pairs, last flag seen 3000, 0 flags ahead of their data
+    ORD counter:  turns with the bus busy 844
+== 23:12:28 irq
+irq       IRQ CHECK PASS  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231228_irq_rose)
+  irq 0 kernel's entry: copy 4096 B done, Q_INT_STATUS 0x9, host interrupts (eventfd) 1, word 0
+  irq 1 size 64: 1000 copies, word seen 1000, doorbell -> word p50 6.47 p99 8.14 us |interrupt ahead of data 0 (late 0, never 0) |wrong words 0 |host interrupts 0
+  irq 1 size 4096: 1000 copies, word seen 1000, doorbell -> word p50 5.48 p99 6.74 us |interrupt ahead of data 0 (late 0, never 0) |wrong words 0 |host interrupts 0
+  irq 1 size 1048576: 1000 copies, word seen 1000, doorbell -> word p50 51.97 p99 62.08 us |interrupt ahead of data 0 (late 0, never 0) |wrong words 0 |host interrupts 0
+  irq 2 16 copies done 16, word in rose's memory 0, host interrupts 0
+  irq 3 waiter spin : 1000 copies of 4096 B, guest took 1000 (its counter 1000) |doorbell -> word seen p50 5.62 p99 5.71 us |word seen -> guest handler's exit p50 7.42 p99 14.67 us |interrupt ahead of data 0 |h
+  irq 3 waiter mwaitx: 1000 copies of 4096 B, guest took 1000 (its counter 1000) |doorbell -> word seen p50 6.30 p99 6.65 us |word seen -> guest handler's exit p50 6.03 p99 10.79 us |interrupt ahead of data 0 |
+  irq 4 kernel's entry: copy 4096 B done, host interrupts 1
+== 23:12:51 vm regs
+vm_regs  guest: done  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231251_vm_regs)
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: BAR2+0x1008 = 0xFFFED000
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 0, without an eventfd 0
+== 23:13:23 vm dmatest16k
+vm_dmatest16k  dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 13077.87 iops 107173 KB/s (0)  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231323_vm_dmatest)
+  dmatest 1 thread(s), 1000 copies, 0 failed
+  guest: ram 00001000-0009fbff : System RAM
+  guest: ram 00100000-3ffdffff : System RAM
+  vfu: guest RAM regions checked against the layout: 13 ok, 0 MISMATCH
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 1000, without an eventfd 0
+== 23:13:58 vm dmatest1m
+vm_dmatest1m  dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1739.82 iops 894086 KB/s (0)  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231358_vm_dmatest)
+  dmatest 1 thread(s), 1000 copies, 0 failed
+  guest: ram 00001000-0009fbff : System RAM
+  guest: ram 00100000-3ffdffff : System RAM
+  vfu: guest RAM regions checked against the layout: 13 ok, 0 MISMATCH
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 1000, without an eventfd 0
+== 23:14:36 vm dmatest4g_t8
+vm_dmatest4g_t8  dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 213.46 iops 109866 KB/s (0)  (/home/harshanavkis/loom-experiments/jigsaw/20261210_231436_vm_dmatest)
+  dmatest 8 thread(s), 8000 copies, 0 failed
+  guest: ram 00001000-0009fbff : System RAM
+  guest: ram 00100000-7ffdffff : System RAM
+  guest: ram 100000000-17fffffff : System RAM
+  vfu: guest RAM regions checked against the layout: 14 ok, 0 MISMATCH
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 7997, without an eventfd 0
+TEST DONE 23:15:26: 0 failure line(s); summary /home/harshanavkis/loom-experiments/test_image/20261210_2303_loom-switch-w38arb1g/summary.txt
