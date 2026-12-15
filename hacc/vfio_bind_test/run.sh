@@ -8,11 +8,12 @@ dt() { sudo modprobe dmatest; for kv in channel=\$(ls \$D/dma | head -1) iterati
 st before; dt before
 sudo install -o root -g root -m 755 ../vfio-bind /tmp/vfio-bind
 sudo bash /tmp/vfio-bind \$B vfio; echo "bind rc \$?"; st bound
+echo "config copy as a user: \$(cat /run/vfio-config.\$B | wc -c) bytes"
 G=/dev/vfio/\$(basename \$(readlink \$D/iommu_group)); ls -l \$G; sudo chown root:\$(id -g) \$G; sudo chmod 660 \$G   # what the udev rule does
 echo "copy test as uid \$(id -u), memlock \$(ulimit -l) KiB"; timeout 60 ./vfio_copy \$B
 sudo bash /tmp/vfio-bind \$B vfio; echo "bind again rc \$?"
 sudo bash /tmp/vfio-bind \$B restore; echo "restore rc \$?"; st restored; dt after
-ls /run/vfio-bind.* 2>/dev/null; sudo rm -f /tmp/vfio-bind
+ls /run/vfio-config.* /run/vfio-bind.* 2>/dev/null; sudo rm -f /tmp/vfio-bind
 echo "memfd: 1 GiB pages free \$(cat /sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages), 2 MiB free \$(cat /sys/kernel/mm/hugepages/hugepages-2048kB/free_hugepages)"
 NR=/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages; N0=\$(cat \$NR); echo \$((N0 + 1)) | sudo tee \$NR > /dev/null   # one 1 GiB page for the memfd test, given back below
 for s in 21 30; do python3 memfd_share.py \$s 2>&1 | tail -2; done

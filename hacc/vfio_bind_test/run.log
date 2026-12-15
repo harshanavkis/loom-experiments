@@ -1,9 +1,10 @@
 before: driver ptdma reset [flr] override [(null)] DevCtl2 0000 channel dma9chan0
-dmatest before:  dma9chan0-copy0: summary 16311 tests, 0 failures 41845.39 iops 335771 KB/s (0)
+dmatest before:  dma9chan0-copy0: summary 47344 tests, 1 failures 42250.33 iops 336825 KB/s (0)
 0000:e9:00.2 -> vfio-pci
 bind rc 0
 bound: driver vfio-pci reset [] override [vfio-pci] DevCtl2 0000 channel 
-crw-rw---- 1 root kvm 246, 0 Dec 15 12:13 /dev/vfio/93
+config copy as a user: 4096 bytes
+crw-rw---- 1 root kvm 246, 0 Dec 15 12:16 /dev/vfio/93
 copy test as uid 1005, memlock 8192 KiB
 vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
 round 0: 200 copies, wrong words 0, not done 0
@@ -17,14 +18,14 @@ bind again rc 0
 0000:e9:00.2 -> ptdma
 restore rc 0
 restored: driver ptdma reset [flr] override [(null)] DevCtl2 0000 channel dma9chan0
-dmatest after:  dma9chan0-copy0: summary 56227 tests, 0 failures 75087.06 iops 602542 KB/s (0)
+dmatest after:  dma9chan0-copy0: summary 47969 tests, 0 failures 44271.32 iops 354820 KB/s (0)
 memfd: 1 GiB pages free 0, 2 MiB free 768000
-CompletedProcess(args=['/run/current-system/sw/bin/python3', '-c', "import mmap,os,sys; f=os.open(sys.argv[1],os.O_RDWR); m=mmap.mmap(f,int(sys.argv[2])); r=m[:5]; m[8:13]=b'world'; print('second process read', r)", '/proc/514440/fd/3', '2097152'], returncode=0, stdout="second process read b'hello'\n", stderr='')
+CompletedProcess(args=['/run/current-system/sw/bin/python3', '-c', "import mmap,os,sys; f=os.open(sys.argv[1],os.O_RDWR); m=mmap.mmap(f,int(sys.argv[2])); r=m[:5]; m[8:13]=b'world'; print('second process read', r)", '/proc/517025/fd/3', '2097152'], returncode=0, stdout="second process read b'hello'\n", stderr='')
 MEMFD PASS (2 MiB page, uid 1005)
-CompletedProcess(args=['/run/current-system/sw/bin/python3', '-c', "import mmap,os,sys; f=os.open(sys.argv[1],os.O_RDWR); m=mmap.mmap(f,int(sys.argv[2])); r=m[:5]; m[8:13]=b'world'; print('second process read', r)", '/proc/514443/fd/3', '1073741824'], returncode=0, stdout="second process read b'hello'\n", stderr='')
+CompletedProcess(args=['/run/current-system/sw/bin/python3', '-c', "import mmap,os,sys; f=os.open(sys.argv[1],os.O_RDWR); m=mmap.mmap(f,int(sys.argv[2])); r=m[:5]; m[8:13]=b'world'; print('second process read', r)", '/proc/517028/fd/3', '1073741824'], returncode=0, stdout="second process read b'hello'\n", stderr='')
 MEMFD PASS (1024 MiB page, uid 1005)
 1 GiB pages reserved again: 0 (before: 0)
 kernel errors:
-[48799.561787] ptdma 0000:e9:00.2: All device reset methods disabled by user
-[48799.976984] vfio-pci 0000:e9:00.2: All device reset methods disabled by user
+[49017.922550] ptdma 0000:e9:00.2: All device reset methods disabled by user
+[49018.346219] vfio-pci 0000:e9:00.2: All device reset methods disabled by user
 RUN DONE
