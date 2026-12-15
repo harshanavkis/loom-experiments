@@ -1,0 +1,203 @@
+hacc-gpu-u55c-01.inf.ethz.ch - Ubuntu 22.04 (x86_64) [Systems_Cluster]
++-----------------------------------------------------------+
+|                                                           |
+|     Heterogeneous Accelerated Compute Clusters (HACC)     |
+|            AMD University Program (AUP)                   |
+|                                                           |
+|         The HACC - AUP is a special initiative to         |
+|  support novel research in adaptive compute acceleration  |
+|               for high-performance computing              |
+|                                                           |
+|          Learn more at https://www.amd-haccs.io           |
+|                                                           |
+|         -----------------------------------------         |
+|                                                           |
+|     Institute for Computing Platforms - Systems Group     |
+|                                                           |
+|                     ETH Zürich - 2022                     |
+|                                                           |
++-----------------------------------------------------------+
+
+
+== IOMMU
+groups: 0, class/iommu: 0
+CONFIG_PCI_REALLOC_ENABLE_AUTO=y
+CONFIG_PCI_P2PDMA=y
+CONFIG_AMD_PTDMA=m
+CONFIG_VFIO=m
+CONFIG_VFIO_PCI=m
+CONFIG_IOMMU_DEFAULT_DMA_LAZY=y
+CONFIG_AMD_IOMMU=y
+CONFIG_HUGETLBFS=y
+
+== BARs (FPGA, GPU): size @ address
+0000:81:00.0 class 0x120000
+    BAR0 32 MiB @ 0x0000058162000000
+    BAR2 0 MiB @ 0x0000058164040000
+0000:81:00.1 class 0x120000
+    BAR0 32 MiB @ 0x0000058160000000
+    BAR2 0 MiB @ 0x0000058164000000
+    BAR4 256 MiB @ 0x0000058150000000
+0000:a1:00.0 class 0x120000
+    BAR0 32 MiB @ 0x0000050132000000
+    BAR2 0 MiB @ 0x0000050134040000
+0000:a1:00.1 class 0x120000
+    BAR0 32 MiB @ 0x0000050130000000
+    BAR2 0 MiB @ 0x0000050134000000
+    BAR4 256 MiB @ 0x0000050120000000
+0000:c1:00.0 class 0x120000
+    BAR0 256 MiB @ 0x00000480f0000000
+    BAR2 0 MiB @ 0x0000048108020000
+0000:c1:00.1 class 0x120000
+    BAR0 0 MiB @ 0x0000048108000000
+    BAR2 128 MiB @ 0x0000048100000000
+0000:e1:00.0 class 0x120000
+    BAR0 256 MiB @ 0x00000400c0000000
+    BAR2 0 MiB @ 0x00000400d8020000
+0000:e1:00.1 class 0x120000
+    BAR0 0 MiB @ 0x00000400d8000000
+    BAR2 128 MiB @ 0x00000400d0000000
+0000:03:00.0 class 0x038000
+    BAR0 65536 MiB @ 0x0000029000000000
+    BAR2 2 MiB @ 0x000002b000000000
+    BAR4 0 MiB @ 0x0000000000001000
+    BAR5 0 MiB @ 0x00000000f6000000
+0000:25:00.0 class 0x038000
+    BAR0 65536 MiB @ 0x0000021000000000
+    BAR2 2 MiB @ 0x0000023000000000
+    BAR5 0 MiB @ 0x00000000c4200000
+
+== bridge prefetchable windows >= 1 GiB
+0000:00:01.1 0x0000029000000000-0x000002bfffffffff 192 GiB
+0000:01:00.0 0x0000029000000000-0x000002bfffffffff 192 GiB
+0000:02:00.0 0x0000029000000000-0x000002bfffffffff 192 GiB
+0000:20:03.1 0x0000021000000000-0x0000023fffffffff 192 GiB
+0000:23:00.0 0x0000021000000000-0x0000023fffffffff 192 GiB
+0000:24:00.0 0x0000021000000000-0x0000023fffffffff 192 GiB
+
+== physical address bits
+address sizes	: 48 bits physical, 48 bits virtual
+
+== groups / devices
+uid=679961(hunnibhavi) gid=264587(systems-all) groups=264587(systems-all),44(video),109(render),1003(vivado_developers)
+crw-rw---- 1 root kvm  10, 232 Dec 15 06:57 /dev/kvm
+
+/dev/vfio:
+total 0
+crw-rw-rw- 1 root root 10, 196 Dec 15 06:57 vfio
+crw-rw-r-- 1 root vivado_developers 189,  2 Dec 15 06:57 /dev/bus/usb/001/003
+crw-rw-r-- 1 root vivado_developers 189,  3 Dec 15 06:57 /dev/bus/usb/001/004
+crw-rw-r-- 1 root vivado_developers 189,  4 Dec 15 06:57 /dev/bus/usb/001/005
+crw-rw-r-- 1 root vivado_developers 189,  5 Dec 15 06:57 /dev/bus/usb/001/006
+crw-rw-r-- 1 root vivado_developers 188,  0 Dec 15 06:57 /dev/ttyUSB0
+crw-rw-r-- 1 root vivado_developers 188,  1 Dec 15 06:57 /dev/ttyUSB1
+crw-rw-r-- 1 root vivado_developers 188, 10 Dec 15 06:57 /dev/ttyUSB10
+crw-rw-r-- 1 root vivado_developers 188, 11 Dec 15 06:57 /dev/ttyUSB11
+crw-rw-r-- 1 root vivado_developers 188, 12 Dec 15 06:57 /dev/ttyUSB12
+crw-rw-r-- 1 root vivado_developers 188, 13 Dec 15 06:57 /dev/ttyUSB13
+crw-rw-r-- 1 root vivado_developers 188, 14 Dec 15 06:57 /dev/ttyUSB14
+crw-rw-r-- 1 root vivado_developers 188, 15 Dec 15 06:57 /dev/ttyUSB15
+crw-rw-r-- 1 root vivado_developers 188,  2 Dec 15 06:57 /dev/ttyUSB2
+crw-rw-r-- 1 root vivado_developers 188,  3 Dec 15 06:57 /dev/ttyUSB3
+crw-rw-r-- 1 root vivado_developers 188,  4 Dec 15 06:57 /dev/ttyUSB4
+crw-rw-r-- 1 root vivado_developers 188,  5 Dec 15 06:57 /dev/ttyUSB5
+crw-rw-r-- 1 root vivado_developers 188,  6 Dec 15 06:57 /dev/ttyUSB6
+crw-rw-r-- 1 root vivado_developers 188,  7 Dec 15 06:57 /dev/ttyUSB7
+crw-rw-r-- 1 root vivado_developers 188,  8 Dec 15 06:57 /dev/ttyUSB8
+crw-rw-r-- 1 root vivado_developers 188,  9 Dec 15 06:57 /dev/ttyUSB9
+
+== Vivado / XRT / ROCm / QEMU
+/opt/hdev
+/opt/rocm
+/opt/rocm-6.3.3
+/opt/rocm-7.0.2
+/opt/rocm-7.1.1
+/opt/rocm-7.2.0
+/opt/xilinx/aiebu
+/opt/xilinx/firmware
+/opt/xilinx/include
+/opt/xilinx/lib
+/opt/xilinx/platforms
+/opt/xilinx/xrt
+/opt/xilinx/xrt_202420.2.18.179_22.04-amd64-xrt.deb
+/tools/Xilinx/DocNav
+/tools/Xilinx/DocNav/AppRun
+/tools/Xilinx/DocNav/default.desktop
+/tools/Xilinx/DocNav/docnav
+/tools/Xilinx/DocNav/lib
+/tools/Xilinx/DocNav/libexec
+/tools/Xilinx/DocNav/pdfjs
+/tools/Xilinx/DocNav/plugins
+/tools/Xilinx/DocNav/qt.conf
+/tools/Xilinx/DocNav/resources
+/tools/Xilinx/DocNav/translations
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-console-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-datetime-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-debug-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-errorhandling-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-file-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-file-l1-2-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-file-l2-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-handle-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-heap-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-interlocked-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-libraryloader-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-localization-l1-2-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-memory-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-namedpipe-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-processenvironment-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-processthreads-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-processthreads-l1-1-1.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-profile-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-rtlsupport-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-string-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-synch-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-synch-l1-2-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-sysinfo-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-timezone-l1-1-0.dll
+/tools/Xilinx/FPGAs_AdaptiveSoCs_Unified_2024.2_1113_1001/api-ms-win-core-util-l1-1-0.dll
+ls: cannot access '/usr/bin/qemu-system*': No such file or directory
+
+== hdev
+tput: No value for $TERM and no -T specified
+tput: No value for $TERM and no -T specified
+
+hdev [commands] [arguments [flags]] [--help] [--release]
+
+COMMANDS:
+    build          - Creates binaries, bitstreams, and drivers for your accelerated applications.
+    examine        - System and device information.
+    get            - Devices and host information.
+    new            - Creates a new project of your choice.
+    open           - Opens a windowed application for user interaction.
+    program        - Driver and bitstream programming.
+    reboot         - Reboots the server (warm boot).
+    run            - Executes your accelerated application.
+    set            - Devices and host configuration.
+    validate       - Infrastructure functionality assessment.
+
+    -h, --help     - Help to use hdev.
+    -r, --release  - Reports hdev release.
+
+                     This is a deployment server
+
+
+== sudoers hints
+drwxr-xr-x 2 root root 4096 Dec 15 05:46 /etc/sudoers.d
+
+== other users
+
+== data net
+lo               UNKNOWN        127.0.0.1/8 
+eno1             UP             10.1.212.5/24 
+data1            UP             10.253.74.110/24 
+br-4581f51741d3  DOWN           10.233.1.1/24 
+docker0          DOWN           10.233.0.1/24 
+default via 10.1.212.1 dev eno1 proto static 
+10.1.212.0/24 dev eno1 proto kernel scope link src 10.1.212.5 
+10.233.0.0/24 dev docker0 proto kernel scope link src 10.233.0.1 linkdown 
+10.233.1.0/24 dev br-4581f51741d3 proto kernel scope link src 10.233.1.1 linkdown 
+10.253.74.0/24 dev data1 proto kernel scope link src 10.253.74.110 
+
+SURVEY DONE
