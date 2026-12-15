@@ -1,0 +1,82 @@
+hacc-gpu-u55c-01.inf.ethz.ch - Ubuntu 22.04 (x86_64) [Systems_Cluster]
++-----------------------------------------------------------+
+|                                                           |
+|     Heterogeneous Accelerated Compute Clusters (HACC)     |
+|            AMD University Program (AUP)                   |
+|                                                           |
+|         The HACC - AUP is a special initiative to         |
+|  support novel research in adaptive compute acceleration  |
+|               for high-performance computing              |
+|                                                           |
+|          Learn more at https://www.amd-haccs.io           |
+|                                                           |
+|         -----------------------------------------         |
+|                                                           |
+|     Institute for Computing Platforms - Systems Group     |
+|                                                           |
+|                     ETH Zürich - 2022                     |
+|                                                           |
++-----------------------------------------------------------+
+
+Tue Dec 15 11:45:10 CET 2026
+RMMOD rc 0
+[1mhdev program revert(B[m
+[1mProgramming XRT shell:(B[m
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Tue Dec 15 11:45:14 2026
+source /opt/hdev/cli/program/flash_xrt_bitstream.tcl
+open_hw_manager: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 1524.762 ; gain = 34.836 ; free physical = 487726 ; free virtual = 493139
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-2222] Launching hw_server...
+INFO: [Labtools 27-2221] Launch Output:
+****** Xilinx hw_server v2024.2
+  **** Build date : Oct 29 2024 at 10:16:47
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+******** Xilinx cs_server v2024.2.0
+  ****** Build date   : Oct 30 2024-19:19:07
+    **** Build number : 2024.2.1730312347
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Xilinx/XFL1BE3ESRZ4A
+INFO: [Labtools 27-2302] Device xcu280_u55c (JTAG device index = 0) is programmed with a design that has 2 HBM core(s).
+INFO: [Labtools 27-2302] Device xcu280_u55c (JTAG device index = 0) is programmed with a design that has 6 VIO core(s).
+INFO: [Labtoolstcl 44-664] Will wait up to 180 seconds for booting to complete.
+INFO: [Labtools 27-32] Done pin status: HIGH
+INFO: [Labtools 27-1434] Device xcu280_u55c (JTAG device index = 0) is programmed with a design that has no supported debug core(s) in it.
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Xilinx/XFL1BE3ESRZ4A
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 11:45:31 2026...
+[1mpci_hot_plug(B[m
+[1mGetting upstream ports:(B[m
+upstream_port (0) = a1:00.0
+[1mGetting root ports:(B[m
+root_port (0) = a0:03.1
+[1mGetting LnkCtl capabilities:(B[m
+LinkCtl (0) = 58
+[1mGetting control addresses:(B[m
+link_control_access (0) = 68
+[1mRemoving and re-scanning root port:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:a0\:03.1/remove
+sudo echo 1 > /sys/bus/pci/rescan
+[1mRemoving upstream device:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:a1\:00.0/remove
+[1mDisabling root:(B[m
+sudo setpci -s a0:03.1 68.b=70
+[1mEnabling link:(B[m
+sudo setpci -s a0:03.1 68.b=60
+[1mPCI rescanning:(B[m
+sudo echo 1 > /sys/bus/pci/rescan
+[1mRemoving and re-scanning root port:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:a0\:03.1/remove
+sudo echo 1 > /sys/bus/pci/rescan
+REVERT rc 0
+a1:00.0 0x10ee:0x505c driver xclmgmt link 8.0 GT/s PCIe x16
+a1:00.1 0x10ee:0x505d driver xocl link 8.0 GT/s PCIe x16
+81:00.0 0x10ee:0x505c driver xclmgmt link 8.0 GT/s PCIe x16
+81:00.1 0x10ee:0x505d driver xocl link 8.0 GT/s PCIe x16
+our driver: not loaded
+Tue Dec 15 11:45:54 CET 2026
+Connection to hacc-gpu-u55c-01.inf.ethz.ch closed.
+STEP5 END
