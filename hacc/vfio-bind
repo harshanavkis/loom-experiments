@@ -1,0 +1,28 @@
+#!/bin/bash
+# vfio-bind <PCI address> vfio|restore
+# Hands an AMD PTDMA engine or an MI210 to vfio-pci, or back to its normal driver. Refuses any other device.
+set -eu
+[[ "${1:-}" =~ ^0000:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]$ && "${2:-}" =~ ^(vfio|restore)$ ]] || { echo "usage: vfio-bind 0000:bb:dd.f vfio|restore"; exit 1; }
+D=/sys/bus/pci/devices/$1; SAVED=/run/vfio-bind.$1
+[ -e "$D" ] || { echo "no device $1"; exit 1; }
+ID=$(cat $D/vendor):$(cat $D/device)
+case $ID in 0x1022:0x1498|0x1002:0x740f) ;; *) echo "$1 ($ID) is not allowed"; exit 1 ;; esac
+
+if [ "$2" = vfio ]; then
+    modprobe vfio-pci
+    if [ $ID = 0x1022:0x1498 ]; then            # PTDMA only: its DMA stops working after a function-level reset,
+        echo > $D/reset_method                  # and its 10-bit PCIe tags must be off
+        [ -e $SAVED ] || setpci -s $1 CAP_EXP+28.w > $SAVED
+        setpci -s $1 CAP_EXP+28.w=0000:1000
+    fi
+    echo vfio-pci > $D/driver_override
+else
+    echo > $D/driver_override
+fi
+if [ -e $D/driver ]; then echo $1 > $D/driver/unbind; fi
+if [ "$2" = restore ] && [ $ID = 0x1022:0x1498 ]; then
+    if [ -e $SAVED ]; then setpci -s $1 CAP_EXP+28.w=$(cat $SAVED); rm $SAVED; fi
+fi
+echo $1 > /sys/bus/pci/drivers_probe
+if [ "$2" = restore ] && [ $ID = 0x1022:0x1498 ]; then echo default > $D/reset_method; fi
+echo "$1 -> $(basename "$(readlink $D/driver)")"
