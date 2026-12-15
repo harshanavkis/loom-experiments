@@ -7,7 +7,8 @@
 #   up     copy the stage, program the U55C (hdev), driver with the card's HACC IP/MAC, 1 GiB pages
 #   test   regress.sh's steps that need neither V80 nor PTDMA: 3 uwin_probe, B loom_bytes, W loom_bigwin, L uwin_pingpong,
 #          G get_bench. Stops at the first failure.
-#   down   driver out, default shell back (hdev revert), huge pages back, files removed. Always run it before END.
+#   down   files that exist only there copied to clara (from_hacc/), driver out, default shell back (hdev revert), huge pages
+#          back, files removed. Always run it before END; then release the booking if it ends early (HACC guidelines).
 #   all    check, up, test, down (down also after a failure)
 #
 # END: end of the booking (CET). up and test do not start later than END - 15 min; down always runs.
@@ -91,14 +92,30 @@ tests() {
     echo "TEST PASS"
 }
 
+# owner 2026-12-15: whatever exists only on HACC is copied to clara and checked before anything is removed there
+pull() {   # everything in $W that is not a stage file of the same content, and the kernel log since our driver loaded
+    local h=$1 d=$OUT/from_hacc/$1 f sum; mkdir -p "$d"
+    on $h "[ -d $W ] && cd $W && find . -type f ! -path './.Xil/*' -exec md5sum {} + ; echo LISTED" > "$d/files.md5"
+    grep -q '^LISTED' "$d/files.md5" || { echo "PULL FAILED $h: no file list"; return 1; }
+    ont $h 'sudo -n /usr/bin/dmesg | sed -n "/Loading Coyote/,\$p"' | gzip > "$d/dmesg.txt.gz"
+    while read -r sum f; do
+        [ "$sum" = LISTED ] && continue; f=${f#./}
+        [ -f "$STAGE/$f" ] && [ "$(md5sum < "$STAGE/$f" | cut -d' ' -f1)" = "$sum" ] && continue
+        mkdir -p "$d/$(dirname "$f")"; scp -q -o BatchMode=yes "$h:$W/$f" "$d/$f" 2> /dev/null < /dev/null
+        [ "$(md5sum < "$d/$f" | cut -d' ' -f1)" = "$sum" ] || { echo "PULL FAILED $h: $f"; return 1; }
+        echo "   $h: pulled $f"
+    done < "$d/files.md5"
+}
+
 down_one() {
-    local h=$1
+    local h=$1 keep=0
+    pull $h || keep=1     # the card is still put back; the files stay on the server
     T=330 ont $h "$CARD"' export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh
         lsmod | grep -q "^loom_coyote " && { sudo -n /sbin/rmmod loom_coyote; echo "rmmod rc $?"; }
         if [ "$(cat $D/device)" != 0x505c ]; then timeout 280 hdev program revert -d $IDX --remote 0 > /tmp/hunnibhavi_revert.log 2>&1; echo "revert rc $?"; sleep 5; fi
         [ -f '$W'/pages_before ] && cat '$W'/pages_before | sudo -n /usr/bin/tee /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages > /dev/null
         echo "card $(cat $D/device) driver $(basename $(readlink -f $D/driver)), 1 GiB pages $(cat /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages)"
-        [ "$(cat $D/device)" = 0x505c ] && ! lsmod | grep -q "^loom_coyote " && { rm -rf '$W' /tmp/hunnibhavi_revert.log; echo DOWN_OK; }' > "$OUT/down_$h.log"
+        [ "$(cat $D/device)" = 0x505c ] && ! lsmod | grep -q "^loom_coyote " && { [ '$keep' = 1 ] && echo "files KEPT in '$W' (pull failed)" || rm -rf '$W' /tmp/hunnibhavi_revert.log; echo DOWN_OK; }' > "$OUT/down_$h.log"
     sed "s/^/   $h: /" "$OUT/down_$h.log"; grep -q '^DOWN_OK' "$OUT/down_$h.log"
 }
 down() { local a b; down_one $A & a=$!; down_one $B & b=$!; wait $a; a=$?; wait $b; b=$?; [ $a = 0 ] && [ $b = 0 ] || { echo "DOWN FAILED: a card is NOT back on its default shell"; return 1; }; }
