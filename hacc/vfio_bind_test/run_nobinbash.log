@@ -1,0 +1,24 @@
+before: driver ptdma reset [flr] override [(null)] DevCtl2 0000 channel dma9chan0
+dmatest before: 
+sudo: unable to execute /tmp/vfio-bind: No such file or directory
+bind rc 1
+bound: driver ptdma reset [flr] override [(null)] DevCtl2 0000 channel dma9chan0
+ls: cannot access '/dev/vfio/93': No such file or directory
+chown: cannot access '/dev/vfio/93': No such file or directory
+chmod: cannot access '/dev/vfio/93': No such file or directory
+copy test as uid 1005, memlock 8192 KiB
+FAIL: open /dev/vfio/vfio or /dev/vfio/93 (bound to vfio-pci?)
+VFIO COPY FAIL (open)
+sudo: unable to execute /tmp/vfio-bind: No such file or directory
+bind again rc 1
+sudo: unable to execute /tmp/vfio-bind: No such file or directory
+restore rc 1
+restored: driver ptdma reset [flr] override [(null)] DevCtl2 0000 channel dma9chan0
+dmatest after:  dma9chan0-copy0: summary 19254 tests, 0 failures 77065.62 iops 612942 KB/s (0)
+memfd: 1 GiB pages free 0, 2 MiB free 768000
+CompletedProcess(args=['/run/current-system/sw/bin/python3', '-c', "import mmap,os,sys; f=os.open(sys.argv[1],os.O_RDWR); m=mmap.mmap(f,int(sys.argv[2])); r=m[:5]; m[8:13]=b'world'; print('second process read', r)", '/proc/513872/fd/3', '2097152'], returncode=0, stdout="second process read b'hello'\n", stderr='')
+MEMFD PASS (2 MiB page, uid 1005)
+                                ~~~~~~~~~^^^^^^^^^^
+OSError: [Errno 12] Cannot allocate memory
+kernel errors:
+RUN DONE

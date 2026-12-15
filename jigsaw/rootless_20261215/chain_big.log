@@ -1,0 +1,239 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+== 12:37:23 binaries, guest image
+a9a42fc14fac0678314ce1931aa90c5c  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/remote_ptdma
+8b4a8ef6326c889fe64c50fbc55a9641  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/loom_vfu
+b621659bd213282212dd6082feac6bdb  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/coyote/libcoyote.so
+2f5d0cca328a528193f1dd519a5590c9  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/vm/out/initrd.cpio.gz
+10e22e59336ca964f001463ddafaa156  /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit
+HEAD 47780ecd driver: map the user data window write-combining on older kernels too
+amy: kernel + /dev/kvm ok
+cards: up already; last setup (/home/harshanavkis/.cache/loom-setup/20261215-123458/): amy 12:34:59: U280 /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit (10e22e59);rose 12:35:00: U280 /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit (10e22e59);
+amy: the shell's huge page 1073741824 B: guest RAM 49152 MiB in a memfd of it
+== 12:37:27 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+vfio-pci
+== 12:37:27 rose agent, amy server, QEMU (guest mode dmatest)
+-- guest (QEMU rc 0):
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.072620] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.072640] kvm-guest: KVM setup pv remote TLB flush
+[    0.072645] kvm-guest: setup PV sched yield
+[    0.078335] kvm-guest: PV spinlocks enabled
+[    0.078341] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.078419] Unknown kernel command line parameters "jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1", will be passed to user space.
+[    0.444068] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.446024] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.448461] kvm-guest: setup PV IPIs
+[    1.134835] RAS: Correctable Errors collector initialized.
+guest: kernel 6.18.63, mode dmatest
+guest: pci  0x8086:0x29c0 class 0x060000
+guest: pci  0x1022:0x1498 class 0x108000
+guest: pci  0x8086:0x2918 class 0x060100
+guest: pci  0x8086:0x2922 class 0x010601
+guest: pci  0x8086:0x2930 class 0x0c0500
+guest: ptdma.ko md5 65293a3b
+guest: ram 00001000-0009fbff : System RAM
+guest: ram 00100000-7ffdffff : System RAM
+guest: ram 100000000-c7fffffff : System RAM
+[    2.282744] dmatest: Added 1 threads using dma0chan0
+[    2.284005] dmatest: Started 1 threads using dma0chan0
+[    6.843295] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1076.95 iops 552839 KB/s (0)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.078341] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.078419] Unknown kernel command line parameters "jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1", will be passed to user space.
+[    1.232584]     jig=dmatest
+[    2.282744] dmatest: Added 1 threads using dma0chan0
+[    2.284005] dmatest: Started 1 threads using dma0chan0
+[    6.843295] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1076.95 iops 552839 KB/s (0)
+guest: done
+-- amy loom_vfu:
+vfu: QP exchange with 131.159.102.21 on port 22400 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x0fd43b, VADDR 00007a7a80000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0xf0fede, VADDR 0000791100000000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+vfu: guest RAM file /proc/6451/fd/6
+vfu: device 1022:1498, 1 vectors; guest RAM 49152 MiB (/proc/6451/fd/6): export 1 = guest physical [0, 0x80000000), export 3 = [0x100000000, 0xc80000000); interrupt line = export 2; rose's uwin 131072 MiB
+vfu: BAR2 524288 B: window 1 at uwin offset 0, first word through Loom 0x6
+vfu: BAR5 8192 B, MSI-X table (QEMU emulates it): window 2 at uwin offset 0x200000, first word through Loom 0xf0000000
+vfu: listening on /tmp/loom_vfu.sock
+vfu: QEMU attached
+vfu: DMA map guest [0, 0x80000000) -> file offset 0: layout ok
+vfu: DMA map guest [0xfffc0000, 0x100000000) -> file offset - 0: not RAM
+vfu: DMA map guest [0x100000000, 0xc80000000) -> file offset 0x80000000: layout ok
+vfu: reset (type 0)
+vfu: DMA map guest [0, 0xc0000) -> file offset 0: layout ok
+vfu: DMA map guest [0xc0000, 0xe0000) -> file offset 0xc0000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0xe0000, 0x100000) -> file offset 0xe0000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0x100000, 0x80000000) -> file offset 0x100000: layout ok
+vfu: DMA map guest [0, 0xd8000) -> file offset 0: layout ok
+vfu: DMA map guest [0xd8000, 0xe0000) -> file offset 0xd8000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0xe0000, 0xf0000) -> file offset 0xe0000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0xf0000, 0x80000000) -> file offset 0xf0000: layout ok
+vfu: DMA map guest [0, 0x80000000) -> file offset 0: layout ok
+vfu: DMA map guest [0xfeb00000, 0xfeb80000) -> file offset - 0: not RAM
+vfu: DMA map guest [0, 0xc3000) -> file offset 0: layout ok
+vfu: DMA map guest [0xc3000, 0xd8000) -> file offset 0xc3000: layout ok
+vfu: DMA map guest [0xd8000, 0xf0000) -> file offset 0xd8000: layout ok
+vfu: DMA map guest [0xf0000, 0x100000) -> file offset 0xf0000: layout ok
+vfu: DMA map guest [0x100000, 0x80000000) -> file offset 0x100000: layout ok
+vfu: DMA map guest [0xc3000, 0xe8000) -> file offset 0xc3000: layout ok
+vfu: DMA map guest [0xe8000, 0xf0000) -> file offset 0xe8000: layout ok
+vfu: DMA map guest [0xfeb00000, 0xfeb80000) -> file offset - 0: not RAM
+vfu: reset (type 1)
+vfu: client gone (Transport endpoint is not connected)
+vfu: config reads 167 writes 53 | BAR accesses through the socket: reads 0 writes 0, zero-filled 0 | DMA maps 21 | resets 2 | interrupts forwarded 1000, without an eventfd 0
+vfu: config accesses forwarded to rose (vendor-specific capabilities): 10 reads, 0 writes, 0 failed
+vfu: guest RAM regions checked against the layout: 14 ok, 0 MISMATCH
+vfu (amy) Loom ingress counters (deltas):
+    bursts            6013
+    stores            6013
+    W wait: no aw     18039
+    bursts 1 beat     6013
+    misaligned        5010
+vfu: reset (type 1)
+LOOM VFU DONE
+Successfully closed connection to the server
+-- rose agent:
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev vm: QP exchange on port 22400 ...
+Server registered
+dev vm: 0000:e9:00.2 BAR2 524288 B: export 1
+dev vm: 0000:e9:00.2 BAR5 8192 B, MSI-X table: export 2
+dev vm: MSI-X table in BAR5 at 0, vectors 1 (forwarded 1)
+irq: dev vm: entry 0 -> amy, read back: address 0000000000_f0000000 data 0x1a5e0001 vector control 0
+dev vm: guest RAM 49152 MiB; IOVA = uwin offset (uwin 131072 MiB): window 1 [0, 0x80000000) -> amy's low RAM, window 3 [0x100000000, 0xc80000000) -> amy's high RAM, window 2 [0xf0000000, +2 MiB) -> amy's interrupt line; 2 BAR(s) exported; read-ahead on
+dev vm: ready; serving the guest's config accesses to vendor-specific capabilities until the VM is done
+dev vm: the guest's config accesses forwarded to the device: 10 reads, 0 writes, 0 refused
+dev vm: VM done; host interrupts (should be 0) 0
+dev vm: PTDMA at the end (local, vfio): Q_CONTROL 0x10021 Q_TAIL_LO 0x90ca100 Q_HEAD_LO 0x90ca100 Q_INT_ENABLE 0x3 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0x68
+dev vm (rose) Loom counters (deltas):
+    bursts            2055329
+    rdma packets      140763
+    stores            2966
+    idle flushes      21518
+    W wait: no aw     2878846
+    W wait: stores    983
+    bursts 1 beat     1514
+    bursts 2-4        2053815
+    misaligned        976
+    reads taken              2055315
+    reads answered           2055315
+    answer lines             30622265
+    ra reads                 1770596
+    ra blocks                460751
+    ra starts                112734
+    ra drop: uwin write      112734
+    gets sent                488460
+    responder jobs           4004
+    responder packets        4004
+REMOTE PTDMA DEV VM DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+VM RUN DONE (/home/harshanavkis/loom-experiments/jigsaw/20261215_123723_vm_dmatest)
+rose 0000:e9:00.2 -> ptdma, DevCtl2 untouched
+CHAIN big dmatest rc 0
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+== 12:37:51 binaries, guest image
+a9a42fc14fac0678314ce1931aa90c5c  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/remote_ptdma
+8b4a8ef6326c889fe64c50fbc55a9641  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/loom_vfu
+b621659bd213282212dd6082feac6bdb  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/sw/build/coyote/libcoyote.so
+2f5d0cca328a528193f1dd519a5590c9  /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/jigsaw/vm/out/initrd.cpio.gz
+10e22e59336ca964f001463ddafaa156  /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit
+HEAD 47780ecd driver: map the user data window write-combining on older kernels too
+amy: kernel + /dev/kvm ok
+    1581 -rw-r--r-- 1 harshanavkis users     1608769 Dec 10 09:48 /scratch/harshanavkis/hvub-gpu-guest/initrd.cpio.gz
+27282157 -rw-r--r-- 1 harshanavkis users 50465865728 Dec 10 10:29 /scratch/harshanavkis/hvub-gpu-guest/root.img
+90b72e2c05061936b5c5c20db4bb3761  root.img
+091a354b81929abb9f082ab3afb206fa  initrd.cpio.gz
+cards: up already; last setup (/home/harshanavkis/.cache/loom-setup/20261215-123458/): amy 12:34:59: U280 /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit (10e22e59);rose 12:35:00: U280 /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit (10e22e59);
+amy: the shell's huge page 1073741824 B: guest RAM 49152 MiB in a memfd of it
+== 12:37:54 rose: PTDMA 0000:e9:00.2 -> vfio-pci
+vfio-pci
+== 12:37:55 rose agent, amy server, QEMU (guest mode check)
+-- guest (QEMU rc 0):
+[    0.072585] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.072606] kvm-guest: KVM setup pv remote TLB flush
+[    0.072610] kvm-guest: setup PV sched yield
+[    0.078879] kvm-guest: PV spinlocks enabled
+[    0.450884] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.452968] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.455455] kvm-guest: setup PV IPIs
+[    1.305641] RAS: Correctable Errors collector initialized.
+guest: kernel 6.18.63, mode check, 16 CPUs, 48174 MiB
+guest: pci 0000:00:00.0 0x8086:0x29c0 class 0x060000
+guest: pci 0000:00:01.0 0x1af4:0x1001 class 0x010000
+guest: pci 0000:00:02.0 0x1022:0x1498 class 0x108000
+guest: pci 0000:00:1f.0 0x8086:0x2918 class 0x060100
+guest: pci 0000:00:1f.2 0x8086:0x2922 class 0x010601
+guest: pci 0000:00:1f.3 0x8086:0x2930 class 0x0c0500
+guest: no NVIDIA GPU
+guest: python 2.13.0+cu130 vllm 0.30.0
+guest: done
+-- amy loom_vfu:
+vfu: QP exchange with 131.159.102.21 on port 22400 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x6dac6a, VADDR 00007e3500000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x0c791a, VADDR 00007f4f40000000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+vfu: guest RAM file /proc/6893/fd/6
+vfu: device 1022:1498, 1 vectors; guest RAM 49152 MiB (/proc/6893/fd/6): export 1 = guest physical [0, 0x80000000), export 3 = [0x100000000, 0xc80000000); interrupt line = export 2; rose's uwin 131072 MiB
+vfu: BAR2 524288 B: window 1 at uwin offset 0, first word through Loom 0x6
+vfu: BAR5 8192 B, MSI-X table (QEMU emulates it): window 2 at uwin offset 0x200000, first word through Loom 0xf0000000
+vfu: listening on /tmp/loom_vfu.sock
+vfu: QEMU attached
+vfu: DMA map guest [0, 0x80000000) -> file offset 0: layout ok
+vfu: DMA map guest [0xfffc0000, 0x100000000) -> file offset - 0: not RAM
+vfu: DMA map guest [0x100000000, 0xc80000000) -> file offset 0x80000000: layout ok
+vfu: reset (type 0)
+vfu: DMA map guest [0, 0xc0000) -> file offset 0: layout ok
+vfu: DMA map guest [0xc0000, 0xe0000) -> file offset 0xc0000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0xe0000, 0x100000) -> file offset 0xe0000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0x100000, 0x80000000) -> file offset 0x100000: layout ok
+vfu: DMA map guest [0, 0xd8000) -> file offset 0: layout ok
+vfu: DMA map guest [0xd8000, 0xe0000) -> file offset 0xd8000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0xe0000, 0xf0000) -> file offset 0xe0000: RAM, not mapped here (unchecked)
+vfu: DMA map guest [0xf0000, 0x80000000) -> file offset 0xf0000: layout ok
+vfu: DMA map guest [0, 0x80000000) -> file offset 0: layout ok
+vfu: DMA map guest [0xfeb00000, 0xfeb80000) -> file offset - 0: not RAM
+vfu: DMA map guest [0, 0xc3000) -> file offset 0: layout ok
+vfu: DMA map guest [0xc3000, 0xd8000) -> file offset 0xc3000: layout ok
+vfu: DMA map guest [0xd8000, 0xf0000) -> file offset 0xd8000: layout ok
+vfu: DMA map guest [0xf0000, 0x100000) -> file offset 0xf0000: layout ok
+vfu: DMA map guest [0x100000, 0x80000000) -> file offset 0x100000: layout ok
+vfu: DMA map guest [0xc3000, 0xe8000) -> file offset 0xc3000: layout ok
+vfu: DMA map guest [0xe8000, 0xf0000) -> file offset 0xe8000: layout ok
+vfu: DMA map guest [0xfeb00000, 0xfeb80000) -> file offset - 0: not RAM
+vfu: reset (type 1)
+vfu: client gone (Transport endpoint is not connected)
+vfu: config reads 167 writes 48 | BAR accesses through the socket: reads 0 writes 0, zero-filled 0 | DMA maps 21 | resets 2 | interrupts forwarded 0, without an eventfd 0
+vfu: config accesses forwarded to rose (vendor-specific capabilities): 10 reads, 0 writes, 0 failed
+vfu: guest RAM regions checked against the layout: 14 ok, 0 MISMATCH
+vfu (amy) Loom ingress counters (deltas):
+vfu: reset (type 1)
+LOOM VFU DONE
+Successfully closed connection to the server
+-- rose agent:
+vfio: 0000:e9:00.2 group 93, BAR2 524288 B, command 0x6
+dev vm: QP exchange on port 22400 ...
+Server registered
+dev vm: 0000:e9:00.2 BAR2 524288 B: export 1
+dev vm: 0000:e9:00.2 BAR5 8192 B, MSI-X table: export 2
+dev vm: MSI-X table in BAR5 at 0, vectors 1 (forwarded 1)
+irq: dev vm: entry 0 -> amy, read back: address 0000000000_f0000000 data 0x1a5e0001 vector control 0
+dev vm: guest RAM 49152 MiB; IOVA = uwin offset (uwin 131072 MiB): window 1 [0, 0x80000000) -> amy's low RAM, window 3 [0x100000000, 0xc80000000) -> amy's high RAM, window 2 [0xf0000000, +2 MiB) -> amy's interrupt line; 2 BAR(s) exported; read-ahead on
+dev vm: ready; serving the guest's config accesses to vendor-specific capabilities until the VM is done
+dev vm: the guest's config accesses forwarded to the device: 10 reads, 0 writes, 0 refused
+dev vm: VM done; host interrupts (should be 0) 0
+dev vm: PTDMA at the end (local, vfio): Q_CONTROL 0x22 Q_TAIL_LO 0xffffc000 Q_HEAD_LO 0xffffc000 Q_INT_ENABLE 0 Q_INT_STATUS 0 Q_STATUS 0 Q_INT_STATUS_RD 0x68
+dev vm (rose) Loom counters (deltas):
+    responder jobs           2
+    responder packets        2
+REMOTE PTDMA DEV VM DONE
+Successfully closed connection to the client
+-- dmesg amy since the start:
+-- dmesg rose since the start:
+VM RUN DONE (/home/harshanavkis/loom-experiments/jigsaw/20261215_123751_vm_check)
+rose 0000:e9:00.2 -> ptdma, DevCtl2 untouched
+CHAIN gpu guest check rc 0
+CHAIN END
