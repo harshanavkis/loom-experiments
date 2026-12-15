@@ -1,0 +1,86 @@
+LOADED rose: IP address: 0a000003, port: 0 x16 pages 12 BUG 0
+LOADED amy: IP address: 0a000001, port: 0 x16 pages 12 BUG 0
+== 18:28:27 copy Coyote e4e5cfd3 setup_loom_hosts.sh: stop if the U280's BAR4 got no address instead of loading the driver (it hits a BUG_ON)
+   rose.dos.cit.tum.de: COPY_OK
+   rose.dos.cit.tum.de: QEMU emulator version 10.2.4
+   amy.dos.cit.tum.de: COPY_OK
+   amy.dos.cit.tum.de: QEMU emulator version 10.2.4
+== 18:28:40 VMPAIR copy DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/copy)
+== 18:28:40 check
+vmhost amy kernel 6.18.63 groups users wheel video docker input kvm
+KVM_OK
+PAGES_OK
+LOOM_OK
+devhost rose kernel 6.18.63 groups users wheel video docker input kvm memlock 8192
+0000:e9:00.2 0x1022:0x1498 driver ptdma reset [flr]
+IOMMU group 93: 0000:e9:00.2 
+GROUP_OK
+KVMGROUP_OK
+LOOM_OK
+== 18:28:40 VMPAIR check DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/check)
+== 18:28:40 engine 0000:e9:00.2 of rose.dos.cit.tum.de -> vfio-pci
+driver vfio-pci, reset [], crw-rw---- 1 root kvm 246, 0 Dec 15 17:28 /dev/vfio/93
+BIND_OK
+== 18:28:42 agents (amy.dos.cit.tum.de -> 131.159.102.21:22400)
+== 18:28:47 VM, mode regs, 1024 MiB
+== 18:28:49 engine back
+0000:e9:00.2 -> ptdma, reset [flr]
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=regs dt_iters=1000 dt_size=16384 dt_threads=1
+[    0.011880] Kernel command line: console=ttyS0 panic=-1 jig=regs dt_iters=1000 dt_size=16384 dt_threads=1
+guest: pci  0x1022:0x1498 class 0x108000
+guest: BAR2+0x1000 = 0x00000022
+guest: BAR2+0x1004 = 0xFFFF7000
+guest: BAR2+0x1008 = 0xFFFF7000
+guest: BAR2+0x100c = 0x00000000
+guest: BAR2+0x1010 = 0x00000000
+guest: BAR2+0x1100 = 0x00000000
+guest: BAR2+0x1104 = 0x00000068
+guest: done
+/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/regs/vfu.log:vfu: guest RAM regions checked against the layout: 13 ok, 0 MISMATCH
+VM PASS (regs)
+== 18:28:50 VMPAIR run DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/regs)
+== 18:28:50 engine 0000:e9:00.2 of rose.dos.cit.tum.de -> vfio-pci
+driver vfio-pci, reset [], crw-rw---- 1 root kvm 246, 0 Dec 15 17:28 /dev/vfio/93
+BIND_OK
+== 18:28:52 agents (amy.dos.cit.tum.de -> 131.159.102.21:22400)
+== 18:28:57 VM, mode dmatest, 1024 MiB
+== 18:29:01 engine back
+0000:e9:00.2 -> ptdma, reset [flr]
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=16384 dt_threads=1
+[    0.011391] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=16384 dt_threads=1
+guest: pci  0x1022:0x1498 class 0x108000
+[    2.195820] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 13779.98 iops 112444 KB/s (0)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=16384 dt_threads=1
+[    0.011391] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=16384 dt_threads=1
+[    2.195820] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 13779.98 iops 112444 KB/s (0)
+guest: done
+/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/dmatest/vfu.log:vfu: guest RAM regions checked against the layout: 13 ok, 0 MISMATCH
+VM PASS (dmatest)
+== 18:29:02 VMPAIR run DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/dmatest)
+== 18:29:02 engine 0000:e9:00.2 of rose.dos.cit.tum.de -> vfio-pci
+driver vfio-pci, reset [], crw-rw---- 1 root kvm 246, 0 Dec 15 17:29 /dev/vfio/93
+BIND_OK
+== 18:29:04 agents (amy.dos.cit.tum.de -> 131.159.102.21:22400)
+== 18:29:10 VM, mode dmatest, 6144 MiB
+== 18:29:18 engine back
+0000:e9:00.2 -> ptdma, reset [flr]
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.015841] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+guest: pci  0x1022:0x1498 class 0x108000
+[    6.486227] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1379.52 iops 733932 KB/s (0)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.015841] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    6.486227] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1379.52 iops 733932 KB/s (0)
+guest: done
+/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/dmatest_1M_6G/vfu.log:vfu: guest RAM regions checked against the layout: 14 ok, 0 MISMATCH
+VM PASS (dmatest)
+== 18:29:18 VMPAIR run DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/dmatest_1M_6G)
+== 18:29:18 clean
+amy.dos.cit.tum.de clean
+rose.dos.cit.tum.de clean
+== 18:29:20 VMPAIR clean DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed/clean)
+zsh:2: no matches found: /tmp/hunnibhavi*
+UNLOADED amy: modules 0, 1G pages 0, e9 ptdma, ours running 0, 0 files, BUG 0
+zsh:2: no matches found: /tmp/hunnibhavi*
+UNLOADED rose: modules 0, 1G pages 0, e9 ptdma, ours running 0, 0 files, BUG 0
+FULL TEST END (/home/harshanavkis/loom-experiments/hacc/20261215_172817_vm_pair_testbed)

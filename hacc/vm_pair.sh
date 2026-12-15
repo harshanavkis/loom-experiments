@@ -23,6 +23,7 @@ D=/sys/bus/pci/devices/$BDF
 say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
 clean() { tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -avE '^\||^\+-|Ubuntu 22.04 \(x86_64\)|^Connection to .* closed|^$'; }
 on()  { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1 | clean; }
+onlive() { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1; }   # unfiltered: run polls these logs, a filter would hold lines back
 ont() { timeout --foreground "${T:-60}" ssh -tt -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1 < /dev/null | clean; }   # sudo needs a tty
 
 check() {
@@ -64,18 +65,18 @@ run() {
     grep -q '10BitTagReq+' "$OUT/lspci_dev.log" && echo "WARNING: the engine's 10-bit tags are on; the U55C cannot complete them (needs setpci)"
     for h in $A $B; do ont $h 'sudo -n dmesg | tail -1' > "$OUT/mark_$h.log"; done
     say "agents ($A -> $ip:$PORT)"
-    T=$((at + 20)) on $B "cd $W && stdbuf -oL timeout $at bin/remote_ptdma --dev --vm --pci $BDF --port $PORT --ra on" > "$OUT/dev.log" & rp=$!
+    T=$((at + 20)) onlive $B "cd $W && stdbuf -oL timeout $at bin/remote_ptdma --dev --vm --pci $BDF --port $PORT --ra on" > "$OUT/dev.log" & rp=$!
     sleep 4
-    T=$((at + 20)) on $A "cd $W && stdbuf -oL timeout $at bin/loom_vfu --rose $ip --port $PORT --sock $W/vfu.sock --ram-mb $RAM_MB" > "$OUT/vfu.log" & ap=$!
+    T=$((at + 20)) onlive $A "cd $W && stdbuf -oL timeout $at bin/loom_vfu --rose $ip --port $PORT --sock $W/vfu.sock --ram-mb $RAM_MB" > "$OUT/vfu.log" & ap=$!
     for i in $(seq 1 90); do grep -qE 'vfu: listening|FAIL' "$OUT/vfu.log" && break; { kill -0 $ap && kill -0 $rp; } 2> /dev/null || break; sleep 1; done
     ram=$(sed -n 's/^vfu: guest RAM file //p' "$OUT/vfu.log")
     if grep -q 'vfu: listening' "$OUT/vfu.log"; then
         say "VM, mode $MODE, $RAM_MB MiB"
-        T=$((VMT + 20)) on $A "cd $W && timeout $VMT bin/qemu-system-x86_64 -L share/qemu -name loomvm -nodefaults -display none -no-reboot -machine q35,accel=kvm,memory-backend=mem,max-ram-below-4g=2G \
+        T=$((VMT + 20)) onlive $A "cd $W && timeout $VMT bin/qemu-system-x86_64 -L share/qemu -name loomvm -nodefaults -display none -no-reboot -machine q35,accel=kvm,memory-backend=mem,max-ram-below-4g=2G \
             -cpu host -smp $CPUS -m ${RAM_MB}M -object memory-backend-file,id=mem,size=${RAM_MB}M,mem-path=$ram,share=on \
             -device '{\"driver\":\"vfio-user-pci\",\"rombar\":0,\"socket\":{\"type\":\"unix\",\"path\":\"$W/vfu.sock\"}}' -kernel guest/bzImage -initrd guest/initrd.cpio.gz -serial stdio \
             -append 'console=ttyS0 panic=-1 jig=$MODE dt_iters=${DT_ITERS:-1000} dt_size=${DT_SIZE:-16384} dt_threads=${DT_THREADS:-1}' < /dev/null" > "$OUT/guest.log"
-    else echo "VM FAILED: loom_vfu"; tail -5 "$OUT/vfu.log" "$OUT/dev.log"; stop; fi
+    else echo "VM FAILED: loom_vfu"; tail -n 5 "$OUT/vfu.log"; tail -n 5 "$OUT/dev.log"; stop; fi
     wait $ap; wait $rp; say "engine back"; release | tee "$OUT/release.log"
     for h in $A $B; do ont $h 'sudo -n dmesg' | awk -v m="$(sed -nE 's/^\[ *([0-9.]+)\].*/\1/p' "$OUT/mark_$h.log" | tail -1)" '{t = $0; sub(/^\[ */, "", t); sub(/\].*/, "", t); if (t + 0 > m + 0) print}' > "$OUT/dmesg_$h.log"
         grep -iE 'AMD-Vi|IO_PAGE_FAULT|AER|BUG|Oops' "$OUT/dmesg_$h.log" | head -5 | sed "s/^/   $h: /"; done

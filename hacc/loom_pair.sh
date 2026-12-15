@@ -70,7 +70,7 @@ pair() {   # pair <name> <pass text> <server command (on A)> <client command (on
     in_time 900 || { echo "TEST STOPPED: less than 15 min left"; return 1; }
     T=200 on $A "$RUN 180 $s --port $PORT" > "$OUT/$n.server.log" & sp=$!
     sleep 4; T=190 on $B "$RUN 170 ${c//@/$AIP} --port $PORT" > "$OUT/$n.client.log"; wait $sp
-    if grep -q "$ok" "$OUT/$n.client.log"; then say "$n: PASS"; else say "$n: FAILED"; tail -8 "$OUT/$n.server.log" "$OUT/$n.client.log"; stats; return 1; fi
+    if grep -q "$ok" "$OUT/$n.client.log"; then say "$n: PASS"; else say "$n: FAILED"; tail -n 8 "$OUT/$n.server.log"; tail -n 8 "$OUT/$n.client.log"; stats; return 1; fi
 }
 tests() {
     AIP=$(getent ahostsv4 $A.inf.ethz.ch | awk 'NR==1 {print $1}')
@@ -78,7 +78,7 @@ tests() {
     for h in $A $B; do
         T=140 on $h "$RUN 120 ./uwin_probe 1048576 256" > "$OUT/3_uwin_probe_$h.log"
         say "3_uwin_probe $h: $(grep -E 'bulk|PASS|FAIL' "$OUT/3_uwin_probe_$h.log" | tr '\n' ' ' | cut -c1-200)"
-        grep -q PASS "$OUT/3_uwin_probe_$h.log" || { echo "TEST FAILED: uwin_probe on $h"; tail -5 "$OUT/3_uwin_probe_$h.log"; return 1; }
+        grep -q PASS "$OUT/3_uwin_probe_$h.log" || { echo "TEST FAILED: uwin_probe on $h"; tail -n 5 "$OUT/3_uwin_probe_$h.log"; return 1; }
     done
     for sz in 0 64 4096; do
         pair L_pingpong_$sz 'UWIN PINGPONG PASS' "./uwin_pingpong --server --size $sz --rounds 4100" "./uwin_pingpong --client @ --size $sz --rounds 4100" || return 1

@@ -1,0 +1,71 @@
+LOADED rose: IP address: 0a000003, port: 0 x16 pages 12 BUG 0
+LOADED amy: IP address: 0a000001, port: 0 x16 pages 12 BUG 0
+== 18:24:16 copy Coyote e4e5cfd3 setup_loom_hosts.sh: stop if the U280's BAR4 got no address instead of loading the driver (it hits a BUG_ON)
+   rose.dos.cit.tum.de: COPY_OK
+   rose.dos.cit.tum.de: QEMU emulator version 10.2.4
+   amy.dos.cit.tum.de: COPY_OK
+   amy.dos.cit.tum.de: QEMU emulator version 10.2.4
+== 18:24:28 VMPAIR copy DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/copy)
+== 18:24:28 check
+vmhost amy kernel 6.18.63 groups users wheel video docker input kvm
+KVM_OK
+PAGES_OK
+LOOM_OK
+devhost rose kernel 6.18.63 groups users wheel video docker input kvm memlock 8192
+0000:e9:00.2 0x1022:0x1498 driver ptdma reset [flr]
+IOMMU group 93: 0000:e9:00.2 
+GROUP_OK
+KVMGROUP_OK
+LOOM_OK
+== 18:24:29 VMPAIR check DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/check)
+== 18:24:29 engine 0000:e9:00.2 of rose.dos.cit.tum.de -> vfio-pci
+driver vfio-pci, reset [], crw-rw---- 1 root kvm 246, 0 Dec 15 17:24 /dev/vfio/93
+BIND_OK
+== 18:24:31 agents (amy.dos.cit.tum.de -> 131.159.102.21:22400)
+VM FAILED: loom_vfu
+tail: option used in invalid context -- 5
+== 18:26:09 engine back
+0000:e9:00.2 -> ptdma, reset [flr]
+grep: /home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/regs/guest.log: No such file or directory
+grep: /home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/regs/guest.log: No such file or directory
+VM FAILED (regs)
+== 18:26:10 VMPAIR run FAILED (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/regs)
+== 18:26:10 engine 0000:e9:00.2 of rose.dos.cit.tum.de -> vfio-pci
+driver vfio-pci, reset [], crw-rw---- 1 root kvm 246, 0 Dec 15 17:26 /dev/vfio/93
+BIND_OK
+== 18:26:12 agents (amy.dos.cit.tum.de -> 131.159.102.21:22400)
+VM FAILED: loom_vfu
+tail: option used in invalid context -- 5
+== 18:27:50 engine back
+0000:e9:00.2 -> ptdma, reset [flr]
+grep: /home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/dmatest/guest.log: No such file or directory
+grep: /home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/dmatest/guest.log: No such file or directory
+VM FAILED (dmatest)
+== 18:27:51 VMPAIR run FAILED (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/dmatest)
+== 18:27:51 engine 0000:e9:00.2 of rose.dos.cit.tum.de -> vfio-pci
+driver vfio-pci, reset [], crw-rw---- 1 root kvm 246, 0 Dec 15 17:27 /dev/vfio/93
+BIND_OK
+== 18:27:53 agents (amy.dos.cit.tum.de -> 131.159.102.21:22400)
+== 18:27:59 VM, mode dmatest, 6144 MiB
+== 18:28:07 engine back
+0000:e9:00.2 -> ptdma, reset [flr]
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.023302] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+guest: pci  0x1022:0x1498 class 0x108000
+[    6.562082] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1186.03 iops 593279 KB/s (0)
+[    0.000000] Command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    0.023302] Kernel command line: console=ttyS0 panic=-1 jig=dmatest dt_iters=1000 dt_size=1048576 dt_threads=1
+[    6.562082] dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1186.03 iops 593279 KB/s (0)
+guest: done
+/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/dmatest_1M_6G/vfu.log:vfu: guest RAM regions checked against the layout: 14 ok, 0 MISMATCH
+VM PASS (dmatest)
+== 18:28:08 VMPAIR run DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/dmatest_1M_6G)
+== 18:28:08 clean
+amy.dos.cit.tum.de clean
+rose.dos.cit.tum.de clean
+== 18:28:09 VMPAIR clean DONE (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed/clean)
+zsh:2: no matches found: /tmp/hunnibhavi*
+UNLOADED amy: modules 0, 1G pages 0, e9 ptdma, ours running 0, 0 files, BUG 0
+zsh:2: no matches found: /tmp/hunnibhavi*
+UNLOADED rose: modules 0, 1G pages 0, e9 ptdma, ours running 0, 0 files, BUG 0
+FULL TEST END (/home/harshanavkis/loom-experiments/hacc/20261215_172406_vm_pair_testbed)
