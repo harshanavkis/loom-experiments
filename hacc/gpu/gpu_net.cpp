@@ -101,24 +101,32 @@ int main(int argc, char **argv) {
     csr_write(q, RDMA_STAGING_VA, h.staging_va);
     program_window(q, 1, true, q.getCtid(), reinterpret_cast<void *>(h.data_ref), DATA, 0, h.ctid); program_window(q, 2, true, q.getCtid(), reinterpret_cast<void *>(h.flag_ref), PG, DATA, h.ctid);
     volatile uint64_t *w = window_for_gpu(q, ag.at(0), DATA + (2 << 20)); char go; if (!w || !rd_full(fd, &go, 1)) return 1;
-    uint64_t base = 1000; const uint64_t R = 2100;
+    uint64_t base = 1000; const uint64_t R = 2100; const double MHZ = 25;    // wall_clock64 on gfx90a (measured against the CPU below)
+    const uint64_t SL = argc > 3 ? strtoull(argv[3], nullptr, 0) : DATA;
     auto ask = [&](Cmd c) { wr_full(fd, &c, sizeof(c)); return rd_full(fd, &go, 1); };
     for (uint64_t sz : {0ULL, 64ULL, 256ULL, 1024ULL, 4096ULL, 16384ULL, 65536ULL}) {
         Res r{}; if (!ask({'L', sz, base, R})) return 1;
-        const auto a = clk::now(); k_ping<<<1, 256>>>(w, w + DATA / 8, gecho, tick, sz / 8, base, R); HIP(hipDeviceSynchronize()); const double tot = us(a, clk::now());
+        const auto a = clk::now(); memset(tick, 0, 1 << 16); k_ping<<<1, 256>>>(w, w + DATA / 8, gecho, tick, sz / 8, base, R);
+        for (double next = 1e6; hipStreamQuery(nullptr) != hipSuccess;) if (us(a, clk::now()) > next) {       // a stall: what has the switch seen so far?
+            uint64_t n = 0; while (n < R && tick[n]) n++;
+            printf("     stalled at %.1f s: GPU rounds done %lu, echo here %lu (first expected %lu), bursts %lu, stores %lu, rdma packets %lu, tx acks %lu, rx fwd %lu, rx drop %lu\n", next / 1e6, (unsigned long) n, (unsigned long) *static_cast<volatile uint64_t *>(echo), (unsigned long) base + 1,
+                   (unsigned long) csr_read(q, ING_BURSTS), (unsigned long) csr_read(q, ING_STORES), (unsigned long) csr_read(q, ING_PKT_RDMA), (unsigned long) csr_read(q, TX_ACKS), (unsigned long) csr_read(q, RX_FWD), (unsigned long) csr_read(q, RX_DROP)); next += 1e6; if (next > 2e7) { printf("GPU NET FAIL (stall)\n"); _exit(1); } } const double tot = us(a, clk::now());
         rd_full(fd, &r, sizeof(r)); base += R; std::vector<double> v; double sum = 0; for (uint64_t i = 0; i < R; i++) sum += tick[i];
-        for (uint64_t i = 100; i < R; i++) v.push_back(tick[i] / 100.0 / 2); std::sort(v.begin(), v.end());   // wall_clock64: 100 MHz on gfx90a, checked below
+        for (uint64_t i = 100; i < R; i++) v.push_back(tick[i] / MHZ / 2); std::sort(v.begin(), v.end());
         const bool b = r.bad || r.timeout; ok &= !b;
         printf("%s GPU -> network -> peer memory %6lu B one-way us: p0 %.2f p50 %.2f p99 %.2f max %.1f; wrong words %lu%s (clock check: GPU %.0f us, CPU %.0f us)\n", b ? "FAIL" : "ok  ", (unsigned long) sz,
-               v[0], v[v.size() / 2], v[v.size() * 99 / 100], v.back(), (unsigned long) r.bad, r.timeout ? " TIMEOUT" : "", sum / 100, tot);
+               v[0], v[v.size() / 2], v[v.size() * 99 / 100], v.back(), (unsigned long) r.bad, r.timeout ? " TIMEOUT" : "", sum / MHZ, tot);
         if (r.timeout) break;
     }
-    for (int k = 0; k < 6 && ok; k++) {
-        Res r{}; if (!ask({'S', DATA, base, 1})) return 1; const uint64_t v = base + 1; const IngressCounters c0 = IngressCounters::read(q);
-        const auto a = clk::now(); k_fill<<<4096, 256>>>(w, DATA / 8, v); k_flag_sys<<<1, 64>>>(w + DATA / 8, v);
-        while (*static_cast<volatile uint64_t *>(echo) != v && us(a, clk::now()) < 8e6) {} const double x = us(a, clk::now()); HIP(hipDeviceSynchronize());
-        rd_full(fd, &r, sizeof(r)); base++; const bool b = r.bad || r.timeout; ok &= !b; const IngressCounters c1 = IngressCounters::read(q);
-        printf("%s GPU stream 64 MiB -> peer memory: %.2f ms, %.2f GB/s incl. echo; wrong words %lu%s, bursts %lu\n", b ? "FAIL" : "ok  ", x / 1e3, DATA / x / 1e3, (unsigned long) r.bad, r.timeout ? " TIMEOUT" : "", (unsigned long) (c1.v[0] - c0.v[0]));
+    auto cnt = [&](const char *w_, double at) {       // where a stream stands: what the GPU has written, what the switch has sent and got acked
+        printf("     %s at %.0f ms: bursts %lu, rdma packets %lu, stores %lu, tx acks %lu, window-full cycles %lu, sq_wr wait %lu, echo %lu\n", w_, at / 1e3, (unsigned long) csr_read(q, ING_BURSTS), (unsigned long) csr_read(q, ING_PKT_RDMA),
+               (unsigned long) csr_read(q, ING_STORES), (unsigned long) csr_read(q, TX_ACKS), (unsigned long) csr_read(q, TX_WINFULL), (unsigned long) csr_read(q, TX_REQWAIT), (unsigned long) *static_cast<volatile uint64_t *>(echo)); };
+    for (int k = 0; k < 8 && ok; k++) {
+        Res r{}; if (!ask({'S', SL, base, 1})) return 1; const uint64_t v = base + 1; cnt("before", 0);
+        const auto a = clk::now(); k_fill<<<4096, 256>>>(w, SL / 8, v); k_flag_sys<<<1, 64>>>(w + DATA / 8, v); double next = 5e5;
+        while (*static_cast<volatile uint64_t *>(echo) != v && us(a, clk::now()) < 8e6) if (us(a, clk::now()) > next) { cnt("waiting", next); printf("     GPU queue: %s\n", hipStreamQuery(nullptr) == hipSuccess ? "kernels done" : "kernels still running"); next *= 2; }
+        const double x = us(a, clk::now()); HIP(hipDeviceSynchronize()); const double y = us(a, clk::now()); rd_full(fd, &r, sizeof(r)); base++; const bool b = r.bad || r.timeout; ok &= !b; cnt("after", y);
+        printf("%s GPU stream %lu MiB -> peer memory: %.2f ms, %.2f GB/s incl. echo (kernels done at %.2f ms); wrong words %lu%s\n", b ? "FAIL" : "ok  ", (unsigned long) (SL >> 20), x / 1e3, SL / x / 1e3, y / 1e3, (unsigned long) r.bad, r.timeout ? " TIMEOUT" : "");
     }
     for (uint64_t sz : {4096ULL, 1048576ULL}) for (int k = 0; k < 3 && ok; k++) {
         Res r{}; base++; if (!ask({'G', sz, base, 1})) return 1; const auto a = clk::now();

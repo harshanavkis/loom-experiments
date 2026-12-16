@@ -1,0 +1,46 @@
+== 14:02:20 program both cards
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod rc 0
+/dev/loom_fpga_0_v0  /dev/loom_fpga_1_v0
+fpga device id 0, pci bus a1
+fpga device id 1, pci bus 81
+UP_DONE
+a1 = card 0, 81 = card 1
+SETIP OK card 0: ip 0afd4a70 mac 000a350f5d60
+SETIP OK card 1: ip 0afd4a72 mac 000a350f5218
+== 14:05:11 small pings from the host port (the cards answer, the switch learns them)
+5 packets transmitted, 4 received, 20% packet loss, time 825ms
+5 packets transmitted, 2 received, 60% packet loss, time 828ms
+== 14:05:14 GPU 0 (card a1) <-> GPU 1 (card 81), run 1
+ok   GPU memory 0x726229e00000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x726040000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.68 p50 5.76 p99 5.92 max 6.5; wrong words here 0 (clock check: GPU 24369 us, CPU 25582 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.36 p50 8.08 p99 8.40 max 8.8; wrong words here 0 (clock check: GPU 32942 us, CPU 33188 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.28 p50 8.00 p99 8.16 max 8.2; wrong words here 0 (clock check: GPU 32583 us, CPU 32829 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.28 p50 8.00 p99 8.24 max 8.6; wrong words here 0 (clock check: GPU 32902 us, CPU 33154 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 7.68 p50 8.40 p99 9.76 max 10.2; wrong words here 0 (clock check: GPU 36308 us, CPU 36561 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 20.80 p50 22.56 p99 23.28 max 24.0; wrong words here 0 (clock check: GPU 94223 us, CPU 94488 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 72.72 p50 77.92 p99 81.20 max 1182.1; wrong words here 0 (clock check: GPU 329376 us, CPU 329676 us)
+GPU PP PASS (client)
+GPU PP PASS (server)
+   card 0: ARP RX pkgs: 8 ARP TX pkgs: 4 ROCE RX pkgs: 1312516 ROCE TX pkgs: 1312514 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   card 1: ARP RX pkgs: 7 ARP TX pkgs: 4 ROCE RX pkgs: 1312516 ROCE TX pkgs: 1312514 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 14:06:40 GPU 0 (card a1) <-> GPU 1 (card 81), run 2
+   card 0: ARP RX pkgs: 9 ARP TX pkgs: 4 ROCE RX pkgs: 1312517 ROCE TX pkgs: 1312514 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   card 1: ARP RX pkgs: 8 ARP TX pkgs: 4 ROCE RX pkgs: 1312517 ROCE TX pkgs: 1312514 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 14:08:16 GPU 0 (card a1) <-> GPU 1 (card 81), run 3
+   card 0: ARP RX pkgs: 9 ARP TX pkgs: 4 ROCE RX pkgs: 1312519 ROCE TX pkgs: 1312514 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   card 1: ARP RX pkgs: 8 ARP TX pkgs: 4 ROCE RX pkgs: 1312519 ROCE TX pkgs: 1312514 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+== 14:09:51 down
+rmmod: ERROR: Module loom_coyote is in use
+rmmod rc 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 1
+SERVER NOT RESTORED
+== 14:12:16 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_pair_2)

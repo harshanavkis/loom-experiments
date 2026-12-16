@@ -29,10 +29,22 @@ int main(int argc, char **argv) {
         } else {
             for (uint64_t k = 1; k <= c.rounds && !r.timeout; k++) {
                 const uint64_t v = c.base + k; const auto a = clk::now(); uint64_t n = 0;
-                while (*f != v) if (!(++n & 0xffff) && clk::now() - a > std::chrono::seconds(8)) { r.timeout = 1; break; }
+                while (*f != v) if (!(++n & 0xffff) && clk::now() - a > std::chrono::seconds(8)) { r.timeout = 1;
+                    printf("peer: no flag %lu (round %lu) in 8 s: flag is %lu, rx fwd %lu, rx drop %lu, stores %lu, tx acks %lu\n", (unsigned long) v, (unsigned long) k, (unsigned long) *f, (unsigned long) csr_read(q, RX_FWD), (unsigned long) csr_read(q, RX_DROP), (unsigned long) csr_read(q, ING_STORES), (unsigned long) csr_read(q, TX_ACKS)); break; }
                 if (!r.timeout) q.uwinWrite(0, &v, 8);
             }
             for (uint64_t i = 0; i < c.size / 8; i++) r.bad += d[i] != npat(i, c.base + c.rounds);
+            if (r.bad) {            // where the wrong words come from: the pattern is invertible, so a word names the place it was meant for
+                uint64_t inv = 1; for (int k = 0; k < 6; k++) inv *= 2 - 0x9E3779B97F4A7C15ULL * inv;
+                uint64_t old = 0, moved = 0, other = 0; int shown = 0;
+                for (uint64_t i = 0; i < c.size / 8; i++) {
+                    if (d[i] == npat(i, c.base + c.rounds)) continue;
+                    if (d[i] == npat(i, c.base + c.rounds - 1) || d[i] == 0) { old++; continue; }
+                    const uint64_t src = (d[i] ^ npat(0, c.base + c.rounds)) * inv; const bool in = src < c.size / 8; (in ? moved : other)++;
+                    if (i % 8 == 0 && shown < 24) { printf("peer:   line %lu holds %s line %lu (word %lu)\n", (unsigned long) (i / 8), in ? "this round's" : "unknown", (unsigned long) (src / 8), (unsigned long) (src % 8)); shown++; }
+                }
+                printf("peer: wrong words: %lu never written, %lu hold another place's data of this round, %lu unknown\n", (unsigned long) old, (unsigned long) moved, (unsigned long) other);
+            }
         }
         printf("peer: %c size %lu: wrong words %lu%s\n", c.op, (unsigned long) c.size, (unsigned long) r.bad, r.timeout ? " TIMEOUT" : ""); wr_full(fd, &r, sizeof(r));
     }

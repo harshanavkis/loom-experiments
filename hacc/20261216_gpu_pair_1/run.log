@@ -1,0 +1,20 @@
+== 13:57:52 program both cards
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod rc 0
+/dev/loom_fpga_0_v0  /dev/loom_fpga_1_v0
+fpga device id 0, pci bus a1
+fpga device id 1, pci bus 81
+UP_DONE
+PAIR RUN FAILED: up
+== 14:00:34 down
+rmmod rc 0
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+SERVER RESTORED
+== 14:02:04 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_pair_1)

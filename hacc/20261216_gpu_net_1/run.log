@@ -1,0 +1,80 @@
+== 13:39:44 check hacc-u55c-01
+card: index 1 /sys/bus/pci/devices/0000:c4:00.0 ip 10.253.74.68 (0AFD4A44) mac 000A350B22D8 id 0x505c numa -1
+kernel 6.8.0-149-generic
+systems-all vivado_developers
+GROUP_OK
+CARD_OK
+/tools/Xilinx/Vivado/2024.2
+VIVADO_OK
+/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages:16
+/sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages:16
+MemFree:        26757112 kB
+hunnibhavi pts/0        2026-12-16 13:38 (129.132.227.181)
+host ip: 10.1.212.171 10.253.74.66 10.253.81.67 10.233.1.1 10.233.0.1 
+== 13:39:45 check hacc-gpu-u55c-01
+card: index 1 /sys/bus/pci/devices/0000:a1:00.0 ip 10.253.74.112 (0AFD4A70) mac 000A350F5D60 id 0x505c numa 1
+kernel 6.8.0-149-generic
+systems-all video render vivado_developers
+GROUP_OK
+CARD_OK
+/tools/Xilinx/Vivado/2024.2
+VIVADO_OK
+/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages:0
+/sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages:0
+MemFree:        500840928 kB
+host ip: 10.1.212.5 10.253.74.110 10.233.1.1 10.233.0.1 
+== 13:39:47 TCP hacc-gpu-u55c-01 -> hacc-u55c-01 (the tools exchange their QPs over it)
+TCP_OK
+== 13:39:51 PAIR check DONE (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_net_1)
+   hacc-gpu-u55c-01: hdev rc 0
+   hacc-gpu-u55c-01: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-gpu-u55c-01: insmod rc 0
+   hacc-gpu-u55c-01: 1 GiB pages: 16
+   hacc-gpu-u55c-01: IP address: 0afd4a70, port: 0, x16, BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+   hacc-gpu-u55c-01: UP_OK
+   hacc-u55c-01: hdev rc 0
+   hacc-u55c-01: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-u55c-01: insmod rc 0
+   hacc-u55c-01: 1 GiB pages: 16
+   hacc-u55c-01: IP address: 0afd4a44, port: 0, x16, BAR4 0x0000014000000000 0x0000017fffffffff 0x000000000014220c
+   hacc-u55c-01: UP_OK
+== 13:41:22 PAIR up DONE (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_net_1)
+== 13:41:24 gpu_net run 1 (hacc-gpu-u55c-01 -> hacc-u55c-01 10.1.212.171)
+ok   GPU memory 0x76aa0b000000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 69206016 bytes at 0x76a940000000
+rc 124
+peer: L size 0: wrong words 0 TIMEOUT
+PEER DONE
+   hacc-u55c-01: ROCE RX pkgs: 2 ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   hacc-gpu-u55c-01: ROCE RX pkgs: 2 ROCE TX pkgs: 17 PSN drop cnt: 0 Retrans cnt: 12 STRM down: 0 
+Remote: : QPN 0x000000, PSN 0xd674ca, VADDR 0000746000000000, SIZE 0000000000100000, IP 0x0afd4a44
+Client registered
+ok   GPU memory 0x76aa0b000000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 69206016 bytes at 0x76a940000000
+rc 124
+peer: waiting on port 18900
+Server registered
+peer: L size 0: wrong words 0 TIMEOUT
+PEER DONE
+ERROR: Failed to read close connection request from the client
+   hacc-u55c-01: pulled gpu_net_peer
+   hacc-gpu-u55c-01: pulled libcoyote.so
+   hacc-u55c-01: pulled program.log
+   hacc-gpu-u55c-01: pulled gpu_net_peer
+   hacc-u55c-01: pulled pages_before
+   hacc-gpu-u55c-01: pulled pages_before
+   hacc-u55c-01: pulled gpu_net
+   hacc-gpu-u55c-01: pulled program.log
+   hacc-u55c-01: pulled libcoyote.so
+   hacc-gpu-u55c-01: pulled gpu_net
+   hacc-gpu-u55c-01: rmmod rc 0
+   hacc-gpu-u55c-01: revert rc 0
+   hacc-gpu-u55c-01: card 0x505c driver xclmgmt, 1 GiB pages 0
+   hacc-gpu-u55c-01: DOWN_OK
+   hacc-u55c-01: rmmod rc 0
+   hacc-u55c-01: revert rc 0
+   hacc-u55c-01: card 0x505c driver xclmgmt, 1 GiB pages 16
+   hacc-u55c-01: DOWN_OK
+== 13:44:19 PAIR down DONE (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_net_1)
+SERVERS RESTORED
+GPU NET RUN END (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_net_1)
