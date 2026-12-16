@@ -1,0 +1,45 @@
+claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+claimed 0000:e9:00.2 -> /dev/ptq_0000_e9_00_2
+claimed 0000:c3:00.2 -> /dev/ptq_0000_c3_00_2
+claimed 0000:c4:00.2 -> /dev/ptq_0000_c4_00_2
+claimed 0000:a1:00.2 -> /dev/ptq_0000_a1_00_2
+claimed 0000:a2:00.2 -> /dev/ptq_0000_a2_00_2
+claimed 0000:82:00.2 -> /dev/ptq_0000_82_00_2
+claimed 0000:83:00.2 -> /dev/ptq_0000_83_00_2
+== 14:45:16 E_never_dma: dma 8, 500 rounds
+500 rounds: packets a round 262139-262144, window full 90% of the time, 0.88 GB/s; bursts of 1 line 500, 2-4 lines 131072000, more 0
+LOOM SCATTER PASS (dma, 500 rounds)
+RUN END: all passed
+== 14:46:05 F_never_scat16: scatter 16, 100 rounds
+100 rounds: packets a round 995195-1018720, window full 96% of the time, 0.23 GB/s; bursts of 1 line 105330768, 2-4 lines 0, more 0
+LOOM SCATTER PASS (scatter, 100 rounds)
+RUN END: all passed
+== 14:46:44 H_never_seq: seq 1, 100 rounds
+100 rounds: packets a round 782713-1013934, window full 95% of the time, 0.25 GB/s; bursts of 1 line 105098559, 2-4 lines 0, more 0
+LOOM SCATTER PASS (seq, 100 rounds)
+RUN END: all passed
+== 14:47:16 G_only_dma: dma 8, 20 rounds
+FAIL round 1: 64 MiB in 9000.0 ms, 0.01 GB/s; 262144 packets (avg 256 B), window full 1% of the time; wrong words 2963400 TIMEOUT
+1 rounds: packets a round 262144-262144, window full 1% of the time, 0.01 GB/s; bursts of 1 line 1, 2-4 lines 262144, more 0
+LOOM SCATTER FAIL (dma, 1 rounds)
+server: size 67108864 round 15702: wrong words 2963400, NO FLAG in 8 s, flag 15700
+server: 200 ms later: wrong words 2963400
+server: wrong words: 5 never written, 2963392 hold another place's data of this round, 3 unknown; wrong lines 370425, in sent order from line 583772 (55.7%) to 1048575 (100.0%) of 1048576
+server:   shift +1 in sent order: 2222600 words
+server:   shift +29 in sent order: 11984 words
+server:   shift +1793 in sent order: 2304 words
+server:   shift +97 in sent order: 2192 words
+server:   shift +1761 in sent order: 2056 words
+server:   shift -351 in sent order: 1736 words
+SCATTER SERVER FAIL
+RUN END: G_only_dma failed (client rc 1, server rc 1), stopped
+SETUP OK rose: U280 0a000003 8.0 GT/s PCIe x16 (14:48:55)
+released 0000:e8:00.2 -> ptdma
+released 0000:e9:00.2 -> ptdma
+released 0000:c3:00.2 -> ptdma
+released 0000:c4:00.2 -> ptdma
+released 0000:a1:00.2 -> ptdma
+released 0000:a2:00.2 -> ptdma
+released 0000:82:00.2 -> ptdma
+released 0000:83:00.2 -> ptdma
+SWEEP RUN END
