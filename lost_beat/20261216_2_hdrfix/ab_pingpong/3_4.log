@@ -1,0 +1,31 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 6d4d11d3 jigsaw: the VM guest always carries the patched ptdma driver; run_vm.sh clears a lock file a root run left, 2026-12-16
+
+=== software: rebuild on clara, copy to amy and rose (23:19:51)
+[100%] Built target ce_pingpong
+[100%] Built target uwin_wc64
+
+=== health (23:19:55)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  13:25,  0 users,  load average: 0.42, 0.75, 0.96 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 1386258 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 10:45,  0 users,  load average: 0.50, 0.65, 0.55 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 1386258 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (23:19:57)
+-- 0 B: one-way p50 4020 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4274 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 18235 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== health after (23:20:10)
+amy: up  13:25,  0 users,  load average: 0.48, 0.75, 0.95 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1879537 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 10:45,  0 users,  load average: 0.46, 0.64, 0.55 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1879537 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/ab_pingpong/3_3/metrics.tsv (23:20:12)
+pingpong_0_p50_ns                          4025       4020    -0.1%  
+pingpong_64_p50_ns                         4255       4274    +0.4%  
+pingpong_4096_p50_ns                      17770      18235    +2.6%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/ab_pingpong/3_4)

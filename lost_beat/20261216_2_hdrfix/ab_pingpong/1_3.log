@@ -1,0 +1,31 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 6d4d11d3 jigsaw: the VM guest always carries the patched ptdma driver; run_vm.sh clears a lock file a root run left, 2026-12-16
+
+=== software: rebuild on clara, copy to amy and rose (23:13:47)
+[100%] Built target ce_colln
+[100%] Built target loom_scatter
+
+=== health (23:13:52)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  13:19,  0 users,  load average: 0.44, 1.01, 1.11 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 967267 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 10:39,  0 users,  load average: 0.30, 0.42, 0.45 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 967267 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (23:13:53)
+-- 0 B: one-way p50 4020 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4265 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 13910 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== health after (23:14:07)
+amy: up  13:19,  0 users,  load average: 0.42, 0.98, 1.10 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1351853 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 10:39,  0 users,  load average: 0.30, 0.41, 0.45 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 1351853 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/ab_pingpong/1_2/metrics.tsv (23:14:08)
+pingpong_0_p50_ns                          4005       4020    +0.4%  
+pingpong_64_p50_ns                         4224       4265    +1.0%  
+pingpong_4096_p50_ns                      16205      13910   -14.2%  CHECK
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+1 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/ab_pingpong/1_3)

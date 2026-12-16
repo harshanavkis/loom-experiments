@@ -1,0 +1,31 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 821c5010 loom_switch/sw: loom_scatter, a GPU kernel's write pattern (scattered 256 B) from CPU stores or PTDMA, every word checked, 2026-12-16
+
+=== software: rebuild on clara, copy to amy and rose (23:10:11)
+[100%] Built target ce_pingpong
+[100%] Built target read_probe
+
+=== health (23:10:16)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  13:15,  0 users,  load average: 1.53, 1.56, 1.28 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 109638452 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 10:35,  0 users,  load average: 0.26, 0.39, 0.45 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 109638452 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (23:10:17)
+-- 0 B: one-way p50 3990 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4220 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 13930 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== health after (23:10:31)
+amy: up  13:15,  0 users,  load average: 1.19, 1.48, 1.26 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 110033855 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 10:35,  0 users,  load average: 0.20, 0.37, 0.44 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 110033855 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/vm_patched/L1/metrics.tsv (23:10:32)
+pingpong_0_p50_ns                          3990       3990    +0.0%  
+pingpong_64_p50_ns                         4260       4220    -0.9%  
+pingpong_4096_p50_ns                      13875      13930    +0.4%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/vm_patched/L2)

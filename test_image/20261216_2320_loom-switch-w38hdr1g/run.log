@@ -1,0 +1,41 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+image /home/harshanavkis/coyote-bitstreams/loom-switch-w38hdr1g/hw/bitstreams/cyt_top.bit md5 a0a11524; HEAD 6d4d11d3 jigsaw: the VM guest always carries the patched ptdma driver; run_vm.sh clears a lock 
+== 23:20:30 software
+build_sw  ok
+== 23:20:41 cards
+setup     ok: amy 8.0 GT/s PCIe x16;rose 8.0 GT/s PCIe x16;
+== 23:22:04 vm regs
+vm_regs  guest: done  (/home/harshanavkis/loom-experiments/jigsaw/20261216_232204_vm_regs)
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: BAR2+0x1008 = 0xFFFE1000
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 0, without an eventfd 0
+== 23:22:15 vm dmatest16k
+vm_dmatest16k  dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 11933.45 iops 95348 KB/s (0)  (/home/harshanavkis/loom-experiments/jigsaw/20261216_232215_vm_dmatest)
+  dmatest 1 thread(s), 1000 copies, 0 failed
+  guest: ram 00001000-0009fbff : System RAM
+  guest: ram 00100000-3ffdffff : System RAM
+  vfu: guest RAM regions checked against the layout: 13 ok, 0 MISMATCH
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 1000, without an eventfd 0
+== 23:22:29 vm dmatest1m
+vm_dmatest1m  dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 1518.34 iops 755531 KB/s (0)  (/home/harshanavkis/loom-experiments/jigsaw/20261216_232229_vm_dmatest)
+  dmatest 1 thread(s), 1000 copies, 0 failed
+  guest: ram 00001000-0009fbff : System RAM
+  guest: ram 00100000-3ffdffff : System RAM
+  vfu: guest RAM regions checked against the layout: 13 ok, 0 MISMATCH
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 1000, without an eventfd 0
+== 23:22:46 vm dmatest4g_t8
+vm_dmatest4g_t8  dmatest: dma0chan0-copy0: summary 1000 tests, 0 failures 210.67 iops 110169 KB/s (0)  (/home/harshanavkis/loom-experiments/jigsaw/20261216_232246_vm_dmatest)
+  dmatest 8 thread(s), 8000 copies, 0 failed
+  guest: ram 00001000-0009fbff : System RAM
+  guest: ram 00100000-7ffdffff : System RAM
+  guest: ram 100000000-17fffffff : System RAM
+  vfu: guest RAM regions checked against the layout: 14 ok, 0 MISMATCH
+  dev vm: VM done; host interrupts (should be 0) 0
+  guest: pci 0x1022:0x1498 class 0x108000
+  interrupts forwarded 8000, without an eventfd 0
+TEST DONE 23:23:15: 0 failure line(s); summary /home/harshanavkis/loom-experiments/test_image/20261216_2320_loom-switch-w38hdr1g/summary.txt

@@ -1,0 +1,31 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 6d4d11d3 jigsaw: the VM guest always carries the patched ptdma driver; run_vm.sh clears a lock file a root run left, 2026-12-16
+
+=== software: rebuild on clara, copy to amy and rose (23:16:01)
+[100%] Built target ce_coll
+[100%] Built target read_probe
+
+=== health (23:16:06)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  13:21,  0 users,  load average: 0.78, 0.94, 1.07 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 10:41,  0 users,  load average: 0.78, 0.58, 0.51 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (23:16:07)
+-- 0 B: one-way p50 4040 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4235 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 18394 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== health after (23:16:21)
+amy: up  13:21,  0 users,  load average: 0.61, 0.90, 1.05 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 496356 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 10:41,  0 users,  load average: 0.61, 0.55, 0.50 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 496356 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/ab_pingpong/1_4/metrics.tsv (23:16:22)
+pingpong_0_p50_ns                          3980       4040    +1.5%  
+pingpong_64_p50_ns                         4225       4235    +0.2%  
+pingpong_4096_p50_ns                      18135      18394    +1.4%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/ab_pingpong/2_1)

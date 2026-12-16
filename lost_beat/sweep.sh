@@ -6,7 +6,7 @@ for j in "$@"; do
     IFS=: read -r l mode n r extra <<< "$j"; p=$((p + 8))
     [ $mode = dma ] && [ $dma = 0 ] && { ssh -n amy "$PTQ claim $BDF" || { echo "ABORT: claim"; break; }; dma=1; }
     if ! PORT=$p EXTRA="${extra//=/ }" $D/run.sh $O $l:$mode:$n:$r; then
-        /scratch/harshanavkis/loom-proj/Coyote/scripts/fpga/setup_loom_hosts.sh /home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit none rose > $O/resetup_$l.log 2>&1
+        /scratch/harshanavkis/loom-proj/Coyote/scripts/fpga/setup_loom_hosts.sh ${IMG:-/home/harshanavkis/coyote-bitstreams/loom-switch-w38arb1g/hw/bitstreams/cyt_top.bit} none rose > $O/resetup_$l.log 2>&1
         grep -hE '^SETUP (OK|FAILED)' $O/resetup_$l.log; grep -q '^SETUP OK' $O/resetup_$l.log || { echo "ABORT: rose's setup"; break; }
     fi
 done

@@ -8,7 +8,9 @@ instead and comes back as a retransmission. Payload follows 56 B of headers: the
 
 - `predict.py`     which rounds / lines match for the pattern of loom_scatter and gpu_net; compares with every failure
 - `run.sh`, `sweep.sh`, `setup.sh`, `one_side.sh`   how it was run; program: Coyote examples/loom_switch/sw/src/loom_scatter.cpp
-- `20261216_1`     amy -> rose, U280 loom-switch-w38arb1g (10e22e59)
+- `20261216_1`     amy -> rose, U280 loom-switch-w38arb1g (10e22e59): the bug (table below)
+- `20261216_2_hdrfix`  the fixed image loom-switch-w38hdr1g (a0a11524, Coyote 821c5010): loom_scatter 1,000 rounds pass, 400 with matching data; test_image; the patched guest
+                  driver (vm_patched); old against new image, 4 KiB ping-pong (ab_pingpong)
 
 | run | result |
 |---|---|

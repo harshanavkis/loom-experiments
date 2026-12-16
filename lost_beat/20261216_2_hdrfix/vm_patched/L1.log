@@ -1,0 +1,25 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 821c5010 loom_switch/sw: loom_scatter, a GPU kernel's write pattern (scattered 256 B) from CPU stores or PTDMA, every word checked, 2026-12-16
+
+=== software: rebuild on clara, copy to amy and rose (23:09:50)
+[100%] Built target ce_colln
+[100%] Built target loom_bytes
+
+=== health (23:09:55)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up  13:15,  0 users,  load average: 1.83, 1.61, 1.29 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 109254234 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day 10:35,  0 users,  load average: 0.37, 0.42, 0.46 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 109254234 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (23:09:56)
+-- 0 B: one-way p50 3990 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4260 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 13875 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== health after (23:10:10)
+amy: up  13:15,  0 users,  load average: 1.66, 1.58, 1.29 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 109638452 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day 10:35,  0 users,  load average: 0.29, 0.40, 0.45 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 109638452 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== no earlier metrics.tsv next to /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/vm_patched/L1 to compare with (23:10:11)
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/lost_beat/20261216_2_hdrfix/vm_patched/L1)
