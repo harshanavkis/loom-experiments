@@ -1,0 +1,72 @@
+== 13:29:17 checks
+systems-all video render vivado_developers
+card 0x505c
+GPU 03:00.0 amdgpu
+GPU 25:00.0 amdgpu
+   hacc-gpu-u55c-01: hdev rc 0
+   hacc-gpu-u55c-01: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-gpu-u55c-01: insmod rc 0
+   hacc-gpu-u55c-01: 1 GiB pages: 16
+   hacc-gpu-u55c-01: IP address: 0afd4a70, port: 0, x16, BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+   hacc-gpu-u55c-01: UP_OK
+== 13:30:47 gpu2host_4096
+gpu2host: 2 GPU(s), 4096 bytes
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 2097152 bytes at 0x790880000000
+ok   round 1: flag seen after 1839796.3 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 2: flag seen after 2000000.1 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 3: flag seen after 8297.2 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 4: flag seen after 2000000.0 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 5: flag seen after 603274.0 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+GPU LOOM PASS (gpu2host, 4096 bytes)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:30:55 gpu2host_1048576
+gpu2host: 2 GPU(s), 1048576 bytes
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 2097152 bytes at 0x763c00000000
+ok   round 1: flag seen after 1840839.4 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4103, 8 B stores 1
+ok   round 2: flag seen after 2000000.1 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4109, 8 B stores 1
+ok   round 3: flag seen after 33405.0 us (0.03 GB/s with launch), wrong words 0 of 131072; bursts 4103, 8 B stores 1
+ok   round 4: flag seen after 2000000.1 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4104, 8 B stores 1
+ok   round 5: flag seen after 626532.3 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4099, 8 B stores 1
+GPU LOOM PASS (gpu2host, 1048576 bytes)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:31:03 gpu2gpu_4096
+gpu2gpu: 2 GPU(s), 4096 bytes
+ok   GPU memory 0x724f7dc00000, 4096 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 2097152 bytes at 0x724dc0000000
+ok   round 1: flag seen after 1141281.3 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 2: flag seen after 506404.8 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 3: flag seen after 652830.7 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 4: flag seen after 849752.9 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+ok   round 5: flag seen after 1697610.0 us (0.00 GB/s with launch), wrong words 0 of 512; bursts 17, 8 B stores 1
+GPU LOOM PASS (gpu2gpu, 4096 bytes)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:31:09 gpu2gpu_1048576
+gpu2gpu: 2 GPU(s), 1048576 bytes
+ok   GPU memory 0x747480c00000, 1048576 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 2097152 bytes at 0x7472c0000000
+ok   round 1: flag seen after 1140375.8 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4107, 8 B stores 1
+ok   round 2: flag seen after 534442.0 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4107, 8 B stores 1
+ok   round 3: flag seen after 683094.4 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4103, 8 B stores 1
+ok   round 4: flag seen after 880127.0 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4105, 8 B stores 1
+ok   round 5: flag seen after 1725517.7 us (0.00 GB/s with launch), wrong words 0 of 131072; bursts 4101, 8 B stores 1
+GPU LOOM PASS (gpu2gpu, 1048576 bytes)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:31:16 down
+   hacc-gpu-u55c-01: pulled gpu_loom
+   hacc-gpu-u55c-01: pulled libcoyote.so
+   hacc-gpu-u55c-01: pulled pages_before
+   hacc-gpu-u55c-01: pulled program.log
+   hacc-gpu-u55c-01: rmmod rc 0
+   hacc-gpu-u55c-01: revert rc 0
+   hacc-gpu-u55c-01: card 0x505c driver xclmgmt, 1 GiB pages 0
+   hacc-gpu-u55c-01: DOWN_OK
+SERVER RESTORED
+== 13:32:06 GPU RUN END (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_loom_2)

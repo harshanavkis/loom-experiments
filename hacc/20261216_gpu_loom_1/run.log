@@ -1,0 +1,89 @@
+== 13:25:38 checks
+systems-all video render vivado_developers
+card 0x505c
+GPU 03:00.0 amdgpu
+GPU 25:00.0 amdgpu
+   hacc-gpu-u55c-01: hdev rc 0
+   hacc-gpu-u55c-01: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-gpu-u55c-01: insmod rc 0
+   hacc-gpu-u55c-01: 1 GiB pages: 16
+   hacc-gpu-u55c-01: IP address: 0afd4a70, port: 0, x16, BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+   hacc-gpu-u55c-01: UP_OK
+== 13:27:13 rocm_1048576
+rocm: 2 GPU(s), 1048576 bytes
+GPU LOOM PASS (rocm, wrong words 0)
+rc 0
+== 13:27:14 register_1048576
+register: 2 GPU(s), 1048576 bytes
+FAIL window as dma-buf -> GPU: HSA_STATUS_ERROR: A generic error has occurred., 0 bytes at (nil)
+no   lock of the CPU mapping: HSA_STATUS_ERROR: A generic error has occurred.
+no   hipHostRegister IoMemory: invalid argument
+GPU LOOM DONE (register)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:27:16 cpu2gpu_4096
+cpu2gpu: 2 GPU(s), 4096 bytes
+ok   GPU memory 0x734e8b400000, 4096 bytes mapped for Loom
+ok   round 1: flag seen after 12.1 us (0.34 GB/s with launch), wrong words 0 of 512; bursts 65, 8 B stores 1
+ok   round 2: flag seen after 12.8 us (0.32 GB/s with launch), wrong words 0 of 512; bursts 65, 8 B stores 1
+ok   round 3: flag seen after 11.5 us (0.36 GB/s with launch), wrong words 0 of 512; bursts 65, 8 B stores 1
+ok   round 4: flag seen after 10.3 us (0.40 GB/s with launch), wrong words 0 of 512; bursts 65, 8 B stores 1
+ok   round 5: flag seen after 13.4 us (0.31 GB/s with launch), wrong words 0 of 512; bursts 65, 8 B stores 1
+GPU LOOM PASS (cpu2gpu, 4096 bytes)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:27:18 cpu2gpu_1048576
+cpu2gpu: 2 GPU(s), 1048576 bytes
+ok   GPU memory 0x7a14f5200000, 1048576 bytes mapped for Loom
+ok   round 1: flag seen after 1992.5 us (0.53 GB/s with launch), wrong words 0 of 131072; bursts 16387, 8 B stores 5
+ok   round 2: flag seen after 2554.5 us (0.41 GB/s with launch), wrong words 0 of 131072; bursts 16386, 8 B stores 3
+ok   round 3: flag seen after 2478.7 us (0.42 GB/s with launch), wrong words 0 of 131072; bursts 16385, 8 B stores 1
+ok   round 4: flag seen after 2561.0 us (0.41 GB/s with launch), wrong words 0 of 131072; bursts 16385, 8 B stores 1
+ok   round 5: flag seen after 2495.4 us (0.42 GB/s with launch), wrong words 0 of 131072; bursts 16385, 8 B stores 1
+GPU LOOM PASS (cpu2gpu, 1048576 bytes)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0
+== 13:27:19 gpu2host_4096
+gpu2host: 2 GPU(s), 4096 bytes
+FAIL window as dma-buf -> GPU: HSA_STATUS_ERROR: A generic error has occurred., 0 bytes at (nil)
+GPU LOOM FAIL (gpu2host: the GPU cannot map the window)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 1
+== 13:27:21 gpu2host_1048576
+gpu2host: 2 GPU(s), 1048576 bytes
+FAIL window as dma-buf -> GPU: HSA_STATUS_ERROR: A generic error has occurred., 0 bytes at (nil)
+GPU LOOM FAIL (gpu2host: the GPU cannot map the window)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 1
+== 13:27:22 gpu2gpu_4096
+gpu2gpu: 2 GPU(s), 4096 bytes
+ok   GPU memory 0x7cdda1a00000, 4096 bytes mapped for Loom
+FAIL window as dma-buf -> GPU: HSA_STATUS_ERROR: A generic error has occurred., 0 bytes at (nil)
+GPU LOOM FAIL (gpu2gpu: the GPU cannot map the window)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 1
+== 13:27:24 gpu2gpu_1048576
+gpu2gpu: 2 GPU(s), 1048576 bytes
+ok   GPU memory 0x7286a8200000, 1048576 bytes mapped for Loom
+FAIL window as dma-buf -> GPU: HSA_STATUS_ERROR: A generic error has occurred., 0 bytes at (nil)
+GPU LOOM FAIL (gpu2gpu: the GPU cannot map the window)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 1
+== 13:27:26 down
+   hacc-gpu-u55c-01: pulled gpu_loom
+   hacc-gpu-u55c-01: pulled libcoyote.so
+   hacc-gpu-u55c-01: pulled pages_before
+   hacc-gpu-u55c-01: pulled program.log
+   hacc-gpu-u55c-01: rmmod rc 0
+   hacc-gpu-u55c-01: revert rc 0
+   hacc-gpu-u55c-01: card 0x505c driver xclmgmt, 1 GiB pages 0
+   hacc-gpu-u55c-01: DOWN_OK
+SERVER RESTORED
+== 13:28:16 GPU RUN END (/home/harshanavkis/loom-experiments/hacc/20261216_gpu_loom_1)

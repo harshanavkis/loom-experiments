@@ -13,7 +13,7 @@ in_time 900 || { echo "GPU RUN NOT STARTED: less than 15 min to $END"; exit 1; }
 trap 'say "down"; down_one $S && echo "SERVER RESTORED" || echo "SERVER NOT RESTORED: see $OUT/down_$S.log"; say "GPU RUN END ($OUT)"' EXIT
 if up_one $S; then
     scp -q -o BatchMode=yes $GST/gpu_loom $GST/libcoyote.so $S:$W/ 2> /dev/null
-    for m in ${MODES:-"rocm:1048576" "register:1048576" "cpu2gpu:4096" "cpu2gpu:1048576" "gpu2host:4096" "gpu2host:1048576" "gpu2gpu:4096" "gpu2gpu:1048576"}; do
+    for m in ${MODES:-rocm:1048576 register:1048576 cpu2gpu:4096 cpu2gpu:1048576 gpu2host:4096 gpu2host:1048576 gpu2gpu:4096 gpu2gpu:1048576}; do
         in_time 600 || { echo "STOPPED: less than 10 min left"; break; }
         n=${m%%:*}_${m##*:}; say "$n"
         T=80 on $S "cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 60 ./gpu_loom ${m%%:*} ${m##*:}; echo rc \$?" | tee "$OUT/$n.log"
