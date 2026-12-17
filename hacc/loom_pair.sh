@@ -15,6 +15,7 @@
 # The owner logs in once with a password on both servers first (the home is Kerberos NFS; key logins fail before that).
 # Never ping a card with more than 480 B (README of 20261215_link_test). Stage: built on hacc-build-01 from Coyote 2de68a20.
 set -uo pipefail
+STAGE2=${STAGE2:-}
 STAGE=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage}
 CMD=${1:?usage}; A=${2:?serverA}; B=${3:?serverB}; END=${END:?END=HH:MM, the end of the booking (CET)}
 OUT=${OUT:-$HOME/loom-experiments/hacc/$(date +%Y%m%d)_pair_${A}_$B}; mkdir -p "$OUT"
@@ -25,14 +26,16 @@ on()  { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeou
 ont() { timeout --foreground "${T:-60}" ssh -tt -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1 < /dev/null | clean; }  # with a tty (sudo)
 in_time() { local n e; n=$(TZ=Europe/Zurich date +%s); e=$(TZ=Europe/Zurich date -d "$END" +%s); [ $((e - n)) -gt "$1" ]; }
 # the card's line of HACC's device table: index, BDF, IP and MAC (port 0)
-CARD='L=$(grep -w fpga /opt/hdev/cli/devices_acap_fpga | grep u55c | head -1); set -- $L; IDX=$1; D=/sys/bus/pci/devices/0000:$2; IP=${8%%/*}; MAC=$(echo ${9%%/*} | tr -d :); IPX=$(printf "%02X%02X%02X%02X" ${IP//./ });'
+# CARDS="<server>=<n> ...": the n-th U55C of that server instead of its first. Never a device that is not a Xilinx card: one that did not train at
+# boot leaves its address to another device (hacc-gpu-u55c-01's a1:00.0 on 2026-12-17: an AMD bridge)
+card() { local n=1 c; for c in ${CARDS:-}; do [ "${c%%=*}" = "$1" ] && n=${c#*=}; done; echo "CARDN=$n;"'L=$(grep -w fpga /opt/hdev/cli/devices_acap_fpga | grep u55c | sed -n ${CARDN}p); set -- $L; IDX=$1; D=/sys/bus/pci/devices/0000:$2; IP=${8%%/*}; MAC=$(echo ${9%%/*} | tr -d :); IPX=$(printf "%02X%02X%02X%02X" ${IP//./ });'' V=$(cat $D/vendor 2>/dev/null); [ "${V:-0x10ee}" = 0x10ee ] || { echo "NO CARD: $D is $V, not the U55C"; exit 1; };'; }
 
 check() {
     local h bad=0
     for h in $A $B; do
         say "check $h"
-        on $h "$CARD"' echo "card: index $IDX $D ip $IP ($IPX) mac $MAC id $(cat $D/device) numa $(cat $D/numa_node)"; echo "kernel $(uname -r)"; id -nG;
-            id -nG | grep -qw vivado_developers && echo GROUP_OK; [ -n "$IPX" ] && [ ${#MAC} = 12 ] && echo CARD_OK; ls -d /tools/Xilinx/Vivado/2024.2 && echo VIVADO_OK;
+        on $h "$(card $h)"' echo "card: index $IDX $D ip $IP ($IPX) mac $MAC id $(cat $D/device) numa $(cat $D/numa_node)"; echo "kernel $(uname -r)"; id -nG;
+            id -nG | grep -qw vivado_developers && echo GROUP_OK; [ -n "$IPX" ] && [ ${#MAC} = 12 ] && [ "$V" = 0x10ee ] && echo CARD_OK; ls -d /tools/Xilinx/Vivado/2024.2 && echo VIVADO_OK;
             grep -H . /sys/kernel/mm/hugepages/hugepages-1048576kB/{nr,free}_hugepages; grep MemFree /proc/meminfo; who; echo "host ip: $(hostname -I)"' | tee "$OUT/check_$h.log"
         ont $h 'sudo -n -l' > "$OUT/sudo_$h.log"
         for w in GROUP_OK CARD_OK VIVADO_OK; do grep -q "^$w" "$OUT/check_$h.log" || { echo "CHECK FAILED $h: no $w"; bad=1; }; done
@@ -46,13 +49,20 @@ check() {
     return $bad
 }
 
+# Our own hw_server, connected to until it answers, before hdev uses it: on hacc-gpu-u55c-01 the first connect to a fresh one failed ("Cannot support
+# out-of-date hw_server", though it is the same version), the second worked (2026-12-17); hdev tries once and still returns 0. Needs settings64.sh; ends with HW_READY
+HW='setsid nohup hw_server -s tcp::3121 > /dev/null 2>&1 < /dev/null & sleep 4; echo "open_hw_manager; foreach i {1 2 3 4} { if {![catch {connect_hw_server -url localhost:3121 -allow_non_jtag}]} { puts \"HW_READY try \$i targets [llength [get_hw_targets -quiet]]\"; break }; after 6000 }" > /tmp/hunnibhavi_hw.tcl; timeout 100 vivado -mode batch -nolog -nojournal -source /tmp/hunnibhavi_hw.tcl 2>&1 | grep -E "^HW_READY"; rm -f /tmp/hunnibhavi_hw.tcl;'
+HWEND='pkill -u $(id -u) -x hw_server;'
 up_one() {
     local h=$1
     on $h "mkdir -p $W && chmod 700 $W" > /dev/null
-    timeout 120 scp -q -o BatchMode=yes "$STAGE"/* $h:$W/ 2> /dev/null || { echo "UP FAILED $h: copy"; return 1; }
-    T=330 ont $h "$CARD"' export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh; cd '$W'
+    local st=$STAGE; [ "${STAGE2%%=*}" = $h ] && st=${STAGE2#*=}      # STAGE2="<server>=<stage dir>": another stage (image) on one of the two
+    timeout 120 scp -q -o BatchMode=yes "$st"/* $h:$W/ 2> /dev/null || { echo "UP FAILED $h: copy"; return 1; }
+    T=440 ont $h "$(card $h)"' export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh; cd '$W'
         cat /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages > pages_before
+        '"$HW"'
         timeout 280 hdev program bitstream -d $IDX -p '$W'/cyt_top.bit --hotplug 1 --remote 0 > program.log 2>&1; echo "hdev rc $?"; grep -E "ERROR|End of startup" program.log
+        '"$HWEND"'
         [ "$(cat $D/device)" = 0x913f ] || { echo "card not back as 913f: $(cat $D/device)"; exit 1; }
         sudo -n /sbin/insmod '$W'/loom_coyote.ko ip_addr=0x$IPX mac_addr=$MAC; echo "insmod rc $?"; sleep 3
         echo '$PAGES' | sudo -n /usr/bin/tee /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages > /dev/null
@@ -110,9 +120,9 @@ pull() {   # everything in $W that is not a stage file of the same content, and 
 down_one() {
     local h=$1 keep=0
     pull $h || keep=1     # the card is still put back; the files stay on the server
-    T=330 ont $h "$CARD"' export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh
+    T=440 ont $h "$(card $h)"' export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh
         lsmod | grep -q "^loom_coyote " && { sudo -n /sbin/rmmod loom_coyote; echo "rmmod rc $?"; }
-        if [ "$(cat $D/device)" != 0x505c ]; then timeout 280 hdev program revert -d $IDX --remote 0 > /tmp/hunnibhavi_revert.log 2>&1; echo "revert rc $?"; sleep 5; fi
+        if [ "$(cat $D/device)" != 0x505c ]; then '"$HW"' timeout 280 hdev program revert -d $IDX --remote 0 > /tmp/hunnibhavi_revert.log 2>&1; echo "revert rc $?"; grep -E "ERROR|End of startup" /tmp/hunnibhavi_revert.log; '"$HWEND"' sleep 5; fi
         [ -f '$W'/pages_before ] && cat '$W'/pages_before | sudo -n /usr/bin/tee /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages > /dev/null
         echo "card $(cat $D/device) driver $(basename $(readlink -f $D/driver)), 1 GiB pages $(cat /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages)"
         [ "$(cat $D/device)" = 0x505c ] && ! lsmod | grep -q "^loom_coyote " && { [ '$keep' = 1 ] && echo "files KEPT in '$W' (pull failed)" || rm -rf '$W' /tmp/hunnibhavi_revert.log; echo DOWN_OK; }' > "$OUT/down_$h.log"

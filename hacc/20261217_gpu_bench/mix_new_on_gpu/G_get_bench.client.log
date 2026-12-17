@@ -1,0 +1,30 @@
+client: QP exchange with 10.1.212.174 on port 18724 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x2e1931, VADDR 0000749580000000, SIZE 0000000000100000, IP 0x0afd4a72
+Remote: : QPN 0x000000, PSN 0x17893d, VADDR 000075d780000000, SIZE 0000000000100000, IP 0x0afd4a50
+Client registered
+client: ack window 128 packets
+client: read-ahead on, at most 0 pages ahead, 16 at a stream's start (0 = default), new start rule
+latency (one load at a time, 1000 reps; us from issue to data):
+  ok    8 B load: median   12.31 us, p99   16.45 us, min   12.14 us
+  ok   32 B load: median   12.30 us, p99   16.19 us, min   12.15 us
+bulk (32 B streaming loads, one transfer at a time):
+  ok        64 B: median     12.29 us,  0.005 GB/s, 1.0 reads per transfer
+  ok       256 B: median     12.27 us,  0.021 GB/s, 4.1 reads per transfer
+  ok      1024 B: median     13.60 us,  0.075 GB/s, 16.3 reads per transfer
+  ok      4096 B: median     50.35 us,  0.081 GB/s, 65.0 reads per transfer
+  ok     16384 B: median    199.72 us,  0.082 GB/s, 271.6 reads per transfer
+  ok     65536 B: median   1067.84 us,  0.061 GB/s, 1357.4 reads per transfer
+  ok    262144 B: median   4228.56 us,  0.062 GB/s, 5420.2 reads per transfer
+  ok   1048576 B: median  16914.23 us,  0.062 GB/s, 21526.2 reads per transfer
+parallel (k threads at once, each 64 KiB with 32 B streaming loads):
+  ok    1 threads:    1313.4 us,  0.050 GB/s, 0 cycles a read waited for a slot
+  ok    2 threads:    1343.7 us,  0.098 GB/s, 0 cycles a read waited for a slot
+  ok    4 threads:    2429.2 us,  0.108 GB/s, 0 cycles a read waited for a slot
+  ok    8 threads:    4506.2 us,  0.116 GB/s, 0 cycles a read waited for a slot
+  ok   16 threads:   11216.6 us,  0.093 GB/s, 0 cycles a read waited for a slot
+  ok   32 threads:   20276.4 us,  0.103 GB/s, 0 cycles a read waited for a slot
+ok   error: a load past the server's export returned ffffffffffffffff, 1 rejected
+client: reader: reads 253833, answered 253833, failed 1, rejected by the server 1, cycles waiting for a slot 0, stray completions 0, lines 300512, read-ahead reads 424, blocks 736, streams 71, drops by a read 71, by a store 0, by a packet 0, by a write 0
+GET BENCH PASS
+Successfully closed connection to the server

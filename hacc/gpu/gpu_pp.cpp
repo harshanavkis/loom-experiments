@@ -93,9 +93,10 @@ int main(int argc, char **argv) {
         const bool ok = fd >= 0 && !ioctl(fd, IOCTL_SET_IP_ADDRESS, v) && !ioctl(fd, IOCTL_SET_MAC_ADDRESS, m) && !ioctl(fd, IOCTL_GET_IP_ADDRESS, g) && !ioctl(fd, IOCTL_GET_MAC_ADDRESS, h) && g[0] == v[0] && h[0] == m[0];
         printf("%s card %s: ip %08lx mac %012lx\n", ok ? "SETIP OK" : "SETIP FAILED", argv[2], g[0], h[0]); return !ok;
     }
-    const uint32_t card = uint32_t(atoi(argv[1])); const int gpu = atoi(argv[2]); const bool srv = std::string(argv[3]) == "server"; const uint16_t port = uint16_t(atoi(argv[4])); using namespace loom_switch;
+    const std::string ca = argv[1]; const size_t co = ca.find(':'); const std::string pre = co == std::string::npos ? "loom_fpga" : ca.substr(0, co);   // <device prefix>:<id>: the card of a driver of its own (driver INST)
+    const uint32_t card = uint32_t(atoi(ca.c_str() + (co == std::string::npos ? 0 : co + 1))); const int gpu = atoi(argv[2]); const bool srv = std::string(argv[3]) == "server"; const uint16_t port = uint16_t(atoi(argv[4])); using namespace loom_switch;
     auto ag = gpus(); HIP(hipSetDevice(gpu)); bool ok = true;
-    coyote::cThread q(0, getpid(), card), t(0, getpid(), card); void *st = srv ? q.initRDMA(STAGING, port) : q.initRDMA(STAGING, port, argv[3]); if (!st) { printf("FAIL: initRDMA\n"); return 1; }
+    coyote::cThread q(0, getpid(), card, nullptr, pre), t(0, getpid(), card, nullptr, pre); void *st = srv ? q.initRDMA(STAGING, port) : q.initRDMA(STAGING, port, argv[3]); if (!st) { printf("FAIL: initRDMA\n"); return 1; }
     uint64_t *in = static_cast<uint64_t *>(t.getMem({coyote::CoyoteAllocType::HPF, PG})), *gin = nullptr, *gmem = nullptr, *tick = nullptr; *in = 0;
     HIP(hipHostRegister(in, PG, hipHostRegisterDefault)); HIP(hipHostGetDevicePointer(reinterpret_cast<void **>(&gin), in, 0));
     HIP(hipMalloc(&gmem, GPUB)); HIP(hipMemset(gmem, 0, GPUB)); HIP(hipDeviceSynchronize()); if (!gpu_target(t, gmem, GPUB)) return 1;

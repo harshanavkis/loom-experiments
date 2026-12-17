@@ -100,6 +100,9 @@ int main(int argc, char **argv) {
     if (fd < 0 || !rd_full(fd, &h, sizeof(h)) || h.magic != NMAGIC || !wr_full(fd, &m, sizeof(m))) { printf("FAIL: hello\n"); return 1; }
     csr_write(q, RDMA_STAGING_VA, h.staging_va);
     program_window(q, 1, true, q.getCtid(), reinterpret_cast<void *>(h.data_ref), DATA, 0, h.ctid); program_window(q, 2, true, q.getCtid(), reinterpret_cast<void *>(h.flag_ref), PG, DATA, h.ctid);
+    // TXWIN=n: the switch's ack window in packets (TX_CTL; 16 after programming; rdma_flow stops at 32 per QP). Stays until it is set again
+    if (const char *e = getenv("TXWIN")) csr_write(q, TX_CTL, strtoull(e, nullptr, 0) & 0xff);
+    printf("ack window %lu packets\n", (unsigned long) (csr_read(q, TX_CTL) & 0xff));
     volatile uint64_t *w = window_for_gpu(q, ag.at(0), DATA + (2 << 20)); char go; if (!w || !rd_full(fd, &go, 1)) return 1;
     uint64_t base = 1000; const uint64_t R = 2100; const double MHZ = 25;    // wall_clock64 on gfx90a (measured against the CPU below)
     const uint64_t SL = argc > 3 ? strtoull(argv[3], nullptr, 0) : DATA;

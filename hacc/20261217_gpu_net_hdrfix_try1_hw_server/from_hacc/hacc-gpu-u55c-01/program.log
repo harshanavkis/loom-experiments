@@ -1,0 +1,74 @@
+
+[1mhdev program bitstream(B[m
+
+[1mVivado programming:(B[m
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Thu Dec 17 09:28:44 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source /opt/hdev/cli/program/flash_bitstream.tcl
+# set serveraddr [lindex $::argv 0]
+# set boardsn [lindex $::argv 1]
+# set devicename  [lindex $::argv 2]
+# set bitpath [lindex $::argv 3]
+# set ltxpath [lindex $::argv 4]
+# open_hw_manager
+open_hw_manager: Time (s): cpu = 00:00:06 ; elapsed = 00:00:08 . Memory (MB): peak = 1522.793 ; gain = 35.836 ; free physical = 488877 ; free virtual = 493215
+# connect_hw_server -url ${serveraddr}:3121 -allow_non_jtag
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-2222] Launching hw_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+****** Xilinx hw_server v2024.2
+  **** Build date : Oct 29 2024 at 10:16:47
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+
+ERROR: [Xicom 50-198] Cannot support out-of-date hw_server.  Update to the latest hw_server.
+ERROR: [Labtools 27-3461] Cannot support an older version of hw_server.
+ERROR: [Common 17-39] 'connect_hw_server' failed due to earlier errors.
+
+    while executing
+"connect_hw_server -url ${serveraddr}:3121 -allow_non_jtag"
+    (file "/opt/hdev/cli/program/flash_bitstream.tcl" line 9)
+INFO: [Common 17-206] Exiting Vivado at Thu Dec 17 09:28:56 2026...
+
+[1mpci_hot_plug(B[m
+
+[1mGetting upstream ports:(B[m
+upstream_port (0) = 81:00.0
+
+[1mGetting root ports:(B[m
+root_port (0) = 80:01.1
+
+[1mGetting LnkCtl capabilities:(B[m
+LinkCtl (0) = 58
+
+[1mGetting control addresses:(B[m
+link_control_access (0) = 68
+
+[1mRemoving and re-scanning root port:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:80\:01.1/remove
+sudo echo 1 > /sys/bus/pci/rescan
+
+[1mRemoving upstream device:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:81\:00.0/remove
+
+[1mDisabling root:(B[m
+sudo setpci -s 80:01.1 68.b=70
+
+[1mEnabling link:(B[m
+sudo setpci -s 80:01.1 68.b=60
+
+[1mPCI rescanning:(B[m
+sudo echo 1 > /sys/bus/pci/rescan
+
+[1mRemoving and re-scanning root port:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:80\:01.1/remove
+sudo echo 1 > /sys/bus/pci/rescan
+

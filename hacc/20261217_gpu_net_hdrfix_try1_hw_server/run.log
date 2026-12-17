@@ -1,0 +1,55 @@
+== 09:28:26 check hacc-u55c-04
+card: index 1 /sys/bus/pci/devices/0000:c4:00.0 ip 10.253.74.80 (0AFD4A50) mac 000A350B24D8 id 0x505c numa -1
+kernel 6.8.0-149-generic
+systems-all vivado_developers
+GROUP_OK
+CARD_OK
+/tools/Xilinx/Vivado/2024.2
+VIVADO_OK
+/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages:0
+/sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages:0
+MemFree:        44613588 kB
+host ip: 10.1.212.174 10.253.74.78 10.253.81.79 10.233.1.1 10.233.0.1 
+== 09:28:29 check hacc-gpu-u55c-01
+card: index 2 /sys/bus/pci/devices/0000:81:00.0 ip 10.253.74.114 (0AFD4A72) mac 000A350F5218 id 0x903f numa 1
+kernel 6.8.0-149-generic
+systems-all video render vivado_developers
+GROUP_OK
+CARD_OK
+/tools/Xilinx/Vivado/2024.2
+VIVADO_OK
+/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages:0
+/sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages:0
+MemFree:        501374432 kB
+host ip: 10.1.212.5 10.253.74.110 10.233.1.1 10.233.0.1 
+== 09:28:30 TCP hacc-gpu-u55c-01 -> hacc-u55c-04 (the tools exchange their QPs over it)
+TCP_OK
+== 09:28:35 PAIR check DONE (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)
+   hacc-gpu-u55c-01: hdev rc 0
+   hacc-gpu-u55c-01: ERROR: [Xicom 50-198] Cannot support out-of-date hw_server.  Update to the latest hw_server.
+   hacc-gpu-u55c-01: ERROR: [Labtools 27-3461] Cannot support an older version of hw_server.
+   hacc-gpu-u55c-01: ERROR: [Common 17-39] 'connect_hw_server' failed due to earlier errors.
+   hacc-gpu-u55c-01: card not back as 913f: 0x903f
+   hacc-u55c-04: hdev rc 0
+   hacc-u55c-04: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-u55c-04: insmod rc 0
+   hacc-u55c-04: 1 GiB pages: 16
+   hacc-u55c-04: IP address: 0afd4a50, port: 0, x16, BAR4 0x0000014000000000 0x0000017fffffffff 0x000000000014220c
+   hacc-u55c-04: UP_OK
+UP FAILED
+== 09:30:36 PAIR up FAILED (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)
+GPU NET RUN FAILED: up
+   hacc-gpu-u55c-01: pulled pages_before
+   hacc-u55c-04: pulled program.log
+   hacc-gpu-u55c-01: pulled program.log
+   hacc-u55c-04: pulled pages_before
+   hacc-gpu-u55c-01: revert rc 0
+   hacc-gpu-u55c-01: card 0x903f driver driver, 1 GiB pages 0
+   hacc-u55c-04: rmmod rc 0
+   hacc-u55c-04: revert rc 0
+   hacc-u55c-04: card 0x505c driver xclmgmt, 1 GiB pages 0
+   hacc-u55c-04: DOWN_OK
+DOWN FAILED: a card is NOT back on its default shell
+== 09:31:45 PAIR down FAILED (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)
+SERVERS NOT RESTORED
+GPU NET RUN END (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)

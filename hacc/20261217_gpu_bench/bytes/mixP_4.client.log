@@ -1,0 +1,54 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x50a198, VADDR 00007adb40000000, SIZE 0000000000100000, IP 0x0afd4a72
+Remote: : QPN 0x000000, PSN 0xe683c7, VADDR 000071e240000000, SIZE 0000000000100000, IP 0x0afd4a50
+Client registered
+U1 stores (CPU store -> amy's window -> rose's memory), per size: 64 offsets each
+  size   exact   not landed   partly landed   neighbours changed
+     1 B     64            0               0                    0
+     2 B     64            0               0                    0
+     4 B     64            0               0                    0
+     8 B     64            0               0                    0
+U1 STORES PASS (256 of 256 exact)
+U5 loads at the end of export 2 (it ends at 0x1004): exact read = the pattern, read to the line's end = all ones
+  1 B at 0x1003:               0xff  want               0x36  ALL ONES (read past the export)
+  2 B at 0x1002:             0xffff  want             0x360f  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  8 B at  0xff8:  0x50cf3fae1e8efd6  want  0x50cf3fae1e8efd6  exact
+U5 LOADS TO LINE END (0 of 3 end-of-export loads exact)
+loads (amy's window -> rose's memory), every offset of a line
+    1 B at line 6 byte 6: 0x3a want 0xba (xor 0x80), again right right
+    1 B at line 39 byte 39: 0x69 want 0x6b (xor 0x2), again right right
+  1 B: 2 of 64 wrong
+    2 B at line 5 byte 5: 0x7af5 want 0xfaf5 (xor 0x8000), again other the same
+    2 B at line 6 byte 6: 0xc13a want 0xc3ba (xor 0x280), again the same right
+    2 B at line 37 byte 37: 0x52dd want 0xd2dd (xor 0x8000), again the same the same
+    2 B at line 38 byte 38: 0xa912 want 0xab92 (xor 0x280), again right the same
+    2 B at line 39 byte 39: 0x6069 want 0x606b (xor 0x2), again right the same
+  2 B: 5 of 63 wrong
+    4 B at line 4 byte 4: 0x413a352c want 0x433a352c (xor 0x2000000), again the same the same
+    4 B at line 5 byte 5: 0x803baf5 want 0x803faf5 (xor 0x4000), again other other
+    4 B at line 6 byte 6: 0xd1c8c13a want 0xd1c8c3ba (xor 0x280), again right right
+    4 B at line 7 byte 7: 0x96918881 want 0x96918883 (xor 0x2), again right right
+    4 B at line 37 byte 37: 0xe0eb92dd want 0xe0ebd2dd (xor 0x4000), again other other
+    4 B at line 39 byte 39: 0x7e796069 want 0x7e79606b (xor 0x2), again the same the same
+  4 B: 6 of 61 wrong
+    8 B at line 1 byte 1: 0x902bbf4ede6dfd8 want 0x902fbf4ede6dfd8 (xor 0x400000000000), again other the same
+    8 B at line 3 byte 3: 0x979089823b746d66 want 0x979089827b746d66 (xor 0x40000000), again the same the same
+    8 B at line 4 byte 4: 0x5f565148413a352c want 0x5f565148433a352c (xor 0x2000000), again right right
+    8 B at line 5 byte 5: 0x241f161108017af5 want 0x241f16110803faf5 (xor 0x28000), again other the same
+    8 B at line 6 byte 6: 0xede4dfd6d1c8c13a want 0xede4dfd6d1c8c3ba (xor 0x280), again the same right
+    8 B at line 33 byte 33: 0xe1ea93dcc5ceb7b0 want 0xe1ead3dcc5ceb7b0 (xor 0x400000000000), again the same the same
+    8 B at line 35 byte 35: 0x7f786168535c454e want 0x7f78616a535c454e (xor 0x200000000), again other other
+    8 B at line 36 byte 36: 0x373e392029121d04 want 0x373e39202b121d04 (xor 0x2000000), again right the same
+    8 B at line 37 byte 37: 0xcf7fef9e0eb92dd want 0xcf7fef9e0ebd2dd (xor 0x4000), again other the same
+  8 B: 9 of 57 wrong
+probe (amy) ingress counters (deltas):
+    bursts            267
+    stores            267
+    W wait: no aw     78
+    W wait: queue     35872
+    bursts 1 beat     267
+    misaligned        252
+LOOM BYTES FAIL
+Successfully closed connection to the server

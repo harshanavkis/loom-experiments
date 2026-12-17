@@ -1,0 +1,5 @@
+# swap.sh <stage dir> <out dir>: another image on both cards (driver out, huge pages to 0 so that loom_pair.sh notes the right number to go back to), link up + checked
+P=hacc-u55c-04; G=hacc-gpu-u55c-01; export CARDS=hacc-gpu-u55c-01=2 END=11:00 STAGE=$1 OUT=$2; mkdir -p $OUT
+for h in $P $G; do timeout 60 ssh -tt -o BatchMode=yes $h 'lsmod | grep -q "^loom_coyote " && sudo -n /sbin/rmmod loom_coyote; echo "rmmod rc $?"; echo 0 | sudo -n /usr/bin/tee /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages > /dev/null' 2>/dev/null < /dev/null | grep rmmod | tr -d '\r' | sed "s/^/$h /"; done
+ONLYWARM=1 NODOWN=1 bash $HOME/loom-experiments/hacc/gpu/gpu_net_run.sh $P > $OUT/run.log 2>&1; grep -E 'UP_OK|FAILED|warm-up' $OUT/run.log | cut -c1-150; grep -q 'UWIN PINGPONG PASS' $OUT/run.log && echo "SWAP OK $(md5sum < $STAGE/cyt_top.bit | cut -c1-8)" || echo "SWAP FAILED"
+for h in $P $G; do scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-bytes/loom_bytes_v $h:/tmp/hunnibhavi_loom/ 2>/dev/null; done

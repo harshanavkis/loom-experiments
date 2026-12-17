@@ -1,0 +1,86 @@
+== 09:33:15 check hacc-u55c-04
+card: index 1 /sys/bus/pci/devices/0000:c4:00.0 ip 10.253.74.80 (0AFD4A50) mac 000A350B24D8 id 0x505c numa -1
+kernel 6.8.0-149-generic
+systems-all vivado_developers
+GROUP_OK
+CARD_OK
+/tools/Xilinx/Vivado/2024.2
+VIVADO_OK
+/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages:0
+/sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages:0
+MemFree:        43659812 kB
+host ip: 10.1.212.174 10.253.74.78 10.253.81.79 10.233.1.1 10.233.0.1 
+== 09:33:18 check hacc-gpu-u55c-01
+card: index 2 /sys/bus/pci/devices/0000:81:00.0 ip 10.253.74.114 (0AFD4A72) mac 000A350F5218 id 0x903f numa 1
+kernel 6.8.0-149-generic
+systems-all video render vivado_developers
+GROUP_OK
+CARD_OK
+/tools/Xilinx/Vivado/2024.2
+VIVADO_OK
+/sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages:0
+/sys/kernel/mm/hugepages/hugepages-1048576kB/free_hugepages:0
+MemFree:        500939200 kB
+host ip: 10.1.212.5 10.253.74.110 10.233.1.1 10.233.0.1 
+== 09:33:19 TCP hacc-gpu-u55c-01 -> hacc-u55c-04 (the tools exchange their QPs over it)
+TCP_OK
+== 09:33:24 PAIR check DONE (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)
+   hacc-gpu-u55c-01: HW_READY try 1 targets 4
+   hacc-gpu-u55c-01: hdev rc 0
+   hacc-gpu-u55c-01: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-gpu-u55c-01: insmod rc 0
+   hacc-gpu-u55c-01: 1 GiB pages: 16
+   hacc-gpu-u55c-01: IP address: 0afd4a72, port: 0, x16, BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+   hacc-gpu-u55c-01: UP_OK
+   hacc-u55c-04: HW_READY try 1 targets 1
+   hacc-u55c-04: hdev rc 0
+   hacc-u55c-04: INFO: [Labtools 27-3164] End of startup status: HIGH
+   hacc-u55c-04: insmod rc 0
+   hacc-u55c-04: 1 GiB pages: 16
+   hacc-u55c-04: IP address: 0afd4a50, port: 0, x16, BAR4 0x0000014000000000 0x0000017fffffffff 0x000000000014220c
+   hacc-u55c-04: UP_OK
+== 09:35:28 PAIR up DONE (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)
+FAIL: round timed out (flag 0)
+UWIN PINGPONG FAIL
+== 09:35:39 gpu_net run 1 (hacc-gpu-u55c-01 -> hacc-u55c-04 10.1.212.174)
+ok   GPU memory 0x7ce2a8400000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 69206016 bytes at 0x7ce0c0000000
+GPU NET FAIL (stall)
+rc 1
+peer: L size 0: wrong words 0 TIMEOUT
+PEER DONE
+   hacc-u55c-04: ROCE RX pkgs: 1 ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   hacc-gpu-u55c-01: ROCE RX pkgs: 1 ROCE TX pkgs: 27 PSN drop cnt: 0 Retrans cnt: 24 STRM down: 0 
+     stalled at 18.0 s: GPU rounds done 0, echo here 0 (first expected 1001), bursts 3, stores 2, rdma packets 1, tx acks 0, rx fwd 0, rx drop 0
+     stalled at 19.0 s: GPU rounds done 0, echo here 0 (first expected 1001), bursts 3, stores 2, rdma packets 1, tx acks 0, rx fwd 0, rx drop 0
+     stalled at 20.0 s: GPU rounds done 0, echo here 0 (first expected 1001), bursts 3, stores 2, rdma packets 1, tx acks 0, rx fwd 0, rx drop 0
+GPU NET FAIL (stall)
+rc 1
+Server registered
+peer: no flag 1001 (round 1) in 8 s: flag is 0, rx fwd 0, rx drop 0, stores 0, tx acks 0
+peer: L size 0: wrong words 0 TIMEOUT
+PEER DONE
+ERROR: Failed to read close connection request from the client
+   hacc-gpu-u55c-01: pulled libcoyote.so
+   hacc-u55c-04: pulled libcoyote.so
+   hacc-u55c-04: pulled program.log
+   hacc-gpu-u55c-01: pulled gpu_net_peer
+   hacc-u55c-04: pulled gpu_net_peer
+   hacc-gpu-u55c-01: pulled pages_before
+   hacc-gpu-u55c-01: pulled program.log
+   hacc-u55c-04: pulled pages_before
+   hacc-u55c-04: pulled gpu_net
+   hacc-gpu-u55c-01: pulled gpu_net
+   hacc-gpu-u55c-01: rmmod rc 0
+   hacc-gpu-u55c-01: HW_READY try 1 targets 4
+   hacc-gpu-u55c-01: revert rc 0
+   hacc-gpu-u55c-01: card 0x505c driver xclmgmt, 1 GiB pages 0
+   hacc-gpu-u55c-01: DOWN_OK
+   hacc-u55c-04: rmmod rc 0
+   hacc-u55c-04: HW_READY try 1 targets 1
+   hacc-u55c-04: revert rc 0
+   hacc-u55c-04: card 0x505c driver xclmgmt, 1 GiB pages 0
+   hacc-u55c-04: DOWN_OK
+== 09:37:32 PAIR down DONE (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)
+SERVERS RESTORED
+GPU NET RUN END (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_net_hdrfix)

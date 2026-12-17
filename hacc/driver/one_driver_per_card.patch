@@ -1,0 +1,89 @@
+diff --git a/driver/Makefile b/driver/Makefile
+index de924f38..02251ffc 100644
+--- a/driver/Makefile
++++ b/driver/Makefile
+@@ -29,7 +29,10 @@ TARGET_PLATFORM ?= ultrascale_plus
+ ifeq ($(TARGET_PLATFORM), versal)
+ MODNAME := loom_coyote_versal
+ else
+-MODNAME := loom_coyote
++# INST=b: a driver of its own for a second card in the host (2026-12-17): loom_coyoteb, /dev/loom_fpgab_0_*; load each with slot=<bdf>
++INST ?=
++MODNAME := loom_coyote$(INST)
++ccflags-y += -DLOOM_INST='"$(INST)"'
+ endif
+ obj-m := $(MODNAME).o
+ 
+diff --git a/driver/include/coyote_defs.h b/driver/include/coyote_defs.h
+index 928acd14..38e88266 100644
+--- a/driver/include/coyote_defs.h
++++ b/driver/include/coyote_defs.h
+@@ -84,6 +84,7 @@
+ 
+ // Driver arguments; see coyote_driver.c for details
+ extern char *ip_addr;
++extern char *only_slot;
+ extern char *mac_addr;
+ extern long int eost;
+ extern bool en_hmm;
+@@ -110,9 +111,14 @@ extern bool en_hmm;
+ #define DEV_FPGA_NAME "loom_versal_fpga"
+ #define COYOTE_SYSFS_NAME "loom_versal_sysfs"
+ #else
+-#define COYOTE_DRIVER_NAME "loom_coyote"
+-#define DEV_FPGA_NAME "loom_fpga"
+-#define COYOTE_SYSFS_NAME "loom_sysfs"
++// LOOM_INST (Makefile INST=): a second, independent driver for a second card in the same host (its buffer tables, notifiers and
++// IP / MAC are the module's own): module loom_coyote<INST>, /dev/loom_fpga<INST>_0_*, /sys/kernel/loom_sysfs<INST>_0
++#ifndef LOOM_INST
++#define LOOM_INST ""
++#endif
++#define COYOTE_DRIVER_NAME "loom_coyote" LOOM_INST
++#define DEV_FPGA_NAME "loom_fpga" LOOM_INST
++#define COYOTE_SYSFS_NAME "loom_sysfs" LOOM_INST
+ #endif
+ 
+ // Debug prints
+diff --git a/driver/src/coyote_driver.c b/driver/src/coyote_driver.c
+index 1f1df5dc..c24ff607 100644
+--- a/driver/src/coyote_driver.c
++++ b/driver/src/coyote_driver.c
+@@ -49,6 +49,12 @@ bool en_hmm = false;
+ module_param(en_hmm, bool, 0000);
+ MODULE_PARM_DESC(en_hmm, "Enable HMM");
+ 
++/// Only the card in this slot (e.g. 0000:a1:00.0); empty = every card of this driver's type. With two cards in a host, load one driver
++/// per card (INST, Makefile): the buffer tables are indexed by vFPGA and ctid only, so one driver must not serve two cards
++char *only_slot = "";
++module_param_named(slot, only_slot, charp, 0444);
++MODULE_PARM_DESC(slot, "PCI slot of the only card to take (dddd:bb:dd.f), default any");
++
+ // Include the DMA Buffer mechanism to enable peer-to-peer DMA transfers between FPGAs and GPUs
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
+ MODULE_IMPORT_NS("DMA_BUF");
+diff --git a/driver/src/platform/pci_qdma.c b/driver/src/platform/pci_qdma.c
+index 252a902f..2af2af91 100644
+--- a/driver/src/platform/pci_qdma.c
++++ b/driver/src/platform/pci_qdma.c
+@@ -775,6 +775,8 @@ void shell_pci_remove(struct bus_driver_data *bd_data) {
+ int pci_probe(struct pci_dev *pdev, const struct pci_device_id *id) {
+     int ret_val = 0;
+     dbg_info("probe (pdev = 0x%p, pci_id = 0x%p)\n", pdev, id);
++    if (*only_slot && strcmp(only_slot, pci_name(pdev)))
++        return -ENODEV;     // another driver's card (module parameter slot)
+ 
+     // Allocate memory for the device instance
+     struct bus_driver_data *bd_data = devm_kzalloc(&pdev->dev, sizeof(struct bus_driver_data), GFP_KERNEL);
+diff --git a/driver/src/platform/pci_xdma.c b/driver/src/platform/pci_xdma.c
+index dc435890..6b6bf058 100644
+--- a/driver/src/platform/pci_xdma.c
++++ b/driver/src/platform/pci_xdma.c
+@@ -560,6 +560,8 @@ void shell_pci_remove(struct bus_driver_data *bd_data) {
+ int pci_probe(struct pci_dev *pdev, const struct pci_device_id *id) {
+     int ret_val = 0;
+     dbg_info("probe (pdev = 0x%p, pci_id = 0x%p)\n", pdev, id);
++    if (*only_slot && strcmp(only_slot, pci_name(pdev)))
++        return -ENODEV;     // another driver's card (module parameter slot)
+ 
+     // Allocate memory for the device instance
+     struct bus_driver_data *bd_data = devm_kzalloc(&pdev->dev, sizeof(struct bus_driver_data), GFP_KERNEL);
