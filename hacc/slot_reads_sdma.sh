@@ -43,6 +43,8 @@ gpu() {         # gpu <name> <command on G>, with gpu_net_peer on P if the comma
 say "SLOT START: $P answers, $G asks; $(left) min to $END; $O"
 # ONLY=new: just the new image, on both cards: its reads (P answers), then the GPU's copy engine and stores through it
 if [ "${ONLY:-}" = new ]; then need 20 "the new image"; image new $NEW $NEW; reads new 10; for k in 1 2; do gpu sdma_net_$k "./gpu_sdma net @"; done; gpu stores_net "env TXWIN=32 ./gpu_net @"; say "SLOT TESTS DONE, $(left) min left"; exit 0; fi
+# ONLY=read: the GPU reads P's memory through the window. P answers, so it needs w38arb1g (w38hdr1g returns wrong bits); G asks with w38hdr1g
+if [ "${ONLY:-}" = read ]; then need 20 "the GPU's reads"; image gpuread $OLD $HDR; for k in 1 2 3; do gpu sdma_read_$k "./gpu_sdma read @"; done; say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:=0}" = 0 ] || while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 10; done; exit 0; fi
 need 40 "the GPU part"; image gpu $OLD $HDR
 gpu sdma_local_1 "./gpu_sdma local"; gpu sdma_local_2 "./gpu_sdma local"
 for k in 1 2 3; do gpu sdma_net_$k "./gpu_sdma net @"; gpu stores_net_$k "env TXWIN=32 ./gpu_net @"; done
