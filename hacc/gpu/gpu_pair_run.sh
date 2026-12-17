@@ -2,7 +2,7 @@
 # GPU <-> GPU over the network inside hacc-gpu-u55c-01: GPU 1 - U55C 81:00.0 - HACC's switch - U55C a1:00.0 - GPU 0.
 # One driver per card (2026-12-17, owner's idea; one driver for both crashed on 12-16: its buffer tables do not name the card): loom_coyote.ko slot=0000:a1:00.0
 # (/dev/loom_fpga_0_*) and loom_coyoteb.ko slot=0000:81:00.0 (/dev/loom_fpgab_0_*), each with its card's IP and MAC; from hacc-two (driver INST=, Makefile).
-#   END=HH:MM bash gpu_pair_run.sh        (tmux; only this server booked; always restores both cards)      RUNS=n (3), STAGE, OUT
+#   END=HH:MM bash gpu_pair_run.sh        (tmux; only this server booked; always restores both cards)      WINS="16 32 ..." = one run per ack window, STAGE, OUT
 set -uo pipefail
 G=hacc-gpu-u55c-01; END=${END:?END=HH:MM}; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; ST=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage}; DRV=/scratch/harshanavkis/loom-proj/hacc-two; W=/tmp/hunnibhavi_loom
 OUT=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_gpu_pair}; mkdir -p "$OUT"; say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
@@ -22,7 +22,7 @@ down() {
         for b in a1 81; do echo "$b: $(cat /sys/bus/pci/devices/0000:$b:00.0/device) $(basename $(readlink /sys/bus/pci/devices/0000:$b:00.0/driver))"; done; echo "modules $(lsmod | grep -c ^loom_coyote)"; echo "Oops/BUG $(sudo -n dmesg | grep -cE "Oops|BUG:|kernel BUG")"' | tee "$OUT/down.log"
     [ "$(grep -c '0x505c xclmgmt' "$OUT/down.log")" = 2 ] && grep -q 'modules 0' "$OUT/down.log" && echo "SERVER RESTORED" || echo "SERVER NOT RESTORED"; say "PAIR RUN END ($OUT)"; }
 trap down EXIT
-on "mkdir -p $W && chmod 700 $W" > /dev/null; scp -q -o BatchMode=yes $ST/{cyt_top.bit,uwin_pingpong} $DRV/*.ko $GST/{gpu_pp,libcoyote.so} $G:$W/ 2> /dev/null || { echo "PAIR RUN FAILED: copy"; exit 1; }
+on "mkdir -p $W && chmod 700 $W" > /dev/null; scp -q -o BatchMode=yes $ST/{cyt_top.bit,uwin_pingpong} $DRV/*.ko /scratch/harshanavkis/loom-proj/hacc-bytes/loom_bytes_v $GST/{gpu_pp,libcoyote.so} $G:$W/ 2> /dev/null || { echo "PAIR RUN FAILED: copy"; exit 1; }
 say "program both cards"
 T=500 ont 'export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh; cd '$W'; '"$HW"' for d in 1 2; do timeout 200 hdev program bitstream -d $d -p '$W'/cyt_top.bit --hotplug 1 --remote 0 > program_$d.log 2>&1; echo "program $d rc $?"; done; '"$HWEND"'
     for b in a1 81; do D=/sys/bus/pci/devices/0000:$b:00.0; echo "$b: $(cat $D/device) x$(cat $D/current_link_width) BAR4 $(sed -n 5p $D/resource)"; [ "$(cat $D/vendor)$(cat $D/device)" = 0x10ee0x913f ] && read -r _ e _ < <(sed -n 5p $D/resource) && [ $((e)) -gt 0 ] || { echo CARD_BAD; exit 1; }; done
@@ -33,6 +33,15 @@ grep -q UP_DONE "$OUT/up.log" && grep -q 'a1: driver loom_coyote$' "$OUT/up.log"
 say "small pings from the host port (without them the first packets can get lost)"; on 'for k in 1 2; do for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done; done'
 st() { on 'for i in loom_sysfs_0 loom_sysfsb_0; do echo "   $i: $(tr -s " " < /sys/kernel/$i/cyt_attr_nstats | grep -E "^(ROCE|PSN|Retr|STRM)" | tr "\n" " ")"; done; echo "   Oops/BUG $(sudo -n dmesg 2>/dev/null | grep -cE "Oops|BUG:|kernel BUG")"'; }
 L="cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout"; PORT=${PORT:-19400}
-for n in $(seq ${RUNS:-3}); do say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n"
-    T=95 on "$L 85 ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
+# A CPU load from a window whose link is dead never gets its answer and can take the whole host down (hacc-gpu-u55c-01, 2026-12-17 10:38): no loads before
+# a CPU ping-pong (stores only) between the two cards has passed. uwin_pingpong takes its card from LOOM_DEV like loom_bytes
+warm=0; [ "${BYTES:-0}" -gt 0 ] && for k in 1 2 3 4; do PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong --server --port $PORT --size 64 --rounds 2100" > "$OUT/prime_$k.server.log" & sp=$!
+    sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/prime_$k.client.log"; wait $sp; grep -q 'UWIN PINGPONG PASS' "$OUT/prime_$k.client.log" && { warm=1; break; }; on 'for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done'; done
+[ "${BYTES:-0}" -gt 0 ] && { [ $warm = 1 ] && echo "link checked" || { echo "LINK DEAD: no loads, byte test skipped"; BYTES=0; }; }
+# BYTES=n: n times the byte test (loom_bytes, CPU stores and loads) in each direction between the two cards: the --mem side's card answers the loads
+for k in $(seq ${BYTES:-0}); do for pr in "loom_fpga loom_fpgab" "loom_fpgab loom_fpga"; do set -- $pr; PORT=$((PORT + 10))
+    T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/bytes_$1_$k.server.log" & sp=$!; sleep 3; T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT" > "$OUT/bytes_$1_$k.client.log"; wait $sp
+    echo "answering card $1 run $k: $(grep -E ' B: [0-9]+ of' "$OUT/bytes_$1_$k.client.log" | tr -s ' ' | tr '\n' ';') $(grep -E 'U1 STORES|LOOM BYTES' "$OUT/bytes_$1_$k.client.log" | tr '\n' ' ')"; done; done
+n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
+    T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done

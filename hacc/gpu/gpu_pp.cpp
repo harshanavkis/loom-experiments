@@ -97,6 +97,8 @@ int main(int argc, char **argv) {
     const uint32_t card = uint32_t(atoi(ca.c_str() + (co == std::string::npos ? 0 : co + 1))); const int gpu = atoi(argv[2]); const bool srv = std::string(argv[3]) == "server"; const uint16_t port = uint16_t(atoi(argv[4])); using namespace loom_switch;
     auto ag = gpus(); HIP(hipSetDevice(gpu)); bool ok = true;
     coyote::cThread q(0, getpid(), card, nullptr, pre), t(0, getpid(), card, nullptr, pre); void *st = srv ? q.initRDMA(STAGING, port) : q.initRDMA(STAGING, port, argv[3]); if (!st) { printf("FAIL: initRDMA\n"); return 1; }
+    if (const char *e = getenv("TXWIN")) csr_write(q, TX_CTL, strtoull(e, nullptr, 0) & 0xff);      // the ack window in packets (gpu_net.cpp)
+    printf("ack window %lu packets\n", (unsigned long) (csr_read(q, TX_CTL) & 0xff));
     uint64_t *in = static_cast<uint64_t *>(t.getMem({coyote::CoyoteAllocType::HPF, PG})), *gin = nullptr, *gmem = nullptr, *tick = nullptr; *in = 0;
     HIP(hipHostRegister(in, PG, hipHostRegisterDefault)); HIP(hipHostGetDevicePointer(reinterpret_cast<void **>(&gin), in, 0));
     HIP(hipMalloc(&gmem, GPUB)); HIP(hipMemset(gmem, 0, GPUB)); HIP(hipDeviceSynchronize()); if (!gpu_target(t, gmem, GPUB)) return 1;
@@ -105,7 +107,7 @@ int main(int argc, char **argv) {
     if (fd < 0 || !wr_full(fd, &m, sizeof(m)) || !rd_full(fd, &h, sizeof(h)) || h.magic != NMAGIC) { printf("FAIL: hello\n"); return 1; }
     csr_write(q, RDMA_STAGING_VA, h.staging_va); program_window(q, 1, true, q.getCtid(), reinterpret_cast<void *>(h.data_ref), GPUB, 0, h.ctid); program_window(q, 2, true, q.getCtid(), reinterpret_cast<void *>(h.flag_ref), PG, GPUB, h.ctid);
     volatile uint64_t *w = window_for_gpu(q, ag.at(gpu), GPUB + (2 << 20)); if (!w) return 1; char go = 1; uint64_t base = 1000; const uint64_t R = 2100; const double MHZ = 25;
-    for (uint64_t sz : {0ULL, 64ULL, 256ULL, 1024ULL, 4096ULL, 16384ULL, 65536ULL}) {
+    for (uint64_t sz : {0ULL, 64ULL, 256ULL, 1024ULL, 4096ULL, 16384ULL, 65536ULL, 262144ULL, 1048576ULL}) {
         wr_full(fd, &go, 1); if (!rd_full(fd, &go, 1)) break; memset(tick, 0, 1 << 16); const auto a = clk::now();
         k_pp<<<1, 256>>>(w, w + GPUB / 8, gin, tick, sz / 8, base, R, !srv, srv ? 7 : 0); HIP(hipDeviceSynchronize()); const double tot = us(a, clk::now()); usleep(2000); wr_full(fd, &go, 1); if (!rd_full(fd, &go, 1)) break;
         std::vector<uint64_t> bk(std::max<uint64_t>(sz / 8, 1)); if (sz) HIP(hipMemcpy(bk.data(), gmem, sz, hipMemcpyDeviceToHost)); uint64_t bad = 0, dead = 0; for (uint64_t i = 0; i < sz / 8; i++) bad += bk[i] != npat(i, base + R + (srv ? 0 : 7));

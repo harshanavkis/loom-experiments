@@ -1,0 +1,107 @@
+== 10:24:51 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 10:28:02 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 829ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+== 10:28:06 GPU 0 (card a1) <-> GPU 1 (card 81), run 1, ack window 16
+ok   GPU memory 0x710c23200000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x710b40000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.76 p50 5.76 p99 5.84 max 6.5; wrong words here 0 (clock check: GPU 24557 us, CPU 25331 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.28 p50 7.92 p99 8.56 max 8.6; wrong words here 0 (clock check: GPU 33703 us, CPU 33969 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.36 p50 8.00 p99 8.08 max 8.2; wrong words here 0 (clock check: GPU 32550 us, CPU 32800 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.28 p50 7.92 p99 8.56 max 8.6; wrong words here 0 (clock check: GPU 33608 us, CPU 33851 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 8.32 p50 8.40 p99 9.76 max 9.8; wrong words here 0 (clock check: GPU 36244 us, CPU 36492 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 20.64 p50 22.08 p99 22.72 max 23.4; wrong words here 0 (clock check: GPU 93108 us, CPU 93370 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 72.16 p50 77.92 p99 81.20 max 1720.0; wrong words here 0 (clock check: GPU 331585 us, CPU 331872 us)
+ok   GPU <-> GPU 262144 B one-way us: p0 315.04 p50 318.48 p99 319.92 max 320.6; wrong words here 0 (clock check: GPU 1337362 us, CPU 1337667 us)
+ok   GPU <-> GPU 1048576 B one-way us: p0 1242.08 p50 1259.04 p99 1270.16 max 2829.5; wrong words here 0 (clock check: GPU 5294808 us, CPU 5295099 us)
+GPU PP PASS (client)
+rc 0
+GPU PP PASS (server)
+rc 0
+   loom_sysfs_0: ROCE RX pkgs: 22531288 ROCE TX pkgs: 22531288 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 22531288 ROCE TX pkgs: 22531288 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:28:20 GPU 0 (card a1) <-> GPU 1 (card 81), run 2, ack window 32
+ok   GPU memory 0x76c822200000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x76c640000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.28 p50 5.92 p99 6.00 max 6.1; wrong words here 0 (clock check: GPU 24230 us, CPU 25003 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.60 p50 7.76 p99 8.40 max 8.4; wrong words here 0 (clock check: GPU 33560 us, CPU 33813 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.68 p50 7.76 p99 8.40 max 8.6; wrong words here 0 (clock check: GPU 33036 us, CPU 33306 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.60 p50 7.76 p99 8.40 max 8.4; wrong words here 0 (clock check: GPU 33298 us, CPU 33559 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 7.84 p50 8.56 p99 9.20 max 9.3; wrong words here 0 (clock check: GPU 35892 us, CPU 36145 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 17.92 p50 19.20 p99 20.00 max 20.5; wrong words here 0 (clock check: GPU 80520 us, CPU 80774 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 59.68 p50 63.84 p99 66.56 max 67.4; wrong words here 0 (clock check: GPU 268154 us, CPU 268405 us)
+ok   GPU <-> GPU 262144 B one-way us: p0 201.84 p50 211.76 p99 216.00 max 1309.9; wrong words here 0 (clock check: GPU 892097 us, CPU 892405 us)
+ok   GPU <-> GPU 1048576 B one-way us: p0 714.32 p50 732.32 p99 743.92 max 747.2; wrong words here 0 (clock check: GPU 3074791 us, CPU 3075089 us)
+GPU PP PASS (client)
+rc 0
+GPU PP PASS (server)
+rc 0
+   loom_sysfs_0: ROCE RX pkgs: 45081479 ROCE TX pkgs: 45081479 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 45081479 ROCE TX pkgs: 45081479 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:28:31 GPU 0 (card a1) <-> GPU 1 (card 81), run 3, ack window 16
+ok   GPU memory 0x7a21fcc00000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x7a2000000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.68 p50 5.76 p99 5.84 max 6.4; wrong words here 0 (clock check: GPU 24494 us, CPU 25272 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.44 p50 8.00 p99 8.32 max 8.7; wrong words here 0 (clock check: GPU 33859 us, CPU 34121 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.44 p50 8.16 p99 8.40 max 8.4; wrong words here 0 (clock check: GPU 33848 us, CPU 34117 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.28 p50 8.00 p99 8.64 max 8.7; wrong words here 0 (clock check: GPU 33731 us, CPU 33972 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 8.32 p50 8.40 p99 9.76 max 10.3; wrong words here 0 (clock check: GPU 35924 us, CPU 36176 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 20.64 p50 22.08 p99 23.36 max 23.4; wrong words here 0 (clock check: GPU 93752 us, CPU 94004 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 72.72 p50 77.28 p99 79.92 max 1683.0; wrong words here 0 (clock check: GPU 329724 us, CPU 329998 us)
+ok   GPU <-> GPU 262144 B one-way us: p0 315.68 p50 318.96 p99 320.40 max 320.6; wrong words here 0 (clock check: GPU 1338555 us, CPU 1338880 us)
+ok   GPU <-> GPU 1048576 B one-way us: p0 1241.52 p50 1259.12 p99 1271.44 max 2899.2; wrong words here 0 (clock check: GPU 5296079 us, CPU 5296414 us)
+GPU PP PASS (client)
+rc 0
+GPU PP PASS (server)
+rc 0
+   loom_sysfs_0: ROCE RX pkgs: 67611215 ROCE TX pkgs: 67611215 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 67611215 ROCE TX pkgs: 67611215 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:28:46 GPU 0 (card a1) <-> GPU 1 (card 81), run 4, ack window 32
+ok   GPU memory 0x79d221000000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x79d140000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.28 p50 5.84 p99 5.92 max 6.5; wrong words here 0 (clock check: GPU 24547 us, CPU 25308 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.44 p50 8.00 p99 8.32 max 8.6; wrong words here 0 (clock check: GPU 33547 us, CPU 33792 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.36 p50 8.08 p99 8.16 max 8.2; wrong words here 0 (clock check: GPU 33373 us, CPU 33618 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.28 p50 7.92 p99 8.32 max 8.7; wrong words here 0 (clock check: GPU 33226 us, CPU 33484 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 7.76 p50 8.48 p99 9.12 max 9.1; wrong words here 0 (clock check: GPU 36594 us, CPU 36843 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 18.16 p50 20.00 p99 20.80 max 21.4; wrong words here 0 (clock check: GPU 83055 us, CPU 83313 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 60.40 p50 64.32 p99 67.60 max 68.8; wrong words here 0 (clock check: GPU 271236 us, CPU 271527 us)
+ok   GPU <-> GPU 262144 B one-way us: p0 203.44 p50 212.48 p99 216.48 max 217.8; wrong words here 0 (clock check: GPU 895265 us, CPU 895566 us)
+ok   GPU <-> GPU 1048576 B one-way us: p0 718.88 p50 737.76 p99 750.08 max 753.4; wrong words here 0 (clock check: GPU 3096892 us, CPU 3097196 us)
+GPU PP PASS (client)
+rc 0
+GPU PP PASS (server)
+rc 0
+   loom_sysfs_0: ROCE RX pkgs: 90185116 ROCE TX pkgs: 90185116 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 90185116 ROCE TX pkgs: 90185116 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:28:57 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 10:30:52 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261217_gpu_pair_bw)
