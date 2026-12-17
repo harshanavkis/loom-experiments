@@ -1,0 +1,72 @@
+== xvlog ==
+== tb_loom_switch_top ==
+ok   T0 programming
+ok   T1/T2 bulk
+ok   T3 stores
+ok   T4 ack window
+ok   T5 rx inline
+ok   T6 rx bulk packets
+ok   T6b rx writes posted ahead
+ok   T6c rx drops and orphans
+ok   T7 ingress and rx racing for sq_wr
+ok   T8 counters
+ok   T9 host DMA boundary counters
+ok   T9b shell write-path counters
+ok   T10 long copy, uwin to landing
+ok   T11 a load is a get
+ok   T12 get answered
+ok   T12b bad gets
+ok   T12c responses under the ack window
+ok   T12d ingress and responses share the payload stream
+ok   T13 reads in flight, answered out of order
+ok   T14 failed reads
+ok   T15 a read after an open write packet
+ok   T16 every slot in use, then wrapping
+ok   T17 a page of reads, one get
+ok   T18 reads that do not continue, a get each
+ok   T19 the timer closes a get
+ok   T20 a page boundary splits
+ok   T21 CPU loads inside lines
+ok   T22 a shared get rejected
+ok   T23 a shared answer kept until its last read
+ok   T24 latency at zero load (lat lines)
+ok   T25 stamps
+ok   T26 read-ahead: a stream answered from blocks, up to the window's end
+ok   T27 a store landing drops the stream; a new one after the quiet time
+ok   T28 the same bytes again: a fresh get, the stream dropped
+ok   T29 a write into the uwin drops the stream
+ok   T30 a packet landing drops the stream
+ok   T31 rejected blocks answer all ones; a partial last page
+ok   T32 the block ring wraps; a reader ahead of it waits
+ok   T33 pages wanted by attached reads are fetched after a drop
+ok   T34 reads in flight across the slot pointers' wrap
+ok   T35 the ramp's bounds from RD_CTL
+ok   T36 no stream while old blocks are out; read-ahead off drops a stream
+ok   T37 a stream starts entering a page after a whole page of reads
+ok   T38 a read that drops a stream does not hold back the next
+ok   T39 DRAIN_CTL: reset 10 ms, writable, at the ingress; nothing drained
+ok   T40 (C1) stores of 4, 2 and 1 B land exactly their bytes
+ok   T41 (C1) an unaligned DMA write lands exactly its bytes
+ok   T42 (C2) a load reads exactly its bytes at the far side
+ok   T43 (C3) the answer to a read does not pass the device's earlier writes
+ok   T44 (C3) R does not pass the host writes of data that arrived before the answer
+ok   T45 (C4) a load does not pass the same requester's earlier store
+ok   T46 (C4) a get waits for the same requester's earlier store
+ok   T47 (C5) an MSI message (4 B) lands after the data
+ok   T48 masked writes of every shape land exactly, one write per run
+ok   T49 a masked write lands only inside its export
+ok   T50 loads of every size at every lane, and bursts, read exactly their bytes
+ok   T51 the realigner: reads split by the shell land on their lanes
+ok   T52 32 narrow loads in flight
+ok   T53 (C3) under load: answers never pass writes taken before their data
+ok   T54 (C4) under load: a get's read waits for every earlier write
+ok   T55 (C3) R waits for every write landed before the answer
+ok   T56 (U4) ORD_CTL quiet: the answer waits for writes the bus presented but had not handed over
+ok   T57 (U2) ORD_CTL delay: R is held the given cycles after the earlier writes completed
+ok   T58 read-ahead performance: back-to-back copies within the bound under the new start rule
+ok   T59 the new start rule: a stream starts while old blocks are out, in the entries after them
+ok   T60 a 27-bit uwin: windows high in it and longer than 2^28 B, writes, a masked store, reads (UWIN_BITS 27)
+ok   T61 a GPU's reads: 4 KiB requests as 256 B pieces, 1-8 open and interleaved, every byte right, read-ahead never slower
+ok   T62 loads at every byte of random lines, random data: 16 x 64 loads right
+PASS: tb_loom_switch_top
+SIM EXIT 0
