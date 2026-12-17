@@ -43,7 +43,7 @@ for k in $(seq ${BYTES:-0}); do for pr in "loom_fpga loom_fpgab" "loom_fpgab loo
     T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/bytes_$1_$k.server.log" & sp=$!; sleep 3; T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT --rounds ${ROUNDS:-0}" > "$OUT/bytes_$1_$k.client.log"; wait $sp
     echo "answering card $1 run $k: $(grep -E ' B: [0-9]+ of' "$OUT/bytes_$1_$k.client.log" | tr -s ' ' | tr '\n' ';') $(grep -E 'U1 STORES|LOOM BYTES|^random loads|^long reads' "$OUT/bytes_$1_$k.client.log" | cut -c1-60 | tr '\n' ' ')"; done; done
 # DIAG=n: n times what limits a GPU's reads, for each GPU and card (no network). READS=n: n times GPU 0 reads through its card, the switch and the other card: the
-# host's memory, then GPU 1's; and GPU 1 reads GPU 0's. The answering card needs an image that reads right (STAGE=hacc-stage-old: w38arb1g)
+# host's memory, then GPU 1's; and GPU 1 reads GPU 0's. The answering card needs an image that reads right (the default one, w38hdr1g2, does)
 for k in $(seq ${DIAG:-0}); do for dv in loom_fpga loom_fpgab; do for g in 0 1; do say "diag GPU $g, $dv, run $k"; T=100 on "cd $W && LOOM_DEV=$dv GPU=$g LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_sdma diag; echo rc \$?" > "$OUT/diag_${dv}_gpu${g}_$k.log"
     grep -E '^(ok   diag|FAIL|GPU SDMA FAIL|rc [1-9])' "$OUT/diag_${dv}_gpu${g}_$k.log" | cut -c1-230; done; done; st; done
 for k in $(seq ${READS:-0}); do for t in "host loom_fpga 0 loom_fpgab 1 gpu_net_peer read" "gpu loom_fpga 0 loom_fpgab 1 gpu_sdma_peer readgpu" "gpu loom_fpgab 1 loom_fpga 0 gpu_sdma_peer readgpu"; do set -- $t; PORT=$((PORT + 10))
@@ -55,6 +55,16 @@ for k in $(seq ${SDMA:-0}); do for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 
     T=165 on "cd $W && LOOM_DEV=$3 GPU=$4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/sdma_peer_gpu$4_$k.log" & sp=$!; sleep 5
     T=150 on "cd $W && LOOM_DEV=$1 GPU=$2 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 140 ./gpu_sdma pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/sdma_from_gpu$2_$k.log"; wait $sp
     grep -E '^(ok  .*(pair|net)|FAIL|GPU SDMA|rc [1-9])' "$OUT/sdma_from_gpu$2_$k.log" | cut -c1-215; grep -E '^FAIL|TIMEOUT|PEER DONE|^rc [1-9]' "$OUT/sdma_peer_gpu$4_$k.log"; st; done; done
+# MANY=n: n times many threads of GPU 0 share one copy queue, into and from GPU 1's memory (gpu_sdma manygpu)
+for k in $(seq ${MANY:-0}); do PORT=$((PORT + 10)); say "many threads of GPU 0 <-> GPU 1's memory, run $k"
+    T=165 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/many_peer_$k.log" & sp=$!; sleep 5
+    T=150 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 140 ./gpu_sdma manygpu 127.0.0.1 $PORT; echo rc \$?" > "$OUT/many_$k.log"; wait $sp
+    grep -E '^(ok   many|FAIL|GPU SDMA|rc [1-9])' "$OUT/many_$k.log" | cut -c1-260; grep -E '^FAIL|TIMEOUT|^rc [1-9]' "$OUT/many_peer_$k.log"; st; done
+# XCHG=n: n times both GPUs write into each other's memory at the same time (gpu_sdma xchg)
+for k in $(seq ${XCHG:-0}); do PORT=$((PORT + 10)); say "GPU 0 <-> GPU 1, both ways at once, run $k"
+    T=125 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 115 ./gpu_sdma xchg server $PORT; echo rc \$?" > "$OUT/xchg_gpu1_$k.log" & sp=$!; sleep 5
+    T=110 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 100 ./gpu_sdma xchg 127.0.0.1 $PORT; echo rc \$?" > "$OUT/xchg_gpu0_$k.log"; wait $sp
+    for g in 0 1; do grep -E '^(ok   xchg|FAIL|GPU SDMA|rc [1-9])' "$OUT/xchg_gpu${g}_$k.log" | cut -c1-200 | sed "s/^/GPU $g: /"; done; st; done
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done

@@ -1,0 +1,3 @@
+# repeats of the day's main GPU numbers (hacc-gpu-u55c-01's GPU 0 <-> hacc-u55c-04's host memory) and the CPU stores of both servers with the card's counters
+for h in $P $G; do echo "-- $h $(on $h 'lscpu | grep "Model name" | tr -s " "; uname -r')"; on $h "cd $W && export LD_LIBRARY_PATH=$W; ./csrs > c0.txt 2>&1; taskset -c \$(cat /sys/bus/pci/drivers/loom_coyote/0000:*/local_cpulist) timeout 60 ./uwin_probe 1048576 256 | grep -E 'bulk|PASS|FAIL'; ./csrs > c1.txt 2>&1; diff c0.txt c1.txt"; done
+for k in 1 2 3 4 5; do gpu sdma_net_r$k "./gpu_sdma net @"; gpu sdma_read_r$k "./gpu_sdma read @"; gpu many_r$k "./gpu_sdma many @"; gpu stores_net_r$k "env TXWIN=32 ./gpu_net @"; done

@@ -2,11 +2,11 @@
 # One HACC booking, hacc-gpu-u55c-01 (G) + a hacc-u55c (P), owner logged in on both. clara, tmux:
 #   END=HH:MM bash slot_reads_sdma.sh [hacc-u55c-04]
 # 1. GPU-initiated copy engine on G: queue alone + window to its own host (no network), then over the network to P; gpu_net (the GPU's own stores) beside it.
-#    Existing images: w38hdr1g (lost-beat fix) on G, which sends, w38arb1g on P, which receives. No card reads host memory here (w38hdr1g does that wrong)
-# 2. reads answered by P: with w38hdr1g (its three bits always 0, or of another moment?), then with the new image if it is staged by then ($NEW). G asks
+#    Images: the default one (hacc-stage = w38hdr1g2 since 2026-12-17: lost-beat fix, reads right) on G, which sends, w38arb1g on P, which receives
+# 2. reads answered by P with the image in $NEW (default: the default one). G asks
 # Always: an image only after a link check with stores both ways (gpu_net_run.sh); loom_bytes checks its stores before its first load. Down at the end.
 set -uo pipefail
-P=${1:-hacc-u55c-04}; G=hacc-gpu-u55c-01; export END=${END:?END=HH:MM}; NEW=${NEW:-/scratch/harshanavkis/loom-proj/hacc-stage2}; H=$(cd "$(dirname "$0")" && pwd)
+P=${1:-hacc-u55c-04}; G=hacc-gpu-u55c-01; export END=${END:?END=HH:MM}; NEW=${NEW:-/scratch/harshanavkis/loom-proj/hacc-stage}; H=$(cd "$(dirname "$0")" && pwd)
 HDR=/scratch/harshanavkis/loom-proj/hacc-stage; OLD=/scratch/harshanavkis/loom-proj/hacc-stage-old; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; W=/tmp/hunnibhavi_loom; export CARDS=${CARDS:-hacc-gpu-u55c-01=2}
 O=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_reads_sdma}; mkdir -p $O; exec > >(tee -a $O/slot.log) 2>&1
 on() { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1 | grep -vE '^\||^\+-|Ubuntu|^$'; }
@@ -43,13 +43,14 @@ gpu() {         # gpu <name> <command on G>, with gpu_net_peer on P if the comma
 say "SLOT START: $P answers, $G asks; $(left) min to $END; $O"
 # ONLY=new: just the new image, on both cards: its reads (P answers), then the GPU's copy engine and stores through it
 if [ "${ONLY:-}" = new ]; then need 20 "the new image"; image new $NEW $NEW; reads new 10; for k in 1 2; do gpu sdma_net_$k "./gpu_sdma net @"; done; gpu stores_net "env TXWIN=32 ./gpu_net @"; say "SLOT TESTS DONE, $(left) min left"; exit 0; fi
+# ONLY=hold: the default image on both cards, loom_pair.sh's test steps, then the cards stay up for slot_more.sh until HOLD min before the end
+if [ "${ONLY:-}" = hold ]; then need 20 "the hold"; image gpu $NEW $NEW; OUT=$L bash $H/loom_pair.sh test $P $G; say "SLOT TESTS DONE, $(left) min left, cards held"; while [ "$(left)" -gt "${HOLD:=12}" ]; do [ -f $O/release ] && break; sleep 10; done; exit 0; fi
 # ONLY=newlim: the new image on both cards: do its reads come back right (loom_bytes, then the GPU)? and where a read's time goes, and what sets its rate
 if [ "${ONLY:-}" = newlim ]; then need 20 "the new image"; image new $NEW $NEW; reads new 10; for k in 1 2; do gpu readlim_$k "./gpu_sdma readlim @"; gpu sdma_read_$k "./gpu_sdma read @"; done; gpu sdma_net "./gpu_sdma net @"; gpu stores_net "env TXWIN=32 ./gpu_net @"; say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:=0}" = 0 ] || while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 10; done; exit 0; fi
-# ONLY=read: the GPU reads P's memory through the window. P answers, so it needs w38arb1g (w38hdr1g returns wrong bits); G asks with w38hdr1g
+# ONLY=read: the GPU reads P's memory through the window. P answers with w38arb1g, G asks with the default image
 if [ "${ONLY:-}" = read ]; then need 20 "the GPU's reads"; image gpuread $OLD $HDR; for k in 1 2 3; do gpu sdma_read_$k "./gpu_sdma read @"; done; say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:=0}" = 0 ] || while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 10; done; exit 0; fi
 need 40 "the GPU part"; image gpu $OLD $HDR
 gpu sdma_local_1 "./gpu_sdma local"; gpu sdma_local_2 "./gpu_sdma local"
 for k in 1 2 3; do gpu sdma_net_$k "./gpu_sdma net @"; gpu stores_net_$k "env TXWIN=32 ./gpu_net @"; done
-need 30 "the reads"; image failing $HDR $OLD; reads failing 3
 if [ -f $NEW/cyt_top.bit ]; then need 30 "the new image"; image new $NEW $OLD; reads new 10; else say "no new image staged ($NEW): its reads are left out"; fi
 say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:=0}" = 0 ] || { say "cards kept up until $HOLD min before the end"; while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 20; done; }

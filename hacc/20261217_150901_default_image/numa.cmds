@@ -1,0 +1,3 @@
+# CPU stores of the GPU server into its own host memory through the card: slow because of the socket?
+on $G "which numactl; numactl -H | grep -E 'cpus|free'; for n in 0 1; do echo \"node\$n 1 GiB pages \$(cat /sys/devices/system/node/node\$n/hugepages/hugepages-1048576kB/free_hugepages)\"; done; cat /sys/bus/pci/drivers/loom_coyote/0000:*/numa_node"
+for c in 0 1; do for m in 0 1; do on $G "cd $W && export LD_LIBRARY_PATH=$W; echo \"CPU socket $c, memory socket $m: \$(numactl --cpunodebind=$c --membind=$m timeout 40 ./uwin_probe 1048576 256 2>&1 | grep -E 'bulk|FAIL' | tr '\n' ' ')\""; done; done

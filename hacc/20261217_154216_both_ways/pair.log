@@ -1,0 +1,100 @@
+== 16:42:21 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 16:45:33 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 16:45:50 GPU 0 <-> GPU 1, both ways at once, run 1
+GPU 0: ok   xchg, one way      65536 B: 13.2 us a round; this GPU sends  4.95 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways    65536 B: 17.3 us a round; this GPU sends  3.79 GB/s and receives  3.79 GB/s; wrong words 0
+GPU 0: ok   xchg, one way    1048576 B: 88.6 us a round; this GPU sends 11.84 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways  1048576 B: 121.8 us a round; this GPU sends  8.61 GB/s and receives  8.61 GB/s; wrong words 0
+GPU 0: ok   xchg, one way    4194304 B: 344.8 us a round; this GPU sends 12.16 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways  4194304 B: 428.9 us a round; this GPU sends  9.78 GB/s and receives  9.78 GB/s; wrong words 0
+GPU 0: ok   xchg, one way   67108864 B: 6474.1 us a round; this GPU sends 10.37 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways 67108864 B: 6486.4 us a round; this GPU sends 10.35 GB/s and receives 10.35 GB/s; wrong words 0
+GPU 0: GPU SDMA PASS (xchg, submitted by gpu)
+GPU 1: ok   xchg, one way      65536 B: 13.3 us a round; this GPU sends  0.00 GB/s and receives  4.94 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways    65536 B: 17.3 us a round; this GPU sends  3.79 GB/s and receives  3.79 GB/s; wrong words 0
+GPU 1: ok   xchg, one way    1048576 B: 89.0 us a round; this GPU sends  0.00 GB/s and receives 11.78 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways  1048576 B: 121.8 us a round; this GPU sends  8.61 GB/s and receives  8.61 GB/s; wrong words 0
+GPU 1: ok   xchg, one way    4194304 B: 344.6 us a round; this GPU sends  0.00 GB/s and receives 12.17 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways  4194304 B: 428.9 us a round; this GPU sends  9.78 GB/s and receives  9.78 GB/s; wrong words 0
+GPU 1: ok   xchg, one way   67108864 B: 5861.3 us a round; this GPU sends  0.00 GB/s and receives 11.45 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways 67108864 B: 6484.8 us a round; this GPU sends 10.35 GB/s and receives 10.35 GB/s; wrong words 0
+GPU 1: GPU SDMA PASS (xchg, submitted by gpu)
+   loom_sysfs_0: ROCE RX pkgs: 2453394 ROCE TX pkgs: 2453394 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 2453394 ROCE TX pkgs: 2453394 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:45:58 GPU 0 <-> GPU 1, both ways at once, run 2
+GPU 0: ok   xchg, one way      65536 B: 13.3 us a round; this GPU sends  4.94 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways    65536 B: 17.4 us a round; this GPU sends  3.77 GB/s and receives  3.77 GB/s; wrong words 0
+GPU 0: ok   xchg, one way    1048576 B: 88.5 us a round; this GPU sends 11.85 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways  1048576 B: 121.8 us a round; this GPU sends  8.61 GB/s and receives  8.61 GB/s; wrong words 0
+GPU 0: ok   xchg, one way    4194304 B: 344.0 us a round; this GPU sends 12.19 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways  4194304 B: 429.7 us a round; this GPU sends  9.76 GB/s and receives  9.76 GB/s; wrong words 0
+GPU 0: ok   xchg, one way   67108864 B: 5525.6 us a round; this GPU sends 12.15 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways 67108864 B: 6483.1 us a round; this GPU sends 10.35 GB/s and receives 10.35 GB/s; wrong words 0
+GPU 0: GPU SDMA PASS (xchg, submitted by gpu)
+GPU 1: ok   xchg, one way      65536 B: 13.3 us a round; this GPU sends  0.00 GB/s and receives  4.94 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways    65536 B: 17.4 us a round; this GPU sends  3.77 GB/s and receives  3.77 GB/s; wrong words 0
+GPU 1: ok   xchg, one way    1048576 B: 88.8 us a round; this GPU sends  0.00 GB/s and receives 11.80 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways  1048576 B: 121.8 us a round; this GPU sends  8.61 GB/s and receives  8.61 GB/s; wrong words 0
+GPU 1: ok   xchg, one way    4194304 B: 344.5 us a round; this GPU sends  0.00 GB/s and receives 12.18 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways  4194304 B: 429.8 us a round; this GPU sends  9.76 GB/s and receives  9.76 GB/s; wrong words 0
+GPU 1: ok   xchg, one way   67108864 B: 5525.9 us a round; this GPU sends  0.00 GB/s and receives 12.14 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways 67108864 B: 6483.7 us a round; this GPU sends 10.35 GB/s and receives 10.35 GB/s; wrong words 0
+GPU 1: GPU SDMA PASS (xchg, submitted by gpu)
+   loom_sysfs_0: ROCE RX pkgs: 4896677 ROCE TX pkgs: 4896677 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4896677 ROCE TX pkgs: 4896677 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:46:05 GPU 0 <-> GPU 1, both ways at once, run 3
+GPU 0: ok   xchg, one way      65536 B: 13.3 us a round; this GPU sends  4.94 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways    65536 B: 17.3 us a round; this GPU sends  3.78 GB/s and receives  3.78 GB/s; wrong words 0
+GPU 0: ok   xchg, one way    1048576 B: 88.7 us a round; this GPU sends 11.83 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways  1048576 B: 121.9 us a round; this GPU sends  8.60 GB/s and receives  8.60 GB/s; wrong words 0
+GPU 0: ok   xchg, one way    4194304 B: 344.7 us a round; this GPU sends 12.17 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways  4194304 B: 429.2 us a round; this GPU sends  9.77 GB/s and receives  9.77 GB/s; wrong words 0
+GPU 0: ok   xchg, one way   67108864 B: 6140.7 us a round; this GPU sends 10.93 GB/s and receives  0.00 GB/s; wrong words 0
+GPU 0: ok   xchg, both ways 67108864 B: 6482.8 us a round; this GPU sends 10.35 GB/s and receives 10.35 GB/s; wrong words 0
+GPU 0: GPU SDMA PASS (xchg, submitted by gpu)
+GPU 1: ok   xchg, one way      65536 B: 13.3 us a round; this GPU sends  0.00 GB/s and receives  4.93 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways    65536 B: 17.3 us a round; this GPU sends  3.78 GB/s and receives  3.78 GB/s; wrong words 0
+GPU 1: ok   xchg, one way    1048576 B: 89.1 us a round; this GPU sends  0.00 GB/s and receives 11.77 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways  1048576 B: 121.9 us a round; this GPU sends  8.60 GB/s and receives  8.60 GB/s; wrong words 0
+GPU 1: ok   xchg, one way    4194304 B: 344.5 us a round; this GPU sends  0.00 GB/s and receives 12.17 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways  4194304 B: 429.2 us a round; this GPU sends  9.77 GB/s and receives  9.77 GB/s; wrong words 0
+GPU 1: ok   xchg, one way   67108864 B: 5530.4 us a round; this GPU sends  0.00 GB/s and receives 12.13 GB/s; wrong words 0
+GPU 1: ok   xchg, both ways 67108864 B: 6483.0 us a round; this GPU sends 10.35 GB/s and receives 10.35 GB/s; wrong words 0
+GPU 1: GPU SDMA PASS (xchg, submitted by gpu)
+   loom_sysfs_0: ROCE RX pkgs: 7339916 ROCE TX pkgs: 7339916 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7339916 ROCE TX pkgs: 7339916 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:46:13 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 16:48:07 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261217_154216_both_ways)

@@ -22,8 +22,14 @@ open(p,'w').write(s)
 p=b+'/pnr_shell.tcl'; s=open(p).read()
 i=s.index('open_checkpoint "$dcp_dir/shell_linked.dcp"'); m='write_checkpoint -force "$dcp_dir/shell_opted.dcp"'; j=s.index(m)+len(m)
 s=s[:i]+('open_checkpoint "$dcp_dir/shell_linked.dcp"\nopt_design -directive '+opt+'\n'+m if opt else 'open_checkpoint "$dcp_dir/shell_opted.dcp"')+s[j:]
+# the check for direct die crossings (Coyote scripts/impl/check_die_crossings.tcl): $S was generated before it existed (2026-12-17), so it is taken from the template
+if 'check_die_crossings' not in s:
+    t=open(b+'/../../../../scripts/impl/pnr_shell.tcl.in').read(); blocks=re.findall(r'if \{\$cfg\(fdev\) eq "u55c"\} \{\n.*?\n\}\n',t,re.S); assert len(blocks)==2
+    for a,n in [('source "'+b+'/base.tcl"\n','source "$scripts_dir/impl/check_die_crossings.tcl"\n'),('puts "[color $clr_flow "** Shell phys_opt_design completed"]"\n',blocks[0]),('puts "[color $clr_flow "** Shell post route phys_opt_design completed"]"\n',blocks[1])]:
+        assert s.count(a)==1,a; s=s.replace(a,a+n)
 open(p,'w').write(s)
 PY
+grep -c 'check_die_crossings "' $B/pnr_shell.tcl | grep -qx 2 || { echo "the die-crossing check is missing in $B/pnr_shell.tcl"; exit 1; }
 grep -l "$S" $B/*.tcl && { echo "old paths left"; exit 1; }
 { cat $S/BUILD_INFO.txt; echo "resumed:    $(date -Is) from dec17_u55c_full/checkpoints, opt_design ${OPT:-as there (Explore)}, incremental from ${INCR:-none}, place_design -directive $DIR, no phys_opt after routing"; } > $B/BUILD_INFO.txt
 source $C/scripts/fpga/vivado_env.sh; V=/share/xilinx/Vivado/2023.2/bin/vivado

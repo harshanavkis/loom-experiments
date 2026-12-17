@@ -1,0 +1,5 @@
+while ! grep -q 'MORE END rep\|SLOT STOPPED\|SLOT FAILED' /home/harshanavkis/loom-experiments/hacc/20261217_150901_default_image/rep.log; do sleep 3; done
+OUT=/home/harshanavkis/loom-experiments/hacc/20261217_150901_default_image PORT0=26000 timeout 300 bash /home/harshanavkis/loom-experiments/hacc/slot_more.sh numa /home/harshanavkis/loom-experiments/hacc/20261217_150901_default_image/numa.cmds
+touch /home/harshanavkis/loom-experiments/hacc/20261217_150901_default_image/release; while ! grep -q 'SLOT END' /home/harshanavkis/loom-experiments/hacc/20261217_150901_default_image/slot.log; do sleep 3; done
+[ "$(grep -c 'DOWN_OK' /home/harshanavkis/loom-experiments/hacc/20261217_150901_default_image/slot.log)" = 2 ] || { echo "CHAIN STOPPED: a server is not back"; exit 1; }
+END=17:25 OUT=/home/harshanavkis/loom-experiments/hacc/20261217_163000_pair_repeats BYTES=1 SDMA=3 READS=3 MANY=3 WINS="32 32 32" bash /home/harshanavkis/loom-experiments/hacc/gpu/gpu_pair_run.sh > /home/harshanavkis/loom-experiments/hacc/20261217_163000_pair_repeats/pair.log 2>&1; echo CHAIN DONE
