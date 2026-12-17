@@ -65,6 +65,25 @@ for k in $(seq ${XCHG:-0}); do PORT=$((PORT + 10)); say "GPU 0 <-> GPU 1, both w
     T=125 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 115 ./gpu_sdma xchg server $PORT; echo rc \$?" > "$OUT/xchg_gpu1_$k.log" & sp=$!; sleep 5
     T=110 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 100 ./gpu_sdma xchg 127.0.0.1 $PORT; echo rc \$?" > "$OUT/xchg_gpu0_$k.log"; wait $sp
     for g in 0 1; do grep -E '^(ok   xchg|FAIL|GPU SDMA|rc [1-9])' "$OUT/xchg_gpu${g}_$k.log" | cut -c1-200 | sed "s/^/GPU $g: /"; done; st; done
+# RCCL=n: unchanged RCCL between the two GPUs, n times each: "as_is" = its own shared memory path (the direct link between the GPUs), "loom" = the same path, but libloom_rccl.so
+# makes the other GPU's memory Loom's window, "net" = today's way to a remote GPU (RCCL's network path, the server's network card). First gpu_flags: does a plain flag store get out?
+# RCCL_MAX = largest size, RCCL_FLUSH = barrier|kernel, RCCL_ENV = more settings, RCCL_WHAT = which of the three
+RENV="HSA_FORCE_FINE_GRAIN_PCIE=1 NCCL_SOCKET_IFNAME=lo NCCL_SHM_DISABLE=1 NCCL_P2P_READ_ENABLE=0 NCCL_MAX_NCHANNELS=1 NCCL_MAX_P2P_NCHANNELS=1 NCCL_BUFFSIZE=1048576 NCCL_PROTO=^LL128 NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,P2P,NET"
+rccl() { # rccl <name> <largest size> <settings> <settings of rank 0> <settings of rank 1>
+    PORT=$((PORT + 10)); say "RCCL $1, up to $2 B"; local r v
+    T=190 on "cd $W && timeout 180 env $RENV $3 $4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ./rccl_check 0 127.0.0.1 $PORT $2; echo rc \$?" > "$OUT/rccl_$1.rank0.log" & local sp=$!; sleep 1
+    T=190 on "cd $W && timeout 180 env $RENV $3 $5 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ./rccl_check 1 127.0.0.1 $PORT $2; echo rc \$?" > "$OUT/rccl_$1.rank1.log"; wait $sp
+    for r in 0 1; do v=$(grep -oE 'via (P2P|SHM|NET)[^ ]*' "$OUT/rccl_$1.rank$r.log" | sort | uniq -c | tr -s ' ' | tr '\n' ';'); echo "   rank $r: paths RCCL took:$v $(grep -E '^RCCL CHECK' "$OUT/rccl_$1.rank$r.log")"; grep -E '^(FAIL|LOOM-RCCL|ok   through|rc [1-9])' "$OUT/rccl_$1.rank$r.log" | cut -c1-210 | head -14 | sed 's/^/      /'; done; st
+    ont 'sudo -n dmesg | tail -n 60' | grep -iE 'amdgpu.*(fault|reset|hang|timeout|error)|kernel BUG|Oops' | tail -n 4; grep -q 'PASS' "$OUT/rccl_$1.rank0.log" && grep -q 'RCCL CHECK PASS' "$OUT/rccl_$1.rank1.log"
+}
+loom_rccl() { rccl "$1" "$2" "LD_PRELOAD=$W/libloom_rccl.so LOOM_RCCL_FLUSH=${RCCL_FLUSH:-barrier} LOOM_RCCL_PORT=$((PORT + 5000)) NCCL_IB_DISABLE=1 ${RCCL_ENV:-}" "LOOM_DEV=loom_fpga LOOM_RCCL_PEER=server" "LOOM_DEV=loom_fpgab LOOM_RCCL_PEER=127.0.0.1" &&
+    ! grep -hE 'via (SHM|NET)|via P2P/(direct|CUMEM|indirect)' "$OUT/rccl_$1".rank?.log | head -2 | grep . && [ "$(grep -lE '^ok   through Loom' "$OUT/rccl_$1".rank?.log | wc -l)" = 2 ] && echo "RCCL OVER LOOM PASS ($1)" || { echo "RCCL OVER LOOM FAIL ($1)"; return 1; }; }
+if [ "${RCCL:-0}" -gt 0 ]; then scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so} $G:$W/ 2> /dev/null || echo "copy failed"
+    for x in "0 loom_fpga" "1 loom_fpgab"; do set -- $x; say "plain flag stores of GPU $1 into $2"; T=60 on "cd $W && LOOM_DEV=$2 GPU=$1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flags" > "$OUT/flags_gpu$1.log"; grep -E '^(ok   flag|info|FAIL|GPU FLAGS)' "$OUT/flags_gpu$1.log"; done; fi
+for k in $(seq ${RCCL:-0}); do for w in ${RCCL_WHAT:-as_is loom net}; do case $w in
+    as_is) rccl as_is_$k ${RCCL_MAX:-67108864} NCCL_IB_DISABLE=1 ;;
+    loom)  [ $k -gt 1 ] || loom_rccl loom_small 4096 && loom_rccl loom_$k ${RCCL_MAX:-67108864} ;;
+    net)   rccl net_$k ${RCCL_MAX:-67108864} "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" ;; esac; done; done
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done
