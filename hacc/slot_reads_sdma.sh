@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # One HACC booking, hacc-gpu-u55c-01 (G) + a hacc-u55c (P), owner logged in on both. clara, tmux:
-#   END=HH:MM NEW=<stage dir of the new image> bash slot_reads_sdma.sh [hacc-u55c-04]
-# 1. reads answered by P: the failing image (bits always 0, or of another moment?), then the new one (right?). G asks; it only accepts outgoing TCP
-# 2. GPU-initiated copy engine on G: queue alone + window to its own host (no network), then over the network to P; gpu_net (the GPU's own stores) beside it
+#   END=HH:MM bash slot_reads_sdma.sh [hacc-u55c-04]
+# 1. GPU-initiated copy engine on G: queue alone + window to its own host (no network), then over the network to P; gpu_net (the GPU's own stores) beside it.
+#    Existing images: w38hdr1g (lost-beat fix) on G, which sends, w38arb1g on P, which receives. No card reads host memory here (w38hdr1g does that wrong)
+# 2. reads answered by P: with w38hdr1g (its three bits always 0, or of another moment?), then with the new image if it is staged by then ($NEW). G asks
 # Always: an image only after a link check with stores both ways (gpu_net_run.sh); loom_bytes checks its stores before its first load. Down at the end.
 set -uo pipefail
-P=${1:-hacc-u55c-04}; G=hacc-gpu-u55c-01; export END=${END:?END=HH:MM}; NEW=${NEW:?stage dir of the new image}; H=$(cd "$(dirname "$0")" && pwd)
-FAILING=/scratch/harshanavkis/loom-proj/hacc-stage; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; W=/tmp/hunnibhavi_loom; export CARDS=${CARDS:-hacc-gpu-u55c-01=2}
+P=${1:-hacc-u55c-04}; G=hacc-gpu-u55c-01; export END=${END:?END=HH:MM}; NEW=${NEW:-/scratch/harshanavkis/loom-proj/hacc-stage2}; H=$(cd "$(dirname "$0")" && pwd)
+HDR=/scratch/harshanavkis/loom-proj/hacc-stage; OLD=/scratch/harshanavkis/loom-proj/hacc-stage-old; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; W=/tmp/hunnibhavi_loom; export CARDS=${CARDS:-hacc-gpu-u55c-01=2}
 O=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_reads_sdma}; mkdir -p $O; exec > >(tee -a $O/slot.log) 2>&1
 on() { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1 | grep -vE '^\||^\+-|Ubuntu|^$'; }
 say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
@@ -14,10 +15,10 @@ left() { echo $(( ($(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s)) / 60 ))
 need() { [ "$(left)" -gt "$1" ] || { say "SLOT: $(left) min left, $2 not started"; exit 0; }; }
 L=$O
 trap 'say "down"; OUT=$L bash $H/loom_pair.sh down $P $G | tail -n 8; say "SLOT END ($O)"' EXIT
-image() {       # image <name> <stage>: both cards, link checked with stores; our driver and pages of the image before are taken out first
-    L=$O/$1; mkdir -p $L; say "image $1 ($(md5sum < $2/cyt_top.bit | cut -c1-8))"
+image() {       # image <name> <stage on P> <stage on G>: link checked with stores; our driver and pages of the image before are taken out first
+    L=$O/$1; mkdir -p $L; say "images $1: $P $(md5sum < $2/cyt_top.bit | cut -c1-8), $G $(md5sum < $3/cyt_top.bit | cut -c1-8)"
     for h in $P $G; do timeout 60 ssh -tt -o BatchMode=yes $h 'lsmod | grep -q "^loom_coyote " && { sudo -n /sbin/rmmod loom_coyote; echo 0 | sudo -n /usr/bin/tee /sys/kernel/mm/hugepages/hugepages-1048576kB/nr_hugepages; } > /dev/null' > /dev/null 2>&1 < /dev/null; done
-    STAGE=$2 OUT=$L ONLYWARM=1 NODOWN=1 bash $H/gpu/gpu_net_run.sh $P > $L/run.log 2>&1; grep -q 'LINK READY' $L/run.log || { grep -E 'FAILED|rc [1-9]' $L/run.log | head -5; say "SLOT FAILED: no link with $1"; exit 1; }
+    STAGE=$2 STAGE2=$G=$3 OUT=$L ONLYWARM=1 NODOWN=1 bash $H/gpu/gpu_net_run.sh $P > $L/run.log 2>&1; grep -q 'LINK READY' $L/run.log || { grep -E 'FAILED|rc [1-9]' $L/run.log | head -5; say "SLOT FAILED: no link with $1"; exit 1; }
     for h in $P $G; do scp -q -o BatchMode=yes $GST/{loom_bytes_v,gpu_sdma,gpu_net,gpu_net_peer,libcoyote.so} $h:$W/ 2> /dev/null || { say "SLOT FAILED: copy to $h"; exit 1; }; done
     IP=$(sed -nE 's/^host ip: ([0-9.]+).*/\1/p' $L/check_$P.log); echo "   link ready"
 }
@@ -39,8 +40,9 @@ gpu() {         # gpu <name> <command on G>, with gpu_net_peer on P if the comma
     ! grep -qiE 'kernel BUG|Oops|GPU reset' $L/$1.kernel.log || { say "SLOT STOPPED: kernel trouble after $1"; exit 1; }
 }
 say "SLOT START: $P answers, $G asks; $(left) min to $END; $O"
-need 40 "the failing image"; image failing $FAILING; reads failing 3
-need 30 "the new image"; image new $NEW; reads new 10
+need 40 "the GPU part"; image gpu $OLD $HDR
 gpu sdma_local_1 "./gpu_sdma local"; gpu sdma_local_2 "./gpu_sdma local"
 for k in 1 2 3; do gpu sdma_net_$k "./gpu_sdma net @"; gpu stores_net_$k "env TXWIN=32 ./gpu_net @"; done
+need 30 "the reads"; image failing $HDR $OLD; reads failing 3
+if [ -f $NEW/cyt_top.bit ]; then need 30 "the new image"; image new $NEW $OLD; reads new 10; else say "no new image staged ($NEW): its reads are left out"; fi
 say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:-0}" = 0 ] || { say "cards kept up until $HOLD min before the end"; while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 20; done; }
