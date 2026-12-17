@@ -1,0 +1,13 @@
+scp -q -o BatchMode=yes $GST/gpu_allreduce $G:$W/ 2> /dev/null || say "copy failed"
+ar() { # ar <name> <env...>
+    local n=$1; shift; PORT=$((PORT + 10)); say "$n: $*"
+    T=100 on "cd $W && $* LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_allreduce server $PORT; echo rc \$?" > "$OUT/$n.gpu1.log" & local sp=$!; sleep 4
+    T=95 on "cd $W && $* LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_allreduce 127.0.0.1 $PORT; echo rc \$?" > "$OUT/$n.gpu0.log"; wait $sp
+    for g in 0 1; do grep -E '^(ok   (gpu|cpu)|FAIL|GPU ALL|rank|rc [1-9])' "$OUT/$n.gpu$g.log" | cut -c1-210 | sed "s/^/GPU $g: /"; done; st; }
+ar v4_1_gpu RUN=gpu
+ar v4_1_cpu RUN=cpu
+ar v4_2_gpu RUN=gpu
+ar v4_3_gpu RUN=gpu
+ar v4_2_cpu RUN=cpu
+ar v4_3_cpu RUN=cpu
+ar v4_coarse MEM=coarse GOON=1 BIG=0

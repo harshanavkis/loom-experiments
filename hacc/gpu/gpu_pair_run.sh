@@ -68,3 +68,6 @@ for k in $(seq ${XCHG:-0}); do PORT=$((PORT + 10)); say "GPU 0 <-> GPU 1, both w
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done
+# HOLD=m: keep both cards up until m min before END; every file $OUT/*.cmds that appears is run once (same functions: on, st, say), $OUT/release ends it
+if [ "${HOLD:-0}" -gt 0 ]; then say "cards held"; while [ $(( $(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s) )) -gt $((HOLD * 60)) ] && [ ! -f "$OUT/release" ]; do
+    for f in "$OUT"/*.cmds; do [ -f "$f" ] || continue; mv "$f" "$f.run"; say "commands $(basename "$f")"; source "$f.run"; say "commands $(basename "$f") END"; done; sleep 1; done; fi

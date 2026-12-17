@@ -1,4 +1,4 @@
-# stats.py <dir>...: median (min-max) over the repeats of each line of gpu_sdma / gpu_net logs
+# stats.py <dir>...: median (min-max) over the repeats of each line of gpu_sdma / gpu_net / gpu_allreduce logs
 import re,sys,glob,collections,statistics as st
 R=collections.OrderedDict(); bad=0
 for d in sys.argv[1:]:
@@ -6,6 +6,8 @@ for d in sys.argv[1:]:
         for l in open(f,errors='replace'):
             if l.startswith('FAIL'): bad+=1
             if not l.startswith('ok'): continue
+            m=re.match(r'ok   (.+?) all-reduce\s+(\d+) B,\s+(\d+) chunks? +of +(\d+) B.*?: p50\s+([\d.]+) us .*? =\s+([\d.]+) GB/s.*wrong sums (\d+)',l)
+            if m: bad+=m[7]!='0'; R.setdefault(('all-reduce',m[1],m[2]+' B',m[3]+' x '+m[4]),[]).append((float(m[5]),float(m[6]))); continue
             bad+='wrong words 0' not in l and 'wrong words' in l
             m=re.match(r'ok   many (\w+)\s*,\s+(\d+) B messages,\s+(\d+) threads \(\s*(\d+) x\s+(\d+)\), doorbell per (\w+)\s*:\s+([\d.]+) us for (\d+) =\s+([\d.]+) M messages/s,\s+([\d.]+) GB/s.*?(NOP)?',l)
             if m:
