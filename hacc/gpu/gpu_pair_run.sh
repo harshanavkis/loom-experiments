@@ -22,7 +22,7 @@ down() {
         for b in a1 81; do echo "$b: $(cat /sys/bus/pci/devices/0000:$b:00.0/device) $(basename $(readlink /sys/bus/pci/devices/0000:$b:00.0/driver))"; done; echo "modules $(lsmod | grep -c ^loom_coyote)"; echo "Oops/BUG $(sudo -n dmesg | grep -cE "Oops|BUG:|kernel BUG")"' | tee "$OUT/down.log"
     [ "$(grep -c '0x505c xclmgmt' "$OUT/down.log")" = 2 ] && grep -q 'modules 0' "$OUT/down.log" && echo "SERVER RESTORED" || echo "SERVER NOT RESTORED"; say "PAIR RUN END ($OUT)"; }
 trap down EXIT
-on "mkdir -p $W && chmod 700 $W" > /dev/null; scp -q -o BatchMode=yes $ST/{cyt_top.bit,uwin_pingpong} $DRV/*.ko /scratch/harshanavkis/loom-proj/hacc-bytes/loom_bytes_v $GST/{gpu_pp,gpu_sdma,gpu_sdma_peer,libcoyote.so} $G:$W/ 2> /dev/null || { echo "PAIR RUN FAILED: copy"; exit 1; }
+on "mkdir -p $W && chmod 700 $W" > /dev/null; scp -q -o BatchMode=yes $ST/{cyt_top.bit,uwin_pingpong} $DRV/*.ko $GST/{loom_bytes_v,uwin_pingpong_v,gpu_pp,gpu_sdma,gpu_sdma_peer,gpu_net_peer,libcoyote.so} $G:$W/ 2> /dev/null || { echo "PAIR RUN FAILED: copy"; exit 1; }
 say "program both cards"
 T=500 ont 'export TERM=xterm; source /tools/Xilinx/Vivado/2024.2/settings64.sh; cd '$W'; '"$HW"' for d in 1 2; do timeout 200 hdev program bitstream -d $d -p '$W'/cyt_top.bit --hotplug 1 --remote 0 > program_$d.log 2>&1; echo "program $d rc $?"; done; '"$HWEND"'
     for b in a1 81; do D=/sys/bus/pci/devices/0000:$b:00.0; echo "$b: $(cat $D/device) x$(cat $D/current_link_width) BAR4 $(sed -n 5p $D/resource)"; [ "$(cat $D/vendor)$(cat $D/device)" = 0x10ee0x913f ] && read -r _ e _ < <(sed -n 5p $D/resource) && [ $((e)) -gt 0 ] || { echo CARD_BAD; exit 1; }; done
@@ -35,13 +35,21 @@ st() { on 'for i in loom_sysfs_0 loom_sysfsb_0; do echo "   $i: $(tr -s " " < /s
 L="cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout"; PORT=${PORT:-19400}
 # A CPU load from a window whose link is dead never gets its answer and can take the whole host down (hacc-gpu-u55c-01, 2026-12-17 10:38): no loads before
 # a CPU ping-pong (stores only) between the two cards has passed. uwin_pingpong takes its card from LOOM_DEV like loom_bytes
-warm=0; [ "${BYTES:-0}" -gt 0 ] && for k in 1 2 3 4; do PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong --server --port $PORT --size 64 --rounds 2100" > "$OUT/prime_$k.server.log" & sp=$!
-    sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/prime_$k.client.log"; wait $sp; grep -q 'UWIN PINGPONG PASS' "$OUT/prime_$k.client.log" && { warm=1; break; }; on 'for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done'; done
+warm=0; [ "${BYTES:-0}" -gt 0 ] && for k in 1 2 3 4; do PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/prime_$k.server.log" & sp=$!
+    sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/prime_$k.client.log"; wait $sp; grep -q 'UWIN PINGPONG PASS' "$OUT/prime_$k.client.log" && { warm=1; break; }; on 'for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done'; done
 [ "${BYTES:-0}" -gt 0 ] && { [ $warm = 1 ] && echo "link checked" || { echo "LINK DEAD: no loads, byte test skipped"; BYTES=0; }; }
 # BYTES=n: n times the byte test (loom_bytes, CPU stores and loads) in each direction between the two cards: the --mem side's card answers the loads
 for k in $(seq ${BYTES:-0}); do for pr in "loom_fpga loom_fpgab" "loom_fpgab loom_fpga"; do set -- $pr; PORT=$((PORT + 10))
-    T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/bytes_$1_$k.server.log" & sp=$!; sleep 3; T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT" > "$OUT/bytes_$1_$k.client.log"; wait $sp
-    echo "answering card $1 run $k: $(grep -E ' B: [0-9]+ of' "$OUT/bytes_$1_$k.client.log" | tr -s ' ' | tr '\n' ';') $(grep -E 'U1 STORES|LOOM BYTES' "$OUT/bytes_$1_$k.client.log" | tr '\n' ' ')"; done; done
+    T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/bytes_$1_$k.server.log" & sp=$!; sleep 3; T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT --rounds ${ROUNDS:-0}" > "$OUT/bytes_$1_$k.client.log"; wait $sp
+    echo "answering card $1 run $k: $(grep -E ' B: [0-9]+ of' "$OUT/bytes_$1_$k.client.log" | tr -s ' ' | tr '\n' ';') $(grep -E 'U1 STORES|LOOM BYTES|^random loads|^long reads' "$OUT/bytes_$1_$k.client.log" | cut -c1-60 | tr '\n' ' ')"; done; done
+# DIAG=n: n times what limits a GPU's reads, for each GPU and card (no network). READS=n: n times GPU 0 reads through its card, the switch and the other card: the
+# host's memory, then GPU 1's; and GPU 1 reads GPU 0's. The answering card needs an image that reads right (STAGE=hacc-stage-old: w38arb1g)
+for k in $(seq ${DIAG:-0}); do for dv in loom_fpga loom_fpgab; do for g in 0 1; do say "diag GPU $g, $dv, run $k"; T=100 on "cd $W && LOOM_DEV=$dv GPU=$g LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_sdma diag; echo rc \$?" > "$OUT/diag_${dv}_gpu${g}_$k.log"
+    grep -E '^(ok   diag|FAIL|GPU SDMA FAIL|rc [1-9])' "$OUT/diag_${dv}_gpu${g}_$k.log" | cut -c1-230; done; done; st; done
+for k in $(seq ${READS:-0}); do for t in "host loom_fpga 0 loom_fpgab 1 gpu_net_peer read" "gpu loom_fpga 0 loom_fpgab 1 gpu_sdma_peer readgpu" "gpu loom_fpgab 1 loom_fpga 0 gpu_sdma_peer readgpu"; do set -- $t; PORT=$((PORT + 10))
+    say "GPU $3 ($2) reads $([ $1 = host ] && echo "host memory" || echo "GPU $5's memory") behind $4, run $k"; T=165 on "cd $W && LOOM_DEV=$4 GPU=$5 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./$6 $PORT; echo rc \$?" > "$OUT/read_$1_peer_by$3_$k.log" & sp=$!; sleep 5
+    T=150 on "cd $W && LOOM_DEV=$2 GPU=$3 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 140 ./gpu_sdma $7 127.0.0.1 $PORT; echo rc \$?" > "$OUT/read_$1_by$3_$k.log"; wait $sp
+    grep -E '^(ok   read|     --|FAIL|GPU SDMA|rc [1-9])' "$OUT/read_$1_by$3_$k.log" | cut -c1-200; grep -E '^FAIL|TIMEOUT|^rc [1-9]' "$OUT/read_$1_peer_by$3_$k.log"; st; done; done
 # SDMA=n: n times gpu_sdma pair in each direction: one GPU starts its copy engine itself, the data lands in the other GPU's memory
 for k in $(seq ${SDMA:-0}); do for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 1 loom_fpga 0"; do set -- $pr; PORT=$((PORT + 10)); say "GPU $2 ($1) -> network -> GPU $4 ($3) by the copy engine, started by GPU $2, run $k"
     T=165 on "cd $W && LOOM_DEV=$3 GPU=$4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/sdma_peer_gpu$4_$k.log" & sp=$!; sleep 5

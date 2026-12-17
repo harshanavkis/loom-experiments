@@ -1,0 +1,82 @@
+== 15:44:26 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 15:47:36 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 3 received, 40% packet loss, time 832ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 832ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 825ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+LINK DEAD: no loads, byte test skipped
+== 15:48:29 GPU 0 (loom_fpga) reads host memory behind loom_fpgab, run 1
+FAIL net, cpu            4096 B, window 16: round trip us p0 0.00 p50 0.00 p99 0.00 (one way = half), 91022 B a packet; wrong words 0, NO ECHO
+GPU SDMA FAIL (read, submitted by gpu)
+rc 1
+peer: L size 4096: wrong words 0 TIMEOUT
+   loom_sysfs_0: ROCE RX pkgs: 20 ROCE TX pkgs: 51 PSN drop cnt: 0 Retrans cnt: 24 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 20 ROCE TX pkgs: 19 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 15:48:44 GPU 0 (loom_fpga) reads GPU 1's memory behind loom_fpgab, run 1
+FAIL net, cpu            4096 B, window 16: round trip us p0 0.00 p50 0.00 p99 0.00 (one way = half), 819200 B a packet; wrong words 512, NO ECHO
+GPU SDMA FAIL (readgpu, submitted by gpu)
+rc 1
+peer: L size 4096: wrong words 512 TIMEOUT
+   loom_sysfs_0: ROCE RX pkgs: 21 ROCE TX pkgs: 51 PSN drop cnt: 0 Retrans cnt: 24 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 21 ROCE TX pkgs: 19 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 15:48:59 GPU 1 (loom_fpgab) reads GPU 0's memory behind loom_fpga, run 1
+FAIL net, cpu            4096 B, window 16: round trip us p0 0.00 p50 0.00 p99 0.00 (one way = half), 409600 B a packet; wrong words 0, NO ECHO
+GPU SDMA FAIL (readgpu, submitted by gpu)
+rc 1
+peer: L size 4096: wrong words 0 TIMEOUT
+   loom_sysfs_0: ROCE RX pkgs: 24 ROCE TX pkgs: 54 PSN drop cnt: 0 Retrans cnt: 24 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 24 ROCE TX pkgs: 22 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 15:49:14 GPU 0 (loom_fpga) -> network -> GPU 1 (loom_fpgab) by the copy engine, started by GPU 0, run 1
+FAIL net, cpu            4096 B, window 16: round trip us p0 0.00 p50 0.00 p99 0.00 (one way = half), 819200 B a packet; wrong words 512, NO ECHO
+GPU SDMA FAIL (pair, submitted by gpu)
+rc 1
+peer: L size 4096: wrong words 512 TIMEOUT
+PEER DONE
+   loom_sysfs_0: ROCE RX pkgs: 24 ROCE TX pkgs: 54 PSN drop cnt: 0 Retrans cnt: 24 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 24 ROCE TX pkgs: 22 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 15:49:29 GPU 1 (loom_fpgab) -> network -> GPU 0 (loom_fpga) by the copy engine, started by GPU 1, run 1
+FAIL net, cpu            4096 B, window 16: round trip us p0 0.00 p50 0.00 p99 0.00 (one way = half), 819200 B a packet; wrong words 0, NO ECHO
+GPU SDMA FAIL (pair, submitted by gpu)
+rc 1
+peer: L size 4096: wrong words 0 TIMEOUT
+PEER DONE
+   loom_sysfs_0: ROCE RX pkgs: 26 ROCE TX pkgs: 56 PSN drop cnt: 0 Retrans cnt: 24 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 26 ROCE TX pkgs: 24 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 15:49:44 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 15:51:40 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261217_144421_new_image_pair)
