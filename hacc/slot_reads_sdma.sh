@@ -11,8 +11,9 @@ HDR=/scratch/harshanavkis/loom-proj/hacc-stage; OLD=/scratch/harshanavkis/loom-p
 O=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_reads_sdma}; mkdir -p $O; exec > >(tee -a $O/slot.log) 2>&1
 on() { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 "$1" "$2" 2>&1 | grep -vE '^\||^\+-|Ubuntu|^$'; }
 say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
-left() { echo $(( ($(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s)) / 60 )); }
-need() { [ "$(left)" -gt "$1" ] || { say "SLOT: $(left) min left, $2 not started"; exit 0; }; }
+left() { [ -f $O/end ] && export END=$(cat $O/end); echo $(( ($(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s)) / 60 )); }
+# the booking's end can be changed while this runs: echo HH:MM > $O/end
+need() { [ -f $O/end ] && export END=$(cat $O/end);  [ "$(left)" -gt "$1" ] || { say "SLOT: $(left) min left, $2 not started"; exit 0; }; }
 L=$O
 trap 'say "down"; OUT=$L bash $H/loom_pair.sh down $P $G | tail -n 8; say "SLOT END ($O)"' EXIT
 image() {       # image <name> <stage on P> <stage on G>: link checked with stores; our driver and pages of the image before are taken out first
@@ -40,9 +41,11 @@ gpu() {         # gpu <name> <command on G>, with gpu_net_peer on P if the comma
     ! grep -qiE 'kernel BUG|Oops|GPU reset' $L/$1.kernel.log || { say "SLOT STOPPED: kernel trouble after $1"; exit 1; }
 }
 say "SLOT START: $P answers, $G asks; $(left) min to $END; $O"
+# ONLY=new: just the new image, on both cards: its reads (P answers), then the GPU's copy engine and stores through it
+if [ "${ONLY:-}" = new ]; then need 20 "the new image"; image new $NEW $NEW; reads new 10; for k in 1 2; do gpu sdma_net_$k "./gpu_sdma net @"; done; gpu stores_net "env TXWIN=32 ./gpu_net @"; say "SLOT TESTS DONE, $(left) min left"; exit 0; fi
 need 40 "the GPU part"; image gpu $OLD $HDR
 gpu sdma_local_1 "./gpu_sdma local"; gpu sdma_local_2 "./gpu_sdma local"
 for k in 1 2 3; do gpu sdma_net_$k "./gpu_sdma net @"; gpu stores_net_$k "env TXWIN=32 ./gpu_net @"; done
 need 30 "the reads"; image failing $HDR $OLD; reads failing 3
 if [ -f $NEW/cyt_top.bit ]; then need 30 "the new image"; image new $NEW $OLD; reads new 10; else say "no new image staged ($NEW): its reads are left out"; fi
-say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:-0}" = 0 ] || { say "cards kept up until $HOLD min before the end"; while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 20; done; }
+say "SLOT TESTS DONE, $(left) min left"; [ "${HOLD:=0}" = 0 ] || { say "cards kept up until $HOLD min before the end"; while [ "$(left)" -gt "$HOLD" ]; do [ -f $O/release ] && break; sleep 20; done; }

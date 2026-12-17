@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
-# gpu_loom for the GPU server, compiled on hacc-build-01 (ROCm 6.3.3, which hacc-gpu-u55c-01 has too) -> $ST
+# The GPU programs (Coyote examples/loom_switch/gpu) and loom_bytes for HACC's servers, compiled on hacc-build-01 (ROCm 6.3.3, which hacc-gpu-u55c-01 has too) -> $ST
 C=/scratch/harshanavkis/loom-proj/Coyote; ST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; S=${S:-hacc-build-01}; O="-o BatchMode=yes -o ConnectTimeout=20"; mkdir -p $ST
-W=/tmp/hunnibhavi_gpu; ssh $O $S "rm -rf $W; mkdir -m 700 $W" 2>/dev/null || { echo "BUILD FAILED: no login on $S"; exit 1; }
-{ tar -C $C --exclude='build*' --exclude='*.pre_*' -cf - sw examples/loom_switch/sw/src/loom_switch.hpp examples/loom_switch/sw/src/loom_bytes.cpp; } | ssh $O $S "tar -C $W -xf -" 2>/dev/null; scp -q $O "$(dirname "$0")"/*.{cpp,hpp} $S:$W/ 2>/dev/null
-timeout 300 ssh $O $S "cd $W && R=/opt/rocm-6.3.3; g++ -O2 -std=c++17 -march=znver2 -mavx -fPIC -shared -Isw/include -o libcoyote.so -DEN_AVX sw/src/cThread.cpp -lpthread -lrt > lib.log 2>&1; echo \"lib rc \$?\"; grep -E 'error' lib.log | head
-  \$R/bin/hipcc --offload-arch=gfx90a -O2 -std=c++17 -march=znver2 -DEN_AVX -Isw/include -Iexamples/loom_switch/sw/src -I\$R/include gpu_loom.cpp -o gpu_loom -L. -lcoyote -L\$R/lib -lhsa-runtime64 -lpthread > hip.log 2>&1; echo \"hip rc \$?\"; grep -E 'error|undefined' hip.log | head -20
-  \$R/bin/hipcc --offload-arch=gfx90a -O2 -std=c++17 -march=znver2 -DEN_AVX -Isw/include -Iexamples/loom_switch/sw/src -I\$R/include gpu_net.cpp -o gpu_net -L. -lcoyote -L\$R/lib -lhsa-runtime64 -lpthread > net.log 2>&1; echo \"net rc \$?\"; grep -E 'error|undefined' net.log | head -20
-  \$R/bin/hipcc --offload-arch=gfx90a -O2 -std=c++17 -march=znver2 -DEN_AVX -Isw/include -Iexamples/loom_switch/sw/src -I\$R/include gpu_pp.cpp -o gpu_pp -L. -lcoyote -L\$R/lib -lhsa-runtime64 -lpthread > pp.log 2>&1; echo \"pp rc \$?\"; grep -E 'error|undefined' pp.log | head -20
-  \$R/bin/hipcc --offload-arch=gfx90a -O2 -std=c++17 -march=znver2 -DEN_AVX -Isw/include -Iexamples/loom_switch/sw/src -I\$R/include gpu_sdma.cpp -o gpu_sdma -L. -lcoyote -L\$R/lib -lhsa-runtime64 -lpthread > sdma.log 2>&1; echo \"sdma rc \$?\"; grep -E ' error|undefined' sdma.log | head -20
-  g++ -O2 -std=c++17 -march=znver2 -DEN_AVX -Isw/include -Iexamples/loom_switch/sw/src gpu_net_peer.cpp -o gpu_net_peer -L. -lcoyote -lpthread > peer.log 2>&1; echo \"peer rc \$?\"; grep -E 'error|undefined' peer.log | head
-  g++ -O2 -std=c++17 -march=znver2 -DEN_AVX -Isw/include -Iexamples/loom_switch/sw/src examples/loom_switch/sw/src/loom_bytes.cpp -o loom_bytes_v -L. -lcoyote -lpthread > bytes.log 2>&1; echo \"bytes rc \$?\"; grep -E ' error|undefined' bytes.log | head; ls -l gpu_sdma gpu_net gpu_net_peer loom_bytes_v libcoyote.so" 2>/dev/null
-scp -q $O "$S:$W/gpu_loom" "$S:$W/gpu_net" "$S:$W/gpu_pp" "$S:$W/gpu_sdma" "$S:$W/gpu_net_peer" "$S:$W/loom_bytes_v" "$S:$W/libcoyote.so" $ST/ 2>/dev/null && echo "BUILD OK $ST"; ssh $O $S "rm -rf $W" 2>/dev/null
+ssh $O $S "rm -rf /tmp/hunnibhavi_gpu; mkdir -m 700 /tmp/hunnibhavi_gpu" 2>/dev/null || { echo "BUILD FAILED: no login on $S"; exit 1; }
+tar -C $C --exclude='build*' --exclude='*.pre_*' -cf - sw examples/loom_switch/gpu examples/loom_switch/sw/src/{loom_switch.hpp,loom_bytes.cpp} | ssh $O $S "tar -C /tmp/hunnibhavi_gpu -xf -" 2>/dev/null
+timeout 400 ssh $O $S "cd /tmp/hunnibhavi_gpu/examples/loom_switch/gpu && make -j8 ROCM=/opt/rocm-6.3.3 MARCH=znver2 OUT=out > make.log 2>&1; echo \"make rc \$?\"; grep -E ' error|undefined|\*\*\*' make.log | head -20
+  g++ -O2 -std=c++17 -march=znver2 -DEN_AVX -I../../../sw/include -I../sw/src ../sw/src/loom_bytes.cpp -o out/loom_bytes_v -Lout -lcoyote -lpthread > bytes.log 2>&1; echo \"bytes rc \$?\"; grep -E ' error|undefined' bytes.log | head; ls out | tr '\n' ' '" 2>/dev/null
+N=$(mktemp -d); scp -q $O "$S:/tmp/hunnibhavi_gpu/examples/loom_switch/gpu/out/*" $N/ 2>/dev/null; ssh $O $S "rm -rf /tmp/hunnibhavi_gpu" 2>/dev/null
+[ "$(ls $N | wc -l)" = 9 ] && mv -f $N/* $ST/ && echo "BUILD OK $ST" || { echo "BUILD FAILED: $(ls $N | wc -l) of 9 files (in $N), stage unchanged"; exit 1; }
