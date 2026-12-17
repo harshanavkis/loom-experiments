@@ -1,0 +1,34 @@
+== r0
+PyTorch 2.7.1+rocm6.3, cpu , rank 0
+10893568 weights, 43.6 MB of gradients a step, 1639103 bytes of text, 12 steps
+step 0: loss 5.8068, weights 7bd6c4ee2e2fb883
+step 11: loss 3.1637, weights 9338ab08ca8d2b72
+ok   it learns: loss 5.807 -> 3.164; p50 1965.6 ms a step
+info not through Loom
+TORCH CHECK DONE (0, 12 steps); the records decide whether it was right
+== r1
+PyTorch 2.7.1+rocm6.3, cpu , rank 1
+10893568 weights, 43.6 MB of gradients a step, 1639103 bytes of text, 12 steps
+step 0: loss 5.8069, weights 7bd6c4ee2e2fb883
+step 11: loss 3.1739, weights 9338ab08ca8d2b72
+ok   it learns: loss 5.807 -> 3.174; p50 1992.8 ms a step
+info not through Loom
+TORCH CHECK DONE (1, 12 steps); the records decide whether it was right
+== both
+PyTorch 2.7.1+rocm6.3, cpu , no communication
+10893568 weights, 43.6 MB of gradients a step, 1639103 bytes of text, 12 steps
+step 0: loss 5.8068 5.8069, weights 7bd6c4ee2e2fb883
+step 11: loss 3.1637 3.1739, weights 9338ab08ca8d2b72
+ok   it learns: loss 5.807 -> 3.169; p50 3559.1 ms a step
+TORCH CHECK DONE (both, 12 steps); the records decide whether it was right
+rank 0: identical, 13 lines
+rank 1: identical, 13 lines
+==> two.rank0 <==
+start - - fa035348b3f6dbf8
+0 0x1.73a2a40000000p+2 671a1c26e624fb0b 7bd6c4ee2e2fb883
+1 0x1.232fe80000000p+2 56ea63c4b185153e d6de179e1ff26ac8
+
+==> two.rank1 <==
+start - - fa035348b3f6dbf8
+0 0x1.73a4980000000p+2 671a1c26e624fb0b 7bd6c4ee2e2fb883
+1 0x1.2d9b4c0000000p+2 56ea63c4b185153e d6de179e1ff26ac8

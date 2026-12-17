@@ -71,8 +71,8 @@ for k in $(seq ${XCHG:-0}); do PORT=$((PORT + 10)); say "GPU 0 <-> GPU 1, both w
 RENV="HSA_FORCE_FINE_GRAIN_PCIE=1 NCCL_SOCKET_IFNAME=lo NCCL_SHM_DISABLE=1 NCCL_P2P_READ_ENABLE=0 NCCL_MAX_NCHANNELS=1 NCCL_MAX_P2P_NCHANNELS=1 NCCL_BUFFSIZE=1048576 NCCL_PROTO=^LL128 NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,P2P,NET"
 rccl() { # rccl <name> <largest size> <settings> <settings of rank 0> <settings of rank 1>
     PORT=$((PORT + 10)); say "RCCL $1, up to $2 B"; local r v
-    T=190 on "cd $W && timeout 180 env $RENV $3 $4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ./rccl_check 0 127.0.0.1 $PORT $2; echo rc \$?" > "$OUT/rccl_$1.rank0.log" & local sp=$!; sleep 1
-    T=190 on "cd $W && timeout 180 env $RENV $3 $5 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ./rccl_check 1 127.0.0.1 $PORT $2; echo rc \$?" > "$OUT/rccl_$1.rank1.log"; wait $sp
+    T=190 on "cd $W && timeout 180 env $RENV $3 ${4:-} LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ./rccl_check 0 127.0.0.1 $PORT $2; echo rc \$?" > "$OUT/rccl_$1.rank0.log" & local sp=$!; sleep 1
+    T=190 on "cd $W && timeout 180 env $RENV $3 ${5:-} LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ./rccl_check 1 127.0.0.1 $PORT $2; echo rc \$?" > "$OUT/rccl_$1.rank1.log"; wait $sp
     for r in 0 1; do v=$(grep -oE 'via (P2P|SHM|NET)[^ ]*' "$OUT/rccl_$1.rank$r.log" | sort | uniq -c | tr -s ' ' | tr '\n' ';'); echo "   rank $r: paths RCCL took:$v $(grep -E '^RCCL CHECK' "$OUT/rccl_$1.rank$r.log")"; grep -E '^(FAIL|LOOM-RCCL|ok   through|rc [1-9])' "$OUT/rccl_$1.rank$r.log" | cut -c1-210 | head -14 | sed 's/^/      /'; done; st
     ont 'sudo -n dmesg | tail -n 60' | grep -iE 'amdgpu.*(fault|reset|hang|timeout|error)|kernel BUG|Oops' | tail -n 4; grep -q 'PASS' "$OUT/rccl_$1.rank0.log" && grep -q 'RCCL CHECK PASS' "$OUT/rccl_$1.rank1.log"
 }
@@ -84,6 +84,32 @@ for k in $(seq ${RCCL:-0}); do for w in ${RCCL_WHAT:-as_is loom net}; do case $w
     as_is) rccl as_is_$k ${RCCL_MAX:-67108864} NCCL_IB_DISABLE=1 ;;
     loom)  [ $k -gt 1 ] || loom_rccl loom_small 4096 && loom_rccl loom_$k ${RCCL_MAX:-67108864} ;;
     net)   rccl net_$k ${RCCL_MAX:-67108864} "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" ;; esac; done; done
+# TORCH=n: unchanged PyTorch trains a small model on both GPUs (rccl/torch_check.py). It comes from /pub/scratch (hacc/torch/install.sh) with its own RCCL 2.21.5 and its own HIP. First the
+# references: "both" (one GPU works out both halves, no RCCL at all) and "as_is" twice (RCCL's direct link between the GPUs), then n times "loom". Every run's records must be identical to "both"
+TD=/pub/scratch/hunnibhavi/loom-torch; TL=$TD/venv/lib/python3.10/site-packages/torch/lib; TS=${TORCH_STEPS:-200}
+torch_ready() { # the program, and PyTorch's own HIP and HSA runtime under the names the add-on asks for: with HACC's ROCm in the path the process would hold two HIPs (torch/check_binding.sh)
+    scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/gpu/rccl/torch_check.py $GST/libloom_rccl.so $G:$W/ 2> /dev/null || { echo "copy failed"; return 1; }
+    say "PyTorch from shared scratch"; T=300 on "mkdir -p $W/one; ln -sfn $TL/libamdhip64.so $W/one/libamdhip64.so.6; ln -sfn $TL/libhsa-runtime64.so $W/one/libhsa-runtime64.so.1
+        $TD/venv/bin/python -c 'import torch; print(\"PyTorch\", torch.__version__, \"sees\", torch.cuda.device_count(), \"GPUs, RCCL\", torch.cuda.nccl.version())'" | tee "$OUT/torch_ready.log"; grep -q 'sees 2 GPUs' "$OUT/torch_ready.log"; }
+torch_same() { # torch_same <name>: are its records the same, bit for bit, as those of "both"?
+    local r a b bad=0; for r in 0 1; do a="$OUT/rec_both.rank$r"; b="$OUT/rec_$1.rank$r"; if [ -s "$a" ] && [ "$(wc -l < "$a")" = $((TS + 1)) ] && cmp -s "$a" "$b"; then echo "   rank $r: identical to the reference in all $TS steps"; else bad=1
+        echo "   rank $r: NOT IDENTICAL; first different line (step, loss, gradients, weights), reference | this run: $(paste -d'|' "$a" "$b" 2> /dev/null | awk -F'|' '$1 != $2 { print; exit }')"; fi; done; return $bad; }
+torch_pair() { # torch_pair <name> <settings> <settings of rank 0> <settings of rank 1>
+    PORT=$((PORT + 10)); say "PyTorch $1, two GPUs, $TS steps"; local r v p=()
+    for r in 0 1; do T=250 on "cd $W && timeout 240 env $RENV $2 $([ $r = 0 ] && echo "${3:-}" || echo "${4:-}") $TD/venv/bin/python torch_check.py $r 127.0.0.1 $PORT rec_$1.rank$r $TS 2>&1; echo rc \$?" > "$OUT/torch_$1.rank$r.log" & p+=($!); done; wait "${p[@]}"
+    scp -q -o BatchMode=yes "$G:$W/rec_$1.rank*" "$OUT/" 2> /dev/null
+    for r in 0 1; do v=$(grep -oE 'via (P2P|SHM|NET)[^ ]*' "$OUT/torch_$1.rank$r.log" | sort | uniq -c | tr -s ' ' | tr '\n' ';'); echo "   rank $r: paths RCCL took:$v"
+        grep -E '^(FAIL|LOOM-RCCL|ok  |TORCH CHECK|rc [1-9])|Error|WARN' "$OUT/torch_$1.rank$r.log" | cut -c1-210 | head -14 | sed 's/^/      /'; done
+    st; ont 'sudo -n dmesg | tail -n 60' | grep -iE 'amdgpu.*(fault|reset|hang|timeout|error)|kernel BUG|Oops' | tail -n 4
+    torch_same "$1" && [ "$(grep -l '^TORCH CHECK DONE' "$OUT/torch_$1".rank?.log | wc -l)" = 2 ]; }
+torch_both() { say "PyTorch reference, one GPU, no RCCL, $TS steps"; T=250 on "cd $W && timeout 240 $TD/venv/bin/python torch_check.py both - - rec_both $TS 2>&1; echo rc \$?" > "$OUT/torch_both.log"
+    scp -q -o BatchMode=yes "$G:$W/rec_both.rank*" "$OUT/" 2> /dev/null; grep -E '^(ok  |FAIL|TORCH CHECK|rc [1-9])|Error' "$OUT/torch_both.log" | cut -c1-210 | sed 's/^/      /'; }
+torch_loom() { torch_pair "$1" "LD_PRELOAD=$W/libloom_rccl.so LD_LIBRARY_PATH=$W:$W/one:$TL LOOM_RCCL_FLUSH=${RCCL_FLUSH:-barrier} LOOM_RCCL_PORT=$((PORT + 5000)) NCCL_IB_DISABLE=1 ${RCCL_ENV:-}" "LOOM_DEV=loom_fpga LOOM_RCCL_PEER=server" "LOOM_DEV=loom_fpgab LOOM_RCCL_PEER=127.0.0.1" &&
+    ! grep -hE 'via (SHM|NET)|via P2P/(direct|CUMEM|indirect)' "$OUT/torch_$1".rank?.log | head -2 | grep . && [ "$(grep -lE '^ok   through Loom' "$OUT/torch_$1".rank?.log | wc -l)" = 2 ] && echo "PYTORCH OVER LOOM PASS ($1)" || { echo "PYTORCH OVER LOOM FAIL ($1)"; return 1; }; }
+torch_all() { # torch_all <repeats over Loom>
+    local k; torch_ready || { echo "PYTORCH NOT READY"; return 1; }; torch_both; for k in 1 2; do torch_pair as_is_$k NCCL_IB_DISABLE=1 || echo "   the reference runs differ among themselves: without Loom too, so the records decide nothing yet"; done
+    for k in $(seq "$1"); do torch_loom loom_$k; done; echo "PYTORCH OVER LOOM: $(grep -l '^TORCH CHECK DONE' "$OUT"/torch_loom_*.rank0.log 2> /dev/null | wc -l) of $1 runs finished"; }
+[ "${TORCH:-0}" -gt 0 ] && torch_all "$TORCH"
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done

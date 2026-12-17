@@ -1,0 +1,75 @@
+== 1. PyTorch alone
+    libamdhip64 ['TORCH/libamdhip64.so']
+    libhsa-runtime64 ['TORCH/libhsa-runtime64.so']
+    librccl ['TORCH/librccl.so']
+    libamd_comgr ['TORCH/libamd_comgr.so']
+    libloom_rccl []
+    libcoyote []
+    torch 2.7.1+rocm6.3 RCCL (2, 21, 5) nccl backend True
+    who gets what from where:
+      1 hipFree: libc10_hip.so -> libamdhip64.so
+      1 hipFree: librccl.so -> libamdhip64.so
+      1 hipFree: libtorch_hip.so -> libamdhip64.so
+      1 hipIpcCloseMemHandle: libc10_hip.so -> libamdhip64.so
+      1 hipIpcCloseMemHandle: librccl.so -> libamdhip64.so
+      1 hipIpcGetMemHandle: libc10_hip.so -> libamdhip64.so
+      1 hipIpcGetMemHandle: librccl.so -> libamdhip64.so
+      1 hipIpcOpenMemHandle: libc10_hip.so -> libamdhip64.so
+      1 hipIpcOpenMemHandle: librccl.so -> libamdhip64.so
+      1 hipLaunchKernel: librccl.so -> libamdhip64.so
+      1 hipLaunchKernel: libtorch_hip.so -> libamdhip64.so
+      1 hipMalloc: libc10_hip.so -> libamdhip64.so
+      1 hipMalloc: librccl.so -> libamdhip64.so
+      1 hipMalloc: libtorch_hip.so -> libamdhip64.so
+== 2. with the add-on, HACC's ROCm in the library path
+    libamdhip64 ['/opt/rocm-6.3.3/lib/libamdhip64.so.6.3.60303', 'TORCH/libamdhip64.so']
+    libhsa-runtime64 ['/opt/rocm-6.3.3/lib/libhsa-runtime64.so.1.14.60303', 'TORCH/libhsa-runtime64.so']
+    librccl ['TORCH/librccl.so']
+    libamd_comgr ['/opt/rocm-6.3.3/lib/libamd_comgr.so.2.8.60303', 'TORCH/libamd_comgr.so']
+    libloom_rccl ['D/bindtest/libloom_rccl.so']
+    libcoyote ['D/bindtest/libcoyote.so']
+    torch 2.7.1+rocm6.3 RCCL (2, 21, 5) nccl backend True
+    who gets what from where:
+      1 hipFree: libc10_hip.so -> libloom_rccl.so
+      1 hipFree: librccl.so -> libloom_rccl.so
+      1 hipFree: libtorch_hip.so -> libloom_rccl.so
+      1 hipIpcCloseMemHandle: libc10_hip.so -> libloom_rccl.so
+      1 hipIpcCloseMemHandle: librccl.so -> libloom_rccl.so
+      1 hipIpcGetMemHandle: libc10_hip.so -> libloom_rccl.so
+      1 hipIpcGetMemHandle: librccl.so -> libloom_rccl.so
+      1 hipIpcOpenMemHandle: libc10_hip.so -> libloom_rccl.so
+      1 hipIpcOpenMemHandle: librccl.so -> libloom_rccl.so
+      2 hipLaunchKernel: libloom_rccl.so -> libamdhip64.so.6
+      1 hipLaunchKernel: librccl.so -> libamdhip64.so.6
+      1 hipLaunchKernel: libtorch_hip.so -> libamdhip64.so.6
+      1 hipMalloc: libc10_hip.so -> libamdhip64.so.6
+      1 hipMalloc: librccl.so -> libamdhip64.so.6
+      1 hipMalloc: libtorch_hip.so -> libamdhip64.so.6
+      2 hsa_amd_portable_export_dmabuf: libloom_rccl.so -> libhsa-runtime64.so.1
+      2 hsa_init: libloom_rccl.so -> libhsa-runtime64.so.1
+== 3. with the add-on, PyTorch's own HIP under the name the add-on asks for
+    libamdhip64 ['TORCH/libamdhip64.so']
+    libhsa-runtime64 ['TORCH/libhsa-runtime64.so']
+    librccl ['TORCH/librccl.so']
+    libamd_comgr ['TORCH/libamd_comgr.so']
+    libloom_rccl ['D/bindtest/libloom_rccl.so']
+    libcoyote ['D/bindtest/libcoyote.so']
+    torch 2.7.1+rocm6.3 RCCL (2, 21, 5) nccl backend True
+    who gets what from where:
+      1 hipFree: libc10_hip.so -> libloom_rccl.so
+      1 hipFree: librccl.so -> libloom_rccl.so
+      1 hipFree: libtorch_hip.so -> libloom_rccl.so
+      1 hipIpcCloseMemHandle: libc10_hip.so -> libloom_rccl.so
+      1 hipIpcCloseMemHandle: librccl.so -> libloom_rccl.so
+      1 hipIpcGetMemHandle: libc10_hip.so -> libloom_rccl.so
+      1 hipIpcGetMemHandle: librccl.so -> libloom_rccl.so
+      1 hipIpcOpenMemHandle: libc10_hip.so -> libloom_rccl.so
+      1 hipIpcOpenMemHandle: librccl.so -> libloom_rccl.so
+      2 hipLaunchKernel: libloom_rccl.so -> libamdhip64.so.6
+      1 hipLaunchKernel: librccl.so -> libamdhip64.so.6
+      1 hipLaunchKernel: libtorch_hip.so -> libamdhip64.so.6
+      1 hipMalloc: libc10_hip.so -> libamdhip64.so.6
+      1 hipMalloc: librccl.so -> libamdhip64.so.6
+      1 hipMalloc: libtorch_hip.so -> libamdhip64.so.6
+      2 hsa_amd_portable_export_dmabuf: libloom_rccl.so -> libhsa-runtime64.so.1
+      2 hsa_init: libloom_rccl.so -> libhsa-runtime64.so.1
