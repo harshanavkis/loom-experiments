@@ -1,0 +1,11 @@
+# Does a landing miss the card's TLB on the side whose six RCCL exports share one half of its 4 KiB TLB (VA bit 21)? "send both ways" at 4 B and 1 KiB only (never hung),
+# new processes (new layouts) each run; CSRs of both cards before/after each run: 122-135 = shell host-write path and MMU (126 page faults, 134 cycles in a miss), 154-167 their longest runs
+scp -q -o BatchMode=yes $GST/{rccl_check,libloom_rccl.so,csrs} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+R="67 68 69 70 72 73 30 36 91 92 101 207 $(seq -s ' ' 122 135) $(seq -s ' ' 154 167)"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_$1_$d.txt"; done; }
+delta() { for d in loom_fpga loom_fpgab; do echo "   $d: $(paste "$OUT/csrs_$1_$d.txt" "$OUT/csrs_$2_$d.txt" | awk '$1 ~ /^[0-9]+$/ && $3 == $1 && $4 != $2 {printf "%s %+d; ", $1, $4 - $2}')"; done; }
+lay() { local q; for q in 0 1; do echo "   rank $q bit21 $(grep -o 'export [1-6] = my buffer 0x[0-9a-f]*' "$OUT/rccl_$1.rank$q.log" | awk '{print $NF}' | while read a; do printf '%d' $(( (a >> 21) & 1 )); done) | 4 B $(grep -E 'send both ways +4 B' "$OUT/rccl_$1.rank$q.log" | grep -oE 'p50 [0-9.]+ *[um]s' | head -1) | 1 KiB $(grep -E 'send both ways +1 KiB' "$OUT/rccl_$1.rank$q.log" | grep -oE 'p50 [0-9.]+ *[um]s' | head -1)"; done; }
+snap t0; n=0
+for k in 2 3 4 5 6; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=both" loom_rccl small_$k 1024 > "$OUT/small_$k.summary"; r=$?; snap t$k
+    echo "== small run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/small_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; lay small_$k; delta t$((k == 2 ? 0 : k - 1)) t$k; [ $r = 0 ] || break; done
+echo "SMALL RUNS DONE"

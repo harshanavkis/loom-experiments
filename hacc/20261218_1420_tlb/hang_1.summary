@@ -1,0 +1,35 @@
+== 14:31:18 RCCL hang_1, up to 262144 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; 
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x725de0c00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x725dd3c00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x725dd3800000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x725dd3400000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x725d41000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x725d42000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x725d43000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x725d44000000
+      LOOM-RCCL: export 5 = my buffer 0x725dd1800000, 2048 KiB
+      LOOM-RCCL: export 6 = my buffer 0x725dd1400000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x725d45000000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x725d46000000
+      FAIL: the other rank is gone
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK FAIL (rank 1, hang)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7abc1a400000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7abc19800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7abc19400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7abc19000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7abb81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7abb82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7abb83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7abb84000000
+      LOOM-RCCL: export 5 = my buffer 0x7abc02c00000, 2048 KiB
+      LOOM-RCCL: export 6 = my buffer 0x7abc02800000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7abb85000000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7abb86000000
+      FAIL send both ways: not finished after 20 s
+   loom_sysfs_0: ROCE RX pkgs: 11986 ROCE TX pkgs: 11982 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 11986 ROCE TX pkgs: 11982 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM FAIL (hang_1)

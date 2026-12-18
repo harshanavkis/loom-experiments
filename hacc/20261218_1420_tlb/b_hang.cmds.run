@@ -1,0 +1,7 @@
+# The circle: "send both ways" up to 256 KiB with the drain threshold at 100 ms (25,000,000 cycles) until the first hang (at most 4 runs). If the landing that missed
+# waits for the driver's fix and the fix waits behind the GPU's writes, the MMU's longest miss (CSR 166 = longest run of 134) is about the drain threshold, not ~5 ms
+snap h0; n=0
+for k in 1 2 3 4; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=both LOOM_RCCL_DRAIN=25000000" loom_rccl hang_$k 262144 > "$OUT/hang_$k.summary"; r=$?; snap h$k
+    echo "== hang run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/hang_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; lay hang_$k; delta h$((k - 1)) h$k
+    for d in loom_fpga loom_fpgab; do echo "   $d longest runs: $(awk '$1 ~ /^1(5[4-9]|6[0-7])$/ {printf "%s=%s ", $1, $2}' "$OUT/csrs_h${k}_$d.txt")"; done; [ $r = 0 ] || break; done
+echo "HANG RUNS DONE"
