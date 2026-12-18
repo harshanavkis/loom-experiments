@@ -1,0 +1,7 @@
+# Does the RDMA stack stop for good, or only for more than 10 ms? "send both ways" with Loom's drain threshold at 1 s (DRAIN_CTL, set by the add-on) instead of 10 ms; up to 6 runs;
+# after each run the drain register (207: cycles drained, 0 = not drained) of both cards
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so,csrs} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+n=0; for k in 1 2 3 4 5 6; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=both LOOM_RCCL_DRAIN=250000000" loom_rccl drain1s_$k 67108864 > "$OUT/drain1s_$k.summary"; r=$?
+    dr=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 207 208" | awk '{print $NF}' | head -2 | tr '\n' '/'; done)
+    echo "   drain 1 s, run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/drain1s_$k.summary" | sed 's/^ *//' | cut -c1-70 | tr '\n' ' ') | drained cycles/threshold a1, 81: $dr"; [ $r = 0 ] && n=$((n + 1)) || break; done
+echo "DRAIN 1 S: $n of 6 passed"

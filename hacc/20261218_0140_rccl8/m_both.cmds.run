@@ -1,0 +1,6 @@
+# Which of Loom's counters change in a "send both ways" run that hangs, against runs that pass? A reading of both cards before and after every run, up to 6 runs, stops at the first hang
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so,csrs} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+R="67 68 69 70 72 73 14 30 41 42 43 44 36 76 48 $(seq -s ' ' 88 108)"; snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_$1_$d.txt"; done; }
+snap 0; n=0; for k in 1 2 3 4 5 6; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=both" loom_rccl both_$k 67108864 > "$OUT/both_$k.summary"; r=$?; snap $k
+    echo "   both ways run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/both_$k.summary" | sed 's/^ *//' | cut -c1-70 | tr '\n' ' ')"; [ $r = 0 ] && n=$((n + 1)) || break; done
+echo "BOTH WAYS: $n passed before the first hang (or 6 of 6)"

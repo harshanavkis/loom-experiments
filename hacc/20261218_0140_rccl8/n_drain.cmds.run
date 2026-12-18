@@ -1,0 +1,2 @@
+# Is the frozen state Loom's DRAIN mode? CSR 207 = cycles the ingress has been draining (nonzero = the rdma route stopped, data dropped). Twice, 2 s apart, both cards
+for k in 1 2; do for d in loom_fpga loom_fpgab; do echo "   $d reading $k: drain cycles $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 207 48" | awk '{print $NF}' | tr '\n' ' ')(drain, cycles)"; done; sleep 2; done
