@@ -5,6 +5,7 @@
     libamd_comgr ['TORCH/libamd_comgr.so']
     libloom_rccl []
     libcoyote []
+    DDP hook functions (TORCH_HOOK=loom) visible: False
     torch 2.7.1+rocm6.3 RCCL (2, 21, 5) nccl backend True
     who gets what from where:
       1 hipFree: libc10_hip.so -> libamdhip64.so
@@ -28,6 +29,7 @@
     libamd_comgr ['/opt/rocm-6.3.3/lib/libamd_comgr.so.2.8.60303', 'TORCH/libamd_comgr.so']
     libloom_rccl ['D/bindtest/libloom_rccl.so']
     libcoyote ['D/bindtest/libcoyote.so']
+    DDP hook functions (TORCH_HOOK=loom) visible: True
     torch 2.7.1+rocm6.3 RCCL (2, 21, 5) nccl backend True
     who gets what from where:
       1 hipFree: libc10_hip.so -> libloom_rccl.so
@@ -43,6 +45,7 @@
       1 hipLaunchKernel: librccl.so -> libamdhip64.so.6
       1 hipLaunchKernel: libtorch_hip.so -> libamdhip64.so.6
       1 hipMalloc: libc10_hip.so -> libamdhip64.so.6
+      2 hipMalloc: libloom_rccl.so -> libamdhip64.so.6
       1 hipMalloc: librccl.so -> libamdhip64.so.6
       1 hipMalloc: libtorch_hip.so -> libamdhip64.so.6
       2 hsa_amd_portable_export_dmabuf: libloom_rccl.so -> libhsa-runtime64.so.1
@@ -54,6 +57,7 @@
     libamd_comgr ['TORCH/libamd_comgr.so']
     libloom_rccl ['D/bindtest/libloom_rccl.so']
     libcoyote ['D/bindtest/libcoyote.so']
+    DDP hook functions (TORCH_HOOK=loom) visible: True
     torch 2.7.1+rocm6.3 RCCL (2, 21, 5) nccl backend True
     who gets what from where:
       1 hipFree: libc10_hip.so -> libloom_rccl.so
@@ -69,6 +73,7 @@
       1 hipLaunchKernel: librccl.so -> libamdhip64.so.6
       1 hipLaunchKernel: libtorch_hip.so -> libamdhip64.so.6
       1 hipMalloc: libc10_hip.so -> libamdhip64.so.6
+      2 hipMalloc: libloom_rccl.so -> libamdhip64.so.6
       1 hipMalloc: librccl.so -> libamdhip64.so.6
       1 hipMalloc: libtorch_hip.so -> libamdhip64.so.6
       2 hsa_amd_portable_export_dmabuf: libloom_rccl.so -> libhsa-runtime64.so.1
