@@ -88,8 +88,9 @@ for k in $(seq ${RCCL:-0}); do for w in ${RCCL_WHAT:-as_is loom net}; do case $w
 # references: "both" (one GPU works out both halves, no RCCL at all) and "as_is" twice (RCCL's direct link between the GPUs), then n times "loom". Every run's records must be identical to "both"
 TD=/pub/scratch/hunnibhavi/loom-torch; TL=$TD/venv/lib/python3.10/site-packages/torch/lib; TS=${TORCH_STEPS:-200}
 torch_ready() { # the program, and PyTorch's own HIP and HSA runtime under the names the add-on asks for: with HACC's ROCm in the path the process would hold two HIPs (torch/check_binding.sh)
-    scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/gpu/rccl/torch_check.py $GST/libloom_rccl.so $G:$W/ 2> /dev/null || { echo "copy failed"; return 1; }
+    scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/Coyote/examples/loom_switch/gpu/rccl/torch_check.py $GST/{libloom_rccl.so,libloom_ddp.so,gpu_allreduce} $GST/fence/librccl.so.1 $G:$W/ 2> /dev/null || { echo "copy failed"; return 1; }
     say "PyTorch from shared scratch"; T=300 on "mkdir -p $W/one; ln -sfn $TL/libamdhip64.so $W/one/libamdhip64.so.6; ln -sfn $TL/libhsa-runtime64.so $W/one/libhsa-runtime64.so.1
+        ln -sfn $TL/librocm_smi64.so $W/one/librocm_smi64.so.7; ln -sfn $TL/librocprofiler-register.so $W/one/librocprofiler-register.so.0; ln -sfn $W/libcoyote.so $W/one/libcoyote.so
         $TD/venv/bin/python -c 'import torch; print(\"PyTorch\", torch.__version__, \"sees\", torch.cuda.device_count(), \"GPUs, RCCL\", torch.cuda.nccl.version())'" | tee "$OUT/torch_ready.log"; grep -q 'sees 2 GPUs' "$OUT/torch_ready.log"; }
 torch_same() { # torch_same <name>: are its records the same, bit for bit, as those of "both"?
     local r a b bad=0; for r in 0 1; do a="$OUT/rec_both.rank$r"; b="$OUT/rec_$1.rank$r"; if [ -s "$a" ] && [ "$(wc -l < "$a")" = $((TS + 1)) ] && cmp -s "$a" "$b"; then echo "   rank $r: identical to the reference in all $TS steps"; else bad=1
@@ -110,6 +111,26 @@ torch_all() { # torch_all <repeats over Loom>
     local k; torch_ready || { echo "PYTORCH NOT READY"; return 1; }; torch_both; for k in 1 2; do torch_pair as_is_$k NCCL_IB_DISABLE=1 || echo "   the reference runs differ among themselves: without Loom too, so the records decide nothing yet"; done
     for k in $(seq "$1"); do torch_loom loom_$k; done; echo "PYTORCH OVER LOOM: $(grep -l '^TORCH CHECK DONE' "$OUT"/torch_loom_*.rank0.log 2> /dev/null | wc -l) of $1 runs finished"; }
 [ "${TORCH:-0}" -gt 0 ] && torch_all "$TORCH"
+# The DDP hook (2026-12-18): torch_check.py TORCH_HOOK=loom sums every gradient bucket with libloom_ddp.so (gpu_allreduce's method: copy engine started by the GPU, flag behind
+# the data) instead of RCCL's all-reduce; RCCL (PyTorch's own) stays for the rest, over the network card, so that RCCL's exports do not share the cards' TLB with the hook's region.
+# PASS = records identical to "both", both ranks' checksums of every sum equal after every step, at least the gradients' bytes through Loom
+torch_hook() { torch_pair "$1" "LD_LIBRARY_PATH=$W/one:$TL TORCH_HOOK=loom LOOM_DDP_LIB=$W/libloom_ddp.so NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3 ${HOOK_ENV:-}" "LOOM_DEV=loom_fpga" "LOOM_DEV=loom_fpgab" &&
+    [ "$(grep -lE '^ok   through Loom' "$OUT/torch_$1".rank?.log | wc -l)" = 2 ] && [ "$(grep -lE '^ok   every gradient sum' "$OUT/torch_$1".rank?.log | wc -l)" = 2 ] &&
+    { grep -h '^LOOM-DDP: bucket' "$OUT/torch_$1.rank0.log" | sed 's/^/      /'; echo "PYTORCH HOOK OVER LOOM PASS ($1)"; } || { echo "PYTORCH HOOK OVER LOOM FAIL ($1)"; return 1; }; }
+# ar <name> [env]: gpu_allreduce once (every sum checked by the GPUs; BIG=0: up to 8 MiB), GPU 1 / card 81 server
+ar() { local n=$1; shift; PORT=$((PORT + 10)); say "gpu_allreduce $n $*"
+    T=200 on "cd $W && env $* LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_allreduce server $PORT; echo rc \$?" > "$OUT/ar_$n.gpu1.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $* LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_allreduce 127.0.0.1 $PORT; echo rc \$?" > "$OUT/ar_$n.gpu0.log"; wait $sp
+    grep -E '^(FAIL|ok   gpu \(any)' "$OUT/ar_$n.gpu0.log" | cut -c1-160 | sed 's/^/      /'; st; grep -q 'GPU ALLREDUCE PASS' "$OUT/ar_$n.gpu0.log" && grep -q 'GPU ALLREDUCE PASS' "$OUT/ar_$n.gpu1.log"; }
+# torch_hook_all <hook runs>: the three ways to sum the gradients, 200 steps each, all compared with "both": RCCL over the network card, RCCL over Loom (fenced RCCL, pause
+# 100 us), the hook over Loom; then the hook <hook runs> times (stops at the first failure: a failed hook run may have frozen the cards)
+torch_hook_all() { local k n=0; torch_ready || { echo "PYTORCH NOT READY"; return 1; }; ar check || { echo "GPU ALLREDUCE FAILED: no hook runs"; return 1; }
+    torch_both; torch_pair net_1 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3"
+    RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=100" torch_loom loom100_1
+    for k in $(seq "$1"); do [ -f "$OUT/stop" ] && break; torch_hook hook_$k && n=$((n + 1)) || break; done
+    echo "PYTORCH HOOK OVER LOOM: $n of $1 runs passed; ms a step (rank 0, rank 1):"; for k in net_1 loom100_1 $(seq -f 'hook_%g' "$1"); do [ -f "$OUT/torch_$k.rank0.log" ] &&
+        echo "   $k: $(grep -hE 'it learns' "$OUT/torch_$k".rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')"; done; }
+[ "${HOOK:-0}" -gt 0 ] && torch_hook_all "$HOOK"
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done

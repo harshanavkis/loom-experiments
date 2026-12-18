@@ -1,0 +1,26 @@
+    functions: True
+    libamdhip64 ['TORCH/libamdhip64.so']
+    libhsa-runtime64 ['TORCH/libhsa-runtime64.so']
+    libloom_ddp ['D/ddpbind/libloom_ddp.so']
+    libcoyote ['D/ddpbind/libcoyote.so']
+    what libloom_ddp.so gets from where:
+      __hipPopCallConfiguration -> TORCH/libamdhip64.so
+      __hipPushCallConfiguration -> TORCH/libamdhip64.so
+      __hipRegisterFatBinary -> TORCH/libamdhip64.so
+      __hipRegisterFunction -> TORCH/libamdhip64.so
+      __hipUnregisterFatBinary -> TORCH/libamdhip64.so
+      hipDeviceSynchronize -> TORCH/libamdhip64.so
+      hipExtMallocWithFlags -> TORCH/libamdhip64.so
+      hipGetDevice -> TORCH/libamdhip64.so
+      hipGetErrorString -> TORCH/libamdhip64.so
+      hipGetLastError -> TORCH/libamdhip64.so
+      hipHostFree -> TORCH/libamdhip64.so
+      hipHostMalloc -> TORCH/libamdhip64.so
+      hipLaunchKernel -> TORCH/libamdhip64.so
+      hipMalloc -> TORCH/libamdhip64.so
+      hipMemcpy -> TORCH/libamdhip64.so
+      hipMemset -> TORCH/libamdhip64.so
+      hsa_agent_get_info -> TORCH/libhsa-runtime64.so
+      hsa_amd_portable_export_dmabuf -> TORCH/libhsa-runtime64.so
+      hsa_init -> TORCH/libhsa-runtime64.so
+      hsa_iterate_agents -> TORCH/libhsa-runtime64.so
