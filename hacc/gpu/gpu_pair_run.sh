@@ -3,8 +3,9 @@
 # One driver per card (2026-12-17, owner's idea; one driver for both crashed on 12-16: its buffer tables do not name the card): loom_coyote.ko slot=0000:a1:00.0
 # (/dev/loom_fpga_0_*) and loom_coyoteb.ko slot=0000:81:00.0 (/dev/loom_fpgab_0_*), each with its card's IP and MAC; from hacc-two (driver INST=, Makefile).
 #   END=HH:MM bash gpu_pair_run.sh        (tmux; only this server booked; always restores both cards)      WINS="16 32 ..." = one run per ack window, STAGE, OUT
+#   DRV= the driver folder (default hacc-two; hacc-two-rdma also exports the command page for GPU-initiated RDMA)
 set -uo pipefail
-G=hacc-gpu-u55c-01; END=${END:?END=HH:MM}; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; ST=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage}; DRV=/scratch/harshanavkis/loom-proj/hacc-two; W=/tmp/hunnibhavi_loom
+G=hacc-gpu-u55c-01; END=${END:?END=HH:MM}; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; ST=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage}; DRV=${DRV:-/scratch/harshanavkis/loom-proj/hacc-two}; W=/tmp/hunnibhavi_loom
 OUT=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_gpu_pair}; mkdir -p "$OUT"; say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
 clean() { tr -d '\r' | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | grep -vE '^\||^\+-|Ubuntu 22.04 \(x86_64\)|^Connection to .* closed|^$'; }
 on()  { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 $G "$1" 2>&1 | clean; }
@@ -131,6 +132,17 @@ torch_hook_all() { local k n=0; torch_ready || { echo "PYTORCH NOT READY"; retur
     echo "PYTORCH HOOK OVER LOOM: $n of $1 runs passed; ms a step (rank 0, rank 1):"; for k in net_1 loom100_1 $(seq -f 'hook_%g' "$1"); do [ -f "$OUT/torch_$k.rank0.log" ] &&
         echo "   $k: $(grep -hE 'it learns' "$OUT/torch_$k".rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')"; done; }
 [ "${HOOK:-0}" -gt 0 ] && torch_hook_all "$HOOK"
+# RDMA=n (2026-12-18): the BASELINE, GPU-initiated RDMA on Coyote's own RDMA. Needs the perf_rdma image (STAGE= its folder with cyt_top.bit and uwin_pingpong),
+# DRV=.../hacc-two-rdma (exports the command page) and BYTES=0 WINS= (that image has no Loom window). gpu_rdma probe once, then n times lat and stream;
+# GPU 1 / card 81 answers. Loom's counterparts on the Loom image: WINS (gpu_pp, the GPU's stores) and SDMA (gpu_sdma pair, the copy engine)
+rdma_run() { # rdma_run <mode> <name>
+    PORT=$((PORT + 10)); say "GPU-initiated RDMA: $1 ($2)"
+    T=200 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU RDMA|rc [1-9])' "$OUT/rdma_$2.gpu$g.log" | cut -c1-230 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU RDMA .* PASS' "$OUT/rdma_$2.gpu0.log" && grep -q 'GPU RDMA .* PASS' "$OUT/rdma_$2.gpu1.log"; }
+if [ "${RDMA:-0}" -gt 0 ]; then scp -q -o BatchMode=yes $GST/gpu_rdma $G:$W/ 2> /dev/null || echo "copy failed"
+    rdma_run probe probe && for k in $(seq "$RDMA"); do rdma_run lat lat_$k && rdma_run stream stream_$k || break; done; fi
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done
