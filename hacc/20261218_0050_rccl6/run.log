@@ -1,0 +1,58 @@
+== 00:49:52 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 64
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 00:53:07 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 825ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 00:53:24 cards held
+== 00:53:24 commands m_healthy.cmds
+== 00:53:27 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+   healthy readings saved
+== 00:53:39 commands m_healthy.cmds END
+== 00:53:39 commands n_torchgap.cmds
+   PyTorch, pause 20 us: p50 95.0 ms p50 91.7 ms  2 of 2 identical, rc 0
+   PyTorch, pause 100 us: p50 72.2 ms p50 70.7 ms  2 of 2 identical, rc 0
+== 00:55:06 commands n_torchgap.cmds END
+== 00:55:06 commands o_repeat.cmds
+   repeat 1: loom_sysfs_0: ROCE RX pkgs: 148897074 ROCE TX pkgs: 148897072 PSN drop cnt: 0 Re loom_sysfsb_0: ROCE RX pkgs: 148897074 ROCE TX pkgs: 148897072 PSN drop cnt: 0 R RCCL OVER LOOM FAIL (rep_1) 
+RCCL OVER LOOM REPEATS (no both-way send/receive): 0 of 8 passed
+== 00:55:09 commands o_repeat.cmds END
+== 00:55:09 commands p_both.cmds
+   both ways, limit 16, run 1: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 7 of 7 cases ri rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 7 of 7 cases ri RCCL OVER LOOM PASS (both16_1) 
+   both ways, limit 16, run 2: rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK FAIL (rank 1, hang) RCCL OVER LOOM FAIL (both16_2) 
+BOTH WAYS WITH LIMIT 16: 1 of 4 passed
+== 00:55:57 commands p_both.cmds END
+== 00:55:58 commands o2_repeat.cmds
+   repeat 1: rank 1: paths RCCL took: 2 via P2P/IPC; RCCL CHECK FAIL (rank 1, hang) loom_sysfs_0: ROCE RX pkgs: 154659907 ROCE TX pkgs: 154659904 PSN drop cnt: 0 Re loom_sysfsb_0: ROCE RX pkgs: 154659907 ROCE TX pkgs: 154659904 PSN drop cnt: 0 R RCCL OVER LOOM FAIL (repq_1) 
+RCCL OVER LOOM REPEATS (no both-way send/receive): 0 of 8 passed
+== 00:56:32 commands o2_repeat.cmds END
+== 00:56:48 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 00:58:46 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261218_0050_rccl6)

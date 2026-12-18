@@ -1,0 +1,12 @@
+# Question: is it the SENDING GPU's PCIe writes (relaxed ordering on at the MI210s) that let RCCL's flag reach the card before its data? Relaxed ordering off on both cards AND both GPUs
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-two/*.ko $G:$W/ || echo "copy failed"
+T=120 ont 'export TERM=xterm; for m in loom_coyoteb loom_coyote; do sudo -n /sbin/rmmod $m; echo "rmmod $m rc $?"; done; sleep 2
+  sudo -n /sbin/insmod '$W'/loom_coyote.ko slot=0000:a1:00.0 ip_addr=0x0AFD4A70 mac_addr=000A350F5D60 relaxed_ordering=0 strict_order=0000:03:00.0,0000:25:00.0; echo "insmod a rc $?"; sudo -n /sbin/insmod '$W'/loom_coyoteb.ko slot=0000:81:00.0 ip_addr=0x0AFD4A72 mac_addr=000A350F5218 relaxed_ordering=0; echo "insmod b rc $?"; sleep 3
+  for b in a1 81; do echo "$b: driver $(basename $(readlink /sys/bus/pci/devices/0000:$b:00.0/driver))"; done; sudo -n /usr/bin/dmesg | grep strict_order | tail -2
+  sudo -n /usr/bin/lspci -vvv 2>/dev/null | awk "/^(a1|81|03|25):00.0 /{f=1; print substr(\$0,1,40); next} /^[0-9a-f][0-9a-f]:/{f=0} f && /RlxdOrd/"' | tee "$OUT/ro0gpu_up.log"
+if [ "$(grep -c 'RlxdOrd-' "$OUT/ro0gpu_up.log")" = 4 ]; then echo "RELAXED ORDERING OFF on both cards and both GPUs"
+    warm=0; for k in 1 2 3 4; do PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/ro0gpu_pp_$k.server.log" & sp=$!
+        sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/ro0gpu_pp_$k.client.log"; wait $sp
+        grep -q 'UWIN PINGPONG PASS' "$OUT/ro0gpu_pp_$k.client.log" && { warm=1; break; }; on 'for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done'; done
+    if [ $warm = 1 ]; then echo "link checked (strict order everywhere)"; RCCL_ENV="RCCL_SHOW=1" loom_rccl ro0gpu 4194304; else echo "LINK DEAD after the driver reload"; fi
+else echo "RELAXED ORDERING NOT OFF EVERYWHERE: $(grep -c 'RlxdOrd-' "$OUT/ro0gpu_up.log") of 4"; fi

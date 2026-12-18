@@ -1,0 +1,5 @@
+# Question: does flushing the receiving GPU's HDP (the buffer the card's writes into GPU memory pass) make RCCL over Loom right and remove the ~575 us wait per hop?
+# 1. HDP flushed by the CPU every 1 us, 2. the same without (as at 23:42), both up to 4 MiB, the checker says what wrong numbers are
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so} $G:$W/ || echo "copy failed"
+RCCL_ENV="RCCL_SHOW=1 LOOM_RCCL_HDP=1" loom_rccl hdp1 4194304
+RCCL_ENV="RCCL_SHOW=1" loom_rccl nohdp 4194304

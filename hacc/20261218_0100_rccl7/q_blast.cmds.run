@@ -1,0 +1,11 @@
+# LAST: does two-way traffic of the GPUs' own 16 B stores (no RCCL, no flags) freeze the cards, as RCCL's both-way send/receive did? Up to 3 x 20 s, after each the link check (stores only)
+scp -q -o BatchMode=yes $GST/gpu_sdma $G:$W/ || echo "copy failed"; R="67 68 69 70 72 73 14 30 41 42 43 44 36 76 48 $(seq -s ' ' 88 108)"
+for k in 1 2 3; do [ -f "$OUT/stop" ] && break; PORT=$((PORT + 10)); say "blast run $k: both GPUs store into each other at once, 20 s"
+    T=70 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 BLAST_S=20 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 60 ./gpu_sdma blast server $PORT; echo rc \$?" > "$OUT/blast_gpu1_$k.log" & sp=$!; sleep 5
+    T=65 on "cd $W && LOOM_DEV=loom_fpga GPU=0 BLAST_S=20 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 55 ./gpu_sdma blast 127.0.0.1 $PORT; echo rc \$?" > "$OUT/blast_gpu0_$k.log"; wait $sp
+    for g in 0 1; do grep -E '^(ok   blast|FAIL)|^rc [1-9]' "$OUT/blast_gpu${g}_$k.log" | cut -c1-150 | sed "s/^/   blast run $k, GPU $g: /"; done; st
+    PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/blast_pp_$k.server.log" & sp=$!
+    sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/blast_pp_$k.client.log"; wait $sp
+    if grep -q 'UWIN PINGPONG PASS' "$OUT/blast_pp_$k.client.log"; then echo "   blast run $k: link alive afterwards"; else echo "BLAST FROZE THE CARDS (run $k)"
+        for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_blast_$d.txt"; done; break; fi
+done; echo "BLAST DONE"

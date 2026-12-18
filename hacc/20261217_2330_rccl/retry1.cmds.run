@@ -1,0 +1,11 @@
+# retry with 16 free 1 GiB huge pages (the first try had none). Questions: does the link between the two cards work (stores only first), do the GPUs' flag stores get out, does RCCL run over Loom?
+warm=0; for k in 1 2 3 4; do PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/prime2_$k.server.log" & sp=$!
+    sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/prime2_$k.client.log"; wait $sp
+    grep -q 'UWIN PINGPONG PASS' "$OUT/prime2_$k.client.log" && { warm=1; break; }; on 'for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done'; done
+if [ $warm = 1 ]; then echo "link checked (try $k)"
+    for pr in "loom_fpga loom_fpgab" "loom_fpgab loom_fpga"; do set -- $pr; PORT=$((PORT + 10))
+        T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/bytes2_$1.server.log" & sp=$!; sleep 3; T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT --rounds 0" > "$OUT/bytes2_$1.client.log"; wait $sp
+        echo "answering card $1: $(grep -E ' B: [0-9]+ of' "$OUT/bytes2_$1.client.log" | tr -s ' ' | tr '\n' ';') $(grep -E 'U1 STORES|LOOM BYTES' "$OUT/bytes2_$1.client.log" | cut -c1-60 | tr '\n' ' ')"; done
+    for x in "0 loom_fpga" "1 loom_fpgab"; do set -- $x; say "plain flag stores of GPU $1 into $2"; T=60 on "cd $W && LOOM_DEV=$2 GPU=$1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flags" > "$OUT/flags2_gpu$1.log"; grep -E '^(ok   flag|info|FAIL|GPU FLAGS)' "$OUT/flags2_gpu$1.log"; done
+    loom_rccl loom_small2 4096 && loom_rccl loom_1 67108864
+else echo "LINK DEAD (second try, with huge pages)"; tail -3 "$OUT/prime2_$k.client.log"; fi

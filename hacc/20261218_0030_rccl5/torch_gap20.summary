@@ -1,0 +1,37 @@
+== 00:44:20 PyTorch gap20_t, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:534034:534034 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:534034:534034 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x774640000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7746cd200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7746cc600000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7746cc200000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7746c3e00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x774641000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x774642000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x774643000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x774644000000
+      frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x774d865407d8 in /pub/scratch/hunnibhavi/loom-torch/venv/lib/python3.10
+      terminate called after throwing an instance of 'c10::DistBackendError'
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:534032:534032 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:534032:534032 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x75ee80000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x75efacc00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x75efa5800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x75efa5400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x75efa5000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75ee81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75ee82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75ee83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75ee84000000
+      frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x98 (0x75f5ee9407d8 in /pub/scratch/hunnibhavi/loom-torch/venv/lib/python3.10
+      terminate called after throwing an instance of 'c10::DistBackendError'
+   loom_sysfs_0: ROCE RX pkgs: 635946472 ROCE TX pkgs: 635946461 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 635946472 ROCE TX pkgs: 635946461 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: NOT IDENTICAL; first different line (step, loss, gradients, weights), reference | this run: 
+   rank 1: NOT IDENTICAL; first different line (step, loss, gradients, weights), reference | this run: 
+PYTORCH OVER LOOM FAIL (gap20_t)

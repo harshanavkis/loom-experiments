@@ -1,0 +1,3 @@
+# Last (a hang freezes the cards): "send both ways" alone, packet limit 16 instead of 32, up to 4 times. Question: does the packet limit change whether it hangs?
+n=0; for k in 1 2 3 4; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=both LOOM_RCCL_TXWIN=16" loom_rccl both16_$k 67108864 > "$OUT/both16_$k.summary"; r=$?
+    echo "   both ways, limit 16, run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/both16_$k.summary" | sed 's/^ *//' | cut -c1-80 | tr '\n' ' ')"; [ $r = 0 ] && n=$((n + 1)) || break; done; echo "BOTH WAYS WITH LIMIT 16: $n of 4 passed"

@@ -1,0 +1,5 @@
+# The frozen state after the all-to-all hang: Loom's counters on both cards, twice 3 s apart (which ones still grow = where it is stuck)
+scp -q -o BatchMode=yes $GST/csrs $G:$W/ || echo "copy failed"; on "ps -u \$(id -u) -o pid,etime,comm | grep -E 'rccl|python|gpu_' | sed 's/^/   ours still running: /'"
+R="67 68 69 70 72 73 14 30 41 42 43 44 36 76 48 $(seq -s ' ' 88 108)"
+for k in 1 2; do for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_${d}_$k.txt"; done; sleep 3; done
+for d in loom_fpga loom_fpgab; do echo "   $d: $(paste "$OUT/csrs_${d}_1.txt" "$OUT/csrs_${d}_2.txt" | awk '$3 != $6 && $2 != "cyc" {printf "%s %+d; ", $2, $6 - $3}') | TX_STATE $(awk '$1 == 67 {print $3}' "$OUT/csrs_${d}_2.txt") TX_ACKS $(awk '$1 == 68 {print $3}' "$OUT/csrs_${d}_2.txt")"; done

@@ -1,0 +1,5 @@
+# Flusher pause 50 us. Question: with RCCL's one-line fence change (data written out of the GPU's L2 before the flag, hacc/rccl_fence), are all values right over Loom?
+# The changed librccl.so.1 goes into $W, which comes first in the library path: every following RCCL run uses it
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+on "cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ldd ./rccl_check | grep rccl"
+RCCL_ENV="RCCL_SHOW=1 LOOM_FLUSH_GAP=50" loom_rccl fence_small 4096 && RCCL_ENV="RCCL_SHOW=1 LOOM_FLUSH_GAP=50" loom_rccl fence_1 67108864

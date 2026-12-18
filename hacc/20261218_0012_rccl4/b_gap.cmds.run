@@ -1,0 +1,3 @@
+# Speed question: does the time per hop (~575 us) change when the flusher sends fewer packets (pause of 0, 20, 200 us between them)? Up to 4 KiB, today's RCCL
+scp -q -o BatchMode=yes $GST/libloom_rccl.so $G:$W/ || echo "copy failed"
+for g in 0 20 200; do RCCL_ENV="LOOM_FLUSH_GAP=$g" loom_rccl gap$g 4096 > /dev/null; echo "   pause $g us: $(grep -E '^ok   (send 0 -> 1|all-reduce int sum) ' "$OUT/rccl_gap$g.rank0.log" | awk '{print $(NF-1)}' | tr '\n' ' ') us (send 0->1, all-reduce at 4, 64, 1024 B); $(grep -hE 'LOOM-RCCL: [0-9]+ flushes|^RCCL CHECK' "$OUT/rccl_gap$g.rank0.log" | cut -c1-50 | tr '\n' ' ')"; done

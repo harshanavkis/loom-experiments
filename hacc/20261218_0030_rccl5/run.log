@@ -1,0 +1,411 @@
+== 00:31:03 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 64
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 00:34:18 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 00:34:35 cards held
+== 00:34:35 commands g_torch.cmds
+== 00:34:37 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+libamdhip64.so.6 libhsa-runtime64.so.1 librocm_smi64.so.7 librocprofiler-register.so.0 
+== 00:35:11 PyTorch reference, one GPU, no RCCL, 200 steps
+      ok   it learns: loss 5.807 -> 2.134; p50 54.9 ms a step
+      TORCH CHECK DONE (both, 200 steps); the records decide whether it was right
+== 00:35:48 PyTorch net_1, two GPUs, 200 steps
+   rank 0: paths RCCL took: 4 via NET/IB/0;
+      hacc-gpu-u55c-01:525147:525147 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL pe
+      hacc-gpu-u55c-01:525147:525147 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system ins
+      hacc-gpu-u55c-01:525147:525564 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:2065 NCCL WARN MSCCL++: Cannot enable MSCCL++; environment is not MSCCL compatible
+      ok   it learns: loss 5.807 -> 2.179; p50 39.8 ms a step
+      TORCH CHECK DONE (0, 200 steps); the records decide whether it was right
+   rank 1: paths RCCL took: 4 via NET/IB/0;
+      hacc-gpu-u55c-01:525148:525148 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL pe
+      hacc-gpu-u55c-01:525148:525148 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system ins
+      hacc-gpu-u55c-01:525148:525565 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:2065 NCCL WARN MSCCL++: Cannot enable MSCCL++; environment is not MSCCL compatible
+      ok   it learns: loss 5.807 -> 2.089; p50 36.9 ms a step
+      TORCH CHECK DONE (1, 200 steps); the records decide whether it was right
+   loom_sysfs_0: ROCE RX pkgs: 9936 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9936 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+== 00:36:16 PyTorch loom_1, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:525892:525892 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:525892:525892 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x756e25200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x756e24600000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x756e24200000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x756e1d800000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x4000000
+      rc 134
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:525894:525894 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:525894:525894 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x783199600000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x783198a00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x783198600000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x783198200000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x4000000
+      rc 134
+   loom_sysfs_0: ROCE RX pkgs: 9936 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9936 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: NOT IDENTICAL; first different line (step, loss, gradients, weights), reference | this run: 
+   rank 1: NOT IDENTICAL; first different line (step, loss, gradients, weights), reference | this run: 
+PYTORCH OVER LOOM FAIL (loom_1)
+PYTORCH OVER LOOM: 0 of 8 runs passed (stops at the first failure)
+== 00:36:37 commands g_torch.cmds END
+== 00:36:37 commands h_repeat.cmds
+   repeat 1: rank 1: paths RCCL took: 2 via P2P/IPC; RCCL CHECK FAIL (rank 1, hang) loom_sysfs_0: ROCE RX pkgs: 9937 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: loom_sysfsb_0: ROCE RX pkgs: 9937 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt RCCL OVER LOOM FAIL (rep_1) 
+RCCL OVER LOOM REPEATS (no both-ways): 0 of 8 passed
+== 00:37:10 commands h_repeat.cmds END
+== 00:37:54 commands i_torch2.cmds
+link alive
+== 00:38:00 PyTorch loomb_1, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:527136:527136 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:527136:527136 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7d5400000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7d54f8400000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7d54f1000000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7d54f0c00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7d54f0800000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d5401000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d5402000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d5403000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d5404000000
+      ok   it learns: loss 5.807 -> 2.179; p50 80.4 ms a step
+      ok   through Loom: 38231887 bursts (at most 256 B) and 35735943 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:527134:527134 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:527134:527134 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7c9940000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7c9b55400000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7c9b54800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7c9b54400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7c9b27c00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c9941000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c9942000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c9943000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c9944000000
+      ok   it learns: loss 5.807 -> 2.089; p50 76.9 ms a step
+      ok   through Loom: 39872462 bursts (at most 256 B) and 38400597 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 74288596 ROCE TX pkgs: 74288592 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 74288596 ROCE TX pkgs: 74288592 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_1)
+== 00:38:42 PyTorch loomb_2, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:527940:527940 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:527940:527940 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x743c80000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x743da0c00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x743d99800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x743d99400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x743d99000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x743c81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x743c82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x743c83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x743c84000000
+      ok   it learns: loss 5.807 -> 2.179; p50 79.9 ms a step
+      ok   through Loom: 38364094 bursts (at most 256 B) and 35915481 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:527942:527942 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:527942:527942 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7e4b00000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7e4c41200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7e4c40600000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7e4c40200000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7e4c1bc00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4b01000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4b02000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4b03000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4b04000000
+      ok   it learns: loss 5.807 -> 2.089; p50 77.0 ms a step
+      ok   through Loom: 39885765 bursts (at most 256 B) and 38420452 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 148758228 ROCE TX pkgs: 148758223 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 148758228 ROCE TX pkgs: 148758223 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_2)
+== 00:39:24 PyTorch loomb_3, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:528716:528716 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:528716:528716 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x6ff880000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x6ff955600000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x6ff954a00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x6ff954600000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x6ff954200000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x6ff881000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x6ff882000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x6ff883000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x6ff884000000
+      ok   it learns: loss 5.807 -> 2.179; p50 80.4 ms a step
+      ok   through Loom: 38096027 bursts (at most 256 B) and 35556036 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:528715:528715 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:528715:528715 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x73df00000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x73dfbe000000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x73dfbd400000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x73dfbd000000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x73dfbcc00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x73df01000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x73df02000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x73df03000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x73df04000000
+      ok   it learns: loss 5.807 -> 2.089; p50 77.1 ms a step
+      ok   through Loom: 39800054 bursts (at most 256 B) and 38328788 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 222776673 ROCE TX pkgs: 222776667 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 222776673 ROCE TX pkgs: 222776667 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_3)
+== 00:40:05 PyTorch loomb_4, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:529832:529832 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:529832:529832 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7dfa00000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7dfd61a00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7dfd60e00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7dfd60a00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7dfd60600000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7dfa01000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7dfa02000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7dfa03000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7dfa04000000
+      ok   it learns: loss 5.807 -> 2.179; p50 80.8 ms a step
+      ok   through Loom: 38030984 bursts (at most 256 B) and 35472279 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:529831:529831 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:529831:529831 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x787f40000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x788218a00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x788211800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x788211400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x788211000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x787f41000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x787f42000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x787f43000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x787f44000000
+      ok   it learns: loss 5.807 -> 2.089; p50 76.9 ms a step
+      ok   through Loom: 39764756 bursts (at most 256 B) and 38259062 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 296641827 ROCE TX pkgs: 296641821 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 296641827 ROCE TX pkgs: 296641821 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_4)
+== 00:40:47 PyTorch loomb_5, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:530594:530594 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:530594:530594 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x738cc0000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x738f01600000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x738f00a00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x738f00600000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x738f00200000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x738cc1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x738cc2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x738cc3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x738cc4000000
+      ok   it learns: loss 5.807 -> 2.179; p50 79.7 ms a step
+      ok   through Loom: 38491981 bursts (at most 256 B) and 36086827 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:530595:530595 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:530595:530595 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7e8080000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7e81c8200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7e81a9200000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7e81a8e00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7e81a8a00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e8081000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e8082000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e8083000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e8084000000
+      ok   it learns: loss 5.807 -> 2.089; p50 77.2 ms a step
+      ok   through Loom: 39803591 bursts (at most 256 B) and 38318397 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 371180816 ROCE TX pkgs: 371180809 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 371180816 ROCE TX pkgs: 371180809 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_5)
+== 00:41:31 PyTorch loomb_6, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:531368:531368 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:531368:531368 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7b1dc0000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7b1fc9800000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7b1fc8c00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7b1fc8800000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7b1fc8400000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b1dc1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b1dc2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b1dc3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b1dc4000000
+      ok   it learns: loss 5.807 -> 2.179; p50 80.4 ms a step
+      ok   through Loom: 38203507 bursts (at most 256 B) and 35711938 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:531367:531367 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:531367:531367 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x793bc0000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x793d61600000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x793d60a00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x793d60600000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x793d60200000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x793bc1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x793bc2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x793bc3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x793bc4000000
+      ok   it learns: loss 5.807 -> 2.089; p50 76.9 ms a step
+      ok   through Loom: 39793461 bursts (at most 256 B) and 38305529 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 445331846 ROCE TX pkgs: 445331838 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 445331846 ROCE TX pkgs: 445331838 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_6)
+== 00:42:13 PyTorch loomb_7, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:532150:532150 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:532150:532150 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7a8500000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7a85e0200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7a85b9000000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7a85b8c00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7a85b8800000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7a8501000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7a8502000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7a8503000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7a8504000000
+      ok   it learns: loss 5.807 -> 2.179; p50 80.2 ms a step
+      ok   through Loom: 38185014 bursts (at most 256 B) and 35674256 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:532151:532151 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:532151:532151 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7e41c0000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7e429da00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7e429ce00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7e429ca00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7e429c600000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e41c1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e41c2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e41c3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e41c4000000
+      ok   it learns: loss 5.807 -> 2.089; p50 76.8 ms a step
+      ok   through Loom: 39797327 bursts (at most 256 B) and 38297014 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 519436900 ROCE TX pkgs: 519436892 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 519436900 ROCE TX pkgs: 519436892 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_7)
+== 00:42:53 PyTorch loomb_8, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:532911:532911 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:532911:532911 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x79e8c0000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x79e957400000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x79e956800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x79e956400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x79e956000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79e8c1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79e8c2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79e8c3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79e8c4000000
+      ok   it learns: loss 5.807 -> 2.179; p50 80.1 ms a step
+      ok   through Loom: 38354279 bursts (at most 256 B) and 35921439 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:532912:532912 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:532912:532912 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x767700000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x767811200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x767810600000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x767810200000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7677f9a00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x767701000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x767702000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x767703000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x767704000000
+      ok   it learns: loss 5.807 -> 2.089; p50 76.8 ms a step
+      ok   through Loom: 39633337 bursts (at most 256 B) and 38130047 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 593621952 ROCE TX pkgs: 593621943 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 593621952 ROCE TX pkgs: 593621943 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (loomb_8)
+PYTORCH OVER LOOM: 8 of 8 runs passed (stops at the first failure)
+== 00:43:37 commands i_torch2.cmds END
+== 00:43:38 commands j_repeat.cmds
+   repeat 1: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK FAIL (rank 0, hang) loom_sysfs_0: ROCE RX pkgs: 635946470 ROCE TX pkgs: 635946460 PSN drop cnt: 0 Re loom_sysfsb_0: ROCE RX pkgs: 635946470 ROCE TX pkgs: 635946460 PSN drop cnt: 0 R RCCL OVER LOOM FAIL (repb_1) 
+RCCL OVER LOOM REPEATS (no both-ways): 0 of 8 passed
+== 00:44:19 commands j_repeat.cmds END
+== 00:44:20 commands k_torchgap.cmds
+   PyTorch, pause 20 us:  0 of 2 identical, rc 1
+== 00:45:41 commands k_torchgap.cmds END
+== 00:46:32 commands l_csrs.cmds
+   loom_fpga: 0 -67; 307691625 -68; 8720510511 -69; 2517584276 -70; 3734077835 -72; 141745795 -73; 0 -14; 3425266952 -30; 0 -41; 1184069387 -42; 2112134059 -43; 0 -44; 328254336 -36; 1 -76; 185720765698 -48; 329858797 -88; 0 -89; 0 -90; 307062815 -91; 628310 -92; 0 -93; 591956 -94; 0 -95; 0 -96; 0 -97; 6616689 -98; 0 -99; 0 -100; 11755040207 -101; 455409 -102; 0 -103; 0 -104; 963434 -105; 328895363 -106; 0 -107; 252 -108; closed +0; Failed +0;  | TX_STATE  TX_ACKS 
+   loom_fpgab: 0 -67; 328254836 -68; 9225352466 -69; 4376625085 -70; 4959681830 -72; 167616528 -73; 0 -14; 4534687478 -30; 0 -41; 1190458926 -42; 1547494703 -43; 0 -44; 307691125 -36; 1 -76; 185807966761 -48; 342329557 -88; 0 -89; 0 -90; 327675102 -91; 579234 -92; 0 -93; 80462 -94; 0 -95; 0 -96; 0 -97; 1247215 -98; 0 -99; 0 -100; 14219172845 -101; 508893 -102; 0 -103; 0 -104; 916758 -105; 341412799 -106; 0 -107; 252 -108; closed +0; Failed +0;  | TX_STATE  TX_ACKS 
+== 00:46:42 commands l_csrs.cmds END
+== 00:47:45 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 00:49:43 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261218_0030_rccl5)

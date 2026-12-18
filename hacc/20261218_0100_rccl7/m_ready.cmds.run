@@ -1,0 +1,3 @@
+# Tools onto the server, PyTorch ready (with the links of the fenced RCCL)
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so,csrs} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+torch_ready || echo "PYTORCH NOT READY"; on "ln -sfn $TL/librocm_smi64.so $W/one/librocm_smi64.so.7; ln -sfn $TL/librocprofiler-register.so $W/one/librocprofiler-register.so.0"

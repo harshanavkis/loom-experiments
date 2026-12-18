@@ -1,0 +1,43 @@
+hacc-build-01.inf.ethz.ch - Ubuntu 22.04 (x86_64) [Systems_Cluster]
+
+Note: switching to '9a0e6a114c8f7371fa3050b413a350d6945fb7db'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+ src/device/prims_simple.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/src/device/prims_simple.h b/src/device/prims_simple.h
+index bb9b02b..7410c82 100644
+--- a/src/device/prims_simple.h
++++ b/src/device/prims_simple.h
+@@ -167,7 +167,7 @@ private:
+   inline __device__ void postPeer(bool dataStored) {
+     if (Send && (flags & RolePostSend) && dataStored)
+ #ifdef __GFX9__
+-    __threadfence();
++    __threadfence_system();      // Loom: peer memory may be cached in L2
+ #else
+     __threadfence_system();
+ #endif
+cmake rc 0
+make rc 0
+[100%] Linking CXX shared library librccl.so
+Elapsed time: 708 s. (time), 0.000678 s. (clock)
+[100%] Built target rccl
+lrwxrwxrwx 1 hunnibhavi nogroup       12 Dec 18 00:23 librccl.so -> librccl.so.1
+lrwxrwxrwx 1 hunnibhavi nogroup       14 Dec 18 00:23 librccl.so.1 -> librccl.so.1.0
+-rwxr-xr-x 1 hunnibhavi nogroup 37881168 Dec 18 00:23 librccl.so.1.0
+RCCL FENCE BUILD END

@@ -1,0 +1,141 @@
+== 00:01:50 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 64
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 00:05:05 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 830ms
+5 packets transmitted, 4 received, 20% packet loss, time 829ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 00:05:22 cards held
+== 00:05:22 commands c_ro0.cmds
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+insmod a rc 0
+insmod b rc 0
+a1: driver loom_coyote
+81: driver loom_coyoteb
+81:00.0 Memory controller: Xilinx Corporation Device 913f
+			RlxdOrd- ExtTag+ PhantFunc- AuxPwr- NoSnoop+
+a1:00.0 Memory controller: Xilinx Corporation Device 913f
+			RlxdOrd- ExtTag+ PhantFunc- AuxPwr- NoSnoop+
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+RELAXED ORDERING OFF on both cards
+link checked (relaxed ordering off)
+== 00:05:34 RCCL ro0, up to 4194304 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK FAIL (rank 0: 56 of 72 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x770a18e00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x770a18200000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x770a0bc00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x770a0b800000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x770981000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x770982000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x770983000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x770984000000
+      LOOM-RCCL: export 5 = my buffer 0x770a09c00000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x770985000000
+      LOOM-RCCL: export 6 = my buffer 0x770a09800000, 2048 KiB
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x770986000000
+      FAIL send 1 -> 0            4194304 B: wrong values 849824 in 12 rounds; p50 2394.2 us
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK FAIL (rank 1: 55 of 72 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x79c15ac00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x79c15a000000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x79c159c00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x79c159800000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79c0c1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79c0c2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79c0c3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79c0c4000000
+      LOOM-RCCL: export 5 = my buffer 0x79c143200000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x79c0c5000000
+      FAIL send 0 -> 1             262144 B: wrong values 19552 in 12 rounds; p50 1194.7 us
+      FAIL send 0 -> 1            4194304 B: wrong values 3496624 in 12 rounds; p50 2383.7 us
+      LOOM-RCCL: export 6 = my buffer 0x79c142c00000, 2048 KiB
+   loom_sysfs_0: ROCE RX pkgs: 3731577 ROCE TX pkgs: 3731576 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3731577 ROCE TX pkgs: 3731576 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM FAIL (ro0)
+== 00:06:05 commands c_ro0.cmds END
+== 00:07:58 commands d_ro0gpu.cmds
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+insmod a rc 0
+insmod b rc 0
+a1: driver loom_coyote
+81: driver loom_coyoteb
+[47708.986456] strict_order: relaxed ordering of 0000:03:00.0 cleared (was on)
+[47708.986644] strict_order: relaxed ordering of 0000:25:00.0 cleared (was on)
+03:00.0 Display controller: Advanced Mic
+			RlxdOrd- ExtTag+ PhantFunc- AuxPwr- NoSnoop+
+25:00.0 Display controller: Advanced Mic
+			RlxdOrd- ExtTag+ PhantFunc- AuxPwr- NoSnoop+
+81:00.0 Memory controller: Xilinx Corpor
+			RlxdOrd- ExtTag+ PhantFunc- AuxPwr- NoSnoop+
+a1:00.0 Memory controller: Xilinx Corpor
+			RlxdOrd- ExtTag+ PhantFunc- AuxPwr- NoSnoop+
+RELAXED ORDERING OFF on both cards and both GPUs
+link checked (strict order everywhere)
+== 00:08:10 RCCL ro0gpu, up to 4194304 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK FAIL (rank 0, hang)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x778e2b600000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x778e26c00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x778e26800000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x778e26400000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x778d81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x778d82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x778d83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x778d84000000
+      LOOM-RCCL: export 5 = my buffer 0x778e24400000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x778d85000000
+      LOOM-RCCL: export 6 = my buffer 0x778e13a00000, 2048 KiB
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x778d86000000
+      FAIL send 1 -> 0            4194304 B: wrong values 945728 in 12 rounds; p50 2396.9 us
+   rank 1: paths RCCL took: 3 via P2P/IPC; 
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7fcb16e00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7fcb16200000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7fcb15e00000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7fcb15a00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7fca81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7fca82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7fca83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7fca84000000
+      LOOM-RCCL: export 5 = my buffer 0x7fcb14200000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7fca85000000
+      FAIL send 0 -> 1            4194304 B: wrong values 3219568 in 12 rounds; p50 2396.0 us
+      LOOM-RCCL: export 6 = my buffer 0x7fcb03000000, 2048 KiB
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7fca86000000
+   loom_sysfs_0: ROCE RX pkgs: 3329542 ROCE TX pkgs: 3329541 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3329542 ROCE TX pkgs: 3329541 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM FAIL (ro0gpu)
+== 00:09:00 commands d_ro0gpu.cmds END
+== 00:10:08 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 00:12:13 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261218_0001_rccl3)

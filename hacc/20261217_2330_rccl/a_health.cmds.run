@@ -1,0 +1,5 @@
+# Health after two hangs: does the link between the cards still carry stores (CPU ping-pong), do GPU flags still get out? Counters before and after
+st; PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/health_pp.server.log" & sp=$!
+sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/health_pp.client.log"; wait $sp
+grep -E "PINGPONG|p50|FAIL" "$OUT/health_pp.client.log" | head -3 | sed 's/^/   health: /'; T=60 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flags" | grep -E "GPU FLAGS" | sed 's/^/   health GPU 0: /'; st
+on 'ps -u $(id -u) -o pid,etime,stat,comm | grep -E "rccl|gpu_|uwin|loom_" | sed "s/^/   left over: /"'

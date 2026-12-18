@@ -1,0 +1,4 @@
+# Speed: PyTorch step time with the flusher pause at 200 and 500 us (20: 92-95 ms, 50: 77-80, 100: 71-72); 200 steps; needs the 200-step reference -> copied from rccl5 as rec200
+for r in 0 1; do cp "$OUT/rec200.rank$r" "$OUT/rec_both.rank$r"; done
+for g in 200 500; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=$g" torch_loom gap${g}_t > "$OUT/torch_gap$g.summary"; r=$?
+    echo "   PyTorch, pause $g us: $(grep -hE 'it learns' "$OUT"/torch_gap${g}_t.rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ') $(grep -cE 'identical to the reference' "$OUT/torch_gap$g.summary") of 2 identical, rc $r"; [ $r = 0 ] || break; done

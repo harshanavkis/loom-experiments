@@ -1,0 +1,74 @@
+== 00:58:55 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 64
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 01:02:11 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 01:02:28 cards held
+== 01:02:28 commands m_ready.cmds
+== 01:02:30 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+== 01:02:41 commands m_ready.cmds END
+== 01:02:41 commands n_repeat.cmds
+   repeat 1: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_1) 
+   repeat 2: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_2) 
+   repeat 3: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_3) 
+   repeat 4: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_4) 
+   repeat 5: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_5) 
+   repeat 6: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_6) 
+   repeat 7: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_7) 
+   repeat 8: rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 70 of 70 cases  rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 70 of 70 cases  RCCL OVER LOOM PASS (rep_8) 
+RCCL OVER LOOM REPEATS (no both-way send/receive): 8 of 8 passed
+== 01:05:29 commands n_repeat.cmds END
+== 01:05:29 commands o_long.cmds
+== 01:05:29 PyTorch reference, one GPU, no RCCL, 1000 steps
+      ok   it learns: loss 5.807 -> 0.854; p50 55.3 ms a step
+      TORCH CHECK DONE (both, 1000 steps); the records decide whether it was right
+   PyTorch 1000 steps: loss 5.807 -> 0.831; p50 71.2 ms loss 5.807 -> 0.877; p50 71.4 ms  2 of 2 identical
+== 01:08:30 commands o_long.cmds END
+== 01:08:30 commands p_gap.cmds
+   PyTorch, pause 200 us: p50 68.8 ms p50 69.6 ms  2 of 2 identical, rc 0
+   PyTorch, pause 500 us: p50 68.4 ms p50 68.1 ms  2 of 2 identical, rc 0
+== 01:09:50 commands p_gap.cmds END
+== 01:09:51 commands q_blast.cmds
+== 01:09:52 blast run 1: both GPUs store into each other at once, 20 s
+   blast run 1, GPU 0: ok   blast: 4300 passes of 4096 KiB in 20.1 s = 0.90 GB/s this way, both GPUs at once
+   blast run 1, GPU 1: ok   blast: 3900 passes of 4096 KiB in 20.1 s = 0.82 GB/s this way, both GPUs at once
+   loom_sysfs_0: ROCE RX pkgs: 1076625414 ROCE TX pkgs: 1076625406 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1076625414 ROCE TX pkgs: 1076625406 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   blast run 1: link alive afterwards
+== 01:10:29 blast run 2: both GPUs store into each other at once, 20 s
+   blast run 2, GPU 0: ok   blast: 4300 passes of 4096 KiB in 20.1 s = 0.90 GB/s this way, both GPUs at once
+   blast run 2, GPU 1: ok   blast: 3900 passes of 4096 KiB in 20.2 s = 0.81 GB/s this way, both GPUs at once
+   loom_sysfs_0: ROCE RX pkgs: 1290147679 ROCE TX pkgs: 1290147670 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1290147679 ROCE TX pkgs: 1290147670 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   blast run 2: link alive afterwards
+== 01:11:06 blast run 3: both GPUs store into each other at once, 20 s
+   blast run 3, GPU 0: ok   blast: 4300 passes of 4096 KiB in 20.2 s = 0.89 GB/s this way, both GPUs at once
+   blast run 3, GPU 1: ok   blast: 3900 passes of 4096 KiB in 20.0 s = 0.82 GB/s this way, both GPUs at once
+   loom_sysfs_0: ROCE RX pkgs: 1503568423 ROCE TX pkgs: 1503568414 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1503568423 ROCE TX pkgs: 1503568414 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   blast run 3: link alive afterwards
+BLAST DONE
+== 01:11:44 commands q_blast.cmds END
+== 01:11:56 down

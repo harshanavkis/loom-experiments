@@ -1,0 +1,8 @@
+# After the add-on fix (a comment of mine had cut off the window's mapping): 1. is the link still alive (stores only)? 2. PyTorch over Loom up to 8 times (references "both" and "net" are done above)
+scp -q -o BatchMode=yes $GST/libloom_rccl.so $G:$W/ || echo "copy failed"
+PORT=$((PORT + 10)); T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/health2.server.log" & sp=$!
+sleep 4; T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/health2.client.log"; wait $sp
+if grep -q 'UWIN PINGPONG PASS' "$OUT/health2.client.log"; then echo "link alive"
+    n=0; for k in 1 2 3 4 5 6 7 8; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_loom loomb_$k && n=$((n + 1)) || break; done
+    echo "PYTORCH OVER LOOM: $n of 8 runs passed (stops at the first failure)"
+else echo "LINK DEAD (health2)"; fi

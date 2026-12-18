@@ -1,0 +1,33 @@
+== 00:26:34 RCCL fence_5, up to 67108864 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; 
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x75bc5c600000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x75bc5c200000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x75bbaf400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x75bbaf000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75bbc1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75bbc2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75bbc3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75bbc4000000
+      LOOM-RCCL: export 5 = my buffer 0x75bbad000000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x75bbc5000000
+      FAIL: the other rank is gone
+      rc 1
+   rank 1: paths RCCL took: 2 via P2P/IPC; RCCL CHECK FAIL (rank 1, hang)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7e4096200000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x7e4095600000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x7e4095200000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x7e4094e00000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4001000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4002000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4003000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4004000000
+      LOOM-RCCL: export 5 = my buffer 0x7e4082e00000, 2048 KiB
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e4005000000
+      FAIL send 0 -> 1: not finished after 20 s
+      rc 4
+   loom_sysfs_0: ROCE RX pkgs: 60115814 ROCE TX pkgs: 60115803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 60115814 ROCE TX pkgs: 60115821 PSN drop cnt: 0 Retrans cnt: 18 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM FAIL (fence_5)

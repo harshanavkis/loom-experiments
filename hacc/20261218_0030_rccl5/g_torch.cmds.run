@@ -1,0 +1,9 @@
+# PyTorch (unchanged) on both GPUs over Loom, with the fenced RCCL (LD_PRELOAD before PyTorch's own) and the flusher pause of 50 us. Questions: does a real training run over Loom,
+# and are its records bit-identical to the reference without RCCL ("both") and to the run over the network card ("net")? Stops at the first failure ($OUT/stop stops it too)
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+torch_ready || echo "PYTORCH NOT READY"
+on "ln -sfn $TL/librocm_smi64.so $W/one/librocm_smi64.so.7; ln -sfn $TL/librocprofiler-register.so $W/one/librocprofiler-register.so.0; ls $W/one | tr '\n' ' '"
+torch_both
+torch_pair net_1 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3"
+n=0; for k in 1 2 3 4 5 6 7 8; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_loom loom_$k && n=$((n + 1)) || break; done
+echo "PYTORCH OVER LOOM: $n of 8 runs passed (stops at the first failure)"

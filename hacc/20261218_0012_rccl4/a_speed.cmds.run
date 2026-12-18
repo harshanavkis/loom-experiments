@@ -1,0 +1,4 @@
+# Speed question (small sizes only, they never hung): is the ~575 us wait per hop caused by the barrier packets of the flusher? Same RCCL run up to 4 KiB with packets, then with a flushing kernel
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so} $G:$W/ || echo "copy failed"
+loom_rccl speed_barrier 4096; RCCL_FLUSH=kernel loom_rccl speed_kernel 4096
+for f in speed_barrier speed_kernel; do echo "   $f: $(grep -E '^ok   (send 0 -> 1|all-reduce int sum) ' "$OUT/rccl_$f.rank0.log" | awk '{print $(NF-1)}' | tr '\n' ' ') us (send 0->1, all-reduce at 4, 64, 1024 B)"; done

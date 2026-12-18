@@ -1,0 +1,37 @@
+== 01:08:30 PyTorch gap200_t, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:554412:554412 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:554412:554412 [0] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x71c8c0000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x71c9c0c00000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x71c9b9800000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x71c9b9400000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x71c9b9000000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x71c8c1000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x71c8c2000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x71c8c3000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x71c8c4000000
+      ok   it learns: loss 5.807 -> 2.179; p50 68.8 ms a step
+      ok   through Loom: 39339954 bursts (at most 256 B) and 37086309 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:554411:554411 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL performance! Disable by "su
+      hacc-gpu-u55c-01:554411:554411 [1] /pub/scratch/hunnibhavi/loom-rccl/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system instablity or hang!
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x707800000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by barrier packets; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x707961800000, 2048 KiB
+      LOOM-RCCL: export 2 = my buffer 0x707960c00000, 2048 KiB
+      LOOM-RCCL: export 3 = my buffer 0x707960800000, 2048 KiB
+      LOOM-RCCL: export 4 = my buffer 0x707960400000, 2048 KiB
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x707801000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x707802000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x707803000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x707804000000
+      ok   it learns: loss 5.807 -> 2.089; p50 69.6 ms a step
+      ok   through Loom: 39841948 bursts (at most 256 B) and 38043324 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 787598103 ROCE TX pkgs: 787598096 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 787598103 ROCE TX pkgs: 787598096 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (gap200_t)

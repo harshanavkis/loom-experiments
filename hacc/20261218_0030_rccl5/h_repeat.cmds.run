@@ -1,0 +1,3 @@
+# RCCL (one-line fence) over Loom, flusher pause 50 us, every operation but "send both ways" (it hung 1 of 2 times), 4 B .. 64 MiB, up to 8 times, stops at the first failure
+n=0; for k in 1 2 3 4 5 6 7 8; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_SKIP=both" loom_rccl rep_$k 67108864 > "$OUT/rep_$k.summary"; r=$?
+    echo "   repeat $k: $(grep -E 'RCCL CHECK|OVER LOOM|Retrans' "$OUT/rep_$k.summary" | sed 's/^ *//' | cut -c1-80 | tr '\n' ' ')"; [ $r = 0 ] && n=$((n + 1)) || break; done; echo "RCCL OVER LOOM REPEATS (no both-ways): $n of 8 passed"

@@ -1,0 +1,2 @@
+# 8 repeats of RCCL (one-line fence) over Loom, flusher pause 50 us, every operation 4 B .. 64 MiB (question: does it pass every time, or only sometimes?)
+n=0; for k in 2 3 4 5 6 7 8 9; do RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl fence_$k 67108864 > "$OUT/fence_$k.summary" && n=$((n + 1)); echo "   repeat $k: $(grep -E 'RCCL CHECK|OVER LOOM|Retrans' "$OUT/fence_$k.summary" | sed 's/^ *//' | cut -c1-90 | tr '\n' ' ')"; done; echo "RCCL OVER LOOM REPEATS: $n of 8 passed"

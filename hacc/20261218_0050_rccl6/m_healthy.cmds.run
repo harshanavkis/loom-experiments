@@ -1,0 +1,5 @@
+# Tools onto the server; PyTorch ready (with the links of the fenced RCCL); a HEALTHY reading of Loom's counters and the QDMA debug registers, to compare with the frozen one (rccl5)
+scp -q -o BatchMode=yes $GST/{gpu_flags,rccl_check,libloom_rccl.so,csrs} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+torch_ready || echo "PYTORCH NOT READY"; on "ln -sfn $TL/librocm_smi64.so $W/one/librocm_smi64.so.7; ln -sfn $TL/librocprofiler-register.so $W/one/librocprofiler-register.so.0"
+R="67 68 69 70 72 73 14 30 41 42 43 44 36 76 48 $(seq -s ' ' 88 108)"; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_healthy_$d.txt"; done
+on 'for s in loom_sysfs_0 loom_sysfsb_0; do echo "== $s"; cat /sys/kernel/$s/cyt_attr_qdma_debug_regs | sed "s/\x1b\[[0-9;]*m//g" | tr -s " " | grep -v "^\s*$"; done' > "$OUT/qdma_debug_healthy.txt"; echo "   healthy readings saved"
