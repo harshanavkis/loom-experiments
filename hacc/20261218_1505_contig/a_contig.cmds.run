@@ -1,0 +1,8 @@
+# Are RCCL's 2 MiB GPU buffers physically contiguous (one base address per export instead of the TLB)? Both cards' drivers reloaded with a print per dma-buf
+# import (Coyote 6d0a53cf: "loom dmabuf: ... runs"), then one short RCCL run that makes all six exports per GPU, then the prints from dmesg
+DBG=/scratch/harshanavkis/loom-proj/hacc-two-dbg; on "mkdir -p $W/dbg" > /dev/null; scp -q -o BatchMode=yes $DBG/loom_coyote.ko $DBG/loom_coyoteb.ko $G:$W/dbg/ || echo "copy failed"
+scp -q -o BatchMode=yes $GST/{rccl_check,libloom_rccl.so,csrs} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+T=90 ont "sudo -n /sbin/rmmod loom_coyoteb; echo rmmod b \$?; sudo -n /sbin/rmmod loom_coyote; echo rmmod a \$?; sudo -n /sbin/insmod $W/dbg/loom_coyote.ko slot=0000:a1:00.0 ip_addr=0x0AFD4A70 mac_addr=000A350F5D60; echo insmod a \$?; sudo -n /sbin/insmod $W/dbg/loom_coyoteb.ko slot=0000:81:00.0 ip_addr=0x0AFD4A72 mac_addr=000A350F5218; echo insmod b \$?; ls /dev/loom_fpga*_v0" | tee "$OUT/reload.log"
+RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=both" loom_rccl contig_1 1024 > "$OUT/contig_1.summary"; grep -E 'RCCL CHECK|OVER LOOM|export [1-6] =' "$OUT/contig_1.summary" | sed 's/^ *//' | cut -c1-90
+ont 'sudo -n dmesg | grep "loom dmabuf"' > "$OUT/dmabuf.txt"; echo "   $(wc -l < "$OUT/dmabuf.txt") imports printed"; cut -c1-230 "$OUT/dmabuf.txt" | sed 's/^/   /'
+echo "CONTIG DONE"

@@ -1,0 +1,6 @@
+# exports 1-4 (RCCL's ring buffers): their import lines were pushed out of dmesg by the page-fault log of a_contig. Only all-reduce (rings, no send/receive),
+# then the import lines of this run (after a marker count)
+n0=$(T=30 ont 'sudo -n dmesg | grep -c "loom dmabuf"' | tr -dc 0-9); echo "   import lines before: $n0"
+RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=all-reduce" loom_rccl rings_1 1024 > "$OUT/rings_1.summary"; grep -E 'RCCL CHECK|OVER LOOM|export [1-6] =' "$OUT/rings_1.summary" | sed 's/^ *//' | cut -c1-90
+ont 'sudo -n dmesg | grep "loom dmabuf"' > "$OUT/dmabuf_rings.txt"; echo "   $(wc -l < "$OUT/dmabuf_rings.txt") import lines now"; cut -c1-230 "$OUT/dmabuf_rings.txt" | sed 's/^/   /'
+echo "RINGS DONE"

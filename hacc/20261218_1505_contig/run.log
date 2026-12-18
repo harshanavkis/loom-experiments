@@ -1,0 +1,87 @@
+== 15:04:21 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 15:07:35 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 3 received, 40% packet loss, time 829ms
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 15:07:51 cards held
+== 15:07:51 commands a_contig.cmds
+rmmod b 0
+rmmod a 0
+insmod a 0
+insmod b 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 3 of 3 cases right)
+LOOM-RCCL: export 1 = my buffer 0x7586fe800000, 2048 KiB
+LOOM-RCCL: export 2 = my buffer 0x7586fdc00000, 2048 KiB
+LOOM-RCCL: export 3 = my buffer 0x7586fd800000, 2048 KiB
+LOOM-RCCL: export 4 = my buffer 0x7586fd400000, 2048 KiB
+LOOM-RCCL: export 5 = my buffer 0x7586ef000000, 2048 KiB
+LOOM-RCCL: export 6 = my buffer 0x7586eec00000, 2048 KiB
+rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 3 of 3 cases right)
+LOOM-RCCL: export 1 = my buffer 0x7b5981a00000, 2048 KiB
+LOOM-RCCL: export 2 = my buffer 0x7b5980e00000, 2048 KiB
+LOOM-RCCL: export 3 = my buffer 0x7b5980a00000, 2048 KiB
+LOOM-RCCL: export 4 = my buffer 0x7b5980600000, 2048 KiB
+LOOM-RCCL: export 5 = my buffer 0x7b596e600000, 2048 KiB
+LOOM-RCCL: export 6 = my buffer 0x7b596e200000, 2048 KiB
+RCCL OVER LOOM PASS (contig_1)
+   4 imports printed
+   [29100.588475] loom dmabuf: vaddr 7586ef000000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 29fdba00000+512
+   [29100.588607] loom dmabuf: vaddr 7b596e600000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 21fdba00000+512
+   [29100.592944] loom dmabuf: vaddr 7b596e200000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 21fdb800000+512
+   [29100.593675] loom dmabuf: vaddr 7586eec00000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 29fdb800000+512
+CONTIG DONE
+== 15:08:01 commands a_contig.cmds END
+== 15:08:47 commands b_rings.cmds
+   import lines before: 4
+rank 0: paths RCCL took: 2 via P2P/IPC; RCCL CHECK PASS (rank 0: 6 of 6 cases right)
+LOOM-RCCL: export 1 = my buffer 0x775edf400000, 2048 KiB
+LOOM-RCCL: export 2 = my buffer 0x775ede800000, 2048 KiB
+LOOM-RCCL: export 3 = my buffer 0x775ede400000, 2048 KiB
+LOOM-RCCL: export 4 = my buffer 0x775ede000000, 2048 KiB
+rank 1: paths RCCL took: 2 via P2P/IPC; RCCL CHECK PASS (rank 1: 6 of 6 cases right)
+LOOM-RCCL: export 1 = my buffer 0x7e9a96400000, 2048 KiB
+LOOM-RCCL: export 2 = my buffer 0x7e9a95800000, 2048 KiB
+LOOM-RCCL: export 3 = my buffer 0x7e9a95400000, 2048 KiB
+LOOM-RCCL: export 4 = my buffer 0x7e9a95000000, 2048 KiB
+RCCL OVER LOOM PASS (rings_1)
+   7 import lines now
+   [29152.760942] loom dmabuf: vaddr 7e9a95800000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 21fdc200000+512
+   [29152.761018] loom dmabuf: vaddr 775edf400000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 29fe0000000+512
+   [29152.765005] loom dmabuf: vaddr 7e9a95400000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 21fdc000000+512
+   [29152.765472] loom dmabuf: vaddr 775ede800000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 29fdc200000+512
+   [29152.768485] loom dmabuf: vaddr 7e9a95000000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 21fdbe00000+512
+   [29152.769312] loom dmabuf: vaddr 775ede400000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 29fdc000000+512
+   [29152.772589] loom dmabuf: vaddr 775ede000000, 512 pages, 1 sg entries, 1 runs, longest 512 pages, 2 MiB-aligned start 1, runs (bus addr+pages): 29fdbe00000+512
+RINGS DONE
+== 15:08:53 commands b_rings.cmds END
+== 15:09:10 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 15:11:05 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261218_1505_contig)
