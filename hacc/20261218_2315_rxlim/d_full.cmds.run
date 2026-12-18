@@ -1,0 +1,4 @@
+# Nothing that worked broke: the whole RCCL check (12 operations, 4 B - 64 MiB) 8 times, then PyTorch (references, then 8 runs over Loom, records bit for bit)
+if [ -f "$OUT/hung" ]; then echo "SKIPPED: the hang test hung, the cards need setting up again"; else
+n=0; for k in 1 2 3 4 5 6 7 8; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl full_$k 67108864 > "$OUT/full_$k.summary" && n=$((n + 1)); echo "   full RCCL run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/full_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; [ -f "$OUT/stop" ] && break; done
+echo "FULL RCCL: $n of 8 passed"; RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_all 8; fi

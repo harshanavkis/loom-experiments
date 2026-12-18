@@ -1,0 +1,20 @@
+# The OLD image (loom-u55c-w38hdr1g2, md5 4680ce59, Coyote 785583aa: BEFORE the landing limit) with the card-side add-on (md5 bf61c4b3): does the software fix
+# alone remove the hang? Word 76 must read 1 (RX_CHUNK, unused, on the old image; the new one reads 4). Then 8 x "send both ways" + 8 x all-to-all up to
+# 64 MiB with counters (page faults 126 about 7 a run, drain 207 +0), the whole RCCL check 4 times, PyTorch (references + 2) and the DDP hook (2)
+scp -q -o BatchMode=yes $GST/{rccl_check,csrs,gpu_moe,gpu_allreduce} $GST/fence/librccl.so.1 /scratch/harshanavkis/loom-proj/hacc-gpu-stage-cslot/libloom_rccl.so $G:$W/ || echo "copy failed"
+on "md5sum $W/libloom_rccl.so $W/cyt_top.bit" | sed "s/^/   /"
+for d in loom_fpga loom_fpgab; do echo "   $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 76 66 208" | awk '$1 ~ /^[0-9]+$/ {printf "word %s = %s; ", $1, $NF}')"; done
+R="67 68 69 70 72 73 30 36 91 92 101 207 116 126 125 157 166"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_$1_$d.txt"; done; }
+delta() { for d in loom_fpga loom_fpgab; do echo "   $d: $(paste "$OUT/csrs_$1_$d.txt" "$OUT/csrs_$2_$d.txt" | awk '$1 ~ /^[0-9]+$/ && $3 == $1 && ($1 == 126 || $1 == 207 || $1 == 157 || $1 == 68) {printf "%s %+d; ", $1, $NF - $2}')"; done; }
+lay() { local q; for q in 0 1; do echo "   rank $q: GPU addresses bit21 $(grep -oE 'export [1-6] = my buffer 0x[0-9a-f]+' "$OUT/rccl_$1.rank$q.log" | awk '{print $NF}' | while read a; do printf '%d' $(( (a >> 21) & 1 )); done), card-side bit21 $(grep -oE 'the card sees it at 0x[0-9a-f]+' "$OUT/rccl_$1.rank$q.log" | awk '{print $NF}' | while read a; do printf '%d' $(( (a >> 21) & 1 )); done)"; done; }
+snap o0; i=0; ok=0
+for k in 1 2 3 4 5 6 7 8; do for op in both all-to-all; do [ -f "$OUT/stop" ] && break 2; i=$((i + 1))
+    RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=$op" loom_rccl old_${op}_$k 67108864 > "$OUT/old_${op}_$k.summary"; r=$?; snap o$i
+    echo "== old image, card-side slots, $op run $k: $(grep -E 'RCCL OVER LOOM' "$OUT/old_${op}_$k.summary" | sed 's/^ *//' | cut -c1-40)"; lay old_${op}_$k; delta o$((i - 1)) o$i
+    [ $r = 0 ] && ok=$((ok + 1)) || { touch "$OUT/hung"; echo "HANG IN $op RUN $k (old image)"; break 2; }; done; done
+echo "OLD IMAGE + CARD-SIDE SLOTS, BOTH-WAY TEST: $ok of 16 runs passed"
+if [ ! -f "$OUT/hung" ]; then n=0; for k in 1 2 3 4; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl oldfull_$k 67108864 > "$OUT/oldfull_$k.summary" && n=$((n + 1))
+    echo "   old image, full RCCL run $k: $(grep -E 'RCCL OVER LOOM' "$OUT/oldfull_$k.summary" | sed 's/^ *//' | cut -c1-40)"; done; echo "OLD IMAGE, FULL RCCL: $n of 4 passed"
+    RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_all 2; torch_hook_all 2; fi
+echo "OLD DONE"

@@ -1,0 +1,9 @@
+# The new image (dec18_u55c_rxlim_q, Coyote e40e74f3) with everything that worked on the old one, on freshly set-up cards (run 20261218_2315_rxlim hung in
+# all-to-all): the RCCL check without the two both-way operations 4 times, PyTorch over Loom (references + 4 runs), the DDP hook runs (4), MoE (2)
+scp -q -o BatchMode=yes $GST/{rccl_check,libloom_rccl.so,csrs,gpu_moe,gpu_allreduce} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+n=0; for k in 1 2 3 4; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_SKIP='both|all-to-all'" loom_rccl rep_$k 67108864 > "$OUT/rep_$k.summary" && n=$((n + 1))
+    echo "   RCCL run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/rep_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; done; echo "RCCL WITHOUT THE BOTH-WAY OPERATIONS: $n of 4 passed"
+RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_all 4
+torch_hook_all 4
+n=0; for k in 1 2; do moe_run loom_$k && n=$((n + 1)); done; echo "MOE OVER LOOM: $n of 2 passed"; st
+echo "REGRESS DONE"

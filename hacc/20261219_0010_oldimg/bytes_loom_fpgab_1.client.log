@@ -1,0 +1,35 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x4e4e19, VADDR 0000725c00000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x18e152, VADDR 0000767ec0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+U1 stores (CPU store -> amy's window -> rose's memory), per size: 64 offsets each
+  size   exact   not landed   partly landed   neighbours changed
+     1 B     64            0               0                    0
+     2 B     64            0               0                    0
+     4 B     64            0               0                    0
+     8 B     64            0               0                    0
+U1 STORES PASS (256 of 256 exact)
+U5 loads at the end of export 2 (it ends at 0x1004): exact read = the pattern, read to the line's end = all ones
+  1 B at 0x1003:               0xff  want               0x36  ALL ONES (read past the export)
+  2 B at 0x1002:             0xffff  want             0x360f  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  8 B at  0xff8: 0xffffffffffffffff  want  0x50cf3fae1e8efd6  ALL ONES (read past the export)
+U5 LOADS TO LINE END (0 of 3 end-of-export loads exact)
+loads (amy's window -> rose's memory), every offset of a line
+    1 B at line 0 byte 0: 0xff want 0x11 (xor 0xee), again the same the same
+    1 B at line 1 byte 1: 0xff want 0xd8 (xor 0x27), again the same the same
+    1 B at line 2 byte 2: 0xff want 0x9f (xor 0x60), again the same the same
+    1 B at line 3 byte 3: 0xff want 0x66 (xor 0x99), again the same the same
+    1 B at line 4 byte 4: 0xff want 0x2c (xor 0xd3), again the same the same
+    1 B at line 5 byte 5: 0xff want 0xf5 (xor 0xa), again the same the same
+    1 B at line 6 byte 6: 0xff want 0xba (xor 0x45), again the same the same
+    1 B at line 7 byte 7: 0xff want 0x83 (xor 0x7c), again the same the same
+    1 B at line 8 byte 8: 0xff want 0x4b (xor 0xb4), again the same the same
+    1 B at line 9 byte 9: 0xff want 0x12 (xor 0xed), again the same the same
+    1 B at line 10 byte 10: 0xff want 0xd5 (xor 0x2a), again the same the same
+    1 B at line 11 byte 11: 0xff want 0x9c (xor 0x63), again the same the same
+    1 B at line 12 byte 12: 0xff want 0x66 (xor 0x99), again the same the same
+    1 B at line 13 byte 13: 0xff want 0x2f (xor 0xd0), again the same the same
+    1 B at line 14 byte 14: 0xff want 0xf0 (xor 0xf), again the same the same
+    1 B at line 15 byte 15: 0xff want 0xb9 (xor 0x46), again the same the same

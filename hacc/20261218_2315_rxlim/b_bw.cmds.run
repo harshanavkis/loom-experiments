@@ -1,0 +1,13 @@
+# What the landing limit costs: the copy engine (started by the GPU) GPU -> network -> GPU, 64 MiB, one way each direction and both ways at once,
+# with RX_CTL 4 (the limit) and 0 (no limit, as before), twice each, alternating
+setx() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 76=$1" | awk '$1 == 76 {printf "%s ", $NF}'; done; }
+for v in 4 0 4 0; do echo "   RX_CTL set to $v, reads back: $(setx $v)"; n=$((${n:-0} + 1))
+    for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 1 loom_fpga 0"; do set -- $pr; PORT=$((PORT + 10))
+        T=165 on "cd $W && LOOM_DEV=$3 GPU=$4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/bw${n}_x${v}_peer_gpu$4.log" & sp=$!; sleep 5
+        T=150 on "cd $W && LOOM_DEV=$1 GPU=$2 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 140 ./gpu_sdma pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/bw${n}_x${v}_from_gpu$2.log"; wait $sp
+        grep -E '^(ok  .*(pair|net)|FAIL|GPU SDMA|rc [1-9])' "$OUT/bw${n}_x${v}_from_gpu$2.log" | cut -c1-200 | sed "s/^/   RX_CTL $v, GPU $2 -> GPU $4: /"; done
+    PORT=$((PORT + 10))
+    T=125 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 115 ./gpu_sdma xchg server $PORT; echo rc \$?" > "$OUT/bw${n}_x${v}_xchg_gpu1.log" & sp=$!; sleep 5
+    T=110 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 100 ./gpu_sdma xchg 127.0.0.1 $PORT; echo rc \$?" > "$OUT/bw${n}_x${v}_xchg_gpu0.log"; wait $sp
+    for g in 0 1; do grep -E '^(ok   xchg|FAIL|GPU SDMA|rc [1-9])' "$OUT/bw${n}_x${v}_xchg_gpu$g.log" | cut -c1-200 | sed "s/^/   RX_CTL $v, both ways, GPU $g: /"; done; done
+echo "   RX_CTL back to 4: $(setx 4)"; st

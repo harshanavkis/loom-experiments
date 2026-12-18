@@ -1,0 +1,12 @@
+# With the card-side add-on (md5 bf61c4b3): everything that worked on the old image, on the new image, with RX_CTL 4 (the limit) and 0 (as before):
+# the whole RCCL check (12 operations incl. both-way, 4 B - 64 MiB) 4 times each, then PyTorch over Loom (references + 4), the DDP hook (4), MoE (2)
+if [ -f "$OUT/hung" ]; then echo "SKIPPED: the card-side test hung"; else
+scp -q -o BatchMode=yes $GST/{rccl_check,csrs,gpu_moe,gpu_allreduce} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+setx() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 76=$1" | awk '$1 == 76 {printf "%s ", $NF}'; done; }
+for v in 4 0; do echo "   RX_CTL $v: $(setx $v)"; n=0; for k in 1 2 3 4; do [ -f "$OUT/stop" ] && break; RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl full_x${v}_$k 67108864 > "$OUT/full_x${v}_$k.summary" && n=$((n + 1))
+        echo "   RX_CTL $v, full RCCL run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/full_x${v}_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; done; echo "FULL RCCL, RX_CTL $v: $n of 4 passed"; done
+echo "   RX_CTL back to 4: $(setx 4)"
+RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_all 4
+torch_hook_all 4
+n=0; for k in 1 2; do moe_run loom_$k && n=$((n + 1)); done; echo "MOE OVER LOOM: $n of 2 passed"; st; fi
+echo "REGRESS DONE"

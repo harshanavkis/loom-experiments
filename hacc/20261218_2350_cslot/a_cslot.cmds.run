@@ -1,0 +1,19 @@
+# The trigger removed in software: libloom_rccl gives RCCL's exports card-side addresses (2 MiB slots back to back in one reserved block), so no set of the
+# card's 4 KiB TLB needs more than its 4 ways (add-on md5 bf61c4b3, hacc-gpu-stage-cslot). Wanted: page faults (126) as on a fitting layout (about 7) on both
+# cards, no drain (207 +0), all 16 runs pass: "send both ways" and all-to-all up to 64 MiB, 8 each; then one DDP hook run (the hook counts card-side addresses)
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-cslot/libloom_rccl.so $G:$W/ || echo "copy failed"
+R="67 68 69 70 72 73 30 36 91 92 101 207 116 126 125 157 166 76"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_$1_$d.txt"; done; }
+delta() { for d in loom_fpga loom_fpgab; do echo "   $d: $(paste "$OUT/csrs_$1_$d.txt" "$OUT/csrs_$2_$d.txt" | awk '$1 ~ /^[0-9]+$/ && $3 == $1 && $NF != $2 {printf "%s %+d; ", $1, $NF - $2}')"; done; }
+lay() { local q; for q in 0 1; do echo "   rank $q: GPU addresses bit21 $(grep -oE 'export [1-6] = my buffer 0x[0-9a-f]+' "$OUT/rccl_$1.rank$q.log" | awk '{print $NF}' | while read a; do printf '%d' $(( (a >> 21) & 1 )); done), card-side bit21 $(grep -oE 'the card sees it at 0x[0-9a-f]+' "$OUT/rccl_$1.rank$q.log" | awk '{print $NF}' | while read a; do printf '%d' $(( (a >> 21) & 1 )); done)$(grep -q 'no card-side slot' "$OUT/rccl_$1.rank$q.log" && echo ' (a buffer without a slot)')"; done; }
+# WITHOUT the hardware limit: RX_CTL 0 on both cards = loom_rx as on the old image (simulation T63 control), so this tests the software fix alone
+setx() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 76=$1" | awk '$1 == 76 {printf "%s ", $NF}'; done; }
+echo "   RX_CTL set to 0 (no limit, as the old image): $(setx 0)"
+snap c0; i=0; ok=0
+for k in 1 2 3 4 5 6 7 8; do for op in both all-to-all; do [ -f "$OUT/stop" ] && break 2; i=$((i + 1))
+    RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=$op" loom_rccl cs_${op}_$k 67108864 > "$OUT/cs_${op}_$k.summary"; r=$?; snap c$i
+    echo "== card-side slots, $op run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/cs_${op}_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; lay cs_${op}_$k; delta c$((i - 1)) c$i
+    [ $r = 0 ] && ok=$((ok + 1)) || { touch "$OUT/hung"; echo "HANG IN $op RUN $k (card-side slots)"; break 2; }; done; done
+echo "CARD-SIDE SLOTS, RX_CTL 0, BOTH-WAY TEST: $ok of 16 runs passed"
+true
+echo "CSLOT DONE"

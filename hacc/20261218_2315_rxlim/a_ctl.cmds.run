@@ -1,0 +1,3 @@
+# The new U55C image (dec18_u55c_rxlim_q, Coyote e40e74f3: loom_rx landing limit, DESIGN.md 38): RX_CTL (CSR 76) must read 4 on both cards after setup
+scp -q -o BatchMode=yes $GST/{rccl_check,libloom_rccl.so,csrs,gpu_sdma,gpu_sdma_peer} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+for d in loom_fpga loom_fpgab; do echo "   $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 76 66 208" | awk '$1 ~ /^[0-9]+$/ {printf "word %s = %s; ", $1, $NF}')"; done

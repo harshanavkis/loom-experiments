@@ -1,0 +1,12 @@
+# The hang: RCCL's "send both ways" and all-to-all up to 64 MiB, 8 repeats each, new processes (new export layouts) every run; CSRs of both cards after each.
+# Wanted: no drain (207 +0) even on a side with more than four exports in one TLB half (page faults 126 +15 there); 116 = cycles landings waited for the limit
+R="67 68 69 70 72 73 30 36 91 92 101 207 116 126 125 157 166 76"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $R" > "$OUT/csrs_$1_$d.txt"; done; }
+delta() { for d in loom_fpga loom_fpgab; do echo "   $d: $(paste "$OUT/csrs_$1_$d.txt" "$OUT/csrs_$2_$d.txt" | awk '$1 ~ /^[0-9]+$/ && $3 == $1 && $NF != $2 {printf "%s %+d; ", $1, $NF - $2}')"; done; }
+lay() { local q; for q in 0 1; do echo "   rank $q exports bit21 $(grep -o 'export [1-6] = my buffer 0x[0-9a-f]*' "$OUT/rccl_$1.rank$q.log" | awk '{print $NF}' | while read a; do printf '%d' $(( (a >> 21) & 1 )); done)"; done; }
+snap h0; i=0; ok=0
+for k in 1 2 3 4 5 6 7 8; do for op in both all-to-all; do [ -f "$OUT/stop" ] && break 2; i=$((i + 1))
+    RCCL_ENV="LOOM_FLUSH_GAP=50 RCCL_ONLY=$op" loom_rccl ${op}_$k 67108864 > "$OUT/${op}_$k.summary"; r=$?; snap h$i
+    echo "== $op run $k: $(grep -E 'RCCL CHECK|OVER LOOM' "$OUT/${op}_$k.summary" | sed 's/^ *//' | cut -c1-60 | tr '\n' ' ')"; lay ${op}_$k; delta h$((i - 1)) h$i
+    [ $r = 0 ] && ok=$((ok + 1)) || { touch "$OUT/hung"; echo "HANG IN $op RUN $k"; break 2; }; done; done
+echo "HANG TEST: $ok of 16 runs passed"
