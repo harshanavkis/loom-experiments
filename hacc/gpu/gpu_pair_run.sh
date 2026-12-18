@@ -142,7 +142,15 @@ rdma_run() { # rdma_run <mode> <name>
     local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU RDMA|rc [1-9])' "$OUT/rdma_$2.gpu$g.log" | cut -c1-230 | sed "s/^/   GPU $g: /"; done; st
     grep -q 'GPU RDMA .* PASS' "$OUT/rdma_$2.gpu0.log" && grep -q 'GPU RDMA .* PASS' "$OUT/rdma_$2.gpu1.log"; }
 if [ "${RDMA:-0}" -gt 0 ]; then scp -q -o BatchMode=yes $GST/gpu_rdma $G:$W/ 2> /dev/null || echo "copy failed"
-    rdma_run probe probe && for k in $(seq "$RDMA"); do rdma_run lat lat_$k && rdma_run stream stream_$k || break; done; fi
+    rdma_run probe probe && for k in $(seq "$RDMA"); do rdma_run lat lat_$k && rdma_run stream stream_$k && rdma_run moe moe_$k || break; done; fi
+# MOE=n (2026-12-18): MoE dispatch + combine over Loom (gpu_moe, the Loom image), n times; the RDMA side is gpu_rdma moe in RDMA=n above
+moe_run() { # moe_run <name>
+    PORT=$((PORT + 10)); say "MoE over Loom ($1)"
+    T=240 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 230 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=235 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 225 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9])' "$OUT/moe_$1.gpu$g.log" | cut -c1-230 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+if [ "${MOE:-0}" -gt 0 ]; then scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || echo "copy failed"; for k in $(seq "$MOE"); do moe_run loom_$k || break; done; fi
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done
