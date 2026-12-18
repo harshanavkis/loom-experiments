@@ -1,0 +1,7 @@
+# Question: does the flusher's pause decide the hook's step time (hook_gap500: 35.8 / 38.0 ms vs 40 ms at 100 us)? Hook at pause 500 us x3, 1000 us x2, 2000 us x2,
+# a third network-card run as the reference. With the hook, the flusher only serves RCCL's small broadcasts (16 KiB a step). Stops at the first failure.
+fit() { [ $(( $(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s) )) -gt 1320 ]; }
+times() { for k in "$@"; do echo "   $k: $(grep -hE 'it learns' "$OUT/torch_$k".rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')"; done; }
+ok=1; for x in 500_a 500_b 500_c 1000_a 1000_b 2000_a 2000_b; do [ $ok = 1 ] && fit || break; HOOK_GAP=${x%_*} torch_hook gap$x > /dev/null || ok=0; times gap$x; done
+fit && { torch_pair net_3 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" > /dev/null; times net_3; }
+echo "GAP DONE (ok=$ok)"

@@ -1,0 +1,10 @@
+# After the 8 hook runs. Questions: 1. does the hook stay bit-identical over 1000 steps (against a 1000-step "both")? 2. do the step times repeat (second network-card run,
+# second RCCL-over-Loom run)? 3. does the flusher's pause matter when RCCL only does the small broadcasts (hook with 500 us)? Stops at the first failure or ~12 min before the end.
+fit() { [ $(( $(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s) )) -gt 1320 ]; }
+times() { for k in "$@"; do echo "   $k: $(grep -hE 'it learns' "$OUT/torch_$k".rank?.log | grep -oE 'loss [0-9.]+ -> [0-9.]+; p50 [0-9.]+ ms' | tr '\n' ' ')"; done; }
+ok=1
+[ $ok = 1 ] && fit && { torch_pair net_2 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3"; times net_2; }
+[ $ok = 1 ] && fit && { RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=100" torch_loom loom100_2 || ok=0; times loom100_2; }
+[ $ok = 1 ] && fit && { HOOK_GAP=500 torch_hook hook_gap500 || ok=0; times hook_gap500; }
+[ $ok = 1 ] && fit && { TS=1000; torch_both; torch_hook long_1 || ok=0; TS=200; times long_1; }      # last: its reference replaces the 200-step one
+echo "MORE DONE (ok=$ok)"

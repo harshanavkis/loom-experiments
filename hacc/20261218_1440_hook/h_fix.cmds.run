@@ -1,0 +1,5 @@
+# hook_2 failed in loom_ddp_init (no 2 MiB GPU allocation in the free TLB half in 32 tries; nothing sent). Fix: the card sees the region at an address chosen by the add-on
+# (Coyote loom_ddp.cpp, cva). Question: with the region always in the free half, does the hook pass 8 of 8 (bit-identical, every sum checked) and repeat ~40 ms a step?
+scp -q -o BatchMode=yes $GST/libloom_rccl.so $G:$W/ 2> /dev/null || say "copy failed"
+n=0; for k in 2 3 4 5 6 7 8 9; do [ -f "$OUT/stop" ] && break; torch_hook hookb_$k && n=$((n + 1)) || break; done
+echo "PYTORCH HOOK OVER LOOM (fixed placement): $n of 8 runs passed"; for k in 2 3 4 5 6 7 8 9; do [ -f "$OUT/torch_hookb_$k.rank0.log" ] && echo "   hookb_$k: $(grep -hE 'it learns' "$OUT/torch_hookb_$k".rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ') $(grep -h 'the card sees it' "$OUT/torch_hookb_$k".rank?.log | grep -oE 'up to [0-9] of 4 ways in its sets, [0-9] in' | tr '\n' ' ')"; done
