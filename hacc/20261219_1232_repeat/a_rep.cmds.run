@@ -1,0 +1,23 @@
+# Repeat of GPU vs host receive (2026-12-19 12:32, last slot), and host receive + 4 chunks (best software variant), 2 runs each, alternating
+scp -q -o BatchMode=yes $GST/{gpu_moe,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+mmu() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+moe_env() { # moe_env <name> <env>
+    PORT=$((PORT + 10)); say "MoE over Loom ($1) $2"
+    T=300 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9]|     phases|receive region)' "$OUT/moe_$1.gpu$g.log" | cut -c1-260 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+mmu before
+for k in 1 2; do for c in 1 2 4 8; do moe_env ch${c}_$k "MOE_ONLY=pack MOE_CHUNKS=$c" || break 2; done; done
+mmu after
+say "CHUNKS DONE"
+wt() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 30 70 72 126 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+moe_one() { # moe_one <name> <env of GPU 1 (card 81)> <env of GPU 0 (card a1)>
+    PORT=$((PORT + 10)); say "MoE over Loom ($1) GPU1: $2 GPU0: $3"
+    T=300 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9]|receive region)' "$OUT/moe_$1.gpu$g.log" | cut -c1-200 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+wt start
+for k in 1 2; do moe_env gpu_$k "MOE_ONLY=pack"; wt a_gpu_$k; moe_env host_$k "MOE_ONLY=pack MOE_HOSTRX=1"; wt a_host_$k; moe_env hostc4_$k "MOE_ONLY=pack MOE_HOSTRX=1 MOE_CHUNKS=4"; wt a_hostc4_$k; done
+say "REPEAT DONE"

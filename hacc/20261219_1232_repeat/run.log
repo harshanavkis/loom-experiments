@@ -1,0 +1,394 @@
+== 12:31:46 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 12:34:59 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 3 received, 40% packet loss, time 827ms
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 12:35:16 cards held
+== 12:35:16 commands a_rep.cmds
+   before loom_fpga: 126=6 166=15971660 207=0 
+   before loom_fpgab: 126=6 166=15995009 207=0 
+== 12:35:18 MoE over Loom (ch1_1) MOE_ONLY=pack MOE_CHUNKS=1
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x772458800000, 6208 KiB, the card sees it at 0x772280000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x772240000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    35.2 us, combine    36.2 us, together    71.4 us (experts 17.3; gather 6.9); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 12.5 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 18.6, last word 34.2, flag 35.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    86.7 us, combine    92.5 us, together   179.2 us (experts 17.9; gather 8.8); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.3 | gather 8.8, commands written 11.2, released 12.5, doorbell 13.9 | other's first word here 27.4, last word 85.8, flag 86.7
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   239.5 us, combine   244.0 us, together   483.5 us (experts 21.1; gather 14.9); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 14.9, commands written 18.1, released 20.3, doorbell 21.8 | other's first word here 35.2, last word 238.9, flag 239.5
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x7f437a200000, 6208 KiB, the card sees it at 0x7f4180000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7f4140000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    36.2 us, combine    35.2 us, together    71.4 us (experts 16.6; gather 6.9); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.8 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 19.0, last word 35.0, flag 36.2
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    84.5 us, combine    79.5 us, together   164.0 us (experts 17.0; gather 8.6); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 21.0 | gather 8.6, commands written 11.0, released 12.2, doorbell 13.8 | other's first word here 15.0, last word 83.8, flag 84.5
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   241.4 us, combine   234.2 us, together   475.7 us (experts 21.6; gather 14.2); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 45.8 | gather 14.2, commands written 17.3, released 19.5, doorbell 21.0 | other's first word here 22.4, last word 240.8, flag 241.4
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 567359 ROCE TX pkgs: 567358 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 567359 ROCE TX pkgs: 567358 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:35:24 MoE over Loom (ch2_1) MOE_ONLY=pack MOE_CHUNKS=2
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x777412000000, 6208 KiB, the card sees it at 0x777240000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x777200000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    32.2 us, combine    37.1 us, together    69.3 us (experts 17.0; gather 5.8); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 12.2 | gather 5.8, commands written 7.2, released 8.3, doorbell 9.8 | other's first word here 16.5, last word 31.2, flag 32.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    88.5 us, combine    91.4 us, together   179.8 us (experts 17.9; gather 7.2); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 7.2, commands written 8.6, released 10.1, doorbell 11.5 | other's first word here 24.3, last word 87.8, flag 88.5
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   240.8 us, combine   244.6 us, together   485.4 us (experts 20.3; gather 9.9); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 9.9, commands written 11.8, released 14.1, doorbell 15.7 | other's first word here 28.3, last word 240.0, flag 240.8
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x710f5c200000, 6208 KiB, the card sees it at 0x710d80000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x710d40000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    34.6 us, combine    34.7 us, together    69.3 us (experts 16.2; gather 5.8); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.4 | gather 5.8, commands written 7.0, released 8.3, doorbell 9.8 | other's first word here 17.9, last word 33.4, flag 34.6
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.5 us, combine    81.8 us, together   165.3 us (experts 17.9; gather 6.9); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 26.6 | gather 6.9, commands written 8.5, released 9.8, doorbell 11.2 | other's first word here 13.0, last word 82.6, flag 83.5
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   242.2 us, combine   234.2 us, together   476.5 us (experts 21.1; gather 9.1); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 46.1 | gather 9.1, commands written 11.0, released 13.1, doorbell 14.6 | other's first word here 16.2, last word 241.4, flag 242.2
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 1125432 ROCE TX pkgs: 1125431 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1125432 ROCE TX pkgs: 1125431 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:35:30 MoE over Loom (ch4_1) MOE_ONLY=pack MOE_CHUNKS=4
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x7ec0cd000000, 6208 KiB, the card sees it at 0x7ebec0000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7ebe80000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    33.0 us, combine    36.3 us, together    69.3 us (experts 17.9; gather 5.9); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 14.1 | gather 5.9, commands written 7.2, released 8.3, doorbell 9.9 | other's first word here 14.9, last word 32.0, flag 33.0
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    83.0 us, combine    93.6 us, together   176.6 us (experts 18.1; gather 6.1); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.3 | gather 6.1, commands written 7.5, released 8.8, doorbell 10.2 | other's first word here 23.0, last word 82.2, flag 83.0
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   235.5 us, combine   247.4 us, together   482.9 us (experts 20.5; gather 7.7); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 7.7, commands written 9.4, released 11.2, doorbell 12.8 | other's first word here 25.8, last word 234.7, flag 235.5
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x793987400000, 6208 KiB, the card sees it at 0x793880000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x793840000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    37.3 us, combine    35.4 us, together    72.6 us (experts 16.8; gather 5.9); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 9.4 | gather 5.9, commands written 7.2, released 8.5, doorbell 9.9 | other's first word here 19.2, last word 36.3, flag 37.3
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    82.6 us, combine    78.7 us, together   161.3 us (experts 17.3; gather 6.2); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 21.8 | gather 6.2, commands written 7.7, released 8.8, doorbell 10.4 | other's first word here 11.8, last word 81.6, flag 82.6
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   243.8 us, combine   231.7 us, together   475.5 us (experts 20.6; gather 7.0); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 43.7 | gather 7.0, commands written 8.6, released 10.4, doorbell 11.8 | other's first word here 15.4, last word 243.0, flag 243.8
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 1683639 ROCE TX pkgs: 1683638 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1683639 ROCE TX pkgs: 1683638 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:35:37 MoE over Loom (ch8_1) MOE_ONLY=pack MOE_CHUNKS=8
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x70b3fd000000, 6208 KiB, the card sees it at 0x70b200000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x70b1c0000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    52.2 us, combine    35.8 us, together    88.0 us (experts 17.8; gather 5.9); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 9.3 | gather 5.9, commands written 7.2, released 8.3, doorbell 9.9 | other's first word here 19.2, last word 51.2, flag 52.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    83.7 us, combine    95.8 us, together   179.5 us (experts 18.9; gather 6.1); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 6.1, commands written 7.5, released 8.6, doorbell 10.2 | other's first word here 23.0, last word 82.7, flag 83.7
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   240.5 us, combine   242.6 us, together   483.0 us (experts 22.1; gather 6.9); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 6.9, commands written 8.3, released 10.1, doorbell 11.5 | other's first word here 24.8, last word 240.0, flag 240.5
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x77422b000000, 6208 KiB, the card sees it at 0x774140000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x774100000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    47.5 us, combine    35.5 us, together    83.0 us (experts 18.4; gather 5.8); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.2 | gather 5.8, commands written 7.0, released 8.2, doorbell 9.8 | other's first word here 16.8, last word 46.7, flag 47.5
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    85.9 us, combine    76.0 us, together   161.9 us (experts 20.8; gather 6.1); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 43.7 | gather 6.1, commands written 7.4, released 8.5, doorbell 10.1 | other's first word here 17.3, last word 85.1, flag 85.9
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   237.1 us, combine   235.8 us, together   473.0 us (experts 23.0; gather 6.1); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 46.9 | gather 6.1, commands written 7.4, released 9.0, doorbell 10.4 | other's first word here 19.0, last word 236.5, flag 237.1
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 2242885 ROCE TX pkgs: 2242884 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 2242885 ROCE TX pkgs: 2242884 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:35:43 MoE over Loom (ch1_2) MOE_ONLY=pack MOE_CHUNKS=1
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x767336200000, 6208 KiB, the card sees it at 0x767140000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x767100000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    38.2 us, combine    37.4 us, together    75.7 us (experts 18.4; gather 6.9); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 9.6 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.7 | other's first word here 21.0, last word 37.3, flag 38.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    87.0 us, combine    92.2 us, together   179.2 us (experts 18.9; gather 9.0); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 9.0, commands written 11.4, released 12.6, doorbell 14.1 | other's first word here 27.4, last word 86.1, flag 87.0
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   239.5 us, combine   245.0 us, together   484.5 us (experts 21.8; gather 14.9); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 14.9, commands written 18.2, released 20.3, doorbell 21.9 | other's first word here 34.7, last word 238.9, flag 239.5
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x7efab0a00000, 6208 KiB, the card sees it at 0x7ef9c0000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7ef980000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    33.6 us, combine    34.2 us, together    67.8 us (experts 19.2; gather 6.9); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.2 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 16.8, last word 32.6, flag 33.6
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    84.5 us, combine    79.8 us, together   164.3 us (experts 18.7; gather 8.6); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 35.4 | gather 8.6, commands written 10.9, released 12.2, doorbell 13.6 | other's first word here 15.2, last word 83.8, flag 84.5
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   241.9 us, combine   233.8 us, together   475.7 us (experts 22.6; gather 14.1); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 42.2 | gather 14.1, commands written 17.1, released 19.4, doorbell 20.8 | other's first word here 22.7, last word 241.3, flag 241.9
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 2800391 ROCE TX pkgs: 2800390 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 2800391 ROCE TX pkgs: 2800390 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:35:49 MoE over Loom (ch2_2) MOE_ONLY=pack MOE_CHUNKS=2
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x7a7f85600000, 6208 KiB, the card sees it at 0x7a7d80000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7a7d40000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    32.6 us, combine    37.3 us, together    69.9 us (experts 17.0; gather 5.8); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 12.0 | gather 5.8, commands written 7.0, released 8.2, doorbell 9.6 | other's first word here 17.1, last word 31.7, flag 32.6
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    89.8 us, combine    91.5 us, together   181.3 us (experts 17.8; gather 6.9); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 6.9, commands written 8.5, released 9.9, doorbell 11.5 | other's first word here 24.6, last word 89.1, flag 89.8
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   240.0 us, combine   243.5 us, together   483.5 us (experts 20.6; gather 9.8); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 9.8, commands written 11.7, released 13.9, doorbell 15.5 | other's first word here 28.5, last word 239.4, flag 240.0
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x7c9c32800000, 6208 KiB, the card sees it at 0x7c9b40000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7c9b00000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    33.4 us, combine    34.1 us, together    67.5 us (experts 17.0; gather 5.9); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 12.0 | gather 5.9, commands written 7.2, released 8.3, doorbell 9.8 | other's first word here 16.6, last word 32.5, flag 33.4
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.5 us, combine    81.1 us, together   164.6 us (experts 18.4; gather 7.0); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 33.9 | gather 7.0, commands written 8.6, released 9.8, doorbell 11.4 | other's first word here 12.3, last word 82.7, flag 83.5
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   235.8 us, combine   235.7 us, together   471.5 us (experts 21.9; gather 9.3); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 46.4 | gather 9.3, commands written 11.0, released 13.3, doorbell 14.7 | other's first word here 15.8, last word 235.2, flag 235.8
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 3358563 ROCE TX pkgs: 3358562 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3358563 ROCE TX pkgs: 3358562 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:35:55 MoE over Loom (ch4_2) MOE_ONLY=pack MOE_CHUNKS=4
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x769baac00000, 6208 KiB, the card sees it at 0x769ac0000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x769a80000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    34.2 us, combine    35.8 us, together    70.1 us (experts 18.7; gather 5.8); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 12.6 | gather 5.8, commands written 7.0, released 8.2, doorbell 9.6 | other's first word here 16.3, last word 33.4, flag 34.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    82.9 us, combine    92.8 us, together   175.7 us (experts 18.4; gather 6.1); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.3 | gather 6.1, commands written 7.5, released 8.6, doorbell 10.2 | other's first word here 23.0, last word 81.9, flag 82.9
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   236.3 us, combine   246.4 us, together   482.7 us (experts 21.8; gather 7.8); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 7.8, commands written 9.4, released 11.2, doorbell 12.8 | other's first word here 25.8, last word 235.7, flag 236.3
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x7b6e7d400000, 6208 KiB, the card sees it at 0x7b6c80000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7b6c40000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    35.5 us, combine    35.8 us, together    71.4 us (experts 17.0; gather 5.8); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.4 | gather 5.8, commands written 7.0, released 8.2, doorbell 9.8 | other's first word here 17.4, last word 34.6, flag 35.5
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    81.8 us, combine    79.5 us, together   161.3 us (experts 18.1; gather 6.1); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 20.5 | gather 6.1, commands written 7.4, released 8.6, doorbell 10.1 | other's first word here 11.5, last word 81.0, flag 81.8
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   240.8 us, combine   232.8 us, together   473.6 us (experts 22.1; gather 6.9); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 44.3 | gather 6.9, commands written 8.5, released 10.2, doorbell 11.7 | other's first word here 15.2, last word 240.0, flag 240.8
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 3916815 ROCE TX pkgs: 3916814 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3916815 ROCE TX pkgs: 3916814 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:36:02 MoE over Loom (ch8_2) MOE_ONLY=pack MOE_CHUNKS=8
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x7e68eee00000, 6208 KiB, the card sees it at 0x7e6800000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7e67c0000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    48.5 us, combine    34.9 us, together    83.4 us (experts 18.7; gather 5.8); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 13.1 | gather 5.8, commands written 7.0, released 8.2, doorbell 9.6 | other's first word here 17.1, last word 47.5, flag 48.5
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    87.5 us, combine    90.7 us, together   178.2 us (experts 19.5; gather 5.9); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 5.9, commands written 7.4, released 8.5, doorbell 9.9 | other's first word here 23.8, last word 86.6, flag 87.5
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   239.2 us, combine   240.8 us, together   480.0 us (experts 22.2; gather 6.7); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 6.7, commands written 8.2, released 9.8, doorbell 11.2 | other's first word here 25.1, last word 238.4, flag 239.2
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x77a6be400000, 6208 KiB, the card sees it at 0x77a5c0000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x77a580000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    51.0 us, combine    37.0 us, together    88.0 us (experts 16.0; gather 5.6); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.0 | gather 5.6, commands written 7.0, released 8.2, doorbell 9.6 | other's first word here 17.8, last word 50.1, flag 51.0
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    85.6 us, combine    82.1 us, together   167.7 us (experts 18.2; gather 5.9); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 38.1 | gather 5.9, commands written 7.2, released 8.5, doorbell 9.9 | other's first word here 17.3, last word 84.8, flag 85.6
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   235.4 us, combine   237.6 us, together   473.0 us (experts 21.9; gather 5.8); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 45.0 | gather 5.8, commands written 7.2, released 8.6, doorbell 10.2 | other's first word here 18.9, last word 234.6, flag 235.4
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 4476036 ROCE TX pkgs: 4476035 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4476036 ROCE TX pkgs: 4476035 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after loom_fpga: 126=22 166=15971660 207=0 
+   after loom_fpgab: 126=22 166=15995009 207=0 
+== 12:36:09 CHUNKS DONE
+   start loom_fpga: 30=56513105 70=18872 72=0 126=22 207=0 
+   start loom_fpgab: 30=66720698 70=19104 72=0 126=22 207=0 
+== 12:36:10 MoE over Loom (gpu_1) MOE_ONLY=pack
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x7144c8e00000, 6208 KiB, the card sees it at 0x7142c0000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x714280000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    34.2 us, combine    37.9 us, together    72.2 us (experts 18.1; gather 6.9); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 11.8 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 18.7, last word 33.3, flag 34.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    84.8 us, combine    94.9 us, together   179.7 us (experts 19.0; gather 9.1); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 7.5 | gather 9.1, commands written 11.4, released 12.6, doorbell 14.2 | other's first word here 25.4, last word 83.8, flag 84.8
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   239.0 us, combine   243.8 us, together   482.9 us (experts 22.6; gather 14.9); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 14.9, commands written 18.2, released 20.5, doorbell 21.9 | other's first word here 34.6, last word 238.2, flag 239.0
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x7a15f4400000, 6208 KiB, the card sees it at 0x7a1400000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7a13c0000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    35.8 us, combine    33.6 us, together    69.4 us (experts 18.1; gather 6.7); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 12.2 | gather 6.7, commands written 8.6, released 9.9, doorbell 11.4 | other's first word here 18.9, last word 34.9, flag 35.8
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    86.6 us, combine    77.6 us, together   164.2 us (experts 19.4; gather 8.6); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 15.7 | gather 8.6, commands written 10.9, released 12.2, doorbell 13.6 | other's first word here 17.8, last word 85.8, flag 86.6
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   241.8 us, combine   234.2 us, together   476.0 us (experts 21.6; gather 13.9); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 45.3 | gather 13.9, commands written 17.0, released 19.2, doorbell 20.6 | other's first word here 22.4, last word 241.1, flag 241.8
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 5033397 ROCE TX pkgs: 5033395 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5033397 ROCE TX pkgs: 5033395 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_gpu_1 loom_fpga: 30=63152053 70=21265 72=0 126=24 207=0 
+   a_gpu_1 loom_fpgab: 30=74591610 70=21511 72=0 126=24 207=0 
+== 12:36:18 MoE over Loom (host_1) MOE_ONLY=pack MOE_HOSTRX=1
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region in host memory 0x7339c0000000 (GPU sees it at 0x7339c0000000), 6208 KiB
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x733980000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    36.2 us, combine    40.2 us, together    76.3 us (experts 21.4; gather 6.9); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 9.4 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 16.2, last word 33.8, flag 36.2
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    75.2 us, combine    99.8 us, together   175.0 us (experts 36.5; gather 9.0); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 6.4 | gather 9.0, commands written 11.2, released 12.3, doorbell 13.9 | other's first word here 19.5, last word 72.8, flag 75.2
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   207.4 us, combine   292.5 us, together   499.8 us (experts 94.7; gather 14.7); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.4 | gather 14.7, commands written 18.1, released 20.2, doorbell 21.8 | other's first word here 25.9, last word 205.1, flag 207.4
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region in host memory 0x7cdcc0000000 (GPU sees it at 0x7cdcc0000000), 6208 KiB
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7cdc80000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    29.9 us, combine    38.2 us, together    68.2 us (experts 24.2; gather 6.9); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 17.0 | gather 6.9, commands written 9.0, released 10.2, doorbell 11.7 | other's first word here 14.4, last word 29.0, flag 29.9
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    68.8 us, combine    89.0 us, together   157.8 us (experts 37.8; gather 8.8); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 42.7 | gather 8.8, commands written 10.9, released 12.2, doorbell 13.6 | other's first word here 13.6, last word 66.4, flag 68.8
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   204.5 us, combine   268.3 us, together   472.8 us (experts 96.6; gather 14.2); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 58.4 | gather 14.2, commands written 17.3, released 19.4, doorbell 21.0 | other's first word here 21.4, last word 202.1, flag 204.5
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 5591377 ROCE TX pkgs: 5591375 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5591377 ROCE TX pkgs: 5591375 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_host_1 loom_fpga: 30=63155653 70=23195 72=0 126=26 207=0 
+   a_host_1 loom_fpgab: 30=74595210 70=23706 72=0 126=26 207=0 
+== 12:36:26 MoE over Loom (hostc4_1) MOE_ONLY=pack MOE_HOSTRX=1 MOE_CHUNKS=4
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region in host memory 0x784840000000 (GPU sees it at 0x784840000000), 6208 KiB
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x784800000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    37.3 us, combine    38.1 us, together    75.4 us (experts 24.3; gather 5.8); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 11.4 | gather 5.8, commands written 7.2, released 8.3, doorbell 9.8 | other's first word here 17.6, last word 34.9, flag 37.3
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    72.5 us, combine   101.9 us, together   174.4 us (experts 36.0; gather 6.2); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 6.6 | gather 6.2, commands written 7.5, released 8.8, doorbell 10.2 | other's first word here 16.8, last word 70.1, flag 72.5
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   197.8 us, combine   292.3 us, together   490.1 us (experts 92.2; gather 7.8); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.6 | gather 7.8, commands written 9.4, released 11.2, doorbell 12.6 | other's first word here 18.7, last word 195.5, flag 197.8
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region in host memory 0x7392c0000000 (GPU sees it at 0x7392c0000000), 6208 KiB
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x739280000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    34.4 us, combine    40.5 us, together    74.9 us (experts 21.9; gather 5.6); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.6 | gather 5.6, commands written 7.0, released 8.2, doorbell 9.8 | other's first word here 15.4, last word 32.0, flag 34.4
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    68.0 us, combine    89.3 us, together   157.3 us (experts 37.9; gather 6.1); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 34.7 | gather 6.1, commands written 7.4, released 8.6, doorbell 10.1 | other's first word here 11.2, last word 65.6, flag 68.0
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   196.2 us, combine   269.0 us, together   465.1 us (experts 93.3; gather 6.9); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 63.0 | gather 6.9, commands written 8.3, released 10.1, doorbell 11.5 | other's first word here 15.4, last word 193.9, flag 196.2
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 6150575 ROCE TX pkgs: 6150573 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 6150575 ROCE TX pkgs: 6150573 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_hostc4_1 loom_fpga: 30=63159253 70=25297 72=0 126=28 207=0 
+   a_hostc4_1 loom_fpgab: 30=74598810 70=26031 72=0 126=28 207=0 
+== 12:36:33 MoE over Loom (gpu_2) MOE_ONLY=pack
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region 0x70b22d800000, 6208 KiB, the card sees it at 0x70b140000000
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x70b100000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    36.8 us, combine    35.0 us, together    71.8 us (experts 17.9; gather 6.7); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 10.7 | gather 6.7, commands written 8.6, released 9.9, doorbell 11.4 | other's first word here 19.8, last word 35.7, flag 36.8
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    87.0 us, combine    91.7 us, together   178.7 us (experts 18.4; gather 8.8); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 8.8, commands written 11.0, released 12.3, doorbell 13.8 | other's first word here 27.5, last word 86.1, flag 87.0
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   239.0 us, combine   243.0 us, together   482.1 us (experts 21.8; gather 14.7); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 14.7, commands written 17.9, released 20.2, doorbell 21.6 | other's first word here 34.7, last word 238.4, flag 239.0
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region 0x7eddb2c00000, 6208 KiB, the card sees it at 0x7edcc0000000
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7edc80000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    34.2 us, combine    36.5 us, together    70.7 us (experts 17.3; gather 7.0); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 13.1 | gather 7.0, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 17.8, last word 33.3, flag 34.2
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.8 us, combine    80.6 us, together   164.5 us (experts 17.9; gather 8.6); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 38.2 | gather 8.6, commands written 11.0, released 12.2, doorbell 13.8 | other's first word here 14.4, last word 83.2, flag 83.8
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   241.1 us, combine   235.7 us, together   476.8 us (experts 21.0; gather 14.1); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 42.1 | gather 14.1, commands written 17.1, released 19.4, doorbell 20.8 | other's first word here 22.1, last word 240.5, flag 241.1
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 6707996 ROCE TX pkgs: 6707994 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 6707996 ROCE TX pkgs: 6707994 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_gpu_2 loom_fpga: 30=69924392 70=27769 72=0 126=30 207=0 
+   a_gpu_2 loom_fpgab: 30=82526662 70=28390 72=0 126=30 207=0 
+== 12:36:41 MoE over Loom (host_2) MOE_ONLY=pack MOE_HOSTRX=1
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region in host memory 0x7fd3c0000000 (GPU sees it at 0x7fd3c0000000), 6208 KiB
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7fd380000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    35.4 us, combine    37.4 us, together    72.8 us (experts 24.5; gather 6.7); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 11.0 | gather 6.7, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 15.7, last word 33.1, flag 35.4
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    74.9 us, combine   100.5 us, together   175.4 us (experts 37.8; gather 9.0); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 6.4 | gather 9.0, commands written 11.2, released 12.3, doorbell 13.8 | other's first word here 19.2, last word 72.5, flag 74.9
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   207.0 us, combine   292.2 us, together   499.2 us (experts 96.6; gather 14.9); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.4 | gather 14.9, commands written 18.1, released 20.2, doorbell 21.8 | other's first word here 25.8, last word 204.8, flag 207.0
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region in host memory 0x74b840000000 (GPU sees it at 0x74b840000000), 6208 KiB
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x74b800000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    31.4 us, combine    41.4 us, together    72.8 us (experts 23.5; gather 6.9); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 15.8 | gather 6.9, commands written 9.0, released 10.2, doorbell 11.7 | other's first word here 15.0, last word 29.6, flag 31.4
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    69.1 us, combine    89.4 us, together   158.6 us (experts 38.9; gather 8.8); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 40.5 | gather 8.8, commands written 11.0, released 12.2, doorbell 13.6 | other's first word here 14.1, last word 66.7, flag 69.1
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   204.8 us, combine   268.8 us, together   473.6 us (experts 97.3; gather 14.1); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 69.9 | gather 14.1, commands written 17.1, released 19.4, doorbell 20.8 | other's first word here 21.8, last word 202.4, flag 204.8
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 7266061 ROCE TX pkgs: 7266059 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7266061 ROCE TX pkgs: 7266059 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_host_2 loom_fpga: 30=69927992 70=29714 72=0 126=32 207=0 
+   a_host_2 loom_fpgab: 30=82530262 70=30646 72=0 126=32 207=0 
+== 12:36:49 MoE over Loom (hostc4_2) MOE_ONLY=pack MOE_HOSTRX=1 MOE_CHUNKS=4
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: receive region in host memory 0x781640000000 (GPU sees it at 0x781640000000), 6208 KiB
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x781600000000
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    36.0 us, combine    37.9 us, together    73.9 us (experts 23.5; gather 5.8); wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 12.2 | gather 5.8, commands written 7.2, released 8.3, doorbell 9.9 | other's first word here 17.0, last word 33.9, flag 36.0
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    72.3 us, combine   100.2 us, together   172.5 us (experts 36.5; gather 6.1); wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 6.4 | gather 6.1, commands written 7.4, released 8.6, doorbell 10.1 | other's first word here 17.9, last word 69.9, flag 72.3
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   197.8 us, combine   289.1 us, together   486.9 us (experts 96.0; gather 7.8); wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.4 | gather 7.8, commands written 9.4, released 11.2, doorbell 12.6 | other's first word here 18.6, last word 195.5, flag 197.8
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: receive region in host memory 0x7bfe40000000 (GPU sees it at 0x7bfe40000000), 6208 KiB
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7bfe00000000
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    34.9 us, combine    41.1 us, together    76.0 us (experts 22.4; gather 5.6); wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 13.9 | gather 5.6, commands written 7.0, released 8.2, doorbell 9.6 | other's first word here 15.7, last word 32.2, flag 34.9
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    68.0 us, combine    89.3 us, together   157.3 us (experts 37.6; gather 6.1); wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 41.4 | gather 6.1, commands written 7.4, released 8.5, doorbell 10.1 | other's first word here 11.0, last word 65.6, flag 68.0
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   196.2 us, combine   269.0 us, together   465.1 us (experts 92.6; gather 6.9); wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 62.6 | gather 6.9, commands written 8.3, released 10.1, doorbell 11.5 | other's first word here 15.2, last word 193.6, flag 196.2
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 7824888 ROCE TX pkgs: 7824886 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7824888 ROCE TX pkgs: 7824886 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_hostc4_2 loom_fpga: 30=69931592 70=31876 72=0 126=34 207=0 
+   a_hostc4_2 loom_fpgab: 30=82533862 70=32997 72=0 126=34 207=0 
+== 12:36:56 REPEAT DONE
+== 12:36:56 commands a_rep.cmds END
+== 12:37:02 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 12:38:58 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261219_1232_repeat)
