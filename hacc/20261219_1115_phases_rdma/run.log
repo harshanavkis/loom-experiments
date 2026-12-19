@@ -1,0 +1,127 @@
+== 11:14:06 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 11:17:10 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 831ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 829ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 825ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 830ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+LINK DEAD: no loads, byte test skipped
+== 11:17:42 cards held
+== 11:17:42 commands a_phases.cmds
+   before loom_fpga: 126=0 166=0 207=0 
+   before loom_fpgab: 126=0 166=0 207=0 
+== 11:17:44 GPU-initiated RDMA: moe (moe_pack_1) GPU_RDMA_BATCH=1 MOE_ONLY=pack
+   GPU 0: ok   RDMA MoE pack    32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    35.2 us, combine    31.2 us, together    66.4 us (experts 14.6; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 5.8 | gather 6.7, data commands posted 10.2, flag posted 13.8 | other's first word here 20.6, last word 34.6, flag 35.2
+   GPU 0: ok   RDMA MoE pack   128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    80.0 us, combine    88.8 us, together   168.8 us (experts 17.0; copies into registered memory 9.3 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.3 | gather 9.3, data commands posted 17.6, flag posted 22.4 | other's first word here 23.4, last word 79.4, flag 80.0
+   GPU 0: ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   243.4 us, combine   262.9 us, together   506.2 us (experts 19.4; copies into registered memory 14.9 + 4.5 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.6 | gather 14.9, data commands posted 39.4, flag posted 42.7 | other's first word here 29.1, last word 242.7, flag 243.4
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   RDMA MoE pack    32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    26.7 us, combine    37.1 us, together    63.8 us (experts 15.2; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.7 | gather 6.7, data commands posted 10.2, flag posted 13.6 | other's first word here 12.0, last word 26.1, flag 26.7
+   GPU 1: ok   RDMA MoE pack   128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    77.6 us, combine    77.1 us, together   154.7 us (experts 16.0; copies into registered memory 9.0 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 53.4 | gather 9.0, data commands posted 17.1, flag posted 21.9 | other's first word here 13.4, last word 77.0, flag 77.6
+   GPU 1: ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   243.4 us, combine   235.2 us, together   478.6 us (experts 20.3; copies into registered memory 14.7 + 5.1 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 59.8 | gather 14.7, data commands posted 36.3, flag posted 39.8 | other's first word here 19.0, last word 242.6, flag 243.4
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 557201 ROCE TX pkgs: 557200 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 557201 ROCE TX pkgs: 557200 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after_1 loom_fpga: 126=0 166=0 207=0 
+   after_1 loom_fpgab: 126=0 166=0 207=0 
+== 11:17:52 GPU-initiated RDMA: moe (moe_pack_2) GPU_RDMA_BATCH=1 MOE_ONLY=pack
+   GPU 0: ok   RDMA MoE pack    32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    32.6 us, combine    33.9 us, together    66.6 us (experts 15.2; copies into registered memory 6.6 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 8.3 | gather 6.6, data commands posted 10.1, flag posted 13.8 | other's first word here 17.6, last word 31.5, flag 32.6
+   GPU 0: ok   RDMA MoE pack   128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    79.8 us, combine    90.9 us, together   170.7 us (experts 16.3; copies into registered memory 9.1 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.3 | gather 9.1, data commands posted 17.4, flag posted 22.1 | other's first word here 23.4, last word 79.4, flag 79.8
+   GPU 0: ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   243.2 us, combine   262.7 us, together   505.9 us (experts 19.5; copies into registered memory 14.9 + 4.6 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.6 | gather 14.9, data commands posted 39.4, flag posted 42.7 | other's first word here 29.0, last word 242.6, flag 243.2
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   RDMA MoE pack    32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    29.9 us, combine    33.8 us, together    63.7 us (experts 15.2; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.2 | gather 6.7, data commands posted 10.2, flag posted 13.8 | other's first word here 14.7, last word 29.4, flag 29.9
+   GPU 1: ok   RDMA MoE pack   128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    77.4 us, combine    75.2 us, together   152.6 us (experts 17.0; copies into registered memory 9.0 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 54.9 | gather 9.0, data commands posted 17.1, flag posted 21.9 | other's first word here 13.3, last word 76.8, flag 77.4
+   GPU 1: ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   243.4 us, combine   234.7 us, together   478.1 us (experts 20.6; copies into registered memory 14.7 + 5.1 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 59.4 | gather 14.7, data commands posted 36.3, flag posted 39.7 | other's first word here 19.0, last word 242.7, flag 243.4
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 1114401 ROCE TX pkgs: 1114400 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1114401 ROCE TX pkgs: 1114400 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after_2 loom_fpga: 126=0 166=0 207=0 
+   after_2 loom_fpgab: 126=0 166=0 207=0 
+== 11:17:59 GPU-initiated RDMA: moe (moe_pack_3) GPU_RDMA_BATCH=1 MOE_ONLY=pack
+   GPU 0: ok   RDMA MoE pack    32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    33.4 us, combine    32.2 us, together    65.6 us (experts 16.0; copies into registered memory 6.6 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 8.0 | gather 6.6, data commands posted 10.1, flag posted 13.6 | other's first word here 18.4, last word 32.5, flag 33.4
+   GPU 0: ok   RDMA MoE pack   128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    79.8 us, combine    89.4 us, together   169.3 us (experts 16.5; copies into registered memory 9.1 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.3 | gather 9.1, data commands posted 17.4, flag posted 22.1 | other's first word here 23.4, last word 79.4, flag 79.8
+   GPU 0: ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   243.4 us, combine   261.6 us, together   505.0 us (experts 18.7; copies into registered memory 14.7 + 4.6 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.6 | gather 14.7, data commands posted 39.2, flag posted 42.6 | other's first word here 29.1, last word 242.7, flag 243.4
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   RDMA MoE pack    32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    29.1 us, combine    36.8 us, together    65.9 us (experts 14.7; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.8 | gather 6.7, data commands posted 10.2, flag posted 13.6 | other's first word here 14.2, last word 28.6, flag 29.1
+   GPU 1: ok   RDMA MoE pack   128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    77.4 us, combine    76.3 us, together   153.8 us (experts 15.7; copies into registered memory 8.8 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 44.2 | gather 8.8, data commands posted 17.1, flag posted 21.8 | other's first word here 13.3, last word 77.0, flag 77.4
+   GPU 1: ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   243.4 us, combine   235.5 us, together   478.9 us (experts 18.9; copies into registered memory 14.6 + 4.8 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 65.6 | gather 14.6, data commands posted 36.2, flag posted 39.5 | other's first word here 18.9, last word 242.7, flag 243.4
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 1671601 ROCE TX pkgs: 1671600 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1671601 ROCE TX pkgs: 1671600 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after_3 loom_fpga: 126=0 166=0 207=0 
+   after_3 loom_fpgab: 126=0 166=0 207=0 
+== 11:18:07 GPU-initiated RDMA: moe (moe_nomarks_1) GPU_RDMA_BATCH=1 MOE_ONLY=pack MOE_MARKS=0
+   GPU 0: ok   RDMA MoE pack    32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    31.7 us, combine    34.1 us, together    65.8 us (experts 15.8; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 8.3 | gather 6.7, data commands posted 10.2, flag posted 13.8 | other's first word here -1.0, last word -1.0, flag 31.7
+   GPU 0: ok   RDMA MoE pack   128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    80.0 us, combine    90.6 us, together   170.6 us (experts 16.2; copies into registered memory 9.1 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.3 | gather 9.1, data commands posted 17.6, flag posted 22.6 | other's first word here -1.0, last word -1.0, flag 80.0
+   GPU 0: ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   243.4 us, combine   263.2 us, together   506.6 us (experts 18.9; copies into registered memory 14.9 + 4.5 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 0:      phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.6 | gather 14.9, data commands posted 39.5, flag posted 42.9 | other's first word here -1.0, last word -1.0, flag 243.4
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   RDMA MoE pack    32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    29.8 us, combine    33.4 us, together    63.2 us (experts 15.4; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.4 | gather 6.7, data commands posted 10.2, flag posted 13.6 | other's first word here -1.0, last word -1.0, flag 29.8
+   GPU 1: ok   RDMA MoE pack   128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    77.4 us, combine    75.4 us, together   152.8 us (experts 16.6; copies into registered memory 9.0 + 2.4 us); 1800 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 47.5 | gather 9.0, data commands posted 17.3, flag posted 21.9 | other's first word here -1.0, last word -1.0, flag 77.4
+   GPU 1: ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   245.6 us, combine   235.8 us, together   481.4 us (experts 18.9; copies into registered memory 14.7 + 4.8 us); 4000 commands, FIFO waits 0; wrong words 0
+   GPU 1:      phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 58.4 | gather 14.7, data commands posted 36.6, flag posted 40.0 | other's first word here -1.0, last word -1.0, flag 245.6
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 2228801 ROCE TX pkgs: 2228800 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 2228801 ROCE TX pkgs: 2228800 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after_nomarks loom_fpga: 126=0 166=0 207=0 
+   after_nomarks loom_fpgab: 126=0 166=0 207=0 
+== 11:18:14 PHASES RDMA SET DONE
+== 11:18:14 commands a_phases.cmds END
+== 11:19:24 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 11:21:22 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261219_1115_phases_rdma)

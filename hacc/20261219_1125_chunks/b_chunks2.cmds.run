@@ -1,0 +1,6 @@
+# Chunks without work-group 0 in the gather (2026-12-19 11:30): its lead lane only submits, the others count finished chunks; 1/2/4/8 chunks, 2 runs each
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+mmu before2
+for k in 1 2; do for c in 1 2 4 8; do moe_env c2h${c}_$k "MOE_ONLY=pack MOE_CHUNKS=$c" || break 2; done; done
+mmu after2
+say "CHUNKS2 DONE"

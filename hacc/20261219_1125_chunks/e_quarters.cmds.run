@@ -1,0 +1,6 @@
+# Arrival of the 1/4, 1/2, 3/4 points of the other GPU's rows (2026-12-19 11:40): does Loom's stream start slow or run slow? chunks 1 and 4, 2 runs each
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+mmu before5
+for k in 1 2; do for c in 1 4; do moe_env q${c}_$k "MOE_ONLY=pack MOE_CHUNKS=$c" || break 2; done; done
+mmu after5
+say "QUARTERS DONE"

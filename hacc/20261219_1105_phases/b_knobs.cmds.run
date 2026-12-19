@@ -1,0 +1,9 @@
+# Software settings on the Loom side (2026-12-19 11:15), pack only, 2 runs each: packet limit (TX_CTL) 64 and 16 against 32; copy pieces of 64 KiB and 1 MiB against 256 KiB
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+mmu before_knobs
+for k in 1 2; do
+  moe_env txw64_$k "MOE_ONLY=pack MOE_TXWIN=64"; moe_env txw16_$k "MOE_ONLY=pack MOE_TXWIN=16"
+  moe_env p64k_$k "MOE_ONLY=pack MOE_PIECE=65536"; moe_env p1m_$k "MOE_ONLY=pack MOE_PIECE=1048576"; moe_env base_$k "MOE_ONLY=pack"
+done
+mmu after_knobs
+say "KNOBS DONE"

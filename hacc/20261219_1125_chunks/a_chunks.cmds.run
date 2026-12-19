@@ -1,0 +1,13 @@
+# Chunked gather + send on Loom (2026-12-19 11:25): MOE_CHUNKS=2/4/8 against 1 (pack), 2 runs each, MMU counters around; same functions as 20261219_1105_phases
+scp -q -o BatchMode=yes $GST/{gpu_moe,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+mmu() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+moe_env() { # moe_env <name> <env>
+    PORT=$((PORT + 10)); say "MoE over Loom ($1) $2"
+    T=300 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9]|     phases|receive region)' "$OUT/moe_$1.gpu$g.log" | cut -c1-260 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+mmu before
+for k in 1 2; do for c in 1 2 4 8; do moe_env ch${c}_$k "MOE_ONLY=pack MOE_CHUNKS=$c" || break 2; done; done
+mmu after
+say "CHUNKS DONE"

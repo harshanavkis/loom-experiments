@@ -1,0 +1,5 @@
+# Wait counters of the card's interfaces around MoE runs (2026-12-19 11:40): CSR 30 rx_bp, 70 tx_reqwait, 72 wr_wait_local (landings and outgoing packets share sq_wr),
+# one T at a time, 2000 rounds: do outgoing packets wait behind landings under two-way load?
+wt() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 30 70 72 126" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+for t in 128 512; do wt before_$t; moe_env w$t "MOE_ONLY=pack MOE_T=$t MOE_REPS=2000"; wt after_$t; done
+say "WAITS DONE"

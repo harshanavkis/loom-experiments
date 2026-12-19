@@ -1,0 +1,6 @@
+# Chunks without work-group 0 in the gather, with a release fence in every gathering wave (2026-12-19 11:35; c2h failed: 9 % wrong words without it)
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+mmu before3
+for k in 1 2; do for c in 1 2 4 8; do moe_env c3h${c}_$k "MOE_ONLY=pack MOE_CHUNKS=$c" || break 2; done; done
+mmu after3
+say "CHUNKS3 DONE"

@@ -1,0 +1,11 @@
+# Arrival of the 1/4, 1/2, 3/4 points of the other GPU's rows, GPU-initiated RDMA pack (2026-12-19 11:40), 2 runs, GPU_RDMA_BATCH=1; MMU counters around
+scp -q -o BatchMode=yes $GST/{gpu_rdma,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+mmu() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+rdma_env() { # rdma_env <mode> <name> <env>
+    PORT=$((PORT + 10)); say "GPU-initiated RDMA: $1 ($2) $3"
+    T=400 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 390 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 4
+    T=395 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 385 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU RDMA|rc [1-9]|     phases|     quarters)' "$OUT/rdma_$2.gpu$g.log" | grep -v 'mapped for' | cut -c1-260 | sed "s/^/   GPU $g: /"; done; st; }
+mmu before
+for k in 1 2; do rdma_env moe q_$k "GPU_RDMA_BATCH=1 MOE_ONLY=pack"; mmu after_$k; done
+say "QUARTERS RDMA DONE"
