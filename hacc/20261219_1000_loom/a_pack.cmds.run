@@ -1,0 +1,3 @@
+# Loom MoE with packing (gpu_moe now runs copy-per-token and pack): the tokens gathered into one buffer first, then the copy engine in 256 KiB pieces; x2
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+moe_run pack_1; moe_run pack_2

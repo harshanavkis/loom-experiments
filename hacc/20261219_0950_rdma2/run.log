@@ -1,0 +1,173 @@
+== 09:46:55 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 09:49:58 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+== 09:50:03 cards held
+== 09:50:03 commands a_base.cmds
+== 09:50:04 perf_rdma write (operation 1)
+   Starting transfer size: 64
+   Ending transfer size: 1048576
+   rc 132
+   loom_sysfs_0: ROCE RX pkgs: 640 ROCE TX pkgs: 640 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 640 ROCE TX pkgs: 640 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:50:10 perf_rdma read (operation 0)
+   Starting transfer size: 64
+   Ending transfer size: 1048576
+   rc 132
+   loom_sysfs_0: ROCE RX pkgs: 960 ROCE TX pkgs: 960 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 960 ROCE TX pkgs: 960 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:50:17 GPU-initiated RDMA: lat (lat_3)
+   GPU 0: ok   the card's command page mapped for the GPU: 4096 bytes at 0x70c540000000
+   GPU 0: ok   GPU-posted RDMA ping-pong      8 B: one way p50   12.40 us (round trip 24.80); wrong marks 0; FIFO waits 0
+   GPU 0: ok   GPU-posted RDMA ping-pong     64 B: one way p50   12.88 us (round trip 25.76); wrong marks 0; FIFO waits 0
+   GPU 0: ok   GPU-posted RDMA ping-pong    256 B: one way p50   12.80 us (round trip 25.60); wrong marks 0; FIFO waits 0
+   GPU 0: ok   GPU-posted RDMA ping-pong   1024 B: one way p50   12.88 us (round trip 25.76); wrong marks 0; FIFO waits 0
+   GPU 0: ok   GPU-posted RDMA ping-pong   4096 B: one way p50   12.32 us (round trip 24.64); wrong marks 0; FIFO waits 0
+   GPU 0: ok   GPU-posted RDMA ping-pong  16384 B: one way p50   12.80 us (round trip 25.60); wrong marks 0; FIFO waits 0
+   GPU 0: ok   GPU-posted RDMA ping-pong  65536 B: one way p50   15.92 us (round trip 31.84); wrong marks 0; FIFO waits 0
+   GPU 0: GPU RDMA lat PASS (rank 0)
+   GPU 1: ok   the card's command page mapped for the GPU: 4096 bytes at 0x7f1500000000
+   GPU 1: GPU RDMA lat PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 128960 ROCE TX pkgs: 128960 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 128960 ROCE TX pkgs: 128960 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:50:23 GPU-initiated RDMA: stream (stream_3)
+   GPU 0: ok   the card's command page mapped for the GPU: 4096 bytes at 0x7ef580000000
+   GPU 0: ok   GPU-posted RDMA stream, messages of    4096 B, 64 MiB until the echo: p50  46632.5 us =  1.44 GB/s; 16385 commands a round, FIFO waits 0 (count up to 0); wrong words in the target 0
+   GPU 0: ok   GPU-posted RDMA stream, messages of   16384 B, 64 MiB until the echo: p50  12674.9 us =  5.29 GB/s; 4097 commands a round, FIFO waits 0 (count up to 0); wrong words in the target 0
+   GPU 0: ok   GPU-posted RDMA stream, messages of   65536 B, 64 MiB until the echo: p50   6412.0 us = 10.47 GB/s; 1025 commands a round, FIFO waits 13039 (count up to 20); wrong words in the target 0
+   GPU 0: ok   GPU-posted RDMA stream, messages of  262144 B, 64 MiB until the echo: p50   6391.2 us = 10.50 GB/s; 257 commands a round, FIFO waits 17547 (count up to 22); wrong words in the target 0
+   GPU 0: ok   GPU-posted RDMA stream, messages of 1048576 B, 64 MiB until the echo: p50   6381.9 us = 10.52 GB/s; 65 commands a round, FIFO waits 10501 (count up to 22); wrong words in the target 0
+   GPU 0: GPU RDMA stream PASS (rank 0)
+   GPU 1: ok   the card's command page mapped for the GPU: 4096 bytes at 0x754180000000
+   GPU 1: GPU RDMA stream PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 948260 ROCE TX pkgs: 948260 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 948260 ROCE TX pkgs: 948260 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:50:30 GPU-initiated RDMA: moe (direct512_a) MOE_ONLY=direct MOE_T=512 MOE_REPS=1000
+   GPU 0: ok   the card's command page mapped for the GPU: 4096 bytes at 0x77dd00000000
+   GPU 0: ok   RDMA MoE direct 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   790.2 us, combine   252.2 us, together  1042.4 us (experts 23.5; copies into registered memory 0.0 + 0.0 us); 275000 commands, FIFO waits 0; wr
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   the card's command page mapped for the GPU: 4096 bytes at 0x704b00000000
+   GPU 1: ok   RDMA MoE direct 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   790.2 us, combine   232.2 us, together  1022.4 us (experts 21.3; copies into registered memory 0.0 + 0.0 us); 261000 commands, FIFO waits 0; wr
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 3006260 ROCE TX pkgs: 3006260 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3006260 ROCE TX pkgs: 3006260 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:50:37 GPU-initiated RDMA: moe (all_3) 
+   GPU 0: ok   the card's command page mapped for the GPU: 4096 bytes at 0x719600000000
+   GPU 0: ok   RDMA MoE pack    32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    34.4 us, combine    29.6 us, together    64.0 us (experts 16.6; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wron
+   GPU 0: ok   RDMA MoE pack   128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    79.8 us, combine    87.7 us, together   167.5 us (experts 17.9; copies into registered memory 9.3 + 2.4 us); 1800 commands, FIFO waits 0; wron
+   GPU 0: ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   243.0 us, combine   261.3 us, together   504.3 us (experts 20.8; copies into registered memory 15.0 + 4.5 us); 4000 commands, FIFO waits 0; wro
+   GPU 0: ok   RDMA MoE direct  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    63.2 us, combine    32.2 us, together    95.4 us (experts 17.3; copies into registered memory 0.0 + 0.0 us); 4400 commands, FIFO waits 0; wron
+   GPU 0: ok   RDMA MoE direct 128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   233.9 us, combine    87.8 us, together   321.8 us (experts 19.4; copies into registered memory 0.0 + 0.0 us); 16600 commands, FIFO waits 0; wro
+   GPU 0: ok   RDMA MoE direct 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   788.6 us, combine   252.2 us, together  1040.8 us (experts 22.7; copies into registered memory 0.0 + 0.0 us); 55000 commands, FIFO waits 0; wro
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   the card's command page mapped for the GPU: 4096 bytes at 0x761400000000
+   GPU 1: ok   RDMA MoE pack    32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    27.8 us, combine    37.9 us, together    65.8 us (experts 14.9; copies into registered memory 6.7 + 1.6 us); 1000 commands, FIFO waits 0; wron
+   GPU 1: ok   RDMA MoE pack   128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    77.4 us, combine    77.6 us, together   155.0 us (experts 16.2; copies into registered memory 9.0 + 2.4 us); 1800 commands, FIFO waits 0; wron
+   GPU 1: ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   245.1 us, combine   236.5 us, together   481.6 us (experts 19.2; copies into registered memory 14.9 + 5.0 us); 4000 commands, FIFO waits 0; wro
+   GPU 1: ok   RDMA MoE direct  32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    59.8 us, combine    32.5 us, together    92.3 us (experts 16.0; copies into registered memory 0.0 + 0.0 us); 4200 commands, FIFO waits 0; wron
+   GPU 1: ok   RDMA MoE direct 128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50   234.1 us, combine    72.2 us, together   306.2 us (experts 17.8; copies into registered memory 0.0 + 0.0 us); 14600 commands, FIFO waits 0; wro
+   GPU 1: ok   RDMA MoE direct 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   788.5 us, combine   232.0 us, together  1020.5 us (experts 21.4; copies into registered memory 0.0 + 0.0 us); 52200 commands, FIFO waits 0; wro
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 4120660 ROCE TX pkgs: 4120660 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4120660 ROCE TX pkgs: 4120660 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:50:44 commands a_base.cmds END
+== 09:51:24 commands b_prdma.cmds
+== 09:51:27 perf_rdma write2 (operation 1)
+   Starting transfer size: 64
+   Ending transfer size: 1048576
+   Size:       64; Average throughput:  164.171 MB/s; Average latency:  5.19445 us
+   Size:      128; Average throughput:  332.125 MB/s; Average latency:    5.158 us
+   Size:      256; Average throughput:  645.741 MB/s; Average latency:    5.246 us
+   Size:      512; Average throughput:  1308.42 MB/s; Average latency:   5.3124 us
+   Size:     1024; Average throughput:  2621.14 MB/s; Average latency:  5.32745 us
+   Size:     2048; Average throughput:  5084.01 MB/s; Average latency:  5.50495 us
+   Size:     4096; Average throughput:  7698.54 MB/s; Average latency:  5.75395 us
+   Size:     8192; Average throughput:  9272.24 MB/s; Average latency:   6.0615 us
+   Size:    16384; Average throughput:  10376.4 MB/s; Average latency:   6.7864 us
+   Size:    32768; Average throughput:  10992.7 MB/s; Average latency:   8.1194 us
+   Size:    65536; Average throughput:  11326.2 MB/s; Average latency:  10.7074 us
+   Size:   131072; Average throughput:  11501.2 MB/s; Average latency:  16.1519 us
+   Size:   262144; Average throughput:  11594.6 MB/s; Average latency:  26.7892 us
+   Size:   524288; Average throughput:  11640.1 MB/s; Average latency:  48.2666 us
+   Size:  1048576; Average throughput:  11663.6 MB/s; Average latency:  90.9626 us
+   loom_sysfs_0: ROCE RX pkgs: 4461881 ROCE TX pkgs: 4461880 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4461881 ROCE TX pkgs: 4461880 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:51:34 perf_rdma read2 (operation 0)
+   Starting transfer size: 64
+   Ending transfer size: 1048576
+   Size:       64; Average throughput:  70.4344 MB/s; Average latency:   7.6129 us
+   Size:      128; Average throughput:  149.068 MB/s; Average latency:   7.5761 us
+   Size:      256; Average throughput:   299.53 MB/s; Average latency:   7.7339 us
+   Size:      512; Average throughput:  594.181 MB/s; Average latency:   7.7919 us
+   Size:     1024; Average throughput:  1168.53 MB/s; Average latency:   7.7848 us
+   Size:     2048; Average throughput:  2277.39 MB/s; Average latency:    8.072 us
+   Size:     4096; Average throughput:  4240.32 MB/s; Average latency:    8.425 us
+   Size:     8192; Average throughput:  7423.31 MB/s; Average latency:   8.8359 us
+   Size:    16384; Average throughput:  9800.71 MB/s; Average latency:   9.6308 us
+   Size:    32768; Average throughput:  10670.4 MB/s; Average latency:  10.8099 us
+   Size:    65536; Average throughput:  11137.4 MB/s; Average latency:  13.6019 us
+   Size:   131072; Average throughput:  11412.6 MB/s; Average latency:  18.9309 us
+   Size:   262144; Average throughput:  11546.7 MB/s; Average latency:  29.5597 us
+   Size:   524288; Average throughput:  11614.7 MB/s; Average latency:  51.0375 us
+   Size:  1048576; Average throughput:  11649.3 MB/s; Average latency:  93.7422 us
+   loom_sysfs_0: ROCE RX pkgs: 4632491 ROCE TX pkgs: 4485640 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4485641 ROCE TX pkgs: 4632490 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:51:40 commands b_prdma.cmds END
+== 09:51:41 commands c_moe.cmds
+== 09:51:41 GPU-initiated RDMA: moe (direct512_b) MOE_ONLY=direct MOE_T=512 MOE_REPS=10000
+   GPU 0: ok   the card's command page mapped for the GPU: 4096 bytes at 0x704800000000
+   GPU 0: ok   RDMA MoE direct 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   790.1 us, combine   252.0 us, together  1042.1 us (experts 22.7; copies into registered memory 0.0 + 0.0 us); 2750000 commands, FIFO waits 0; w
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   the card's command page mapped for the GPU: 4096 bytes at 0x7d4c00000000
+   GPU 1: ok   RDMA MoE direct 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   789.9 us, combine   232.2 us, together  1022.1 us (experts 20.6; copies into registered memory 0.0 + 0.0 us); 2610000 commands, FIFO waits 0; w
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 25212492 ROCE TX pkgs: 25065640 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 25065642 ROCE TX pkgs: 25212490 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:52:06 GPU-initiated RDMA: moe (pack512_b) MOE_ONLY=pack MOE_T=512 MOE_REPS=10000
+   GPU 0: ok   the card's command page mapped for the GPU: 4096 bytes at 0x724580000000
+   GPU 0: ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   242.9 us, combine   263.2 us, together   506.1 us (experts 18.6; copies into registered memory 14.9 + 4.5 us); 200000 commands, FIFO waits 0; w
+   GPU 0: GPU RDMA moe PASS (rank 0)
+   GPU 1: ok   the card's command page mapped for the GPU: 4096 bytes at 0x774880000000
+   GPU 1: ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   245.0 us, combine   235.0 us, together   480.0 us (experts 19.4; copies into registered memory 14.7 + 5.0 us); 200000 commands, FIFO waits 0; w
+   GPU 1: GPU RDMA moe PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 45792492 ROCE TX pkgs: 45645640 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 45645642 ROCE TX pkgs: 45792490 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 09:52:24 commands c_moe.cmds END
+== 09:52:38 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 09:54:35 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261219_0950_rdma2)

@@ -1,0 +1,6 @@
+# Is the link alive after pack_1/pack_2 (a1: 5 PSN drops, 192 retransmissions)? CPU store ping-pong between the cards (stores only, as the script's link check), then the counters
+PORT=$((PORT + 10)); say "link check: uwin_pingpong (stores only)"
+T=40 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 30 ./uwin_pingpong_v --server --port $PORT --size 64 --rounds 2100" > "$OUT/link_after.server.log" & sp=$!; sleep 4
+T=40 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 25 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 64 --rounds 2100" > "$OUT/link_after.client.log"; wait $sp
+grep -E 'UWIN PINGPONG|FAIL|p50' "$OUT/link_after.client.log" | cut -c1-160 | head -4; st
+on 'for i in loom_sysfs_0 loom_sysfsb_0; do echo "   $i: $(tr -s " " < /sys/kernel/$i/cyt_attr_nstats | tr "\n" " " | cut -c1-400)"; done; sudo -n dmesg | tail -n 8 | cut -c1-160'

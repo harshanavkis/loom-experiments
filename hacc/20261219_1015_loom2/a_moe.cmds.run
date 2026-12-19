@@ -1,0 +1,6 @@
+# After the freeze in 20261219_1000_loom (gpu_moe pack_1: card a1 drained after a 64 ms MMU miss, 37 page faults): on a fresh card programming, the MMU
+# counters before and after each gpu_moe run (126 page faults, 166 longest miss, 207 drained). Question: do the page faults come with a fresh TLB too?
+scp -q -o BatchMode=yes $GST/{gpu_moe,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+mmu() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+mmu before; moe_run fresh_1; mmu after_1
+grep -q 'GPU MOE PASS' "$OUT/moe_fresh_1.gpu0.log" && { moe_run fresh_2; mmu after_2; }

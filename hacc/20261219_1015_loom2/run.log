@@ -1,0 +1,88 @@
+== 10:14:40 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 10:17:53 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 831ms
+5 packets transmitted, 2 received, 60% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 827ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 10:18:10 cards held
+== 10:18:10 commands a_moe.cmds
+   before loom_fpga: 126=6 166=15768268 207=0 
+   before loom_fpgab: 126=6 166=15843379 207=0 
+== 10:18:12 MoE over Loom (fresh_1)
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7e3ec0000000
+   GPU 0: ok   Loom MoE copy   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    42.9 us, combine    37.8 us, together    80.6 us (experts 17.4; gather 0.0); wrong words 0
+   GPU 0: ok   Loom MoE copy  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   131.8 us, combine    96.6 us, together   228.5 us (experts 18.4; gather 0.0); wrong words 0
+   GPU 0: ok   Loom MoE copy  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   407.0 us, combine   248.5 us, together   655.5 us (experts 20.8; gather 0.0); wrong words 0
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    36.6 us, combine    38.2 us, together    74.9 us (experts 17.1; gather 6.6); wrong words 0
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    85.9 us, combine    94.7 us, together   180.6 us (experts 17.8; gather 8.5); wrong words 0
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   238.9 us, combine   245.8 us, together   484.6 us (experts 20.3; gather 13.6); wrong words 0
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x784340000000
+   GPU 1: ok   Loom MoE copy   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    39.8 us, combine    33.4 us, together    73.3 us (experts 20.2; gather 0.0); wrong words 0
+   GPU 1: ok   Loom MoE copy  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50   130.2 us, combine    72.6 us, together   202.9 us (experts 21.8; gather 0.0); wrong words 0
+   GPU 1: ok   Loom MoE copy  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   409.6 us, combine   231.0 us, together   640.6 us (experts 23.8; gather 0.0); wrong words 0
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    32.2 us, combine    32.8 us, together    65.0 us (experts 20.3; gather 6.6); wrong words 0
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.5 us, combine    75.8 us, together   159.4 us (experts 22.2; gather 8.2); wrong words 0
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   238.9 us, combine   232.2 us, together   471.0 us (experts 23.8; gather 13.6); wrong words 0
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 1125741 ROCE TX pkgs: 1125741 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1125741 ROCE TX pkgs: 1125741 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after_1 loom_fpga: 126=8 166=15768268 207=0 
+   after_1 loom_fpgab: 126=8 166=15843379 207=0 
+== 10:18:20 MoE over Loom (fresh_2)
+   GPU 0: ok   SDMA queue 0, doorbell slot 256
+   GPU 0: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x722c40000000
+   GPU 0: ok   Loom MoE copy   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    38.6 us, combine    38.2 us, together    76.8 us (experts 18.4; gather 0.0); wrong words 0
+   GPU 0: ok   Loom MoE copy  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   131.0 us, combine    95.8 us, together   226.9 us (experts 17.9; gather 0.0); wrong words 0
+   GPU 0: ok   Loom MoE copy  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   406.7 us, combine   245.9 us, together   652.6 us (experts 21.3; gather 0.0); wrong words 0
+   GPU 0: ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    32.3 us, combine    36.5 us, together    68.8 us (experts 17.9; gather 6.6); wrong words 0
+   GPU 0: ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    85.8 us, combine    92.0 us, together   177.8 us (experts 18.6; gather 8.5); wrong words 0
+   GPU 0: ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   239.0 us, combine   243.4 us, together   482.4 us (experts 21.3; gather 13.8); wrong words 0
+   GPU 0: GPU MOE PASS (rank 0)
+   GPU 1: ok   SDMA queue 0, doorbell slot 256
+   GPU 1: ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x72eb40000000
+   GPU 1: ok   Loom MoE copy   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    43.8 us, combine    33.0 us, together    76.8 us (experts 18.1; gather 0.0); wrong words 0
+   GPU 1: ok   Loom MoE copy  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50   131.4 us, combine    74.1 us, together   205.4 us (experts 18.6; gather 0.0); wrong words 0
+   GPU 1: ok   Loom MoE copy  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   410.2 us, combine   232.8 us, together   643.0 us (experts 21.0; gather 0.0); wrong words 0
+   GPU 1: ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    36.0 us, combine    34.4 us, together    70.4 us (experts 18.1; gather 6.6); wrong words 0
+   GPU 1: ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.5 us, combine    78.9 us, together   162.4 us (experts 18.6; gather 8.3); wrong words 0
+   GPU 1: ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   238.9 us, combine   234.4 us, together   473.3 us (experts 21.8; gather 13.6); wrong words 0
+   GPU 1: GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 2241465 ROCE TX pkgs: 2241465 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 2241465 ROCE TX pkgs: 2241465 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   after_2 loom_fpga: 126=10 166=15768268 207=0 
+   after_2 loom_fpgab: 126=10 166=15843379 207=0 
+== 10:18:28 commands a_moe.cmds END
+== 10:18:57 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 10:20:54 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261219_1015_loom2)

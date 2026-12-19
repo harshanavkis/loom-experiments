@@ -1,0 +1,17 @@
+# 1. Coyote's own perf_rdma (examples/09_perf_rdma, CPU-posted, host memory in 1 GiB pages), the image's own baseline: writes, then reads, card a1 (client) -> card 81 (server)
+# 2. gpu_rdma lat + stream, third repeat  3. gpu_rdma moe direct 512 tokens x 1000 rounds with a description of wrong rows (moe_2 had 2 wrong tokens in 1 of 200 rounds), then the whole moe set
+scp -q -o BatchMode=yes -r /scratch/harshanavkis/loom-proj/hacc-gpu-stage/prdma $GST/gpu_rdma $G:$W/ 2> /dev/null || say "copy failed"
+prdma() { # prdma <name> <operation 1 write | 0 read>
+    PORT=$((PORT + 10)); say "perf_rdma $1 (operation $2)"
+    T=200 on "cd $W/prdma && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W/prdma timeout 190 ./perf_rdma_server -o $2; echo rc \$?" > "$OUT/prdma_$1.server.log" & local sp=$!; sleep 5
+    T=195 on "cd $W/prdma && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W/prdma timeout 185 ./perf_rdma_client -i 127.0.0.1 -o $2; echo rc \$?" > "$OUT/prdma_$1.client.log"; wait $sp
+    grep -iE 'throughput|latency|size|error|fail|rc [1-9]|GB/s|us' "$OUT/prdma_$1.client.log" | grep -vE 'Queue pair|Local|Remote' | head -40 | sed 's/^/   /'; st; }
+rdma_env() { # rdma_env <mode> <name> <env>
+    PORT=$((PORT + 10)); say "GPU-initiated RDMA: $1 ($2) $3"
+    T=400 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 390 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 4
+    T=395 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 385 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU RDMA|rc [1-9]|     )' "$OUT/rdma_$2.gpu$g.log" | cut -c1-230 | head -30 | sed "s/^/   GPU $g: /"; done; st; }
+prdma write 1; prdma read 0
+rdma_run lat lat_3; rdma_run stream stream_3
+rdma_env moe direct512_a "MOE_ONLY=direct MOE_T=512 MOE_REPS=1000"
+rdma_env moe all_3 ""
