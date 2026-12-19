@@ -1,0 +1,4 @@
+# The GPU-memory case again with the fixed binary (a_hostrx's gpu_* failed at start: m was shadowed), host again, alternating, 2 each; counters around
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+for k in 1 2; do wt b2_gpu_$k; moe_env gpu2_$k "MOE_ONLY=pack"; wt a2_gpu_$k; wt b2_host_$k; moe_env host2_$k "MOE_ONLY=pack MOE_HOSTRX=1"; wt a2_host_$k; done
+say "GPU2 DONE"

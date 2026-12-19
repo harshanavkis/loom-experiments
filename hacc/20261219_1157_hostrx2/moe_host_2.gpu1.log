@@ -1,0 +1,20 @@
+ok   SDMA queue 0, doorbell slot 256
+Server registered
+receive region in host memory 0x73c700000000 (GPU sees it at 0x73c700000000), 6208 KiB
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x73c6c0000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    31.2 us, combine    39.5 us, together    70.7 us (experts 22.9; gather 6.9); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 15.7 | gather 6.9, commands written 8.8, released 10.1, doorbell 11.5 | other's first word here 15.2, last word 29.9, flag 31.2
+     quarters pack  32: rows np/4 21.6, np/2 26.7, 3np/4 28.3
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    69.3 us, combine    89.3 us, together   158.6 us (experts 37.3; gather 8.6); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 42.1 | gather 8.6, commands written 10.9, released 12.2, doorbell 13.6 | other's first word here 14.4, last word 66.9, flag 69.3
+     quarters pack 128: rows np/4 21.1, np/2 60.8, 3np/4 62.1
+ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   205.0 us, combine   268.5 us, together   473.4 us (experts 94.2; gather 14.1); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 64.2 | gather 14.1, commands written 17.1, released 19.4, doorbell 20.8 | other's first word here 21.9, last word 202.6, flag 205.0
+     quarters pack 512: rows np/4 25.3, np/2 189.9, 3np/4 191.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+Successfully closed connection to the client
+ERROR: Failed to send close connection request to the server
+rc 0

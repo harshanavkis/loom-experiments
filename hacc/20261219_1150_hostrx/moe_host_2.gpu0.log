@@ -1,0 +1,23 @@
+ok   SDMA queue 0, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000001, PSN 0xeef5ec, VADDR 0000700040000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000001, PSN 0x5c427a, VADDR 00007e7e00000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region in host memory 0x700000000000 (GPU sees it at 0x700000000000), 6208 KiB
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x6fffc0000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    33.1 us, combine    39.0 us, together    72.2 us (experts 23.8; gather 6.9); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 13.6 | gather 6.9, commands written 9.0, released 10.2, doorbell 11.7 | other's first word here 15.5, last word 31.0, flag 33.1
+     quarters pack  32: rows np/4 26.2, np/2 27.5, 3np/4 29.3
+ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    74.9 us, combine    99.5 us, together   174.4 us (experts 36.6; gather 9.1); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 6.4 | gather 9.1, commands written 11.4, released 12.5, doorbell 13.9 | other's first word here 19.4, last word 72.5, flag 74.9
+     quarters pack 128: rows np/4 67.8, np/2 69.1, 3np/4 70.2
+ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   206.9 us, combine   289.9 us, together   496.8 us (experts 94.9; gather 14.9); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.4 | gather 14.9, commands written 18.2, released 20.3, doorbell 21.8 | other's first word here 26.1, last word 204.6, flag 206.9
+     quarters pack 512: rows np/4 200.8, np/2 201.9, 3np/4 203.0
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

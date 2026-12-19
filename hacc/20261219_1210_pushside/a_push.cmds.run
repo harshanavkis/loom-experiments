@@ -1,0 +1,27 @@
+# Push-side settings (2026-12-19 12:10): coarse-grained receive region (MOE_COARSE=1), the copy queue on KFD SDMA_XGMI engines (LOOM_SDMA_QTYPE=3), against the default; 2 runs each, counters around
+scp -q -o BatchMode=yes $GST/{gpu_moe,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+mmu() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+moe_env() { # moe_env <name> <env>
+    PORT=$((PORT + 10)); say "MoE over Loom ($1) $2"
+    T=300 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9]|     phases|receive region)' "$OUT/moe_$1.gpu$g.log" | cut -c1-260 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+mmu before
+for k in 1 2; do for c in 1 2 4 8; do moe_env ch${c}_$k "MOE_ONLY=pack MOE_CHUNKS=$c" || break 2; done; done
+mmu after
+say "CHUNKS DONE"
+wt() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 30 70 72 126 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+moe_one() { # moe_one <name> <env of GPU 1 (card 81)> <env of GPU 0 (card a1)>
+    PORT=$((PORT + 10)); say "MoE over Loom ($1) GPU1: $2 GPU0: $3"
+    T=300 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9]|receive region)' "$OUT/moe_$1.gpu$g.log" | cut -c1-200 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+wt start
+for k in 1 2; do
+  wt b_def_$k; moe_env def_$k "MOE_ONLY=pack"; wt a_def_$k
+  moe_env coarse_$k "MOE_ONLY=pack MOE_COARSE=1"; wt a_coarse_$k
+  moe_env xgmi_$k "MOE_ONLY=pack LOOM_SDMA_QTYPE=3"; wt a_xgmi_$k
+done
+say "PUSHSIDE DONE"
