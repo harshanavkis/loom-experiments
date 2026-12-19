@@ -1,0 +1,7 @@
+# How often does gpu_moe freeze the cards (20261219_1000_loom: once, page fault + drain)? 10 runs in this programming (after the old-image tests), page faults (126),
+# longest miss (166) and drained cycles (207) after each; stops at the first failure
+scp -q -o BatchMode=yes $GST/{gpu_moe,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+mmu() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+mmu before; n=0
+for k in 1 2 3 4 5 6 7 8 9 10; do moe_run freeze_$k > "$OUT/moe_freeze_$k.summary"; r=$?; mmu after_$k; [ $r = 0 ] && n=$((n + 1)) || { echo "   FAILED in run $k"; grep -E 'FAIL|Retrans' "$OUT/moe_freeze_$k.summary" | head -4; break; }; done
+echo "GPU_MOE REPEATS: $n of 10 passed"
