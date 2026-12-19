@@ -1,0 +1,28 @@
+# Why the card's writes into a GPU slow down when that GPU also sends (README 3.13), 2026-12-19 21:00. Software only, Loom image as always.
+# 1. PCIe settings with the Loom image loaded (12-15 survey, default image: MaxPayload 512 B on the cards and their root ports, 256 B on the GPU path)
+# 2. one way GPU 0 -> card a1 -> card 81 -> GPU 1 (gpu_sdma pair, 12.1 GB/s alone) while GPU 1 (or GPU 0) copies to / from host memory (gpu_p2p_local hostloop):
+#    slow with GPU 1 -> host too = any traffic of the GPU clashes with the card's writes; fast = only the GPU's writes into the card clash
+# 3. two-way MoE with the receive region in host memory on socket 0 (the GPUs') vs socket 1 (the cards'), processes pinned by taskset (hugetlb pages come from the local node)
+scp -q -o BatchMode=yes $GST/{gpu_moe,gpu_sdma,gpu_sdma_peer,gpu_p2p_local,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+wt() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 30 70 72 126 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+say "1. PCIe settings, Loom image loaded"
+on 'for d in 00:01.1 01:00.0 02:00.0 03:00.0 20:03.1 23:00.0 24:00.0 25:00.0 80:01.1 81:00.0 a0:03.1 a1:00.0; do echo "$d: $(sudo -n /usr/bin/lspci -vv -s $d 2>/dev/null | grep -A2 -E "^\s+DevCtl:" | tr -s " \t" " " | tr "\n" " " | cut -c1-260)"; done' > "$OUT/lspci_devctl.txt"; cat "$OUT/lspci_devctl.txt" | cut -c1-200
+T=90 on 'for d in 03:00.0 25:00.0 81:00.0 a1:00.0; do sudo -n /usr/bin/lspci -vvv -s $d; done' > "$OUT/lspci_full.txt"
+pair() { # pair <name> <background: none | d2h1 | h2d1 | d2h0>
+    PORT=$((PORT + 10)); say "2. GPU 0 -> GPU 1 one way ($1), background $2"; local bp=""
+    case $2 in d2h1|h2d1|d2h0) local g=${2:3:1} dir=${2:0:3}; T=80 on "cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 70 ./gpu_p2p_local hostloop $g $dir 45" > "$OUT/bg_$1.log" & bp=$!; sleep 3;; esac
+    T=165 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/pair_peer_$1.log" & local sp=$!; sleep 5
+    T=150 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 140 ./gpu_sdma pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/pair_$1.log"; wait $sp; [ -n "$bp" ] && wait $bp
+    grep -E "stream 64 MiB in 1048576 B copies, window 32|^FAIL|GPU SDMA|rc [1-9]" "$OUT/pair_$1.log" | cut -c1-150 | head -4; [ -n "$bp" ] && grep -E "^ok|FAIL" "$OUT/bg_$1.log" | cut -c1-150; st; }
+moe_pin() { # moe_pin <name> <cpus> <env>: both processes pinned to those CPUs (and so their host memory to that socket)
+    PORT=$((PORT + 10)); say "3. MoE ($1) cpus $2 $3"
+    T=300 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 taskset -c $2 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 taskset -c $2 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9]|receive region)' "$OUT/moe_$1.gpu$g.log" | cut -c1-200 | sed "s/^/   GPU $g: /"; done; st
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+on 'H=/sys/devices/system/node; for n in 0 1; do echo "node $n 1G pages: $(cat $H/node$n/hugepages/hugepages-1048576kB/free_hugepages) free of $(cat $H/node$n/hugepages/hugepages-1048576kB/nr_hugepages)"; done'
+wt start
+pair base_1 none; pair d2h1_1 d2h1; pair base_2 none; pair d2h1_2 d2h1; pair h2d1_1 h2d1; pair d2h0_1 d2h0; wt after_pairs
+moe_pin gpumem_1 0-127 "MOE_ONLY=pack" || say "MoE reference failed"; wt a_gpumem
+for k in 1 2; do moe_pin host_node0_$k 0-63 "MOE_ONLY=pack MOE_HOSTRX=1" || break; wt a_node0_$k; moe_pin host_node1_$k 64-127 "MOE_ONLY=pack MOE_HOSTRX=1" || break; wt a_node1_$k; done
+say "CARDWRITES DONE"
