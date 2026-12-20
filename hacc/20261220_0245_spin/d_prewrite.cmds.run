@@ -1,0 +1,9 @@
+# Loom's start-up in packed MoE (2026-12-20 03:00): commands written before the gather ends (MOE_PREWRITE=1), 4 chunks, both; against the plain pack. 3 runs each, alternating.
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+moe_v() { # moe_v <name> <env>
+    PORT=$((PORT + 10)); say "MoE ($1) $2"
+    T=300 on "cd $W && env MOE_ONLY=pack $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env MOE_ONLY=pack $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -hE '^(FAIL|GPU MOE FAIL|rc [1-9])' "$OUT"/moe_$1.gpu*.log | cut -c1-170; grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+for k in 1 2 3; do moe_v plain_$k "" || break; moe_v pre_$k "MOE_PREWRITE=1" || break; moe_v c4_$k "MOE_CHUNKS=4" || break; moe_v c4pre_$k "MOE_CHUNKS=4 MOE_PREWRITE=1" || break; done
+say "PREWRITE DONE"

@@ -1,0 +1,3 @@
+# Best start-up variant (4 chunks + commands early) with packet limits 8 / 16 / 32, and receiving into host memory (no peer-to-peer landings). 2 runs each, alternating. (2026-12-20 03:00)
+for k in 1 2; do moe_v best_$k "MOE_CHUNKS=4 MOE_PREWRITE=1" || break; moe_v tw8_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_TXWIN=8" || break; moe_v tw16_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_TXWIN=16" || break; moe_v hostbest_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_HOSTRX=1" || break; done
+say "MORE DONE"

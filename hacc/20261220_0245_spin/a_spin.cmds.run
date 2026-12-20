@@ -1,0 +1,26 @@
+# Does a running GPU kernel slow the card's landings into that GPU? (2026-12-20 02:45, README 3.13) MoE's two-way streams run 9.3 GB/s, gpu_flow (no kernel) 10.45.
+# gpu_flow usual layout without and with a spinning kernel on both GPUs (gpu_p2p_local spin: 64 work-groups, one lane each polling, as gpu_moe's waiting kernel;
+# agent = ordinary word with s_sleep, sys = fine-grained word, system-scope loads). Then one MoE run for reference.
+scp -q -o BatchMode=yes $GST/{gpu_flow,gpu_moe,gpu_p2p_local,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+wt() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 30 44 126 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+flow() { # flow <name> <env of card 81's process> <env of card a1's process>
+    PORT=$((PORT + 10)); say "flow $1: 81: $2 | a1: $3"
+    T=200 on "cd $W && env $2 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$1.c81.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $3 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$1.ca1.log"; wait $sp
+    local c; for c in c81 ca1; do grep -E '^(ok   flow|ok   received|FAIL|GPU FLOW|rc [1-9])' "$OUT/flow_$1.$c.log" | cut -c1-170 | sed "s/^/   $c: /"; done; st
+    grep -q 'GPU FLOW PASS' "$OUT/flow_$1.c81.log" && grep -q 'GPU FLOW PASS' "$OUT/flow_$1.ca1.log"; }
+spinbg() { T=60 on "cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_p2p_local spin $1 $2 $3" > "$OUT/spin_gpu$1_$2_$4.log"; }
+for k in 1 2; do
+  flow base_$k "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024"
+  for sm in agent sys; do
+    spinbg 0 $sm 15 $k & s0=$!; spinbg 1 $sm 15 $k & s1=$!; sleep 4
+    flow spin_${sm}_$k "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024"
+    wait $s0 $s1; grep -h "^ok   spin\|FAIL" $OUT/spin_gpu*_${sm}_$k.log
+  done
+done
+moe_ref() { PORT=$((PORT + 10)); say "MoE pack reference"
+    T=300 on "cd $W && env MOE_ONLY=pack LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_ref.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env MOE_ONLY=pack LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_ref.gpu0.log"; wait $sp
+    grep -hE '^(ok   Loom MoE pack  128|FAIL|GPU MOE)' "$OUT"/moe_ref.gpu*.log | cut -c1-170; }
+moe_ref
+say "SPIN DONE"

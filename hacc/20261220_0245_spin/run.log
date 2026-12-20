@@ -1,0 +1,165 @@
+== 02:40:30 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 02:43:43 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 832ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 02:44:00 cards held
+== 02:44:00 commands a_spin.cmds
+== 02:44:01 flow base_1: 81: GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024 | a1: GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 1024 MiB in 103.84 ms = 10.34 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 1024 MiB in 103.73 ms = 10.35 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 1024 MiB in 103.64 ms = 10.36 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 1024 MiB in 103.22 ms = 10.40 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 1024 MiB in 103.11 ms = 10.41 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 1024 MiB in 103.05 ms = 10.42 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 1582890 ROCE TX pkgs: 1582890 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1582890 ROCE TX pkgs: 1582890 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:44:11 flow spin_agent_1: 81: GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024 | a1: GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 1024 MiB in 103.75 ms = 10.35 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 1024 MiB in 103.63 ms = 10.36 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 1024 MiB in 103.83 ms = 10.34 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 1024 MiB in 103.13 ms = 10.41 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 1024 MiB in 102.99 ms = 10.43 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 1024 MiB in 103.18 ms = 10.41 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 3155844 ROCE TX pkgs: 3155843 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3155844 ROCE TX pkgs: 3155843 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+ok   spin GPU 0 (agent-scope) 15 s: 223.0 M polls a second
+ok   spin GPU 1 (agent-scope) 15 s: 221.9 M polls a second
+== 02:44:27 flow spin_sys_1: 81: GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024 | a1: GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 1024 MiB in 103.88 ms = 10.34 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 1024 MiB in 103.53 ms = 10.37 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 1024 MiB in 103.73 ms = 10.35 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 1024 MiB in 103.22 ms = 10.40 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 1024 MiB in 102.93 ms = 10.43 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 1024 MiB in 103.10 ms = 10.41 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 4728805 ROCE TX pkgs: 4728804 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4728805 ROCE TX pkgs: 4728804 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+ok   spin GPU 0 (system-scope, fine-grained) 15 s: 12.4 M polls a second
+ok   spin GPU 1 (system-scope, fine-grained) 15 s: 12.4 M polls a second
+== 02:44:39 flow base_2: 81: GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024 | a1: GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 1024 MiB in 103.74 ms = 10.35 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 1024 MiB in 103.76 ms = 10.35 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 1024 MiB in 103.92 ms = 10.33 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 1024 MiB in 103.10 ms = 10.41 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 1024 MiB in 103.12 ms = 10.41 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 1024 MiB in 103.25 ms = 10.40 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 6301770 ROCE TX pkgs: 6301769 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 6301770 ROCE TX pkgs: 6301769 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:44:49 flow spin_agent_2: 81: GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024 | a1: GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 1024 MiB in 103.70 ms = 10.35 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 1024 MiB in 103.86 ms = 10.34 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 1024 MiB in 103.87 ms = 10.34 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 1024 MiB in 103.07 ms = 10.42 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 1024 MiB in 103.25 ms = 10.40 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 1024 MiB in 103.26 ms = 10.40 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 7874743 ROCE TX pkgs: 7874742 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7874743 ROCE TX pkgs: 7874742 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+ok   spin GPU 0 (agent-scope) 15 s: 222.1 M polls a second
+ok   spin GPU 1 (agent-scope) 15 s: 220.7 M polls a second
+== 02:45:05 flow spin_sys_2: 81: GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024 | a1: GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=1024
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 1024 MiB in 103.62 ms = 10.36 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 1024 MiB in 103.77 ms = 10.35 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 1024 MiB in 103.69 ms = 10.36 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 1024 MiB in 102.98 ms = 10.43 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 1024 MiB in 103.13 ms = 10.41 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 1024 MiB in 103.04 ms = 10.42 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 9447701 ROCE TX pkgs: 9447700 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9447701 ROCE TX pkgs: 9447700 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+ok   spin GPU 0 (system-scope, fine-grained) 15 s: 12.4 M polls a second
+ok   spin GPU 1 (system-scope, fine-grained) 15 s: 12.4 M polls a second
+== 02:45:17 MoE pack reference
+ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    86.9 us, combine    93.0 us, together   179.8 us (experts 17.9; gather 9.0); wrong 
+GPU MOE PASS (rank 0)
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.7 us, combine    77.9 us, together   161.6 us (experts 19.4; gather 8.6); wrong 
+GPU MOE PASS (rank 1)
+== 02:45:22 SPIN DONE
+== 02:45:22 commands a_spin.cmds END
+== 02:45:49 commands b_len.cmds
+== 02:46:30 LEN DONE
+== 02:46:30 commands b_len.cmds END
+== 02:47:51 commands c_preread.cmds
+== 02:48:15 PREREAD DONE
+== 02:48:15 commands c_preread.cmds END
+== 02:50:07 commands d_prewrite.cmds
+== 02:50:08 MoE (plain_1) 
+== 02:50:14 MoE (pre_1) MOE_PREWRITE=1
+== 02:50:19 MoE (c4_1) MOE_CHUNKS=4
+== 02:50:25 MoE (c4pre_1) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:50:31 MoE (plain_2) 
+== 02:50:36 MoE (pre_2) MOE_PREWRITE=1
+== 02:50:42 MoE (c4_2) MOE_CHUNKS=4
+== 02:50:47 MoE (c4pre_2) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:50:53 MoE (plain_3) 
+== 02:50:58 MoE (pre_3) MOE_PREWRITE=1
+== 02:51:04 MoE (c4_3) MOE_CHUNKS=4
+== 02:51:09 MoE (c4pre_3) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:51:15 PREWRITE DONE
+== 02:51:15 commands d_prewrite.cmds END
+== 02:52:20 commands e_more.cmds
+== 02:52:20 MoE (best_1) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:52:26 MoE (tw8_1) MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_TXWIN=8
+== 02:52:31 MoE (tw16_1) MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_TXWIN=16
+== 02:52:37 MoE (hostbest_1) MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_HOSTRX=1
+== 02:52:42 MoE (best_2) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:52:48 MoE (tw8_2) MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_TXWIN=8
+== 02:52:54 MoE (tw16_2) MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_TXWIN=16
+== 02:52:59 MoE (hostbest_2) MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_HOSTRX=1
+== 02:53:05 MORE DONE
+== 02:53:05 commands e_more.cmds END
+== 02:53:54 commands f_combine.cmds
+== 02:53:55 MoE (fplain_1) 
+== 02:54:01 MoE (fbest_1) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:54:06 MoE (fplain_2) 
+== 02:54:12 MoE (fbest_2) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:54:17 MoE (fplain_3) 
+== 02:54:23 MoE (fbest_3) MOE_CHUNKS=4 MOE_PREWRITE=1
+== 02:54:28 COMBINE DONE
+== 02:54:28 commands f_combine.cmds END

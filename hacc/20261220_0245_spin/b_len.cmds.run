@@ -1,0 +1,4 @@
+# Stream length (2026-12-20 02:50): MoE's two-way transfers are 0.6-2 MiB and run 9.3 GB/s, gpu_flow's 512 MiB 10.4. Usual layout and host-only layout at 8 .. 512 MiB, both at once.
+for mb in 8 16 32 128 512; do flow len${mb} "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=$mb" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=$mb" > /dev/null; done
+for mb in 8 512; do flow lenH${mb} "GPU_SEND=1 RX=host FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=$mb" "GPU_SEND=0 RX=host FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=$mb" > /dev/null; done
+say "LEN DONE"

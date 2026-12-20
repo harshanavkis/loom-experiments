@@ -1,0 +1,8 @@
+# Does it matter that the receiving GPU read its receive region just before (as MoE's experts read DIN every round)? (2026-12-20 02:55) usual layout, both at once,
+# without / with FLOW_PREREAD=1 (a kernel reads all 8 MiB of the region before each stream), alternating
+scp -q -o BatchMode=yes $GST/gpu_flow $G:$W/ 2> /dev/null || say "copy failed"
+for k in 1 2; do
+  flow nopre_$k "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=16" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=16" > /dev/null
+  flow pre_$k "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=16 FLOW_PREREAD=1" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=5 FLOW_MIB=16 FLOW_PREREAD=1" > /dev/null
+done
+say "PREREAD DONE"

@@ -1,0 +1,4 @@
+# Combine's commands written while the experts run (MOE_PREWRITE now covers dispatch and combine) + 4 chunks, against the plain pack; 3 runs each, alternating (2026-12-20 03:05)
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+for k in 1 2 3; do moe_v fplain_$k "" || break; moe_v fbest_$k "MOE_CHUNKS=4 MOE_PREWRITE=1" || break; done
+say "COMBINE DONE"
