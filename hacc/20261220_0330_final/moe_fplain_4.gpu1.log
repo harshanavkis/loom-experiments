@@ -1,0 +1,21 @@
+ok   SDMA queue 0, doorbell slot 256
+Server registered
+receive region 0x76a659000000, 6208 KiB, the card sees it at 0x76a480000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x76a440000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    34.4 us, combine    33.1 us, together    67.5 us (experts 19.0; gather 6.9); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.6 | gather 6.9, commands written 9.6, released 10.9, doorbell 12.5 | other's first word here 17.4, last word 33.3, flag 34.4
+     quarters pack  32: rows np/4 20.6, np/2 25.3, 3np/4 28.8
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.8 us, combine    77.6 us, together   161.4 us (experts 19.2; gather 8.5); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 31.2 | gather 8.5, commands written 11.4, released 13.0, doorbell 14.4 | other's first word here 15.8, last word 82.9, flag 83.8
+     quarters pack 128: rows np/4 31.8, np/2 48.5, 3np/4 65.4
+ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   237.9 us, combine   232.2 us, together   470.1 us (experts 22.6; gather 12.6); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 47.8 | gather 12.6, commands written 16.5, released 18.7, doorbell 20.3 | other's first word here 22.1, last word 237.3, flag 237.9
+     quarters pack 512: rows np/4 80.0, np/2 139.7, 3np/4 199.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

@@ -1,0 +1,18 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xf67ce7, VADDR 0000750396e00000, SIZE 0000000000e00000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x3aab45, VADDR 00007f0c98800000, SIZE 0000000000e00000, IP 0x0afd4a72
+Client registered
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x750380000000
+rank 0, GPU 0, card loom_fpga, ctid 0: my buffer 0x750396e00000, the other's 0x7f0c98800000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE pack    32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    34.7 us, combine    33.0 us, together    67.7 us (experts 14.7; copies into registered memory 5.4 + 1.6 us); 8000 commands, FIFO waits 0; wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 6.9 | gather 5.4, data commands posted 19.2, flag posted 22.7 | other's first word here 19.7, last word 34.2, flag 34.7
+     quarters pack  32: rows np/4 22.9, np/2 26.4, 3np/4 29.9
+ok   RDMA MoE pack   128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    77.3 us, combine    91.5 us, together   168.8 us (experts 16.3; copies into registered memory 5.9 + 2.4 us); 10000 commands, FIFO waits 0; wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.3 | gather 5.9, data commands posted 21.4, flag posted 24.8 | other's first word here 20.6, last word 76.6, flag 77.3
+     quarters pack 128: rows np/4 33.4, np/2 48.3, 3np/4 62.6
+ok   RDMA MoE pack   512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   234.6 us, combine   262.6 us, together   497.1 us (experts 18.7; copies into registered memory 8.0 + 4.6 us); 23000 commands, FIFO waits 0; wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 4.3 | gather 8.0, data commands posted 44.2, flag posted 48.0 | other's first word here 22.2, last word 233.9, flag 234.6
+     quarters pack 512: rows np/4 73.9, np/2 127.2, 3np/4 180.0
+GPU RDMA moe PASS (rank 0)
+Successfully closed connection to the server
+rc 0
