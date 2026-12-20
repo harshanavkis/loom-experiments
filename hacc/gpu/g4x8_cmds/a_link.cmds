@@ -1,0 +1,8 @@
+# Gen4 x8 image (2026-12-20, README 3.14): do both cards link at 16 GT/s x8? Card and its root port (LnkCap/LnkSta), and the GPUs' for comparison
+scp -q -o BatchMode=yes $GST/csrs $G:$W/ 2> /dev/null || say "copy failed"
+T=60 ont "sudo -n /usr/bin/lspci -vv > /tmp/hunnibhavi_lspci.txt 2>&1; for b in a1 81; do echo \"\$b: \$(cat /sys/bus/pci/devices/0000:\$b:00.0/current_link_speed) x\$(cat /sys/bus/pci/devices/0000:\$b:00.0/current_link_width); max \$(cat /sys/bus/pci/devices/0000:\$b:00.0/max_link_speed) x\$(cat /sys/bus/pci/devices/0000:\$b:00.0/max_link_width); port \$(basename \$(dirname \$(readlink -f /sys/bus/pci/devices/0000:\$b:00.0))): \$(cat /sys/bus/pci/devices/0000:\$b:00.0/../current_link_speed) x\$(cat /sys/bus/pci/devices/0000:\$b:00.0/../current_link_width)\"; done" | tee "$OUT/link.log"
+scp -q -o BatchMode=yes $G:/tmp/hunnibhavi_lspci.txt "$OUT/lspci.txt"; on 'rm -f /tmp/hunnibhavi_lspci.txt'
+awk '/^[0-9a-f]+:[0-9a-f]+\.[0-9] /{d=$1} d ~ /^(81:00.0|a1:00.0)$/ && /LnkCap:|LnkSta:/ {print "   " d ": " $0}' "$OUT/lspci.txt"
+wt() { for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 44 69 126 166 207" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $2}')"; done; }
+wt start
+say "LINK DONE"
