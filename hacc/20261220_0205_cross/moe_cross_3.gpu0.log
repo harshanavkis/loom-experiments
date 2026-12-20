@@ -1,0 +1,21 @@
+ok   SDMA queue 0, doorbell slot 256
+receive region 0x760b5ca00000, 6208 KiB, the card loom_fpgab sees it at 0x760a00000000
+route: sends through loom_fpga, receives through loom_fpgab (local paths, no network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7609c0000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    30.2 us, combine    36.3 us, together    66.6 us (experts 17.3; gather 7.0); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 11.5 | gather 7.0, commands written 8.8, released 10.1, doorbell 11.7 | other's first word here 14.2, last word 29.3, flag 30.2
+     quarters pack  32: rows np/4 17.4, np/2 21.3, 3np/4 24.8
+ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    82.4 us, combine    87.7 us, together   170.1 us (experts 18.1; gather 9.1); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 9.1, commands written 11.4, released 12.6, doorbell 14.2 | other's first word here 22.6, last word 81.4, flag 82.4
+     quarters pack 128: rows np/4 36.8, np/2 51.2, 3np/4 66.6
+ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   255.2 us, combine   253.6 us, together   508.8 us (experts 21.0; gather 15.0); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 15.0, commands written 18.2, released 20.3, doorbell 21.9 | other's first word here 29.9, last word 254.2, flag 255.2
+     quarters pack 512: rows np/4 84.8, np/2 141.3, 3np/4 197.9
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+ERROR: Failed to send close connection request to the server
+rc 0

@@ -1,0 +1,16 @@
+# Card max payload 256 B (= the GPUs' path) instead of 512 B (2026-12-20): our drivers reloaded with mps=256 (hacc-two-mps, module option mps), then MoE usual + cross, one way;
+# then reloaded with mps=512 (as before) and MoE usual once more, same hold. Question: does the payload mismatch cause the two-way loss?
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-two-mps/loom_coyote.ko $G:$W/mps_a.ko && scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-two-mps/loom_coyoteb.ko $G:$W/mps_b.ko || say "copy failed"
+reload() { # reload <mps>: our two modules out and in again with that payload size (cards keep the Loom image)
+    say "reload drivers, mps=$1"
+    T=120 ont "for m in loom_coyoteb loom_coyote; do lsmod | grep -q \"^\$m \" && { sudo -n /sbin/rmmod \$m; echo \"rmmod \$m rc \$?\"; }; done; sleep 2
+      sudo -n /sbin/insmod $W/mps_a.ko slot=0000:a1:00.0 ip_addr=0x0AFD4A70 mac_addr=000A350F5D60 mps=$1; echo \"insmod a rc \$?\"; sudo -n /sbin/insmod $W/mps_b.ko slot=0000:81:00.0 ip_addr=0x0AFD4A72 mac_addr=000A350F5218 mps=$1; echo \"insmod b rc \$?\"; sleep 3
+      sudo -n dmesg | grep 'loom:.*max payload' | tail -2; for b in a1 81; do echo \"\$b: driver \$(basename \$(readlink /sys/bus/pci/devices/0000:\$b:00.0/driver))\"; done; ls /dev/loom_fpga*_v0" | tee -a "$OUT/reload.log"
+    on 'for k in 1 2; do for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done; done'; }
+devctl() { T=60 ont "sudo -n /usr/bin/lspci -vv > /tmp/hunnibhavi_lspci.txt 2>&1"; scp -q -o BatchMode=yes $G:/tmp/hunnibhavi_lspci.txt "$OUT/lspci_$1.txt"; on 'rm -f /tmp/hunnibhavi_lspci.txt'
+    awk '/^(81:00.0|a1:00.0|03:00.0|25:00.0) /{d=$1} d && /MaxPayload [0-9]+ bytes, MaxReadReq/ {print "   " d ": " $1" "$2" "$3; d=""}' "$OUT/lspci_$1.txt"; }
+reload 256; devctl mps256
+moe_env mps256_net_1 "MOE_ONLY=pack"; wt a_mps256_net_1; moe_x mps256_cross_1 "MOE_ONLY=pack"; wt a_mps256_cross_1; moe_env mps256_net_2 "MOE_ONLY=pack"; wt a_mps256_net_2
+reload 512; devctl mps512
+moe_env mps512_net_1 "MOE_ONLY=pack"; wt a_mps512_net_1
+say "MPS DONE"

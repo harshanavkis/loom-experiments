@@ -1,0 +1,10 @@
+# Two-way ceiling diagnosis (2026-12-20 02:30): H = both streams land in host memory (no GPU landings); counters of both cards around 4 GiB both ways and 4 GiB one way;
+# Loom's packet limit 16 / 64 both ways. Counters: 48 cycles, 68 acks, 69 waited on the packet limit, 70 waited on sq_wr (rdma), 73 rdma request waited on sq_wr,
+# 14 rx fifo full, 30 rx_bp, 42 rx move, 43 rx starve, 44 rx stall (host write not ready), 88-108 ingress (bursts .. host out bp, net out bp, send fifo empty, W waits)
+scp -q -o BatchMode=yes $GST/gpu_flow $G:$W/ 2> /dev/null || say "copy failed"
+cs() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 48 68 69 70 73 14 30 42 43 44 88 89 90 91 95 96 97 98 99 100 101 102 103 104 105 106 107 108" | awk -v t="$1 $d" '$1 ~ /^[0-9]+$/ {s = s $1 "=" $2 " "} END {print "   " t ": " s}'; done | tee -a "$OUT/counters.txt"; }
+for k in 1 2; do flow H_$k "GPU_SEND=1 RX=host" "GPU_SEND=0 RX=host" || break; done
+cs before_both; flow cnt_both "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=1 FLOW_MIB=4096" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=1 FLOW_MIB=4096"; cs after_both
+cs before_alone; flow cnt_alone "GPU_SEND=1 RX=1 FLOW_MODES=1 FLOW_REPS=1 FLOW_MIB=4096" "GPU_SEND=0 RX=0 FLOW_MODES=1 FLOW_REPS=1 FLOW_MIB=4096"; cs after_alone
+for tw in 16 64; do flow txw${tw} "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_TXWIN=$tw" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_TXWIN=$tw"; done
+say "DIAG DONE"

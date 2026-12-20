@@ -1,0 +1,19 @@
+ok   SDMA queue 0, doorbell slot 256
+receive region 0x7cdb7dc00000, 6208 KiB, the card loom_fpgab sees it at 0x7cda00000000
+route: sends through loom_fpga, receives through loom_fpgab (local paths, no network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7cd9c0000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE copy   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    33.3 us, combine    38.1 us, together    71.4 us (experts 17.4; gather 0.0); wrong words 0
+     phases copy  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 31.2 | gather 0.0, commands written 15.0, released 16.2, doorbell 17.6 | other's first word here 17.3, last word 32.5, flag 33.3
+     quarters copy  32: rows np/4 20.6, np/2 24.3, 3np/4 28.0
+ok   Loom MoE copy  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   113.1 us, combine    97.0 us, together   210.1 us (experts 18.7; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 13.8 | gather 0.0, commands written 54.2, released 55.4, doorbell 56.8 | other's first word here 52.3, last word 112.2, flag 113.1
+     quarters copy 128: rows np/4 66.6, np/2 81.4, 3np/4 97.0
+ok   Loom MoE copy  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   406.2 us, combine   262.4 us, together   668.6 us (experts 21.4; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 0.0, commands written 177.9, released 179.0, doorbell 180.6 | other's first word here 179.8, last word 405.4, flag 406.2
+     quarters copy 512: rows np/4 235.7, np/2 292.2, 3np/4 348.6
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

@@ -1,0 +1,21 @@
+ok   SDMA queue 0, doorbell slot 256
+Server registered
+receive region 0x7dd96a600000, 6208 KiB, the card sees it at 0x7dd880000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7dd840000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    41.9 us, combine    28.8 us, together    70.7 us (experts 18.1; gather 5.8); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 5.1 | gather 5.8, commands written 7.0, released 8.2, doorbell 9.8 | other's first word here 24.0, last word 41.0, flag 41.9
+     quarters pack  32: rows np/4 27.4, np/2 32.2, 3np/4 36.3
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    82.9 us, combine    78.2 us, together   161.1 us (experts 18.9; gather 6.1); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 16.8 | gather 6.1, commands written 7.5, released 8.6, doorbell 10.1 | other's first word here 13.0, last word 82.1, flag 82.9
+     quarters pack 128: rows np/4 31.8, np/2 49.4, 3np/4 67.2
+ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   241.3 us, combine   230.9 us, together   472.2 us (experts 21.4; gather 7.0); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 21.4 | gather 7.0, commands written 8.5, released 10.2, doorbell 11.8 | other's first word here 15.7, last word 240.3, flag 241.3
+     quarters pack 512: rows np/4 88.5, np/2 150.9, 3np/4 203.5
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

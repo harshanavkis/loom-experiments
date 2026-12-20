@@ -1,0 +1,7 @@
+# Is it a shared budget? (2026-12-20 02:35) Usual layout: card 81's stream (GPU 1's writes INTO card 81) paced with a pause after each 8 MiB batch; card a1's stream runs
+# full speed and lands in GPU 1 THROUGH card 81 (card 81's writes into GPU 1). If card a1's rate = min(12.2, ~21 - card 81's inbound rate), the card's root port has a
+# shared peer-to-peer budget. Then the same with card a1's stream landing in host memory... no: with RX=host on card 81 (H-like) as the control. 1024 MiB, both at once only.
+scp -q -o BatchMode=yes $GST/gpu_flow $G:$W/ 2> /dev/null || say "copy failed"
+for g in 0 150 300 600 1200 2400; do flow pace_$g "GPU_SEND=1 RX=1 FLOW_MODES=0 FLOW_REPS=2 FLOW_MIB=1024 FLOW_GAP_US=$g" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=2 FLOW_MIB=1024" || break; done
+for g in 0 600; do flow pacehost_$g "GPU_SEND=1 RX=host FLOW_MODES=0 FLOW_REPS=2 FLOW_MIB=1024 FLOW_GAP_US=$g" "GPU_SEND=0 RX=0 FLOW_MODES=0 FLOW_REPS=2 FLOW_MIB=1024" || break; done
+say "PACE DONE"

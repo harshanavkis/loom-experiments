@@ -1,0 +1,23 @@
+# gpu_flow layouts (2026-12-20 02:20, README 3.13): which part loses rate when traffic runs both ways? card 81 = the server process (rank 1), card a1 = the client (rank 0).
+# Data sent through a card lands through the other card. Each layout: both streams at once, then each alone, 3 times; every received word checked.
+#  N  usual          81: GPU 1 sends, RX GPU 1 | a1: GPU 0 sends, RX GPU 0      both GPU-card pairs carry both directions
+#  A  pair + host    81: GPU 1 sends, RX GPU 1 | a1: GPU 0 sends, RX host       GPU 1 and card 81 write into each other both ways; the other stream ends in host memory
+#  P  pair-free      81: GPU 0 sends, RX GPU 1 | a1: GPU 1 sends, RX host       GPU 1 sends via a1, receives via 81; card 81 takes GPU 0's data and writes into GPU 1
+#  G  GPU two-way    81: nothing,     RX GPU 1 | a1: GPU 1 sends, RX host       only GPU 1 -> a1 -> 81 -> GPU 1 (GPU 1 two-way through different cards; cards one way)
+#  C  card two-way   81: GPU 0 sends, RX GPU 1 | a1: GPU 0 sends, RX host       card 81 takes GPU 0's data and writes into GPU 1; GPU 1 receives only
+scp -q -o BatchMode=yes $GST/gpu_flow $G:$W/ 2> /dev/null || say "copy failed"
+flow() { # flow <name> <env of card 81's process> <env of card a1's process>
+    PORT=$((PORT + 10)); say "flow $1: 81: $2 | a1: $3"
+    T=200 on "cd $W && env $2 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$1.c81.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $3 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$1.ca1.log"; wait $sp
+    local c; for c in c81 ca1; do grep -E '^(ok   flow .* rep 3|ok   received|FAIL|GPU FLOW|rc [1-9]|card )' "$OUT/flow_$1.$c.log" | cut -c1-200 | sed "s/^/   $c: /"; done; st
+    grep -q 'GPU FLOW PASS' "$OUT/flow_$1.c81.log" && grep -q 'GPU FLOW PASS' "$OUT/flow_$1.ca1.log"; }
+wt b_flow
+for k in 1 2; do
+  flow N_$k "GPU_SEND=1 RX=1" "GPU_SEND=0 RX=0" || break; wt a_N_$k
+  flow A_$k "GPU_SEND=1 RX=1" "GPU_SEND=0 RX=host" || break; wt a_A_$k
+  flow P_$k "GPU_SEND=0 RX=1" "GPU_SEND=1 RX=host" || break; wt a_P_$k
+  flow G_$k "RX=1" "GPU_SEND=1 RX=host" || break; wt a_G_$k
+  flow C_$k "GPU_SEND=0 RX=1" "GPU_SEND=0 RX=host" || break; wt a_C_$k
+done
+say "FLOW DONE"

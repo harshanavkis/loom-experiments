@@ -1,0 +1,16 @@
+# PCIe ordering of the card's writes (2026-12-20 02:25): drivers reloaded with relaxed_ordering=0, then ido=1 (card), ido=2 (card + root port), then ido=-1 + defaults.
+# Each: gpu_flow N (both + each alone) and H (both into host memory). Question: does an ordering rule hold back the card's landings into a GPU while the GPU writes into the card?
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-two-mps/loom_coyote.ko $G:$W/ord_a.ko && scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-two-mps/loom_coyoteb.ko $G:$W/ord_b.ko || say "copy failed"
+reload2() { # reload2 <options for both drivers>
+    say "reload drivers: $1"
+    T=120 ont "for m in loom_coyoteb loom_coyote; do lsmod | grep -q \"^\$m \" && { sudo -n /sbin/rmmod \$m; echo \"rmmod \$m rc \$?\"; }; done; sleep 2
+      sudo -n /sbin/insmod $W/ord_a.ko slot=0000:a1:00.0 ip_addr=0x0AFD4A70 mac_addr=000A350F5D60 $1; echo \"insmod a rc \$?\"; sudo -n /sbin/insmod $W/ord_b.ko slot=0000:81:00.0 ip_addr=0x0AFD4A72 mac_addr=000A350F5218 $1; echo \"insmod b rc \$?\"; sleep 3
+      sudo -n dmesg | grep -E 'loom:.*(IDO|max payload)' | tail -2; for b in a1 81; do echo \"\$b: driver \$(basename \$(readlink /sys/bus/pci/devices/0000:\$b:00.0/driver))\"; done" | tee -a "$OUT/reload.log"
+    on 'for k in 1 2; do for i in 112 114; do ping -c 5 -i 0.2 -W 1 -s 56 10.253.74.$i | grep packets; done; done' > /dev/null; }
+for o in "relaxed_ordering=0" "ido=1" "ido=2"; do
+  reload2 "$o"; tag=$(echo "$o" | tr -c 'a-z0-9\n' '_')
+  flow ord_${tag}_N "GPU_SEND=1 RX=1 FLOW_REPS=2" "GPU_SEND=0 RX=0 FLOW_REPS=2" || break
+  flow ord_${tag}_H "GPU_SEND=1 RX=host FLOW_REPS=1 FLOW_MODES=0" "GPU_SEND=0 RX=host FLOW_REPS=1 FLOW_MODES=0" || break
+done
+reload2 "ido=-1"; flow ord_back_N "GPU_SEND=1 RX=1 FLOW_REPS=2" "GPU_SEND=0 RX=0 FLOW_REPS=2"
+say "ORDER DONE"

@@ -1,0 +1,11 @@
+# Can landings go to host memory and the receiving GPU copy them in? (2026-12-20 02:40) H layout (both streams land in host memory) while each GPU's copy engine
+# also copies host memory -> GPU memory (gpu_p2p_local hostloop h2d, a queue of its own). If H stays ~12 GB/s each way and each GPU still copies >= 12 GB/s in,
+# a receive path "land in host memory, copy engine into GPU memory" can carry 12 GB/s both ways on this server.
+scp -q -o BatchMode=yes $GST/gpu_p2p_local $G:$W/ 2> /dev/null
+bg_h2d() { T=60 on "cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_p2p_local hostloop $1 h2d $2" > "$OUT/bounce_bg_gpu$1_$3.log"; }
+for k in 1 2; do
+  bg_h2d 0 20 $k & b0=$!; bg_h2d 1 20 $k & b1=$!; sleep 3
+  flow bounceH_$k "GPU_SEND=1 RX=host FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=2048" "GPU_SEND=0 RX=host FLOW_MODES=0 FLOW_REPS=3 FLOW_MIB=2048"
+  wait $b0 $b1; grep -h "^ok   hostloop" $OUT/bounce_bg_gpu*_$k.log
+done
+say "BOUNCE DONE"
