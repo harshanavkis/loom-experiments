@@ -1,0 +1,120 @@
+== 02:33:11 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 02:36:15 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+== 02:36:19 cards held
+== 02:36:19 commands a_bi.cmds
+== 02:36:20 RDMA bi GG_1: rank 1  | rank 0 
+   r1: buffer in GPU memory
+   r1: ok   bi both at once           rep 3: the other side's 512 MiB here in 56.57 ms = 9.49 GB/s
+   r1: ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 51.18 ms = 10.49 GB/s
+   r1: ok   bi received data: 0 wrong words of 393216
+   r1: GPU RDMA bi PASS (rank 1)
+   r0: buffer in GPU memory
+   r0: ok   bi both at once           rep 3: the other side's 512 MiB here in 56.52 ms = 9.50 GB/s
+   r0: ok   bi rank 1's stream alone  rep 3: the other side's 512 MiB here in 50.83 ms = 10.56 GB/s
+   r0: ok   bi received data: 0 wrong words of 393216
+   r0: GPU RDMA bi PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 1572876 ROCE TX pkgs: 1572876 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1572876 ROCE TX pkgs: 1572876 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:36:26 RDMA bi HH_1: rank 1 GPU_RDMA_HOST=1 | rank 0 GPU_RDMA_HOST=1
+   r1: buffer in host memory (GPU_RDMA_HOST=1)
+   r1: ok   bi both at once           rep 3: the other side's 512 MiB here in 44.75 ms = 12.00 GB/s
+   r1: ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 43.65 ms = 12.30 GB/s
+   r1: ok   bi received data: 0 wrong words of 393216
+   r1: GPU RDMA bi PASS (rank 1)
+   r0: buffer in host memory (GPU_RDMA_HOST=1)
+   r0: ok   bi both at once           rep 3: the other side's 512 MiB here in 44.74 ms = 12.00 GB/s
+   r0: ok   bi rank 1's stream alone  rep 3: the other side's 512 MiB here in 43.80 ms = 12.26 GB/s
+   r0: ok   bi received data: 0 wrong words of 393216
+   r0: GPU RDMA bi PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 3145752 ROCE TX pkgs: 3145752 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3145752 ROCE TX pkgs: 3145752 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:36:32 RDMA bi GH_1: rank 1 GPU_RDMA_HOST=1 | rank 0 
+   r1: buffer in host memory (GPU_RDMA_HOST=1)
+   r1: ok   bi both at once           rep 3: the other side's 512 MiB here in 56.95 ms = 9.43 GB/s
+   r1: ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 51.38 ms = 10.45 GB/s
+   r1: ok   bi received data: 0 wrong words of 393216
+   r1: GPU RDMA bi PASS (rank 1)
+   r0: buffer in GPU memory
+   r0: ok   bi both at once           rep 3: the other side's 512 MiB here in 53.61 ms = 10.01 GB/s
+   r0: ok   bi rank 1's stream alone  rep 3: the other side's 512 MiB here in 43.81 ms = 12.26 GB/s
+   r0: ok   bi received data: 0 wrong words of 393216
+   r0: GPU RDMA bi PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 4718628 ROCE TX pkgs: 4718628 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4718628 ROCE TX pkgs: 4718628 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:36:39 RDMA bi GG_2: rank 1  | rank 0 
+   r1: buffer in GPU memory
+   r1: ok   bi both at once           rep 3: the other side's 512 MiB here in 56.76 ms = 9.46 GB/s
+   r1: ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 51.29 ms = 10.47 GB/s
+   r1: ok   bi received data: 0 wrong words of 393216
+   r1: GPU RDMA bi PASS (rank 1)
+   r0: buffer in GPU memory
+   r0: ok   bi both at once           rep 3: the other side's 512 MiB here in 56.66 ms = 9.48 GB/s
+   r0: ok   bi rank 1's stream alone  rep 3: the other side's 512 MiB here in 50.83 ms = 10.56 GB/s
+   r0: ok   bi received data: 0 wrong words of 393216
+   r0: GPU RDMA bi PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 6291504 ROCE TX pkgs: 6291504 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 6291504 ROCE TX pkgs: 6291504 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:36:45 RDMA bi HH_2: rank 1 GPU_RDMA_HOST=1 | rank 0 GPU_RDMA_HOST=1
+   r1: buffer in host memory (GPU_RDMA_HOST=1)
+   r1: ok   bi both at once           rep 3: the other side's 512 MiB here in 44.75 ms = 12.00 GB/s
+   r1: ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 43.84 ms = 12.25 GB/s
+   r1: ok   bi received data: 0 wrong words of 393216
+   r1: GPU RDMA bi PASS (rank 1)
+   r0: buffer in host memory (GPU_RDMA_HOST=1)
+   r0: ok   bi both at once           rep 3: the other side's 512 MiB here in 44.74 ms = 12.00 GB/s
+   r0: ok   bi rank 1's stream alone  rep 3: the other side's 512 MiB here in 44.23 ms = 12.14 GB/s
+   r0: ok   bi received data: 0 wrong words of 393216
+   r0: GPU RDMA bi PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 7864381 ROCE TX pkgs: 7864380 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7864381 ROCE TX pkgs: 7864380 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:36:51 RDMA bi GH_2: rank 1 GPU_RDMA_HOST=1 | rank 0 
+   r1: buffer in host memory (GPU_RDMA_HOST=1)
+   r1: ok   bi both at once           rep 3: the other side's 512 MiB here in 56.90 ms = 9.43 GB/s
+   r1: ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 51.31 ms = 10.46 GB/s
+   r1: ok   bi received data: 0 wrong words of 393216
+   r1: GPU RDMA bi PASS (rank 1)
+   r0: buffer in GPU memory
+   r0: ok   bi both at once           rep 3: the other side's 512 MiB here in 53.56 ms = 10.02 GB/s
+   r0: ok   bi rank 1's stream alone  rep 3: the other side's 512 MiB here in 43.79 ms = 12.26 GB/s
+   r0: ok   bi received data: 0 wrong words of 393216
+   r0: GPU RDMA bi PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 9437257 ROCE TX pkgs: 9437256 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9437257 ROCE TX pkgs: 9437256 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:36:58 RDMA BI DONE
+== 02:36:58 commands a_bi.cmds END
+== 02:38:30 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 02:40:25 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261220_0240_rdmabi)

@@ -1,0 +1,10 @@
+# GPU-initiated RDMA both ways (2026-12-20 02:40, README 3.13): does the RDMA design on the same cards lose two-way rate the same way as Loom?
+# gpu_rdma bi: both sides stream 512 MiB in 1 MiB RDMA writes at once / one alone; GG = buffers in GPU memory, HH = in host memory, GH = rank 0 GPU, rank 1 host.
+scp -q -o BatchMode=yes $GST/{gpu_rdma,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+bi() { # bi <name> <env rank 1 (card 81, GPU 1)> <env rank 0 (card a1, GPU 0)>
+    PORT=$((PORT + 10)); say "RDMA bi $1: rank 1 $2 | rank 0 $3"
+    T=200 on "cd $W && env $2 GPU_RDMA_BATCH=1 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_rdma bi server $PORT; echo rc \$?" > "$OUT/bi_$1.r1.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $3 GPU_RDMA_BATCH=1 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_rdma bi 127.0.0.1 $PORT; echo rc \$?" > "$OUT/bi_$1.r0.log"; wait $sp
+    local r; for r in r1 r0; do grep -E '^(ok   bi .*rep 3|ok   bi received|FAIL|GPU RDMA|rc [1-9]|buffer in)' "$OUT/bi_$1.$r.log" | cut -c1-170 | sed "s/^/   $r: /"; done; st; }
+for k in 1 2; do bi GG_$k "" ""; bi HH_$k "GPU_RDMA_HOST=1" "GPU_RDMA_HOST=1"; bi GH_$k "GPU_RDMA_HOST=1" ""; done
+say "RDMA BI DONE"
