@@ -1,0 +1,6 @@
+# Correctness under repetition with the ring in GPU memory (2026-12-20 03:10): MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1, 10 runs x 2000 rounds per size; then copy mode with the ring in GPU memory once
+for k in $(seq 1 10); do moe_v soakv_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=2000" || { say "SOAKV FAILED at run $k"; break; }; done; wt a_soakv
+PORT=$((PORT + 10)); T=300 on "cd $W && env MOE_ONLY=copy LOOM_RING_VRAM=1 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_copyv.gpu1.log" & sp=$!; sleep 4
+T=295 on "cd $W && env MOE_ONLY=copy LOOM_RING_VRAM=1 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_copyv.gpu0.log"; wait $sp
+grep -hE '^(ok   Loom MoE copy|FAIL|GPU MOE)' "$OUT"/moe_copyv.gpu*.log | cut -c1-170
+say "SOAKV DONE"

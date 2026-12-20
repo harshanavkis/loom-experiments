@@ -1,0 +1,21 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x71f9e2c00000, 6208 KiB, the card sees it at 0x71f800000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x71f7c0000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE copy   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    36.5 us, combine    34.9 us, together    71.4 us (experts 17.6; gather 0.0); wrong words 0
+     phases copy  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 12.6 | gather 0.0, commands written 11.8, released 13.0, doorbell 14.4 | other's first word here 19.2, last word 35.5, flag 36.5
+     quarters copy  32: rows np/4 22.7, np/2 27.5, 3np/4 30.9
+ok   Loom MoE copy  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50   117.1 us, combine    76.2 us, together   193.3 us (experts 18.7; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 36.0 | gather 0.0, commands written 37.9, released 39.0, doorbell 40.5 | other's first word here 47.0, last word 116.3, flag 117.1
+     quarters copy 128: rows np/4 64.5, np/2 83.4, 3np/4 106.9
+ok   Loom MoE copy  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   361.4 us, combine   231.8 us, together   593.3 us (experts 22.9; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 36.8 | gather 0.0, commands written 132.2, released 133.3, doorbell 134.7 | other's first word here 144.0, last word 360.8, flag 361.4
+     quarters copy 512: rows np/4 208.6, np/2 269.3, 3np/4 325.4
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

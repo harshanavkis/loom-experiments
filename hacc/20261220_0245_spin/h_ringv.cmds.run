@@ -1,0 +1,5 @@
+# Copy queue's ring and pointers in GPU memory (LOOM_RING_VRAM=1) with the best start-up variant, against the same with the ring in host memory; 3 runs each, alternating (2026-12-20 03:10)
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+moe_v ringv_0 "MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=50 MOE_T=32" || say "RING VRAM FIRST TRY FAILED"
+for k in 1 2 3; do moe_v ringh_$k "MOE_CHUNKS=4 MOE_PREWRITE=1" || break; moe_v ringv_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1" || break; done
+say "RINGV DONE"

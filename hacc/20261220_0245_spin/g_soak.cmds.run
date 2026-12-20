@@ -1,0 +1,3 @@
+# Correctness under repetition of the new start-up path (2026-12-20 03:05): MOE_CHUNKS=4 MOE_PREWRITE=1, 10 runs x 2000 rounds per size, every word checked; MMU counters
+for k in $(seq 1 10); do moe_v soak_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_REPS=2000" || { say "SOAK FAILED at run $k"; break; }; wt a_soak_$k; done
+say "SOAK DONE"
