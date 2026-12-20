@@ -1,0 +1,9 @@
+# MoE on the Gen4 x8 image (2026-12-20): best (MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1) and plain pack, 4 runs each x 1000 rounds, alternating, as 20261220_0330_final
+# (Gen3: best 64.4 / 161.0 / 463.5 us, plain 71.7 / 170.2 / 476.2 dispatch + combine at 32 / 128 / 512 tokens)
+scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || say "copy failed"
+moe_v() { PORT=$((PORT + 10)); say "MoE ($1) $2"
+    T=300 on "cd $W && env MOE_ONLY=pack $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env MOE_ONLY=pack $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -hE '^(FAIL|GPU MOE|rc [1-9])' "$OUT"/moe_$1.gpu*.log | cut -c1-170; st; grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+wt moe_start; for k in 1 2 3 4; do moe_v fbest_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000" || break; moe_v fplain_$k "MOE_REPS=1000" || break; done; wt moe_end
+say "MOE DONE"

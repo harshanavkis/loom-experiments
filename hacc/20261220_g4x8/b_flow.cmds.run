@@ -1,0 +1,16 @@
+# gpu_flow on the Gen4 x8 image (2026-12-20): N usual (both card-GPU pairs carry both directions; Gen3 10.40-10.52), H both into host memory (Gen3 11.95-11.96),
+# G GPU 1 two-way through both cards (Gen3 12.21), P pair-free (Gen3 10.63-10.75). Each: both at once, each alone, 3 reps; every word checked. Card 81 = server (rank 1)
+scp -q -o BatchMode=yes $GST/gpu_flow $G:$W/ 2> /dev/null || say "copy failed"
+flow() { # flow <name> <env of card 81's process> <env of card a1's process>
+    PORT=$((PORT + 10)); say "flow $1: 81: $2 | a1: $3"
+    T=200 on "cd $W && env $2 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$1.c81.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $3 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$1.ca1.log"; wait $sp
+    local c; for c in c81 ca1; do grep -E '^(ok   flow|ok   received|FAIL|GPU FLOW|rc [1-9])' "$OUT/flow_$1.$c.log" | cut -c1-200 | sed "s/^/   $c: /"; done; st
+    grep -q 'GPU FLOW PASS' "$OUT/flow_$1.c81.log" && grep -q 'GPU FLOW PASS' "$OUT/flow_$1.ca1.log"; }
+for k in 1 2; do
+  flow N_$k "GPU_SEND=1 RX=1" "GPU_SEND=0 RX=0" || break; wt a_N_$k
+  flow H_$k "GPU_SEND=1 RX=host" "GPU_SEND=0 RX=host" || break; wt a_H_$k
+  flow G_$k "RX=1" "GPU_SEND=1 RX=host" || break; wt a_G_$k
+  flow P_$k "GPU_SEND=0 RX=1" "GPU_SEND=1 RX=host" || break; wt a_P_$k
+done
+say "FLOW DONE"

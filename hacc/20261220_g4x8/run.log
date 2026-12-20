@@ -1,0 +1,367 @@
+== 16:44:59 waiting for 2026-12-20 16:44
+== 16:44:59 waiting for the login on hacc-gpu-u55c-01
+== 16:45:01 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 16:45:02 up  9:47,  0 users,  load average: 4.14, 4.12, 4.09
+0
+No KFD PIDs currently running
+== 16:45:07 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x8 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x8 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 16:48:11 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 16:48:28 cards held
+== 16:48:28 commands a_link.cmds
+a1: 16.0 GT/s PCIe x8; max 16.0 GT/s PCIe x8; port 0000:a0:03.1: 16.0 GT/s PCIe x8
+81: 16.0 GT/s PCIe x8; max 16.0 GT/s PCIe x8; port 0000:80:01.1: 16.0 GT/s PCIe x8
+   81:00.0: 		LnkCap:	Port #0, Speed 16GT/s, Width x8, ASPM not supported
+   81:00.0: 		LnkSta:	Speed 16GT/s (ok), Width x8 (ok)
+   a1:00.0: 		LnkCap:	Port #0, Speed 16GT/s, Width x8, ASPM not supported
+   a1:00.0: 		LnkSta:	Speed 16GT/s (ok), Width x8 (ok)
+   start loom_fpga: 44=0 69=15920 126=6 166=16095260 207=0 
+   start loom_fpgab: 44=0 69=15922 126=6 166=16139452 207=0 
+== 16:48:32 LINK DONE
+== 16:48:32 commands a_link.cmds END
+== 16:48:32 commands b_flow.cmds
+== 16:48:33 flow N_1: 81: GPU_SEND=1 RX=1 | a1: GPU_SEND=0 RX=0
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 52.27 ms = 10.27 GB/s
+   c81: ok   flow card 81's stream alone  rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 52.19 ms = 10.29 GB/s
+   c81: ok   flow card 81's stream alone  rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 52.31 ms = 10.26 GB/s
+   c81: ok   flow card 81's stream alone  rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 512 MiB in 51.91 ms = 10.34 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 0 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 512 MiB in 51.83 ms = 10.36 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 512 MiB in 51.94 ms = 10.34 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 0 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 1582886 ROCE TX pkgs: 1582886 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1582886 ROCE TX pkgs: 1582886 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_N_1 loom_fpga: 44=20044582 69=18936734 126=8 166=16095260 207=0 
+   a_N_1 loom_fpgab: 44=19995840 69=18961134 126=8 166=16139452 207=0 
+== 16:48:40 flow H_1: 81: GPU_SEND=1 RX=host | a1: GPU_SEND=0 RX=host
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 44.92 ms = 11.95 GB/s
+   c81: ok   flow card 81's stream alone  rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 44.91 ms = 11.95 GB/s
+   c81: ok   flow card 81's stream alone  rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 44.91 ms = 11.95 GB/s
+   c81: ok   flow card 81's stream alone  rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 512 MiB in 44.90 ms = 11.96 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 512 MiB in 44.90 ms = 11.96 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 0 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 512 MiB in 44.90 ms = 11.96 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 3155804 ROCE TX pkgs: 3155804 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3155804 ROCE TX pkgs: 3155804 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_H_1 loom_fpga: 44=20044582 69=32648991 126=10 166=16095260 207=0 
+   a_H_1 loom_fpgab: 44=19995840 69=32408702 126=10 166=16139452 207=0 
+== 16:48:48 flow G_1: 81: RX=1 | a1: GPU_SEND=1 RX=host
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 3942280 ROCE TX pkgs: 3942280 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 3942280 ROCE TX pkgs: 3942280 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_G_1 loom_fpga: 44=20044582 69=45034493 126=12 166=16095260 207=0 
+   a_G_1 loom_fpgab: 44=33475388 69=32408702 126=12 166=16139452 207=0 
+== 16:48:56 flow P_1: 81: GPU_SEND=0 RX=1 | a1: GPU_SEND=1 RX=host
+   c81: ok   flow both at once            rep 1: GPU 0 -> window loom_fpgab: 512 MiB in 50.93 ms = 10.54 GB/s
+   c81: ok   flow card 81's stream alone  rep 1: GPU 0 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 2: GPU 0 -> window loom_fpgab: 512 MiB in 50.96 ms = 10.54 GB/s
+   c81: ok   flow card 81's stream alone  rep 2: GPU 0 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 3: GPU 0 -> window loom_fpgab: 512 MiB in 51.07 ms = 10.51 GB/s
+   c81: ok   flow card 81's stream alone  rep 3: GPU 0 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 1 -> window loom_fpga: 512 MiB in 50.63 ms = 10.60 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 1 -> window loom_fpga: 512 MiB in 50.67 ms = 10.60 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 1 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 1 -> window loom_fpga: 512 MiB in 50.78 ms = 10.57 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 1 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 5515266 ROCE TX pkgs: 5515266 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5515266 ROCE TX pkgs: 5515266 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_P_1 loom_fpga: 44=20044582 69=63144734 126=14 166=16095260 207=0 
+   a_P_1 loom_fpgab: 44=52706784 69=50283837 126=14 166=16139452 207=0 
+== 16:49:03 flow N_2: 81: GPU_SEND=1 RX=1 | a1: GPU_SEND=0 RX=0
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 52.17 ms = 10.29 GB/s
+   c81: ok   flow card 81's stream alone  rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 52.12 ms = 10.30 GB/s
+   c81: ok   flow card 81's stream alone  rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 52.26 ms = 10.27 GB/s
+   c81: ok   flow card 81's stream alone  rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 512 MiB in 51.83 ms = 10.36 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 0 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 512 MiB in 51.77 ms = 10.37 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 512 MiB in 51.91 ms = 10.34 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 7088223 ROCE TX pkgs: 7088222 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7088223 ROCE TX pkgs: 7088222 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_N_2 loom_fpga: 44=40067185 69=82065582 126=16 166=16095260 207=0 
+   a_N_2 loom_fpgab: 44=72657324 69=69311585 126=16 166=16139452 207=0 
+== 16:49:11 flow H_2: 81: GPU_SEND=1 RX=host | a1: GPU_SEND=0 RX=host
+   c81: ok   flow both at once            rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 44.91 ms = 11.95 GB/s
+   c81: ok   flow card 81's stream alone  rep 1: GPU 1 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 44.92 ms = 11.95 GB/s
+   c81: ok   flow card 81's stream alone  rep 2: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 44.92 ms = 11.95 GB/s
+   c81: ok   flow card 81's stream alone  rep 3: GPU 1 -> window loom_fpgab: 512 MiB in 43.97 ms = 12.21 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 0 -> window loom_fpga: 512 MiB in 44.90 ms = 11.96 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 0 -> window loom_fpga: 512 MiB in 44.90 ms = 11.96 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 0 -> window loom_fpga: 512 MiB in 44.90 ms = 11.96 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 0 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 8661151 ROCE TX pkgs: 8661150 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 8661151 ROCE TX pkgs: 8661150 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_H_2 loom_fpga: 44=40067185 69=95811223 126=18 166=16095260 207=0 
+   a_H_2 loom_fpgab: 44=72657324 69=82710714 126=18 166=16139452 207=0 
+== 16:49:18 flow G_2: 81: RX=1 | a1: GPU_SEND=1 RX=host
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 1 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 1 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 9447630 ROCE TX pkgs: 9447629 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9447630 ROCE TX pkgs: 9447629 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_G_2 loom_fpga: 44=40067185 69=108292307 126=20 166=16095260 207=0 
+   a_G_2 loom_fpgab: 44=86129469 69=82710714 126=20 166=16139452 207=0 
+== 16:49:26 flow P_2: 81: GPU_SEND=0 RX=1 | a1: GPU_SEND=1 RX=host
+   c81: ok   flow both at once            rep 1: GPU 0 -> window loom_fpgab: 512 MiB in 50.88 ms = 10.55 GB/s
+   c81: ok   flow card 81's stream alone  rep 1: GPU 0 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 2: GPU 0 -> window loom_fpgab: 512 MiB in 50.87 ms = 10.55 GB/s
+   c81: ok   flow card 81's stream alone  rep 2: GPU 0 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   flow both at once            rep 3: GPU 0 -> window loom_fpgab: 512 MiB in 51.14 ms = 10.50 GB/s
+   c81: ok   flow card 81's stream alone  rep 3: GPU 0 -> window loom_fpgab: 512 MiB in 43.98 ms = 12.21 GB/s
+   c81: ok   received data: 0 wrong words of 1048576
+   c81: GPU FLOW PASS (rank 1)
+   ca1: ok   flow both at once            rep 1: GPU 1 -> window loom_fpga: 512 MiB in 50.60 ms = 10.61 GB/s
+   ca1: ok   flow card a1's stream alone  rep 1: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 2: GPU 1 -> window loom_fpga: 512 MiB in 50.60 ms = 10.61 GB/s
+   ca1: ok   flow card a1's stream alone  rep 2: GPU 1 -> window loom_fpga: 512 MiB in 43.98 ms = 12.21 GB/s
+   ca1: ok   flow both at once            rep 3: GPU 1 -> window loom_fpga: 512 MiB in 50.85 ms = 10.56 GB/s
+   ca1: ok   flow card a1's stream alone  rep 3: GPU 1 -> window loom_fpga: 512 MiB in 43.97 ms = 12.21 GB/s
+   ca1: ok   received data: 0 wrong words of 1048576
+   ca1: GPU FLOW PASS (rank 0)
+   loom_sysfs_0: ROCE RX pkgs: 11020626 ROCE TX pkgs: 11020625 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 11020626 ROCE TX pkgs: 11020625 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   a_P_2 loom_fpga: 44=40067185 69=126342704 126=22 166=16095260 207=0 
+   a_P_2 loom_fpgab: 44=105377234 69=100842643 126=22 166=16139452 207=0 
+== 16:49:34 FLOW DONE
+== 16:49:34 commands b_flow.cmds END
+== 16:49:34 commands c_moe.cmds
+   moe_start loom_fpga: 44=40067185 69=126342704 126=22 166=16095260 207=0 
+   moe_start loom_fpgab: 44=105377234 69=100842643 126=22 166=16139452 207=0 
+== 16:49:36 MoE (fbest_1) MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 13808755 ROCE TX pkgs: 13808754 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 13808755 ROCE TX pkgs: 13808754 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:49:44 MoE (fplain_1) MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 16595734 ROCE TX pkgs: 16595733 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 16595734 ROCE TX pkgs: 16595733 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:49:52 MoE (fbest_2) MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 19383909 ROCE TX pkgs: 19383908 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 19383909 ROCE TX pkgs: 19383908 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:00 MoE (fplain_2) MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 22170900 ROCE TX pkgs: 22170899 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 22170900 ROCE TX pkgs: 22170899 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:08 MoE (fbest_3) MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 24959331 ROCE TX pkgs: 24959329 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 24959331 ROCE TX pkgs: 24959329 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:16 MoE (fplain_3) MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 27747736 ROCE TX pkgs: 27747734 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 27747736 ROCE TX pkgs: 27747734 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:24 MoE (fbest_4) MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 30535911 ROCE TX pkgs: 30535909 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 30535911 ROCE TX pkgs: 30535909 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:32 MoE (fplain_4) MOE_REPS=1000
+GPU MOE PASS (rank 0)
+GPU MOE PASS (rank 1)
+   loom_sysfs_0: ROCE RX pkgs: 33322805 ROCE TX pkgs: 33322803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 33322805 ROCE TX pkgs: 33322803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   moe_end loom_fpga: 44=303497198 69=212540011 126=38 166=16095260 207=0 
+   moe_end loom_fpgab: 44=423562905 69=199926069 126=38 166=16139452 207=0 
+== 16:50:41 MOE DONE
+== 16:50:41 commands c_moe.cmds END
+== 16:50:41 commands d_store.cmds
+== 16:50:41 GPU stores through Loom (g4_kfd) STORE_MAPS=kfd STORE_KINDS='plain nt'
+rc 127
+   card 81: rc 127
+   loom_sysfs_0: ROCE RX pkgs: 33322805 ROCE TX pkgs: 33322803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 33322805 ROCE TX pkgs: 33322803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:47 GPU stores through Loom (g4_uc) STORE_MAPS='uc kfd' STORE_KINDS='nt plain' STORE_WAVES='1 4 256' STORE_WIDTHS='4 8 16'
+rc 127
+   card 81: rc 127
+   loom_sysfs_0: ROCE RX pkgs: 33322805 ROCE TX pkgs: 33322803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 33322805 ROCE TX pkgs: 33322803 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:50:53 STORE DONE
+== 16:50:53 commands d_store.cmds END
+== 16:54:04 commands e_store.cmds
+== 16:54:06 GPU stores through Loom (g4_kfd) STORE_MAPS=kfd STORE_KINDS='plain nt'
+info MMU before: page faults (126) 38, longest miss run (166) 16095260, drain cycles (207) 0
+ok   kfd: window mapped (cached, NC) at 0x7a6180000000
+info vis  kfd plain a store without a fence (kernel spins 50 ms, then releases): landed after 309350.5 us = only with the release (held in the L2)
+info vis  kfd nt    a store without a fence (kernel spins 50 ms, then releases): landed after 50016.4 us = only with the release (held in the L2)
+ok   kfd plain waves   1 width  4: 1.253 GB/s (GPU done 9409 us, far side saw the flag 9377 us); wrong words 0 | bursts 65555 (1 beat 1, 2-4 65554, >4 0, misaligned 0) rdma packets 59634 (full 0, idle-closed 2829, cut 56805) masked writes 1 drops 0 | 281 B a packet; landed 59634 packets + 1 masked
+ok   kfd plain waves   1 width  8: 1.330 GB/s (GPU done 8868 us, far side saw the flag 8868 us); wrong words 0 | bursts 65549 (1 beat 1, 2-4 65548, >4 0, misaligned 0) rdma packets 61492 (full 0, idle-closed 530, cut 60962) masked writes 1 drops 0 | 273 B a packet; landed 61492 packets + 1 masked
+ok   kfd plain waves   1 width 16: 1.345 GB/s (GPU done 8726 us, far side saw the flag 8728 us); wrong words 0 | bursts 65549 (1 beat 1, 2-4 65548, >4 0, misaligned 0) rdma packets 62589 (full 0, idle-closed 234, cut 62355) masked writes 1 drops 0 | 268 B a packet; landed 62589 packets + 1 masked
+ok   kfd plain waves   4 width  4: 1.363 GB/s (GPU done 8583 us, far side saw the flag 8584 us); wrong words 0 | bursts 65559 (1 beat 1, 2-4 65558, >4 0, misaligned 0) rdma packets 61646 (full 0, idle-closed 169, cut 61477) masked writes 1 drops 0 | 272 B a packet; landed 61646 packets + 1 masked
+ok   kfd plain waves   4 width  8: 1.371 GB/s (GPU done 8501 us, far side saw the flag 8501 us); wrong words 0 | bursts 65549 (1 beat 1, 2-4 65548, >4 0, misaligned 0) rdma packets 62058 (full 0, idle-closed 83, cut 61975) masked writes 1 drops 0 | 270 B a packet; landed 62058 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.362 GB/s (GPU done 8577 us, far side saw the flag 8578 us); wrong words 0 | bursts 65552 (1 beat 1, 2-4 65551, >4 0, misaligned 0) rdma packets 62781 (full 0, idle-closed 48, cut 62733) masked writes 1 drops 0 | 267 B a packet; landed 62781 packets + 1 masked
+ok   kfd plain waves 256 width  4: 0.968 GB/s (GPU done 13607 us, far side saw the flag 13608 us); wrong words 0 | bursts 100713 (1 beat 20, 2-4 100693, >4 0, misaligned 0) rdma packets 100569 (full 0, idle-closed 2, cut 100567) masked writes 1 drops 0 | 167 B a packet; landed 100569 packets + 1 masked
+ok   kfd plain waves 256 width  8: 1.227 GB/s (GPU done 9946 us, far side saw the flag 9951 us); wrong words 0 | bursts 74450 (1 beat 11405, 2-4 63045, >4 0, misaligned 0) rdma packets 73477 (full 0, idle-closed 0, cut 73477) masked writes 1 drops 0 | 228 B a packet; landed 73477 packets + 1 masked
+ok   kfd plain waves 256 width 16: 0.917 GB/s (GPU done 14565 us, far side saw the flag 14567 us); wrong words 0 | bursts 108021 (1 beat 8412, 2-4 99609, >4 0, misaligned 0) rdma packets 107715 (full 0, idle-closed 0, cut 107715) masked writes 1 drops 0 | 156 B a packet; landed 107715 packets + 1 masked
+ok   kfd nt    waves   1 width  4: 1.302 GB/s (GPU done 9147 us, far side saw the flag 9150 us); wrong words 0 | bursts 70226 (1 beat 1, 2-4 70225, >4 0, misaligned 0) rdma packets 62357 (full 0, idle-closed 3005, cut 59352) masked writes 1 drops 0 | 269 B a packet; landed 62357 packets + 1 masked
+ok   kfd nt    waves   1 width  8: 1.329 GB/s (GPU done 8893 us, far side saw the flag 8896 us); wrong words 0 | bursts 70179 (1 beat 1, 2-4 70178, >4 0, misaligned 0) rdma packets 63619 (full 0, idle-closed 818, cut 62801) masked writes 1 drops 0 | 264 B a packet; landed 63619 packets + 1 masked
+ok   kfd nt    waves   1 width 16: 1.325 GB/s (GPU done 8917 us, far side saw the flag 8918 us); wrong words 0 | bursts 71205 (1 beat 1, 2-4 71204, >4 0, misaligned 0) rdma packets 65177 (full 0, idle-closed 171, cut 65006) masked writes 1 drops 0 | 257 B a packet; landed 65177 packets + 1 masked
+ok   kfd nt    waves   4 width  4: 1.299 GB/s (GPU done 9175 us, far side saw the flag 9177 us); wrong words 0 | bursts 71310 (1 beat 1, 2-4 71309, >4 0, misaligned 0) rdma packets 67160 (full 0, idle-closed 94, cut 67066) masked writes 1 drops 0 | 250 B a packet; landed 67160 packets + 1 masked
+ok   kfd nt    waves   4 width  8: 1.347 GB/s (GPU done 8716 us, far side saw the flag 8717 us); wrong words 0 | bursts 70359 (1 beat 1, 2-4 70358, >4 0, misaligned 0) rdma packets 63932 (full 0, idle-closed 56, cut 63876) masked writes 1 drops 0 | 262 B a packet; landed 63932 packets + 1 masked
+ok   kfd nt    waves   4 width 16: 1.291 GB/s (GPU done 9036 us, far side saw the flag 9032 us); wrong words 0 | bursts 71278 (1 beat 1, 2-4 71277, >4 0, misaligned 0) rdma packets 66539 (full 0, idle-closed 61, cut 66478) masked writes 1 drops 0 | 252 B a packet; landed 66539 packets + 1 masked
+ok   kfd nt    waves 256 width  4: 0.947 GB/s (GPU done 13971 us, far side saw the flag 13959 us); wrong words 0 | bursts 103864 (1 beat 36, 2-4 103828, >4 0, misaligned 0) rdma packets 103113 (full 0, idle-closed 1, cut 103112) masked writes 1 drops 0 | 163 B a packet; landed 103113 packets + 1 masked
+ok   kfd nt    waves 256 width  8: 1.078 GB/s (GPU done 11761 us, far side saw the flag 11760 us); wrong words 0 | bursts 89608 (1 beat 16074, 2-4 73534, >4 0, misaligned 0) rdma packets 86876 (full 0, idle-closed 0, cut 86876) masked writes 1 drops 0 | 193 B a packet; landed 86876 packets + 1 masked
+ok   kfd nt    waves 256 width 16: 0.891 GB/s (GPU done 15095 us, far side saw the flag 15096 us); wrong words 0 | bursts 112955 (1 beat 9805, 2-4 103150, >4 0, misaligned 0) rdma packets 111449 (full 0, idle-closed 1, cut 111448) masked writes 1 drops 0 | 151 B a packet; landed 111449 packets + 1 masked
+info MMU after: page faults (126) 38, longest miss run (166) 16095260, drain cycles (207) 0
+GPU STORE PASS (1 mappings)
+   card 81: info MMU before: page faults (126) 38, longest miss run (166) 16139452, drain cycles (207) 0
+   card 81: info MMU after: page faults (126) 38, longest miss run (166) 16139452, drain cycles (207) 0
+   card 81: GPU STORE SERVER DONE (18 cases, 0 bad)
+   loom_sysfs_0: ROCE RX pkgs: 34665009 ROCE TX pkgs: 34665004 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 34665009 ROCE TX pkgs: 34665004 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:54:13 GPU stores through Loom (g4_uc) STORE_MAPS='uc kfd' STORE_KINDS='nt plain'
+info MMU before: page faults (126) 40, longest miss run (166) 16095260, drain cycles (207) 0
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 10
+ok   uc: window mapped with MTYPE_UC: 35651584 bytes at 0x726e40000000 (GEM handle 1, placed by one submission)
+ok   kfd: window mapped (cached, NC) at 0x726dc0000000
+info vis  uc  nt    a store without a fence (kernel spins 50 ms, then releases): landed after 255990.0 us = only with the release (held in the L2)
+info vis  uc  plain a store without a fence (kernel spins 50 ms, then releases): landed after 17.7 us = LEFT AT ONCE (not held in the L2)
+ok   uc  nt    waves   1 width  4: 1.869 GB/s (GPU done 4993 us, far side saw the flag 4948 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 32681 (full 0, idle-closed 32670, cut 11) masked writes 1 drops 0 | 513 B a packet; landed 32587 packets + 1 masked
+ok   uc  nt    waves   1 width  8: 0.435 GB/s (GPU done 34784 us, far side saw the flag 34774 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 258027 (full 0, idle-closed 1, cut 258026) masked writes 1 drops 0 | 65 B a packet; landed 258027 packets + 1 masked
+ok   uc  nt    waves   1 width 16: 1.412 GB/s (GPU done 8141 us, far side saw the flag 8141 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 59979 (full 0, idle-closed 10, cut 59969) masked writes 1 drops 0 | 280 B a packet; landed 59979 packets + 1 masked
+ok   uc  nt    waves   4 width  4: 1.445 GB/s (GPU done 7872 us, far side saw the flag 7872 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 57962 (full 0, idle-closed 6, cut 57956) masked writes 1 drops 0 | 289 B a packet; landed 57962 packets + 1 masked
+ok   uc  nt    waves   4 width  8: 0.432 GB/s (GPU done 35123 us, far side saw the flag 35128 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 260566 (full 0, idle-closed 0, cut 260566) masked writes 1 drops 0 | 64 B a packet; landed 260566 packets + 1 masked
+ok   uc  nt    waves   4 width 16: 1.389 GB/s (GPU done 8347 us, far side saw the flag 8349 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 61542 (full 0, idle-closed 0, cut 61542) masked writes 1 drops 0 | 273 B a packet; landed 61542 packets + 1 masked
+ok   uc  nt    waves 256 width  4: 0.806 GB/s (GPU done 17085 us, far side saw the flag 17088 us); wrong words 0 | bursts 126766 (1 beat 452, 2-4 126314, >4 0, misaligned 0) rdma packets 126468 (full 0, idle-closed 4, cut 126464) masked writes 1 drops 0 | 133 B a packet; landed 126468 packets + 1 masked
+ok   uc  nt    waves 256 width  8: 0.429 GB/s (GPU done 35323 us, far side saw the flag 35328 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 262067 (full 0, idle-closed 0, cut 262067) masked writes 1 drops 0 | 64 B a packet; landed 262067 packets + 1 masked
+ok   uc  nt    waves 256 width 16: 0.434 GB/s (GPU done 34938 us, far side saw the flag 34933 us); wrong words 0 | bursts 259191 (1 beat 257970, 2-4 1221, >4 0, misaligned 0) rdma packets 259156 (full 0, idle-closed 0, cut 259156) masked writes 1 drops 0 | 65 B a packet; landed 259156 packets + 1 masked
+ok   uc  plain waves   1 width  4: 1.738 GB/s (GPU done 5898 us, far side saw the flag 5898 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 40033 (full 1269, idle-closed 6984, cut 31780) masked writes 1 drops 0 | 419 B a packet; landed 40033 packets + 1 masked
+ok   uc  plain waves   1 width  8: 0.437 GB/s (GPU done 34696 us, far side saw the flag 34701 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 257341 (full 0, idle-closed 3, cut 257338) masked writes 1 drops 0 | 65 B a packet; landed 257341 packets + 1 masked
+ok   uc  plain waves   1 width 16: 1.424 GB/s (GPU done 8039 us, far side saw the flag 8042 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 59233 (full 0, idle-closed 8, cut 59225) masked writes 1 drops 0 | 283 B a packet; landed 59233 packets + 1 masked
+ok   uc  plain waves   4 width  4: 1.405 GB/s (GPU done 8198 us, far side saw the flag 8201 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 60403 (full 0, idle-closed 4, cut 60399) masked writes 1 drops 0 | 278 B a packet; landed 60403 packets + 1 masked
+ok   uc  plain waves   4 width  8: 0.429 GB/s (GPU done 35344 us, far side saw the flag 35341 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 262134 (full 0, idle-closed 0, cut 262134) masked writes 1 drops 0 | 64 B a packet; landed 262134 packets + 1 masked
+ok   uc  plain waves   4 width 16: 1.399 GB/s (GPU done 8258 us, far side saw the flag 8258 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 60866 (full 0, idle-closed 0, cut 60866) masked writes 1 drops 0 | 276 B a packet; landed 60866 packets + 1 masked
+ok   uc  plain waves 256 width  4: 0.823 GB/s (GPU done 16652 us, far side saw the flag 16653 us); wrong words 0 | bursts 123486 (1 beat 152, 2-4 123334, >4 0, misaligned 0) rdma packets 123243 (full 0, idle-closed 5, cut 123238) masked writes 1 drops 0 | 136 B a packet; landed 123243 packets + 1 masked
+ok   uc  plain waves 256 width  8: 0.430 GB/s (GPU done 35311 us, far side saw the flag 35316 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 262013 (full 0, idle-closed 0, cut 262013) masked writes 1 drops 0 | 64 B a packet; landed 262013 packets + 1 masked
+ok   uc  plain waves 256 width 16: 0.435 GB/s (GPU done 34864 us, far side saw the flag 34866 us); wrong words 0 | bursts 258694 (1 beat 257302, 2-4 1392, >4 0, misaligned 0) rdma packets 258656 (full 0, idle-closed 0, cut 258656) masked writes 1 drops 0 | 65 B a packet; landed 258656 packets + 1 masked
+info vis  kfd nt    a store without a fence (kernel spins 50 ms, then releases): landed after 50015.2 us = only with the release (held in the L2)
+info vis  kfd plain a store without a fence (kernel spins 50 ms, then releases): landed after 50007.7 us = only with the release (held in the L2)
+ok   kfd nt    waves   1 width  4: 1.309 GB/s (GPU done 9077 us, far side saw the flag 9075 us); wrong words 0 | bursts 70272 (1 beat 1, 2-4 70271, >4 0, misaligned 0) rdma packets 62068 (full 0, idle-closed 3032, cut 59036) masked writes 1 drops 0 | 270 B a packet; landed 62068 packets + 1 masked
+ok   kfd nt    waves   1 width  8: 1.327 GB/s (GPU done 8902 us, far side saw the flag 8903 us); wrong words 0 | bursts 70185 (1 beat 1, 2-4 70184, >4 0, misaligned 0) rdma packets 63796 (full 0, idle-closed 737, cut 63059) masked writes 1 drops 0 | 263 B a packet; landed 63796 packets + 1 masked
+ok   kfd nt    waves   1 width 16: 1.304 GB/s (GPU done 9127 us, far side saw the flag 9129 us); wrong words 0 | bursts 71143 (1 beat 1, 2-4 71142, >4 0, misaligned 0) rdma packets 66591 (full 0, idle-closed 163, cut 66428) masked writes 1 drops 0 | 252 B a packet; landed 66591 packets + 1 masked
+ok   kfd nt    waves   4 width  4: 1.297 GB/s (GPU done 9196 us, far side saw the flag 9197 us); wrong words 0 | bursts 71147 (1 beat 1, 2-4 71146, >4 0, misaligned 0) rdma packets 67322 (full 0, idle-closed 99, cut 67223) masked writes 1 drops 0 | 249 B a packet; landed 67322 packets + 1 masked
+ok   kfd nt    waves   4 width  8: 1.337 GB/s (GPU done 8811 us, far side saw the flag 8813 us); wrong words 0 | bursts 70285 (1 beat 1, 2-4 70284, >4 0, misaligned 0) rdma packets 64674 (full 0, idle-closed 63, cut 64611) masked writes 1 drops 0 | 259 B a packet; landed 64674 packets + 1 masked
+ok   kfd nt    waves   4 width 16: 1.314 GB/s (GPU done 9031 us, far side saw the flag 9032 us); wrong words 0 | bursts 71314 (1 beat 1, 2-4 71313, >4 0, misaligned 0) rdma packets 66600 (full 0, idle-closed 28, cut 66572) masked writes 1 drops 0 | 252 B a packet; landed 66600 packets + 1 masked
+ok   kfd nt    waves 256 width  4: 0.915 GB/s (GPU done 14598 us, far side saw the flag 14602 us); wrong words 0 | bursts 109012 (1 beat 20, 2-4 108992, >4 0, misaligned 0) rdma packets 107971 (full 0, idle-closed 2, cut 107969) masked writes 1 drops 0 | 155 B a packet; landed 107971 packets + 1 masked
+ok   kfd nt    waves 256 width  8: 1.181 GB/s (GPU done 10473 us, far side saw the flag 10476 us); wrong words 0 | bursts 80913 (1 beat 7712, 2-4 73201, >4 0, misaligned 0) rdma packets 77339 (full 0, idle-closed 0, cut 77339) masked writes 1 drops 0 | 217 B a packet; landed 77339 packets + 1 masked
+ok   kfd nt    waves 256 width 16: 0.818 GB/s (GPU done 16781 us, far side saw the flag 16785 us); wrong words 0 | bursts 125984 (1 beat 13870, 2-4 112114, >4 0, misaligned 0) rdma packets 124163 (full 0, idle-closed 0, cut 124163) masked writes 1 drops 0 | 135 B a packet; landed 124163 packets + 1 masked
+ok   kfd plain waves   1 width  4: 1.309 GB/s (GPU done 9076 us, far side saw the flag 9079 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 57169 (full 0, idle-closed 2845, cut 54324) masked writes 1 drops 0 | 293 B a packet; landed 57169 packets + 1 masked
+ok   kfd plain waves   1 width  8: 1.365 GB/s (GPU done 8561 us, far side saw the flag 8564 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 59421 (full 0, idle-closed 510, cut 58911) masked writes 1 drops 0 | 282 B a packet; landed 59421 packets + 1 masked
+ok   kfd plain waves   1 width 16: 1.387 GB/s (GPU done 8367 us, far side saw the flag 8370 us); wrong words 0 | bursts 65540 (1 beat 1, 2-4 65539, >4 0, misaligned 0) rdma packets 59758 (full 0, idle-closed 215, cut 59543) masked writes 1 drops 0 | 281 B a packet; landed 59758 packets + 1 masked
+ok   kfd plain waves   4 width  4: 1.401 GB/s (GPU done 8250 us, far side saw the flag 8252 us); wrong words 0 | bursts 65539 (1 beat 1, 2-4 65538, >4 0, misaligned 0) rdma packets 59164 (full 0, idle-closed 169, cut 58995) masked writes 1 drops 0 | 284 B a packet; landed 59164 packets + 1 masked
+ok   kfd plain waves   4 width  8: 1.401 GB/s (GPU done 8246 us, far side saw the flag 8249 us); wrong words 0 | bursts 65545 (1 beat 1, 2-4 65544, >4 0, misaligned 0) rdma packets 60000 (full 0, idle-closed 78, cut 59922) masked writes 1 drops 0 | 280 B a packet; landed 60000 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.375 GB/s (GPU done 8150 us, far side saw the flag 8148 us); wrong words 0 | bursts 65537 (1 beat 1, 2-4 65536, >4 0, misaligned 0) rdma packets 59578 (full 0, idle-closed 51, cut 59527) masked writes 1 drops 0 | 282 B a packet; landed 59578 packets + 1 masked
+ok   kfd plain waves 256 width  4: 0.966 GB/s (GPU done 13611 us, far side saw the flag 13597 us); wrong words 0 | bursts 100726 (1 beat 7, 2-4 100719, >4 0, misaligned 0) rdma packets 100514 (full 0, idle-closed 4, cut 100510) masked writes 1 drops 0 | 167 B a packet; landed 100514 packets + 1 masked
+ok   kfd plain waves 256 width  8: 1.290 GB/s (GPU done 9253 us, far side saw the flag 9257 us); wrong words 0 | bursts 69126 (1 beat 4563, 2-4 64563, >4 0, misaligned 0) rdma packets 68319 (full 0, idle-closed 2, cut 68317) masked writes 1 drops 0 | 246 B a packet; landed 68319 packets + 1 masked
+ok   kfd plain waves 256 width 16: 0.849 GB/s (GPU done 15832 us, far side saw the flag 15836 us); wrong words 0 | bursts 117339 (1 beat 7159, 2-4 110180, >4 0, misaligned 0) rdma packets 117184 (full 0, idle-closed 0, cut 117184) masked writes 1 drops 0 | 143 B a packet; landed 117184 packets + 1 masked
+info MMU after: page faults (126) 40, longest miss run (166) 16095260, drain cycles (207) 0
+GPU STORE PASS (2 mappings)
+   card 81: info MMU before: page faults (126) 40, longest miss run (166) 16139452, drain cycles (207) 0
+   card 81: info MMU after: page faults (126) 40, longest miss run (166) 16139452, drain cycles (207) 0
+   card 81: GPU STORE SERVER DONE (36 cases, 0 bad)
+   loom_sysfs_0: ROCE RX pkgs: 38769046 ROCE TX pkgs: 38769041 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 38769046 ROCE TX pkgs: 38769041 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 16:54:21 STORE DONE
+== 16:54:21 commands e_store.cmds END
