@@ -151,6 +151,15 @@ moe_run() { # moe_run <name>
     local g; for g in 0 1; do grep -E '^(ok  |FAIL|GPU MOE|rc [1-9])' "$OUT/moe_$1.gpu$g.log" | cut -c1-230 | sed "s/^/   GPU $g: /"; done; st
     grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
 if [ "${MOE:-0}" -gt 0 ]; then scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ 2> /dev/null || echo "copy failed"; for k in $(seq "$MOE"); do moe_run loom_$k || break; done; fi
+# STORE=n (2026-12-20, README 3.15): n times gpu_store: GPU 0's own stores through card a1's rdma window -> switch -> card 81 -> host memory, every
+# word checked, ingress counters per case (bytes per packet). STORE_ENV = its settings (STORE_MAPS kfd|io|uc, STORE_KINDS, STORE_WAVES, STORE_WIDTHS, STORE_MIB)
+store_run() { # store_run <name> [settings]
+    PORT=$((PORT + 10)); say "GPU stores through Loom ($1) $2"
+    T=300 on "cd $W && env $2 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_store server $PORT; echo rc \$?" > "$OUT/store_$1.card81.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_store 127.0.0.1 $PORT; echo rc \$?" > "$OUT/store_$1.gpu0.log"; wait $sp
+    grep -E '^(ok  |no  |info|FAIL|GPU STORE|rc [1-9])' "$OUT/store_$1.gpu0.log" | cut -c1-330; grep -E '^(info MMU|FAIL|GPU STORE|rc [1-9])' "$OUT/store_$1.card81.log" | sed 's/^/   card 81: /'; st
+    ont 'sudo -n dmesg | tail -n 60' | grep -iE 'amdgpu.*(fault|reset|hang|timeout|error)|kernel BUG|Oops' | tail -n 4; grep -q 'GPU STORE PASS' "$OUT/store_$1.gpu0.log"; }
+if [ "${STORE:-0}" -gt 0 ]; then scp -q -o BatchMode=yes $GST/gpu_store $G:$W/ 2> /dev/null || echo "copy failed"; for k in $(seq "$STORE"); do store_run run_$k "${STORE_ENV:-}" || break; done; fi
 n=0; for win in ${WINS-16 16 16}; do n=$((n + 1)); say "GPU 0 (card a1) <-> GPU 1 (card 81), run $n, ack window $win"
     T=95 on "$L 85 env TXWIN=$win ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/server_$n.log" & sp=$!; sleep 5; T=90 on "$L 80 env TXWIN=$win ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/client_$n.log"; wait $sp
     grep -E '^(ok|FAIL|GPU PP|rc)' "$OUT/client_$n.log"; grep -E '^FAIL|GPU PP|^rc' "$OUT/server_$n.log"; st; PORT=$((PORT + 10)); done
