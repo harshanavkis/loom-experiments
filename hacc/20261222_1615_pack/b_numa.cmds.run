@@ -1,0 +1,13 @@
+# Where does the receiver's time go? (1) topology, (2) the same store test with the receiving program and its memory on each NUMA node, PACK on
+on 'for b in a1 81; do echo "card $b node $(cat /sys/bus/pci/devices/0000:$b:00.0/numa_node)"; done; which numactl; numactl -H | grep -E "cpus|size|distances|^ +[0-9]:"; lscpu | grep -E "Model name|NUMA node"; for n in /sys/devices/system/node/node*; do echo "$(basename $n) 1GiB pages $(cat $n/hugepages/hugepages-1048576kB/nr_hugepages) free $(cat $n/hugepages/hugepages-1048576kB/free_hugepages)"; done; for b in a1 81; do sudo -n lspci -vv -s $b:00.0 | grep -E "MaxPayload|LnkSta:"; cat /sys/bus/pci/devices/0000:$b:00.0/iommu_group/type; done; cat /proc/cmdline' | tee "$OUT/topology.log"
+WL="66 67 68 73 82 84 91 92 97 98 112 113 $(seq -s ' ' 114 143) 249 250 251 252"
+numa_run() { # name node settings : gpu_store with the server under numactl
+    PORT=$((PORT + 10)); for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W ./csrs $WL" > "$OUT/$1.0.$d.csr"; done
+    T=200 on "cd $W && env $3 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 numactl -N $2 -m $2 ./gpu_store server $PORT; echo rc \$?" > "$OUT/store_$1.card81.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_store 127.0.0.1 $PORT; echo rc \$?" > "$OUT/store_$1.gpu0.log"; wait $sp
+    for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W ./csrs $WL" > "$OUT/$1.1.$d.csr"; echo "   $1 $d: $(paste "$OUT/$1.0.$d.csr" "$OUT/$1.1.$d.csr" | awk '$1 ~ /^[0-9]+$/ && $NF != $2 {printf "%s %+d; ", $1, $NF - $2}')"; done
+    echo "NUMA $1: $(grep -E '^(ok|FAIL) .*waves' "$OUT/store_$1.gpu0.log" | grep -oE 'waves +[0-9]+ width +[0-9]+|flag [0-9]+ us' | paste - - | awk '{printf "w%s x%s %.2f GB/s; ", $2, $4, 16777.216/$(NF-1)}')"; }
+for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W ./csrs 248=1" > /dev/null; done
+S="STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES='4 16' STORE_WIDTHS='4 16' STORE_REPS=2"
+for n in $(on 'ls -d /sys/devices/system/node/node* | grep -oE "[0-9]+$"'); do numa_run node${n}_on $n "$S"; done
+say "NUMA DONE"

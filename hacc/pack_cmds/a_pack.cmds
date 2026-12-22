@@ -1,0 +1,15 @@
+# PACK with the GPU, first time (2026-12-22): GPU 0's stores -> card a1 (loom_fpga, packs) -> HACC's switch -> card 81 (loom_fpgab, unpacks) -> host memory.
+# Same image and settings, only CSR 248 (PACK_CTL) 0 / 1, alternating. Rate = bytes / "far side saw the flag" (the printed GB/s also counts the check of the data).
+# Expected: off ~1.9 GB/s (measured 12-20/21, old image), on ~3.8 (CALCULATED, 8 open host writes at the receiver).
+scp -q -o BatchMode=yes $GST/{gpu_store,csrs} $G:$W/ || echo "copy failed"
+WORDS="66 67 68 69 70 72 73 82 84 $(seq -s ' ' 88 143) $(seq -s ' ' 248 253)"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WORDS" > "$OUT/$1.$d.csr"; done; }
+pack() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$1" > /dev/null; done
+    local r; r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248" | awk '$1 == 248 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] && echo "PACK $1 on both cards" || { echo "PACK NOT SET: read back '$r'"; return 1; }; }
+one() { # name pack settings
+    pack $2 || return 1; snap $1.0; store_run $1 "$3" || { echo "STORE RUN $1 FAILED"; return 1; }; snap $1.1
+    for d in loom_fpga loom_fpgab; do echo "   $1 $d: $(paste "$OUT/$1.0.$d.csr" "$OUT/$1.1.$d.csr" | awk '$1 ~ /^(91|92|112|113|131|132|133|134|249|250|251|252|253)$/ && $3 == $1 && $NF != $2 {printf "%s %+d; ", $1, $NF - $2}')"; done; }
+S="STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES='1 4 16 256' STORE_WIDTHS='4 16' STORE_REPS=3"
+ok=1; for k in 1 2 3; do one off_$k 0 "$S" && one on_$k 1 "$S" || { ok=0; break; }; done
+[ $ok = 1 ] && one uc_off 0 "STORE_MAPS=uc STORE_KINDS=plain STORE_WAVES='1 4' STORE_WIDTHS='4 8' STORE_REPS=3" && one uc_on 1 "STORE_MAPS=uc STORE_KINDS=plain STORE_WAVES='1 4' STORE_WIDTHS='4 8' STORE_REPS=3"
+pack 0; [ $ok = 1 ] && say "PACK GPU DONE" || say "PACK GPU STOPPED AT THE FIRST FAILURE"

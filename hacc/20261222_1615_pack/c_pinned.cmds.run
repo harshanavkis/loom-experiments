@@ -1,0 +1,5 @@
+# PACK off / on alternating, receiving program and memory pinned (numactl): node 1 = the cards' processor, node 0 = the other
+S="STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES='1 4 16 256' STORE_WIDTHS='4 16' STORE_REPS=3"
+for k in 1 2 3; do for p in 0 1; do pack $p && numa_run pin1-$([ $p = 1 ] && echo on || echo off)-$k 1 "$S"; done; done
+for p in 0 1; do pack $p && numa_run pin0-$([ $p = 1 ] && echo on || echo off)-1 0 "$S"; done
+pack 0; st; say "PINNED DONE"
