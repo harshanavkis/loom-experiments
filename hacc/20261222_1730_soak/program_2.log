@@ -1,0 +1,102 @@
+
+[1mhdev program bitstream(B[m
+
+[1mVivado programming:(B[m
+
+****** Vivado v2024.2 (64-bit)
+  **** SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+  **** IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+  **** SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+  **** Start of session at: Tue Dec 22 17:24:24 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source /opt/hdev/cli/program/flash_bitstream.tcl
+# set serveraddr [lindex $::argv 0]
+# set boardsn [lindex $::argv 1]
+# set devicename  [lindex $::argv 2]
+# set bitpath [lindex $::argv 3]
+# set ltxpath [lindex $::argv 4]
+# open_hw_manager
+open_hw_manager: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 1524.770 ; gain = 35.836 ; free physical = 486254 ; free virtual = 492839
+# connect_hw_server -url ${serveraddr}:3121 -allow_non_jtag
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+
+******** Xilinx cs_server v2024.2.0
+  ****** Build date   : Oct 30 2024-19:19:07
+    **** Build number : 2024.2.1730312347
+      ** Copyright 2017-2022 Xilinx, Inc. All Rights Reserved.
+      ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+
+
+# current_hw_target [get_hw_targets */xilinx_tcf/Xilinx/${boardsn}]
+# set_property PARAM.FREQUENCY 15000000 [get_hw_targets */xilinx_tcf/Xilinx/${boardsn}]
+# open_hw_target
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Xilinx/XFL13BA4HVZYA
+# current_hw_device [get_hw_devices ${devicename}]
+# refresh_hw_device -update_hw_probes false [lindex [get_hw_devices ${devicename}] 0]
+INFO: [Labtools 27-2302] Device xcu280_u55c (JTAG device index = 0) is programmed with a design that has 2 JTAG AXI core(s).
+# set_property PROGRAM.FILE ${bitpath} [get_hw_devices ${devicename}]
+# set_property PROBES.FILE ${ltxpath} [get_hw_devices ${devicename}]
+# set_property FULL_PROBES.FILE ${ltxpath} [get_hw_devices ${devicename}]
+# program_hw_devices [get_hw_devices ${devicename}]
+INFO: [Labtools 27-3164] End of startup status: HIGH
+program_hw_devices: Time (s): cpu = 00:00:32 ; elapsed = 00:00:32 . Memory (MB): peak = 1595.863 ; gain = 0.000 ; free physical = 486104 ; free virtual = 492738
+# refresh_hw_device [lindex [get_hw_devices ${devicename}] 0]
+WARNING: [Labtools 27-3437] Configuration of the HBM controller has not been completed.
+Resolution: Please check the clock frequencies being used match the IP settings, and also verify the voltages on the HBM Vcc supplies.
+WARNING: [Labtools 27-3437] Configuration of the HBM controller has not been completed.
+Resolution: Please check the clock frequencies being used match the IP settings, and also verify the voltages on the HBM Vcc supplies.
+INFO: [Labtools 27-2302] Device xcu280_u55c (JTAG device index = 0) is programmed with a design that has 2 HBM core(s).
+INFO: [Labtools 27-2302] Device xcu280_u55c (JTAG device index = 0) is programmed with a design that has 6 VIO core(s).
+WARNING: [Labtools 27-1347] Unable to find Debug Probes file []. Please update hw_device property [PROBES.FILE]
+ Update of hw_probe objects, will be skipped.
+WARNING: [Labtools 27-1974] Mismatch between the design programmed into the device xcu280_u55c_0 and the probes file(s) .
+The device design has 0 ILA core(s) and 6 VIO core(s). 0 ILA core(s) and 0 VIO core(s) are matched in the probes file(s).
+Resolution: 
+1. Reprogram device with the correct programming file and associated probes file(s) OR
+2. Goto device properties and associate the correct probes file(s) with the programming file already programmed in the device.
+# close_hw_target ${serveraddr}:3121/xilinx_tcf/Xilinx/${boardsn}
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Xilinx/XFL13BA4HVZYA
+# close_hw_manager
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 22 17:25:10 2026...
+
+[1mpci_hot_plug(B[m
+
+[1mGetting upstream ports:(B[m
+upstream_port (0) = 81:00.0
+
+[1mGetting root ports:(B[m
+root_port (0) = 80:01.1
+
+[1mGetting LnkCtl capabilities:(B[m
+LinkCtl (0) = 58
+
+[1mGetting control addresses:(B[m
+link_control_access (0) = 68
+
+[1mRemoving and re-scanning root port:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:80\:01.1/remove
+sudo echo 1 > /sys/bus/pci/rescan
+
+[1mRemoving upstream device:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:81\:00.0/remove
+
+[1mDisabling root:(B[m
+sudo setpci -s 80:01.1 68.b=70
+
+[1mEnabling link:(B[m
+sudo setpci -s 80:01.1 68.b=60
+
+[1mPCI rescanning:(B[m
+sudo echo 1 > /sys/bus/pci/rescan
+
+[1mRemoving and re-scanning root port:(B[m
+sudo echo 1 > /sys/bus/pci/devices/0000\:80\:01.1/remove
+sudo echo 1 > /sys/bus/pci/rescan
+

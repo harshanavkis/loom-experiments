@@ -1,0 +1,6 @@
+# Endurance, PACK on: the byte test (stores + loads, both cards answering), then the whole RCCL check again and again until 18:00; stops at the first failure
+pack 1; for pr in "loom_fpga loom_fpgab" "loom_fpgab loom_fpga"; do set -- $pr; PORT=$((PORT + 10)); T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/soak_bytes_$1.server.log" & sp=$!; sleep 3
+    T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --client 127.0.0.1 --port $PORT" > "$OUT/soak_bytes_$1.client.log"; wait $sp; echo "SOAK bytes $1: $(grep -hE 'LOOM BYTES|usage|FAIL' "$OUT/soak_bytes_$1.client.log" | head -2 | tr '\n' ' ')"; done
+csr2 soak.0; m=0; f=0; while [ "$(TZ=Europe/Zurich date +%H%M)" -lt 1800 ]; do RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl soak 67108864 > "$OUT/rccl_soak.summary"; r=$?
+    [ $r = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_soak.rank?.log && m=$((m + 1)) || { f=1; cp "$OUT"/rccl_soak.rank?.log "$OUT/unfenced/" ; echo "SOAK FAILED after $m good runs"; break; }; echo $m > "$OUT/soak.count"; done
+[ $f = 0 ] && { csr2 soak.1; pack 0; }; st; say "SOAK DONE good=$m failed=$f"

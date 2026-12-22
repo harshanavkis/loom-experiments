@@ -1,0 +1,55 @@
+== 17:22:36 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 17:25:41 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 2 received, 60% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 17:25:59 cards held
+== 17:25:59 commands a_soak.cmds
+SOAK FAILED WITH PACK 1 after 5 good runs off, 4 on: 
+   loom_sysfs_0: ROCE RX pkgs: 287785776 ROCE TX pkgs: 287785771 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 287785776 ROCE TX pkgs: 287785771 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 17:31:08 SOAK END off 5 on 4 bad 1
+== 17:31:08 commands a_soak.cmds END
+== 17:31:09 commands b_wrap.cmds
+-rwxr-xr-x 1 hunnibhavi systems-all 50120 Dec 22 17:25 rccl_
+WRAP: PACK now 00, small writes landed: 791021 801605 
+WRAP: push 1: 377350 wanted, now 1545721 1556305  (2 per round) 16:31:25
+WRAP: push 2: 6792303 wanted, now 8338023 8348607  (2 per round) 16:32:02
+WRAP: before RCCL PACK OFF: 8338023 8348607 
+WRAP RESULT: RCCL PACK OFF run 1 across 2^23: rc 1 FAIL all-gather: not finished after 20 s FAIL all-gather: not finished after 20 s  small writes now 8376028 8388510 
+   loom_sysfs_0: ROCE RX pkgs: 327815947 ROCE TX pkgs: 327815940 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 327815947 ROCE TX pkgs: 327815940 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 17:32:41 WRAP DONE rc 1
+== 17:32:41 commands b_wrap.cmds END
+== 17:33:08 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 17:35:04 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261222_1730_soak)

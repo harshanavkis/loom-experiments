@@ -1,0 +1,10 @@
+# Is the hang of 17:10 (all-gather 64 MiB, PACK on, after 83 good runs) PACK's? The whole RCCL check, PACK off / on alternating run by run on one setup, until 18:12 or the first failure
+scp -q -o BatchMode=yes $GST/{rccl_check,csrs,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+ALL="$(seq -s ' ' 24 48) $(seq -s ' ' 60 108) $(seq -s ' ' 112 175) $(seq -s ' ' 182 253)"
+all() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 15 ./csrs $ALL" > "$OUT/$1.$d.csr"; done; }
+setp() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$1" | awk '$1 == 248 {printf "%s", $NF}'; done; }
+all start; g0=0; g1=0; bad=0
+while [ "$(TZ=Europe/Zurich date +%H%M)" -lt 1812 ] && [ $bad = 0 ]; do for p in 0 1; do r=$(setp $p); [ "$r" = "$p$p" ] || { echo "SOAK: PACK not set ($r)"; bad=9; break; }; all last
+    RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl soak 67108864 > "$OUT/rccl_soak.summary"; rc=$?
+    if [ $rc = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_soak.rank?.log; then [ $p = 1 ] && g1=$((g1 + 1)) || g0=$((g0 + 1)); echo "off $g0 on $g1" > "$OUT/soak.count"; else bad=1; all fail1; sleep 2; all fail2; echo "SOAK FAILED WITH PACK $p after $g0 good runs off, $g1 on: $(grep -h '^FAIL' "$OUT"/rccl_soak.rank?.log | head -2 | tr '\n' ' ')"; break; fi; done; done
+[ $bad = 0 ] && setp 0 > /dev/null; st; say "SOAK END off $g0 on $g1 bad $bad"

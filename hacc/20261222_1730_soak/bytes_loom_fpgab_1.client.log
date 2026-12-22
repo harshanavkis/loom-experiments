@@ -1,0 +1,32 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x80a86a, VADDR 00007c1740000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x54353a, VADDR 000075dfc0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+U1 stores (CPU store -> amy's window -> rose's memory), per size: 64 offsets each
+  size   exact   not landed   partly landed   neighbours changed
+     1 B     64            0               0                    0
+     2 B     64            0               0                    0
+     4 B     64            0               0                    0
+     8 B     64            0               0                    0
+U1 STORES PASS (256 of 256 exact)
+U5 loads at the end of export 2 (it ends at 0x1004): exact read = the pattern, read to the line's end = all ones
+  1 B at 0x1003:               0xff  want               0x36  ALL ONES (read past the export)
+  2 B at 0x1002:             0xffff  want             0x360f  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  4 B at 0x1000:         0xffffffff  want         0x360f0801  ALL ONES (read past the export)
+  8 B at  0xff8:  0x50cf3fae1e8efd6  want  0x50cf3fae1e8efd6  exact
+U5 LOADS TO LINE END (0 of 3 end-of-export loads exact)
+loads (amy's window -> rose's memory), every offset of a line
+  1 B: 0 of 64 wrong
+  2 B: 0 of 63 wrong
+  4 B: 0 of 61 wrong
+  8 B: 0 of 57 wrong
+probe (amy) ingress counters (deltas):
+    bursts            267
+    stores            267
+    W wait: no aw     222
+    W wait: queue     12948
+    bursts 1 beat     267
+    misaligned        252
+LOOM BYTES PASS
+Successfully closed connection to the server
