@@ -1,0 +1,8 @@
+# Real workloads, GPU memory <-> GPU memory: unchanged RCCL over Loom (the whole check, 4 B - 64 MiB) and MoE, PACK off / on alternating
+scp -q -o BatchMode=yes $GST/{rccl_check,gpu_moe,gpu_loom,gpu_flags,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"   # fenced RCCL (data before flag); e_rccl.cmds forgot it
+csr2() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL 207" > "$OUT/$1.$d.csr"; done; }
+good=1; for k in 1 2 3; do for p in 0 1; do n=$([ $p = 1 ] && echo on || echo off)$k; pack $p || { good=0; break 2; }; csr2 rccl_$n.0
+    RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl $n 67108864 > "$OUT/rccl_$n.summary"; r=$?; csr2 rccl_$n.1; echo "RCCL PACK $n: $(grep -E 'RCCL OVER LOOM|FAIL' "$OUT/rccl_$n.summary" | head -2 | tr '\n' ' ')"
+    [ $r = 0 ] || { good=0; break 2; }; done; done
+[ $good = 1 ] && for k in 1 2; do for p in 0 1; do n=$([ $p = 1 ] && echo on || echo off)$k; pack $p; csr2 moe_$n.0; moe_run $n > "$OUT/moe_$n.summary" || { echo "MOE $n FAILED"; break 2; }; csr2 moe_$n.1; echo "MOE PACK $n done"; done; done
+pack 0; st; say "RCCL3 DONE good=$good"

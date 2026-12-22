@@ -1,0 +1,11 @@
+# The path up to and including loom_rx's unpacking, WITHOUT host writes: after the receiver has opened its export 1, its length is cut to 4 KiB, so every run past it is checked and
+# dropped (CSR 253). "GPU done" = when the card has taken all stores. The far side's check then fails on purpose (10 s timeout a case, wrong words).
+sink() { # name settings
+    PORT=$((PORT + 10)); csr2 $1.0
+    T=170 on "cd $W && env $2 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 160 numactl -N 1 -m 1 ./gpu_store server $PORT; echo rc \$?" > "$OUT/sink_$1.card81.log" & local sp=$!; sleep 4
+    T=165 on "cd $W && env $2 STORE_VIS_MS=9000 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_store 127.0.0.1 $PORT; echo rc \$?" > "$OUT/sink_$1.gpu0.log" & local cp=$!; sleep 6
+    on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 10 ./csrs 176 177 178 179 180 | grep -E '^1(7|8)'; LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 10 ./csrs 180=4096 181=1 | grep -E '^18'" | tr '\n' ';'; echo; wait $cp $sp; csr2 $1.1
+    echo "SINK $1: $(grep -oE 'waves +[0-9]+ width +[0-9]+|GPU done [0-9]+ us|far side saw the flag [0-9]+ us|wrong words [0-9]+' "$OUT/sink_$1.gpu0.log" | paste - - - - | awk '{printf "w%s x%s %.2f GB/s (wrong %s); ", $2, $4, 16777.216/$7, $NF}')"
+    echo "   dropped runs $(paste "$OUT/$1.0.loom_fpgab.csr" "$OUT/$1.1.loom_fpgab.csr" | awk '$1~/^(113|131|135|251|252)$/{printf "%s %+d; ", $1, $NF-$2}')"; }
+pack 1; for k in 1 2; do sink s$k "STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES='4 16 1' STORE_WIDTHS='4 16'"; done; pack 0; st
+numa_run aftersink 1 "STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES=4 STORE_WIDTHS=16 STORE_REPS=3"; say "SINK DONE"

@@ -1,0 +1,23 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x882d42, VADDR 000074a5c0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000001, PSN 0xe610db, VADDR 00007602c0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+info MMU before: page faults (126) 207, longest miss run (166) 15969494, drain cycles (207) 0
+ok   kfd: window mapped (cached, NC) at 0x74a300000000
+GPU 0 stores into card loom_fpga's rdma window -> network -> the other card -> host memory; 16 MiB a case, packet limit 32
+info vis  kfd plain a store without a fence (kernel spins 9000 ms, then releases): landed after 1839455.7 us = LEFT AT ONCE (not held in the L2)
+FAIL kfd plain waves   4 width  4: 0.002 GB/s (GPU done 2088 us, far side saw the flag 10000000 us); wrong words 4193280 TIMEOUT | bursts 65555 (1 beat 1, 2-4 65554, >4 0, misaligned 0) rdma packets 5078 (full 3831, idle-closed 1094, cut 153) masked writes 1 drops 0 | 3303 B a packet; landed 0 packets + 0 masked
+     first wrong word 1024
+FAIL kfd plain waves   4 width 16: 0.002 GB/s (GPU done 1770 us, far side saw the flag 10000000 us); wrong words 4193280 TIMEOUT | bursts 65601 (1 beat 1, 2-4 65600, >4 0, misaligned 0) rdma packets 4330 (full 3985, idle-closed 98, cut 247) masked writes 1 drops 0 | 3874 B a packet; landed 0 packets + 0 masked
+     first wrong word 1024
+FAIL kfd plain waves  16 width  4: 0.002 GB/s (GPU done 1759 us, far side saw the flag 10000000 us); wrong words 4193280 TIMEOUT | bursts 65875 (1 beat 1, 2-4 65874, >4 0, misaligned 0) rdma packets 4320 (full 3965, idle-closed 83, cut 272) masked writes 1 drops 0 | 3883 B a packet; landed 1 packets + 0 masked
+     first wrong word 1024
+FAIL kfd plain waves  16 width 16: 0.002 GB/s (GPU done 1746 us, far side saw the flag 10000000 us); wrong words 4193280 TIMEOUT | bursts 66940 (1 beat 12, 2-4 66928, >4 0, misaligned 0) rdma packets 4311 (full 3991, idle-closed 43, cut 277) masked writes 1 drops 0 | 3891 B a packet; landed 0 packets + 0 masked
+     first wrong word 1024
+FAIL kfd plain waves   1 width  4: 0.002 GB/s (GPU done 6278 us, far side saw the flag 10000000 us); wrong words 4193280 TIMEOUT | bursts 65553 (1 beat 1, 2-4 65552, >4 0, misaligned 0) rdma packets 25651 (full 1074, idle-closed 24576, cut 1) masked writes 1 drops 0 | 654 B a packet; landed 2 packets + 0 masked
+     first wrong word 1024
+FAIL kfd plain waves   1 width 16: 0.002 GB/s (GPU done 2137 us, far side saw the flag 10000000 us); wrong words 4193280 TIMEOUT | bursts 65545 (1 beat 1, 2-4 65544, >4 0, misaligned 0) rdma packets 5041 (full 3652, idle-closed 1229, cut 160) masked writes 1 drops 0 | 3327 B a packet; landed 0 packets + 0 masked
+     first wrong word 1024
+info MMU after: page faults (126) 207, longest miss run (166) 15969494, drain cycles (207) 0
+GPU STORE FAIL (1 mappings)
+rc 1

@@ -1,0 +1,8 @@
+# One limit at a time. d1: 256 B pieces (4 waves x 16 B) and 64 B lines (uncached 8 B lanes), receiver near / far. d2: packets in flight 2..32 with PACK. d3: local route (no network)
+A="STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES=4 STORE_WIDTHS=16 STORE_REPS=12"; B="STORE_MAPS=uc STORE_KINDS=plain STORE_WAVES=1 STORE_WIDTHS=8 STORE_REPS=6"
+pack 1; for n in 1 0; do numa_run d1-256-n$n $n "$A"; numa_run d1-64-n$n $n "$B"; done
+for w in 2 4 8 16 32; do numa_run d2-w$w 1 "$A STORE_TXWIN=$w"; done
+for n in 1 0; do for d in loom_fpga; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W ./csrs $WL" > "$OUT/d3-n$n.0.$d.csr"; done
+    T=90 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 80 numactl -N $n -m $n ./gpu_loom gpu2host 268435456; echo rc \$?" > "$OUT/d3-n$n.log"; tail -n 6 "$OUT/d3-n$n.log" | cut -c1-260
+    on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W ./csrs $WL" > "$OUT/d3-n$n.1.loom_fpga.csr"; done
+pack 0; st; say "DIAG DONE"
