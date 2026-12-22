@@ -1,0 +1,8 @@
+# Lost first packets? Many short RCCL runs (up to 4 KiB: mostly the start), PACK off / on alternating; a failure does not freeze the cards, so all are counted; until 18:19
+ns() { on 'for i in loom_sysfs_0 loom_sysfsb_0; do sed "s/\x1b\[[0-9;]*m//g" /sys/kernel/$i/cyt_attr_nstats | grep -E "^(ROCE RX|IBV TX|PSN|Retr)" | grep -oE "[0-9]+$" | tr "\n" " "; echo -n "| "; done; echo'; }
+o=0; n=0; fo=0; fn=0; echo "STARTS counters (ROCE RX, IBV TX, PSN drop, retrans: a1 | 81): $(ns)"
+while [ "$(TZ=Europe/Zurich date +%H%M)" -lt 1818 ]; do for p in 0 1; do for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$p" > /dev/null; done
+    RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl st 4096 > "$OUT/rccl_st.summary"; ok=$?; grep -q '^FAIL' "$OUT"/rccl_st.rank?.log && ok=1
+    [ $p = 0 ] && o=$((o + 1)) || n=$((n + 1)); if [ $ok != 0 ]; then [ $p = 0 ] && fo=$((fo + 1)) || fn=$((fn + 1)); echo "STARTS FAIL PACK $p (run $((o + n))) $(date +%T): $(grep -hE '^FAIL' "$OUT"/rccl_st.rank?.log | head -2 | tr '\n' ' ') $(ns)"; cp "$OUT/rccl_st.rank0.log" "$OUT/st_fail_$((o + n)).rank0.log"; cp "$OUT/rccl_st.rank1.log" "$OUT/st_fail_$((o + n)).rank1.log"; fi
+    echo "off $fo of $o failed, on $fn of $n failed" > "$OUT/starts.count"; [ $((fo + fn)) -ge 12 ] && break 2; done; done
+echo "STARTS counters: $(ns)"; say "STARTS END: PACK off $fo of $o failed, on $fn of $n failed"

@@ -1,0 +1,8 @@
+# PACK on: byte test, then the whole RCCL check up to 88 times (stays below 2^23 small writes a card since programming, see 20261222_1730_soak), or until 18:12
+scp -q -o BatchMode=yes $GST/{rccl_check,csrs,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=1" | grep '^248'; done
+for pr in "loom_fpga loom_fpgab" "loom_fpgab loom_fpga"; do a=${pr% *}; b=${pr#* }; PORT=$((PORT + 10)); T=50 on "cd $W && LOOM_DEV=$a LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/packbytes_$a.server.log" & sp=$!; sleep 3
+    T=45 on "cd $W && LOOM_DEV=$b LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT" > "$OUT/packbytes_$a.client.log"; wait $sp; echo "PACK2 bytes, $a answering: $(grep -hE 'LOOM BYTES|FAIL' "$OUT/packbytes_$a.client.log" | head -2 | tr '\n' ' ')"; done
+g=0; f=0; while [ "$(TZ=Europe/Zurich date +%H%M)" -lt 1812 ] && [ $g -lt 88 ]; do RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl p2 67108864 > "$OUT/rccl_p2.summary" && ! grep -q '^FAIL' "$OUT"/rccl_p2.rank?.log && g=$((g + 1)) || { f=1; break; }; echo $g > "$OUT/soak.count"; done
+for d in loom_fpga loom_fpgab; do echo "PACK2 $d: $(on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 113 251 252 253" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $NF}')"; done
+st; say "PACK2 END good $g failed $f"

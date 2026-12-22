@@ -1,0 +1,65 @@
+== 17:35:14 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 17:38:19 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 830ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 17:38:37 cards held
+== 17:38:37 commands a_soak.cmds
+248  1
+248  1
+PACK2 bytes, loom_fpga answering: LOOM BYTES PASS 
+PACK2 bytes, loom_fpgab answering: LOOM BYTES PASS 
+PACK2 loom_fpga: 113=1211391 251=29165788 252=397398008 253=0 
+PACK2 loom_fpgab: 113=1215589 251=29112776 252=397114029 253=0 
+   loom_sysfs_0: ROCE RX pkgs: 61783885 ROCE TX pkgs: 61783895 PSN drop cnt: 0 Retrans cnt: 12 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 61783885 ROCE TX pkgs: 61783882 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 17:41:03 PACK2 END good 14 failed 1
+== 17:41:03 commands 1 END
+== 17:43:14 commands o_starts.cmds
+STARTS counters (ROCE RX, IBV TX, PSN drop, retrans: a1 | 81): 61792297 61792315 10 22 | 61792287 61792292 0 10 | 
+STARTS FAIL PACK 1 (run 2) 16:43:48: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795023 61795041 10 22 | 61795013 61795018 0 10 | 
+STARTS FAIL PACK 0 (run 3) 16:44:15: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795024 61795041 10 22 | 61795014 61795018 0 10 | 
+STARTS FAIL PACK 1 (run 4) 16:44:42: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795024 61795041 10 22 | 61795014 61795018 0 10 | 
+STARTS FAIL PACK 0 (run 5) 16:45:09: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795025 61795041 10 22 | 61795015 61795018 0 10 | 
+STARTS FAIL PACK 1 (run 6) 16:45:36: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795025 61795041 10 22 | 61795015 61795018 0 10 | 
+STARTS FAIL PACK 0 (run 7) 16:46:04: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795025 61795041 10 22 | 61795015 61795018 0 10 | 
+STARTS FAIL PACK 1 (run 8) 16:46:31: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795026 61795041 10 22 | 61795016 61795018 0 10 | 
+STARTS FAIL PACK 0 (run 9) 16:46:58: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795026 61795041 10 22 | 61795016 61795018 0 10 | 
+STARTS FAIL PACK 1 (run 10) 16:47:25: FAIL: the other rank is gone FAIL send 0 -> 1: not finished after 20 s  61795027 61795041 10 22 | 61795017 61795018 0 10 | 
+STARTS FAIL PACK 0 (run 11) 16:47:51:  61795027 61795041 10 22 | 61795017 61795018 0 10 | 
+STARTS FAIL PACK 1 (run 12) 16:47:57:  61795027 61795041 10 22 | 61795017 61795018 0 10 | 
+STARTS FAIL PACK 0 (run 13) 16:48:03:  61795027 61795041 10 22 | 61795017 61795018 0 10 | 
+STARTS counters: 61795027 61795041 10 22 | 61795017 61795018 0 10 | 
+== 17:48:04 STARTS END: PACK off 6 of 7 failed, on 6 of 6 failed
+== 17:48:04 commands o_starts.cmds END
+== 17:48:05 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 17:50:01 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261222_1735_pack2)

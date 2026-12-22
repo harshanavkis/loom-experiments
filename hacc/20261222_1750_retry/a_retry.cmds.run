@@ -1,0 +1,11 @@
+# After programming both cards again: the whole RCCL check, PACK off / on alternating, at most 88 runs (below 2^23 small writes), until 18:16 or the first failure; counters after every run
+scp -q -o BatchMode=yes $GST/{rccl_check,csrs,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || echo "copy failed"
+ns() { on 'for i in loom_sysfs_0 loom_sysfsb_0; do sed "s/\x1b\[[0-9;]*m//g" /sys/kernel/$i/cyt_attr_nstats | grep -E "^(ROCE RX|IBV TX|PSN|Retr|STRM)" | grep -oE "[0-9]+$" | tr "\n" " "; echo -n "| "; done; echo'; }
+un() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 67 113 137" | awk '$1 ~ /^[0-9]+$/ {printf "%s=%s ", $1, $NF}'; echo -n "| "; done; }
+ALL="$(seq -s ' ' 1 108) $(seq -s ' ' 112 175) $(seq -s ' ' 182 253)"; all() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 15 ./csrs $ALL" > "$OUT/$1.$d.csr"; done; }
+g0=0; g1=0; f=0; while [ "$(TZ=Europe/Zurich date +%H%M)" -lt 1816 ] && [ $((g0 + g1)) -lt 88 ] && [ $f = 0 ]; do for p in 0 1; do
+    for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$p" > /dev/null; done; all last
+    RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl r 67108864 > "$OUT/rccl_r.summary" && ! grep -q '^FAIL' "$OUT"/rccl_r.rank?.log || f=1
+    [ $f = 0 ] && { [ $p = 0 ] && g0=$((g0 + 1)) || g1=$((g1 + 1)); }; echo "$(date +%T) pack $p fail $f: $(ns) $(un)" >> "$OUT/per_run.txt"; echo "off $g0 on $g1" > "$OUT/soak.count"
+    [ $f = 0 ] || { all fail1; sleep 3; all fail2; echo "RETRY FAILED WITH PACK $p after off $g0, on $g1 good: $(grep -hE '^FAIL' "$OUT"/rccl_r.rank?.log | head -2 | tr '\n' ' ')"; tail -1 "$OUT/per_run.txt"; break; }; done; done
+st; say "RETRY END off $g0 on $g1 failed $f"
