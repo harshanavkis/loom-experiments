@@ -1,0 +1,40 @@
+drv: QP exchange with 131.159.102.21 on port 23022 ...
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x9f7154, VADDR 0000784180000000, SIZE 0000000000100000, IP 0x0a000001
+Remote: : QPN 0x000000, PSN 0x655d25, VADDR 0000785540000000, SIZE 0000000000100000, IP 0x0a000003
+Client registered
+drv: descriptor ring at IOVA 0x100000000 (amy's buffer E)
+drv: register writes as 4 B stores (--w32)
+drv: device ready: BAR2 524288 B through window 1, IOVA base 0x100000000, buffer 32 MiB (dst at 0x1000000), rose read-ahead on
+== lat (one copy per doorbell; doorbell -> head done)
+  size       64: one copy p50    32.52 p99    39.39 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size      256: one copy p50    32.52 p99    40.36 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size     4096: one copy p50    29.70 p99    35.56 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size    65536: one copy p50    80.58 p99    90.28 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  size  1048576: one copy p50  1021.50 p99  1203.96 us | head ahead of data 0 (late 0, never 0) | wrong words after 1000 copies 0
+  lat PASS
+== order (copy 65536 B + 8 B flag per doorbell)
+  1000 data+flag pairs, last flag seen 1000, 0 flags ahead of their data
+  order PASS
+== bw (16 copies per doorbell)
+  size     4096 x 16: GB/s p50   0.37 min   0.37 max   0.38 | wrong words 0
+  size    65536 x 16: GB/s p50   0.96 min   0.95 max   0.96 | wrong words 0
+  size  1048576 x 16: GB/s p50   1.05 min   1.02 max   1.05 | wrong words 0
+  bw PASS
+drv (amy) Loom counters (deltas):
+    bursts            12194
+    stores            12194
+    W wait: no aw     36582
+    bursts 1 beat     12194
+    misaligned        6115
+    reads taken              157416
+    reads answered           157416
+    answer lines             157416
+    gets sent                157416
+    responder jobs           1213136
+    responder packets        1213136
+    responder wait cycles    4114
+REMOTE PTDMA PASS
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server

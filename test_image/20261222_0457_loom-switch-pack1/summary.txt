@@ -1,0 +1,29 @@
+image /home/harshanavkis/coyote-bitstreams/loom-switch-pack1/hw/bitstreams/cyt_top.bit md5 1e1e7503; HEAD 20caa40f loom_switch: test_image.sh step pack: loom_scatter amy -> rose, PACK off and on
+baseline /home/harshanavkis/loom-experiments/test_image/20261216_2253_loom-switch-w38hdr1g/regress/metrics.tsv
+build_sw  ok
+setup     ok: amy 8.0 GT/s PCIe x16;rose 8.0 GT/s PCIe x16;
+regress   PASS 0 metric(s) to CHECK
+ amy: ok bulk: 1048576 bytes, flag seen after 1083.5 us (0.97 GB/s) G2 PASS 
+ rose: ok bulk: 1048576 bytes, flag seen after 974.2 us (1.08 GB/s) G2 PASS 
+ U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+ bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.23 GB/s (top) vs 0.23 GB/s (low) LOOM BIGWIN PASS
+ CPU gets (rose reads amy): ok 8 B load: median 7.36 us, p99 7.60 us, min 7.20 us; ok 16384 B: median 77.31 us, 0.212 GB/s, 294.4 reads per transfer
+ 0 B: one-way p50 4000 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+ 64 B: one-way p50 4260 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+ 4096 B: one-way p50 10610 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+ 4096 B x 1024: landed 4.89 6.63 7.22 6.30 7.18 7.26 7.25 7.25 7.38 7.26 7.29 | G4 PASS G4 PASS 
+ 1048576 B x 64: landed 12.10 12.40 12.39 12.39 11.62 12.40 12.40 12.39 12.40 12.39 12.39 | G4 PASS G4 PASS 
+ 16777216 B x 4: landed 12.13 12.03 12.40 12.39 12.39 12.40 12.39 12.40 12.39 12.40 11.77 | G4 PASS G4 PASS 
+ PTDMA reads: 4 KiB 9.18 us, 64 KiB 4.480 GB/s, 16 MiB 11.862 GB/s; read-ahead reads 516392, blocks 34945, streams 90
+ ag 65536 verify: 11.36 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ a2a 65536 verify: 8.55 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ bc 65536 verify: 15.81 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ ar_ring 1048576 verify: 124.77 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+ ag 1048576: 93.71 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+ ar_ring 65536: 18.45 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+ amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+ rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+pack_seq_off  FAIL: Permission denied
+  packs sent ?, runs in them ?; landed ? / ?, runs dropped ?
+  FAIL: Permission denied
+  FAIL: Permission denied
