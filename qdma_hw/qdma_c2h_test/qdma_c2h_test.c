@@ -29,6 +29,10 @@ static unsigned int tput_cnt = 65536;   /* 4 KiB packets per channel in the thro
 module_param(tput_cnt, uint, 0444);
 static unsigned int run_tests = 1;
 module_param(run_tests, uint, 0444);
+static unsigned int sweep;              /* 1: only the C2H size sweep with the wait counters at the QDMA's ports (2026-12-22) */
+module_param(sweep, uint, 0444);
+static bool tight;                      /* the sweep: writes directly one after another instead of one per 4 KiB slot (data not checked) */
+module_param(tight, bool, 0444);
 
 /* ---- QDMA registers (Coyote driver/include/coyote_defs.h) */
 #define QDMA_N_QUEUES               512
@@ -421,6 +425,8 @@ struct runres {
 	bool timeout;
 };
 
+static u32 g_stride, g_wrap;            /* the grid (sweep=2): bytes from write to write, writes until the start again; 0 = as before */
+
 static void cfg_ch(struct tdev *t, bool h2c, int ch, u32 len, u32 cnt, u32 seed)
 {
 	int b = h2c ? CTL_H2C(ch) : CTL_C2H(ch);
@@ -428,8 +434,8 @@ static void cfg_ch(struct tdev *t, bool h2c, int ch, u32 len, u32 cnt, u32 seed)
 	win_wr(t, b + 0, h2c ? t->h2c_dma[ch] : t->c2h_dma[ch]);
 	win_wr(t, b + 1, len);
 	win_wr(t, b + 2, cnt);
-	win_wr(t, b + 3, SLOT_SZ);
-	win_wr(t, b + 4, min_t(u32, cnt, SLOTS));
+	win_wr(t, b + 3, g_stride && !h2c ? g_stride : (tight && !h2c) ? len : SLOT_SZ);
+	win_wr(t, b + 4, g_wrap && !h2c ? g_wrap : min_t(u32, cnt, SLOTS));
 	win_wr(t, b + 5, seed);
 }
 
@@ -515,7 +521,7 @@ static bool c2h_run(struct tdev *t, const char *name, u32 mask, u32 len, u32 cnt
 	r->bytes = st(t, ST_C2H_BYTES);
 	r->cyc = st(t, ST_T_C2H_STS_L) - st(t, ST_T_C2H_CMD0);
 	rmb();
-	if (!r->timeout) {
+	if (!r->timeout && !tight && !g_stride) {
 		for (ch = 0; ch < NCH; ch++) {
 			if (!(mask & (1 << ch)))
 				continue;
@@ -589,6 +595,59 @@ static void rate(struct tdev *t, const char *name, struct runres *r)
 		name, r->bytes, r->cyc, fpga_mbs / 1000, (fpga_mbs % 1000) / 10, r->ns, host_mbs / 1000, (host_mbs % 1000) / 10);
 }
 
+/* C2H rate per write size, and where the cycles go at the QDMA's own ports (after the register slices): cycles a command waited
+ * for the QDMA (ST_C2H_CMD_STALL) and cycles a data beat waited (ST_C2H_STALL). Cycles x 100 per write. */
+static void c2h_sweep(struct tdev *t)
+{
+	static const u32 lens[] = { 64, 128, 192, 256, 320, 384, 512, 768, 1024, 2048, 4096 };
+	static const u32 masks[] = { 0x7, 0x1 };
+	struct runres r;
+	char nm[48];
+	int i, m, k;
+
+	for (k = 0; k < 2; k++)
+		for (m = 0; m < 2; m++)
+			for (i = 0; i < ARRAY_SIZE(lens) && !t->dma_stuck; i++) {
+				u64 n = (u64)hweight32(masks[m]) * tput_cnt, cs, ds;
+
+				snprintf(nm, sizeof(nm), "c2h_sweep_%u_%uch_%d", lens[i], (u32)hweight32(masks[m]), k);
+				if (!c2h_run(t, nm, masks[m], lens[i], tput_cnt, 0x61000000 + (i << 16) + (m << 20), &r))
+					continue;
+				cs = st(t, ST_C2H_CMD_STALL);
+				ds = st(t, ST_C2H_STALL);
+				pr_info(DRV ": SWEEP %u ch %u len %u beats %u writes %llu cycles %llu cmdwait %llu datawait %llu | x100 per write: %llu %llu %llu\n",
+					k, (u32)hweight32(masks[m]), lens[i], lens[i] / 64, n, r.cyc, cs, ds,
+					div64_u64(r.cyc * 100, n), div64_u64(cs * 100, n), div64_u64(ds * 100, n));
+			}
+}
+
+/* C2H, one channel: 64 B and 256 B writes, distance between writes x number of different places */
+static void c2h_grid(struct tdev *t)
+{
+	static const u32 lens[] = { 64, 256 };
+	static const u32 grid[][2] = { {0, 256}, {0, 4096}, {512, 256}, {512, 2048}, {1024, 256}, {1024, 1024}, {2048, 512}, {4096, 2}, {4096, 4}, {4096, 8},
+		{4096, 16}, {4096, 32}, {4096, 64}, {4096, 128}, {4096, 256}, {4160, 128}, {4160, 250}, {8192, 128}, {65536, 16} };
+	struct runres r;
+	char nm[48];
+	int i, g;
+
+	for (i = 0; i < 2; i++)
+		for (g = 0; g < ARRAY_SIZE(grid) && !t->dma_stuck; g++) {
+			u64 n = tput_cnt;
+
+			g_stride = grid[g][0] ? grid[g][0] : lens[i];
+			g_wrap = grid[g][1];
+			if ((u64)g_stride * g_wrap > BUF_SZ)
+				continue;
+			snprintf(nm, sizeof(nm), "c2h_grid_%u_%u_%u", lens[i], g_stride, g_wrap);
+			if (!c2h_run(t, nm, 0x1, lens[i], tput_cnt, 0x71000000 + (g << 16), &r))
+				continue;
+			pr_info(DRV ": GRID len %u stride %u places %u cycles %llu writes %llu datawait %llu\n", lens[i], g_stride, g_wrap, r.cyc, n,
+				st(t, ST_C2H_STALL));
+		}
+	g_stride = g_wrap = 0;
+}
+
 static void run_all(struct tdev *t)
 {
 	struct runres r;
@@ -612,6 +671,13 @@ static void run_all(struct tdev *t)
 	if (granted != QDMA_N_C2H_QUEUES)
 		return;
 	dump_err_regs(t, "after setup");
+	if (sweep) {
+		if (sweep == 2)
+			c2h_grid(t);
+		else
+			c2h_sweep(t);
+		return;
+	}
 
 	/* --- C2H singles: 8 consecutive packets per channel = each of its 8 queues once; qid + tag checked */
 	for (n = 0; n < 2 && !t->dma_stuck; n++) {
