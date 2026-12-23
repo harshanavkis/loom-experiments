@@ -1,0 +1,4 @@
+# Control for the stamps: the same one-way stream landing in HOST memory, and a short one (4 MiB) into the GPU: does the slow start come back at every new stream?
+st_arm; rv2 bi sthost_1 "$uc BI_MIB=16 GPU_RDMA_HOST=1"; st_dump hh
+st_arm; rv2 bi stshort_1 "$uc BI_MIB=4" "GPU_RDMA_HOST=1" ""; st_dump short
+st; say "RSTAMPS 2 DONE"

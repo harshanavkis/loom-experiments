@@ -1,0 +1,14 @@
+# Does RDMA's landing in the GPU start as slowly as Loom's (h6: 9.4 GB/s both ways, ~10 one way at first)? The same packet stamps on the perf_rdma image. MoE packed both ways; then one way from HOST memory
+# into the other GPU (the card's reads of host memory reach 12.3 GB/s, so the sender is not the limit), 16 MiB = 4096 packets
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; scp -q -o BatchMode=yes $UCS/gpu_rdma_new $G:$W/gpu_rdma && scp -q -o BatchMode=yes $UCS/stamps $G:$W/ && on "chmod 755 $W/gpu_rdma $W/stamps" || say "copy failed"
+uc="GPU_RDMA_BATCH=1 GPU_RDMA_UC=1"
+rv2() { # rv2 <mode> <name> <both> <rank 1 (card 81)> <rank 0 (card a1)>
+    PORT=$((PORT + 10)); T=60 on "cd $W && env $3 $4 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 3
+    T=55 on "cd $W && env $3 $5 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    echo "RSTAMP $2: $(grep -hoE 'GPU RDMA [a-z]+ (PASS|FAIL)' "$OUT"/rdma_$2.gpu?.log | tr '\n' ' ')"; }
+st_arm() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./stamps arm" | tail -1; done; }
+st_dump() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 60 ./stamps dump st.$d && gzip -f st.$d" | tail -1; scp -q -o BatchMode=yes $G:$W/st.$d.gz "$OUT/stamps_$1.$d.gz"; done; }
+st_arm; rv2 moe stmoe512_1 "$uc MOE_ONLY=pack MOE_CHUNKS=1 MOE_T=512 MOE_REPS=12"; st_dump moe512
+st_arm; rv2 bi stoneway_1 "$uc BI_MIB=16" "GPU_RDMA_HOST=1" ""; st_dump oneway
+st_arm; rv2 bi sttwoway_1 "$uc BI_MIB=8"; st_dump gg
+st; say "RSTAMPS DONE"; touch "$OUT/release"
