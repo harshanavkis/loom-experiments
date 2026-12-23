@@ -52,5 +52,5 @@ for c in ('one','both','flow'):
         w=[]
         for k in range(1,9):
             x=csr(f'{c}_l{s}_{k}')
-            if x: w.append((max(y.get(127,0) for y in x)/1e3,max(y.get(131,0)/max(1,y.get(135,0)) for y in x),max(y.get(70,0)/max(1,y.get(91,0)) for y in x)))
+            if x: w.append((max(y.get(127,0) for y in x)/1e3,max(y.get(131,0)/max(1,y.get(135,0)) for y in x),max([y.get(70,0)/y[91] for y in x if y.get(91,0)>10000] or [0])))
         if w: print(f'{c:6s}{N[s]:16s}'+''.join(f'{med([q[i] for q in w]):10.1f}' for i in range(3)))
