@@ -1,0 +1,6 @@
+# The changed gpu_pair_run.sh + stage folder (2026-12-23): does the standard way now run RCCL and PyTorch as they are, uncached, PACK on? And do the old way and the DDP hook (which keeps it) still run?
+on "ls $W/librccl.so.1 2>&1 | tail -1; md5sum $W/libloom_rccl.so $W/gpu_pp" 
+if torch_ready; then torch_both; for k in 1 2; do torch_loom std_$k | tail -1 | sed 's/^/VERIFY /'; done; fi
+scp -q -o BatchMode=yes $GST/rccl_check $G:$W/; RCCL_ENV="$OLDWAY LOOM_FLUSH_GAP=50" loom_rccl old_orig_mustfail 1048576 | tail -1 | sed 's/^/VERIFY control, old way without the patch, must FAIL: /'
+fenced_rccl; RCCL_ENV="$OLDWAY LOOM_FLUSH_GAP=50" loom_rccl old_fenced 67108864 | tail -1 | sed 's/^/VERIFY /'; torch_hook hook_1 | tail -1 | sed 's/^/VERIFY /'
+say "VERIFY DONE"; touch "$OUT/release"

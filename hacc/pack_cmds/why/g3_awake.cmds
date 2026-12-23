@@ -1,0 +1,6 @@
+# 4. The GPU's core clock: 1700 MHz in long streams, mostly 800 MHz in MoE (it drops in the pauses between rounds). A spinning kernel on each GPU (gpu_p2p_local spin, one lane a group polling) keeps it up: is MoE then faster?
+scp -q -o BatchMode=yes $GST/gpu_p2p_local $G:$W/ || say "copy failed"; PROG=gpu_moe_new
+awake() { T=80 on "cd $W && export LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib; timeout 70 ./gpu_p2p_local spin 0 agent $1 & timeout 70 ./gpu_p2p_local spin 1 agent $1; wait" > "$OUT/spin_$2.log" 2>&1; }
+awake 45 a & sp0=$!; sleep 4; (clk awake 8) & c0=$!; for k in 1 2 3; do moe_env awake_$k "$best MOE_REPS=400"; done; wait $c0; wait $sp0; grep -h spin $OUT/spin_a.log | head -2
+for k in 1 2 3; do moe_env asleep_$k "$best MOE_REPS=400"; done
+st; say "G3 DONE"; PROG=

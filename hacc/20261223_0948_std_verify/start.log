@@ -1,0 +1,261 @@
+== 10:48:18 waiting for 2026-12-23 10:48
+== 10:48:18 waiting for the login on hacc-gpu-u55c-01
+== 10:48:21 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 10:48:22 up  3:50,  0 users,  load average: 2.91, 6.77, 6.20
+0
+No KFD PIDs currently running
+== 10:48:27 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 10:51:32 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 824ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 10:51:55 plain flag stores of GPU 0 into loom_fpga
+ok   flag store without a fence, help: none               3 of 3 seen, us p50 1633678.1 p99 2010415.5 max 2010415.5; 0 flushes in 3903467 us
+ok   flag store without a fence, help: barrier packets    2000 of 2000 seen, us p50 3.7 p99 4.0 max 173.1; 2019 flushes in 10942 us
+ok   flag store without a fence, help: a flushing kernel  2000 of 2000 seen, us p50 2.7 p99 3.8 max 4.2; 6073 flushes in 9470 us
+GPU FLAGS PASS
+== 10:52:00 plain flag stores of GPU 1 into loom_fpgab
+ok   flag store without a fence, help: none               3 of 3 seen, us p50 1631281.9 p99 2010422.6 max 2010422.6; 0 flushes in 3901508 us
+ok   flag store without a fence, help: barrier packets    2000 of 2000 seen, us p50 3.7 p99 4.2 max 115.4; 2017 flushes in 10779 us
+ok   flag store without a fence, help: a flushing kernel  2000 of 2000 seen, us p50 2.7 p99 3.8 max 4.2; 6087 flushes in 9521 us
+GPU FLAGS PASS
+== 10:52:05 RCCL loom_small, up to 4096 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 36 of 36 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x727eb3a00000, 2048 KiB, the card sees it at 0x727d40000000
+      LOOM-RCCL: export 2 = my buffer 0x727eb3600000, 2048 KiB, the card sees it at 0x727d40200000
+      LOOM-RCCL: export 3 = my buffer 0x727eb3200000, 2048 KiB, the card sees it at 0x727d40400000
+      LOOM-RCCL: export 4 = my buffer 0x727eb2e00000, 2048 KiB, the card sees it at 0x727d40600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x727e01000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x727e02000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x727e03000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x727e04000000
+      LOOM-RCCL: export 5 = my buffer 0x727eb0e00000, 2048 KiB, the card sees it at 0x727d40800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x727e05000000
+      LOOM-RCCL: export 6 = my buffer 0x727eb0a00000, 2048 KiB, the card sees it at 0x727d40a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x727e06000000
+      ok   through Loom: 1476 bursts and 222 packets sent, 0 dropped here; the operations had to send 117936 bytes = at least 460 bursts
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 36 of 36 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x713e0ac00000, 2048 KiB, the card sees it at 0x713c80000000
+      LOOM-RCCL: export 2 = my buffer 0x713e0a800000, 2048 KiB, the card sees it at 0x713c80200000
+      LOOM-RCCL: export 3 = my buffer 0x713e0a400000, 2048 KiB, the card sees it at 0x713c80400000
+      LOOM-RCCL: export 4 = my buffer 0x713e0a000000, 2048 KiB, the card sees it at 0x713c80600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x713d41000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x713d42000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x713d43000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x713d44000000
+      LOOM-RCCL: export 5 = my buffer 0x713df7a00000, 2048 KiB, the card sees it at 0x713c80800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x713d45000000
+      LOOM-RCCL: export 6 = my buffer 0x713df7600000, 2048 KiB, the card sees it at 0x713c80a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x713d46000000
+      ok   through Loom: 1476 bursts and 218 packets sent, 0 dropped here; the operations had to send 117936 bytes = at least 460 bursts
+   loom_sysfs_0: ROCE RX pkgs: 11383 ROCE TX pkgs: 11382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 11382 ROCE TX pkgs: 11382 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM PASS (loom_small)
+== 10:52:10 RCCL loom_1, up to 67108864 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 84 of 84 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x74bb32000000, 2048 KiB, the card sees it at 0x74b9c0000000
+      LOOM-RCCL: export 2 = my buffer 0x74bb31c00000, 2048 KiB, the card sees it at 0x74b9c0200000
+      LOOM-RCCL: export 3 = my buffer 0x74bb31800000, 2048 KiB, the card sees it at 0x74b9c0400000
+      LOOM-RCCL: export 4 = my buffer 0x74bb31400000, 2048 KiB, the card sees it at 0x74b9c0600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x74ba81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x74ba82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x74ba83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x74ba84000000
+      LOOM-RCCL: export 5 = my buffer 0x74bb2b400000, 2048 KiB, the card sees it at 0x74b9c0800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x74ba85000000
+      LOOM-RCCL: export 6 = my buffer 0x74bb2b000000, 2048 KiB, the card sees it at 0x74b9c0a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x74ba86000000
+      ok   through Loom: 30893126 bursts and 2041490 packets sent, 0 dropped here; the operations had to send 7730941104 bytes = at least 30198988 bursts
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 84 of 84 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7b75b3600000, 2048 KiB, the card sees it at 0x7b7440000000
+      LOOM-RCCL: export 2 = my buffer 0x7b75b3200000, 2048 KiB, the card sees it at 0x7b7440200000
+      LOOM-RCCL: export 3 = my buffer 0x7b75b2e00000, 2048 KiB, the card sees it at 0x7b7440400000
+      LOOM-RCCL: export 4 = my buffer 0x7b75b2a00000, 2048 KiB, the card sees it at 0x7b7440600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b7501000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b7502000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b7503000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b7504000000
+      LOOM-RCCL: export 5 = my buffer 0x7b75b0e00000, 2048 KiB, the card sees it at 0x7b7440800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b7505000000
+      LOOM-RCCL: export 6 = my buffer 0x7b75b0a00000, 2048 KiB, the card sees it at 0x7b7440a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7b7506000000
+      ok   through Loom: 30883278 bursts and 2007114 packets sent, 0 dropped here; the operations had to send 7730941104 bytes = at least 30198988 bursts
+   loom_sysfs_0: ROCE RX pkgs: 4247811 ROCE TX pkgs: 4247810 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4247810 ROCE TX pkgs: 4247810 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM PASS (loom_1)
+== 10:52:18 GPU 0 (card a1) <-> GPU 1 (card 81), run 1, ack window 16
+ok   GPU memory 0x7114cf800000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x711400000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.60 p50 5.76 p99 5.92 max 6.4; wrong words here 0 (clock check: GPU 24370 us, CPU 25786 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.36 p50 8.00 p99 8.24 max 8.8; wrong words here 0 (clock check: GPU 32991 us, CPU 33243 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.36 p50 7.92 p99 8.08 max 8.3; wrong words here 0 (clock check: GPU 32559 us, CPU 32817 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.28 p50 8.00 p99 8.32 max 8.3; wrong words here 0 (clock check: GPU 33716 us, CPU 33959 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 7.84 p50 8.40 p99 8.88 max 8.9; wrong words here 0 (clock check: GPU 35281 us, CPU 35535 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 10.00 p50 10.72 p99 11.36 max 11.4; wrong words here 0 (clock check: GPU 44645 us, CPU 44891 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 23.28 p50 23.36 p99 23.44 max 24.0; wrong words here 0 (clock check: GPU 98062 us, CPU 98334 us)
+ok   GPU <-> GPU 262144 B one-way us: p0 72.72 p50 74.00 p99 74.08 max 1241.6; wrong words here 0 (clock check: GPU 312181 us, CPU 314806 us)
+ok   GPU <-> GPU 1048576 B one-way us: p0 273.52 p50 274.32 p99 275.52 max 275.6; wrong words here 0 (clock check: GPU 1152959 us, CPU 1153256 us)
+GPU PP PASS (client)
+rc 0
+GPU PP PASS (server)
+rc 0
+   loom_sysfs_0: ROCE RX pkgs: 5811490 ROCE TX pkgs: 5811489 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5811489 ROCE TX pkgs: 5811489 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:52:27 cards held
+== 10:52:27 commands a_verify.cmds
+ls: cannot access '/tmp/hunnibhavi_loom/librccl.so.1': No such file or directory
+abec483e35c04435ded4aa6ec92e27fb  /tmp/hunnibhavi_loom/libloom_rccl.so
+6db16d1f1a35c45bf3e9eae6f5bc05d3  /tmp/hunnibhavi_loom/gpu_pp
+== 10:52:29 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+== 10:55:02 PyTorch reference, one GPU, no RCCL, 200 steps
+      ok   it learns: loss 5.807 -> 2.134; p50 54.8 ms a step
+      TORCH CHECK DONE (both, 200 steps); the records decide whether it was right
+VERIFY PYTORCH OVER LOOM PASS (std_1)
+VERIFY PYTORCH OVER LOOM PASS (std_2)
+VERIFY control, old way without the patch, must FAIL: RCCL OVER LOOM FAIL (old_orig_mustfail)
+VERIFY RCCL OVER LOOM PASS (old_fenced)
+VERIFY PYTORCH HOOK OVER LOOM PASS (hook_1)
+== 10:57:54 VERIFY DONE
+touch: cannot touch '/home/harshanavkis/loom-experiments/hacc/20261223_0948_std_verify/release': No such file or directory
+== 10:57:54 commands a_verify.cmds END
+== 10:59:42 commands g1_clock.cmds
+CLK idle:  6 400Mhz; sclk  6 800Mhz;
+WHY moe clk128: PASS MoE pack 128 tokens dispatch p50 80.3 together 171.4
+CLK moe128:  25 400Mhz; sclk  8 1700Mhz; 17 800Mhz;
+CLK flow:  12 400Mhz; sclk  12 1700Mhz;
+WHY flow clk: 10.31 GB/s 10.27 GB/s 10.32 GB/s 10.32 GB/s 10.32 GB/s 10.32 GB/s 10.24 GB/s 10.32 GB/s 10.32 GB/s 10.32 GB/s 10.32 GB/s 10.32 GB/s 10.24 GB/s 10.18 GB/s 10.25 GB/s 10.25 GB/s 10.24 GB/s 10.25 GB/s 10.20 GB/s 10.24 GB/s 10.25 GB/s 10.25 GB/s 10.25 GB/s 10.25 GB/s 
+== 11:00:03 G1 DONE
+== 11:00:03 commands g1_clock.cmds END
+== 11:00:05 commands g2_warm_store.cmds
+== 11:00:07 copy failed
+WHY moe stck: PASS MoE store 32 tokens dispatch p50 21.8 together 62.7 MoE store 128 tokens dispatch p50 96.5 together 210.6 MoE store 512 tokens dispatch p50 349.9 together 703.0
+WHY moe bkck: PASS MoE pack 32 tokens dispatch p50 31.5 together 68.3 MoE pack 128 tokens dispatch p50 79.4 together 169.9 MoE pack 512 tokens dispatch p50 228.6 together 475.4
+WHY moe back1_1: PASS MoE pack 32 tokens dispatch p50 36.6 together 70.1 MoE pack 128 tokens dispatch p50 82.2 together 172.3 MoE pack 512 tokens dispatch p50 229.8 together 475.5
+WHY moe back2_1: PASS MoE pack 32 tokens dispatch p50 30.2 together 68.0 MoE pack 128 tokens dispatch p50 78.7 together 170.7 MoE pack 512 tokens dispatch p50 228.0 together 474.6
+WHY moe back8_1: PASS MoE pack 32 tokens dispatch p50 33.6 together 68.5 MoE pack 128 tokens dispatch p50 79.2 together 170.2 MoE pack 512 tokens dispatch p50 228.2 together 474.6
+WHY moe store1_1: PASS MoE store 32 tokens dispatch p50 54.7 together 115.5 MoE store 128 tokens dispatch p50 194.2 together 400.3 MoE store 512 tokens dispatch p50 664.0 together 1323.5
+WHY moe store4_1: PASS MoE store 32 tokens dispatch p50 33.6 together 66.7 MoE store 128 tokens dispatch p50 101.6 together 213.4 MoE store 512 tokens dispatch p50 350.4 together 699.5
+WHY moe store16_1: PASS MoE store 32 tokens dispatch p50 29.0 together 72.0 MoE store 128 tokens dispatch p50 104.0 together 218.9 MoE store 512 tokens dispatch p50 345.0 together 704.6
+WHY moe back1_2: PASS MoE pack 32 tokens dispatch p50 38.7 together 71.0 MoE pack 128 tokens dispatch p50 81.9 together 173.0 MoE pack 512 tokens dispatch p50 229.6 together 476.0
+WHY moe back2_2: PASS MoE pack 32 tokens dispatch p50 30.1 together 68.0 MoE pack 128 tokens dispatch p50 78.7 together 170.4 MoE pack 512 tokens dispatch p50 228.0 together 474.6
+WHY moe back8_2: PASS MoE pack 32 tokens dispatch p50 33.4 together 68.2 MoE pack 128 tokens dispatch p50 79.4 together 169.9 MoE pack 512 tokens dispatch p50 228.3 together 474.4
+WHY moe store1_2: PASS MoE store 32 tokens dispatch p50 54.6 together 114.9 MoE store 128 tokens dispatch p50 194.2 together 400.2 MoE store 512 tokens dispatch p50 663.4 together 1322.9
+WHY moe store4_2: PASS MoE store 32 tokens dispatch p50 35.5 together 66.1 MoE store 128 tokens dispatch p50 101.4 together 213.0 MoE store 512 tokens dispatch p50 351.0 together 702.4
+WHY moe store16_2: PASS MoE store 32 tokens dispatch p50 33.6 together 72.6 MoE store 128 tokens dispatch p50 103.8 together 218.6 MoE store 512 tokens dispatch p50 347.8 together 707.0
+WHY moe back1_3: PASS MoE pack 32 tokens dispatch p50 30.1 together 70.1 MoE pack 128 tokens dispatch p50 81.6 together 173.1 MoE pack 512 tokens dispatch p50 229.8 together 475.7
+WHY moe back2_3: PASS MoE pack 32 tokens dispatch p50 39.0 together 69.3 MoE pack 128 tokens dispatch p50 79.0 together 170.4 MoE pack 512 tokens dispatch p50 228.2 together 474.4
+WHY moe back8_3: PASS MoE pack 32 tokens dispatch p50 33.0 together 68.2 MoE pack 128 tokens dispatch p50 79.2 together 170.1 MoE pack 512 tokens dispatch p50 228.3 together 474.7
+WHY moe store1_3: PASS MoE store 32 tokens dispatch p50 61.1 together 121.6 MoE store 128 tokens dispatch p50 194.4 together 400.6 MoE store 512 tokens dispatch p50 666.2 together 1325.1
+WHY moe store4_3: PASS MoE store 32 tokens dispatch p50 33.6 together 67.0 MoE store 128 tokens dispatch p50 101.1 together 212.8 MoE store 512 tokens dispatch p50 350.4 together 700.5
+WHY moe store16_3: PASS MoE store 32 tokens dispatch p50 35.0 together 71.8 MoE store 128 tokens dispatch p50 104.2 together 219.2 MoE store 512 tokens dispatch p50 346.9 together 705.8
+   loom_sysfs_0: ROCE RX pkgs: 104648418 ROCE TX pkgs: 104648408 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 104648417 ROCE TX pkgs: 104648408 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:02:02 G2 DONE
+== 11:02:02 commands g2_warm_store.cmds END
+== 11:02:03 commands g3_awake.cmds
+CLK awake:  8 400Mhz; sclk  8 1700Mhz;
+WHY moe awake_1: PASS MoE pack 32 tokens dispatch p50 31.0 together 69.9 MoE pack 128 tokens dispatch p50 81.8 together 172.6 MoE pack 512 tokens dispatch p50 229.9 together 475.4
+WHY moe awake_2: PASS MoE pack 32 tokens dispatch p50 36.2 together 69.9 MoE pack 128 tokens dispatch p50 82.1 together 172.6 MoE pack 512 tokens dispatch p50 229.6 together 474.7
+WHY moe awake_3: PASS MoE pack 32 tokens dispatch p50 40.6 together 70.1 MoE pack 128 tokens dispatch p50 81.8 together 172.3 MoE pack 512 tokens dispatch p50 229.6 together 474.9
+ok   spin GPU 1 (agent-scope) 45 s: 222.5 M polls a second
+ok   spin GPU 0 (agent-scope) 45 s: 221.1 M polls a second
+WHY moe asleep_1: PASS MoE pack 32 tokens dispatch p50 30.4 together 70.7 MoE pack 128 tokens dispatch p50 81.6 together 172.8 MoE pack 512 tokens dispatch p50 229.4 together 475.4
+WHY moe asleep_2: PASS MoE pack 32 tokens dispatch p50 36.3 together 70.2 MoE pack 128 tokens dispatch p50 81.8 together 172.5 MoE pack 512 tokens dispatch p50 229.8 together 475.5
+WHY moe asleep_3: PASS MoE pack 32 tokens dispatch p50 38.6 together 70.6 MoE pack 128 tokens dispatch p50 81.9 together 172.6 MoE pack 512 tokens dispatch p50 229.9 together 475.5
+   loom_sysfs_0: ROCE RX pkgs: 111339046 ROCE TX pkgs: 111339035 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 111339045 ROCE TX pkgs: 111339035 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:03:07 G3 DONE
+== 11:03:07 commands g3_awake.cmds END
+== 11:03:07 commands g4_counters.cmds
+== 11:03:09 copy failed
+WHY moe mback1_1: PASS MoE pack 32 tokens dispatch p50 38.9 together 70.7 MoE pack 128 tokens dispatch p50 82.6 together 173.0 MoE pack 512 tokens dispatch p50 230.1 together 475.8
+WHY moe mback8_1: PASS MoE pack 32 tokens dispatch p50 33.6 together 68.3 MoE pack 128 tokens dispatch p50 79.0 together 170.4 MoE pack 512 tokens dispatch p50 228.0 together 475.4
+WHY moe mback1_2: PASS MoE pack 32 tokens dispatch p50 36.8 together 70.4 MoE pack 128 tokens dispatch p50 82.1 together 172.6 MoE pack 512 tokens dispatch p50 230.1 together 475.5
+WHY moe mback8_2: PASS MoE pack 32 tokens dispatch p50 33.3 together 68.6 MoE pack 128 tokens dispatch p50 78.9 together 169.8 MoE pack 512 tokens dispatch p50 228.0 together 474.9
+WHY moe mback1_3: PASS MoE pack 32 tokens dispatch p50 41.3 together 71.0 MoE pack 128 tokens dispatch p50 81.9 together 172.8 MoE pack 512 tokens dispatch p50 229.6 together 475.2
+WHY moe mback8_3: PASS MoE pack 32 tokens dispatch p50 32.2 together 68.5 MoE pack 128 tokens dispatch p50 79.0 together 169.9 MoE pack 512 tokens dispatch p50 228.2 together 475.2
+WHY moe csrpack_1: PASS MoE pack 512 tokens dispatch p50 229.9 together 475.7
+WHY moe csrstore_1: PASS MoE store 512 tokens dispatch p50 349.6 together 699.8
+   loom_sysfs_0: ROCE RX pkgs: 143128806 ROCE TX pkgs: 143128794 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 143128805 ROCE TX pkgs: 143128794 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:04:05 G4 DONE
+== 11:04:05 commands g4_counters.cmds END
+== 11:04:05 commands g5_rest.cmds
+WHY moe piece1M_1: PASS MoE pack 512 tokens dispatch p50 234.4 together 479.5
+WHY moe c4b8_1: PASS MoE pack 512 tokens dispatch p50 227.5 together 474.9
+WHY moe win64_1: PASS MoE pack 512 tokens dispatch p50 229.0 together 476.3
+WHY moe win16_1: PASS MoE pack 512 tokens dispatch p50 227.7 together 473.8
+WHY moe piece1M_2: PASS MoE pack 512 tokens dispatch p50 234.2 together 479.2
+WHY moe c4b8_2: PASS MoE pack 512 tokens dispatch p50 228.0 together 475.0
+WHY moe win64_2: PASS MoE pack 512 tokens dispatch p50 229.0 together 476.2
+WHY moe win16_2: PASS MoE pack 512 tokens dispatch p50 227.0 together 473.9
+WHY flow short: 10.55 GB/s 10.58 GB/s 10.69 GB/s 10.57 GB/s 10.63 GB/s 10.68 GB/s 10.67 GB/s 10.65 GB/s 10.47 GB/s 10.72 GB/s 10.65 GB/s 10.69 GB/s 10.72 GB/s 10.67 GB/s 10.68 GB/s 10.65 GB/s 10.72 GB/s 10.40 GB/s 10.66 GB/s 10.68 GB/s 10.43 GB/s 10.47 GB/s 10.59 GB/s 10.47 GB/s 10.54 GB/s 10.58 GB/s 10.58 GB/s 10.54 GB/s 10.35 GB/s 10.61 GB/s 10.54 GB/s 10.58 GB/s 10.62 GB/s 10.58 GB/s 10.60 GB/s 10.71 GB/s 10.62 GB/s 10.29 GB/s 10.55 GB/s 10.58 GB/s 
+WHY flow long: 10.31 GB/s 10.30 GB/s 10.31 GB/s 10.34 GB/s 10.24 GB/s 10.23 GB/s 10.24 GB/s 10.26 GB/s 
+   loom_sysfs_0: ROCE RX pkgs: 196957977 ROCE TX pkgs: 196957964 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 196957976 ROCE TX pkgs: 196957964 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:05:06 G5 DONE
+== 11:05:06 commands g5_rest.cmds END
+== 11:05:07 commands g55_big.cmds
+== 11:05:09 copy failed
+WHY moe big_1: PASS MoE pack 32 tokens dispatch p50 41.0 together 70.1 MoE pack 128 tokens dispatch p50 81.9 together 172.8 MoE pack 512 tokens dispatch p50 229.6 together 474.7 MoE pack 1024 tokens dispatch p50 429.1 together 890.9
+WHY moe big_2: PASS MoE pack 32 tokens dispatch p50 37.3 together 69.8 MoE pack 128 tokens dispatch p50 81.8 together 173.0 MoE pack 512 tokens dispatch p50 229.0 together 475.0 MoE pack 1024 tokens dispatch p50 428.6 together 891.2
+WHY moe big_3: PASS MoE pack 32 tokens dispatch p50 36.6 together 69.6 MoE pack 128 tokens dispatch p50 81.9 together 172.6 MoE pack 512 tokens dispatch p50 229.8 together 475.4 MoE pack 1024 tokens dispatch p50 429.1 together 889.4
+WHY moe big1c_1: PASS MoE pack 1024 tokens dispatch p50 448.8 together 911.8
+== 11:05:30 G55 DONE
+== 11:05:30 commands g55_big.cmds END
+== 11:05:30 commands g6_flowcsr.cmds
+WHY flow csr: 10.30 GB/s 10.32 GB/s 10.34 GB/s 10.32 GB/s 10.34 GB/s 10.34 GB/s 10.23 GB/s 10.25 GB/s 10.28 GB/s 10.25 GB/s 10.27 GB/s 10.27 GB/s 
+WHY rccl oneway: RCCL OVER LOOM PASS (oneway) ok send 0 -> 1 67108864 B p50 7193.0 us 
+WHY rccl bothways: RCCL OVER LOOM PASS (bothways) ok send both ways 67108864 B p50 11457.7 us 
+   loom_sysfs_0: ROCE RX pkgs: 204259624 ROCE TX pkgs: 204259610 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 204259623 ROCE TX pkgs: 204259610 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:06:00 G6 DONE
+== 11:06:00 commands g6_flowcsr.cmds END
+== 11:06:01 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 11:07:58 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_0948_std_verify)

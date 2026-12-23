@@ -1,0 +1,7 @@
+# 5. Back-to-back rounds with the arrival marks (rate of rows 1/4 .. 3/4), and the cards' wait counters around single runs of 512 tokens: copy engine (pack) against GPU stores (4 groups = 16 waves)
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc/gpu_moe_new $G:$W/gpu_moe_n2 && on "chmod 755 $W/gpu_moe_n2" || say "copy failed"; PROG=gpu_moe_n2
+WL="30 44 48 66 67 68 69 70 72 73 82 84 91 92 97 98 112 113 $(seq -s ' ' 114 143) 207 249 250 251 252 253"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
+for k in 1 2 3; do for b in 1 8; do moe_env mback${b}_$k "$best MOE_BACK=$b MOE_REPS=400"; done; done
+for v in pack store; do e="$best"; [ $v = store ] && e="MOE_ONLY=store MOE_STORE_GROUPS=4"; snap ${v}.0; moe_env csr${v}_1 "$e MOE_T=512 MOE_REPS=400"; snap ${v}.1; done
+st; say "G4 DONE"; PROG=

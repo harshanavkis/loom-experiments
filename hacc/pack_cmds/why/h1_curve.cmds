@@ -1,0 +1,14 @@
+# Why is Loom's two-way MoE dispatch at 9.1-9.3 GB/s (32-512 tokens) and faster further on (1024)? Not: page faults (0 in 400 rounds), pauses, GPU clock, copy piece, packet limit. Time or address?
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; scp -q -o BatchMode=yes $UCS/gpu_moe_big $GST/{gpu_flow,csrs} $G:$W/ && on "chmod 755 $W/gpu_moe_big" || say "copy failed"
+moe_env() { # moe_env <name> <env both> [<env of GPU 1>] [<env of GPU 0>]
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 ${3:-} LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_moe_big server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 ${4:-} LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe_big 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log" && echo "CURVE $1: PASS $(grep -hoE 'MoE [a-z]+ +[0-9]+ tokens|dispatch p50 +[0-9.]+' "$OUT/moe_$1.gpu0.log" | tr -s ' ' | paste -sd' ')" || { echo "CURVE $1: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$1.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+best="MOE_ONLY=pack MOE_CHUNKS=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_CURVE=1 MOE_REPS=200"
+moe_env base_1 "$best MOE_T=512" && {
+moe_env big_1 "$best MOE_T=1024"
+moe_env one0_1 "$best MOE_T=1024 MOE_ONEWAY=0"; moe_env one1_1 "$best MOE_T=1024 MOE_ONEWAY=1"
+for k in 1 2; do moe_env dst_$k "$best MOE_T=512 MOE_OFF_DST=2359296"; moe_env src_$k "$best MOE_T=512 MOE_OFF_SRC=2359296"; moe_env both_$k "$best MOE_T=512 MOE_OFF_DST=2359296 MOE_OFF_SRC=2359296"; done
+moe_env skew_1 "$best MOE_T=1024 MOE_SKEW=60"; moe_env host_1 "$best MOE_T=1024 MOE_HOSTRX=1"
+moe_env base_2 "$best MOE_T=512"; moe_env big_2 "$best MOE_T=1024"; }
+st; say "H1 DONE"

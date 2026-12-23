@@ -1,0 +1,15 @@
+# Why is Loom slower in packed MoE (short two-way transfers, ~9.1 GB/s each way) than in long two-way streams (10.2-10.5)? 1. the GPUs' clocks in both (idle: fclk 400 MHz)
+scp -q -o BatchMode=yes $GST/{gpu_moe,gpu_flow,csrs} $G:$W/ || say "copy failed"
+moe_env() { # moe_env <name> <env> : both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./${PROG:-gpu_moe} server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./${PROG:-gpu_moe} 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log" && echo "WHY moe $1: PASS $(grep -hoE 'MoE [a-z]+ +[0-9]+ tokens|dispatch p50 +[0-9.]+|together +[0-9.]+' "$OUT/moe_$1.gpu0.log" | tr -s ' ' | paste -sd' ')" || { echo "WHY moe $1: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$1.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+flow() { # flow <name> <env>
+    PORT=$((PORT + 10)); T=60 on "cd $W && env $2 GPU_SEND=1 RX=1 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$1.r1.log" & local sp=$!; sleep 3
+    T=55 on "cd $W && env $2 GPU_SEND=0 RX=0 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$1.r0.log"; wait $sp; echo "WHY flow $1: $(grep -hoE 'both at once.*GB/s' "$OUT"/flow_$1.r?.log | grep -oE '[0-9.]+ GB/s' | tr '\n' ' ')$(grep -hE '^FAIL' "$OUT"/flow_$1.r?.log | head -1)"; }
+clk() { T=30 on "for i in \$(seq $2); do rocm-smi --showclocks 2>/dev/null | grep -E 'GPU\[[01]\].*(fclk|socclk|sclk|mclk)' | grep -oE 'GPU\[.\]|[a-z]+clk|\([0-9]+Mhz\)' | paste -sd' ' ; done" > "$OUT/clk_$1.log"; echo "CLK $1: $(grep -oE 'GPU\[0\] fclk \([0-9]+Mhz\)' "$OUT/clk_$1.log" | grep -oE '[0-9]+Mhz' | sort | uniq -c | tr -s ' ' | tr '\n' ';') sclk $(grep -oE 'GPU\[0\] sclk \([0-9]+Mhz\)' "$OUT/clk_$1.log" | grep -oE '[0-9]+Mhz' | sort | uniq -c | tr -s ' ' | tr '\n' ';')"; }
+best="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1"
+clk idle 6
+(sleep 5; clk moe128 25) & moe_env clk128 "$best MOE_T=128 MOE_REPS=4000"; wait $!
+(sleep 5; clk flow 12) & flow clk "FLOW_MIB=4096 FLOW_MODES=0 FLOW_REPS=12"; wait $!
+say "G1 DONE"

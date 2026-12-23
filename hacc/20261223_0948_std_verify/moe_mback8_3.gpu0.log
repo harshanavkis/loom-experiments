@@ -1,0 +1,25 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x3998dc, VADDR 00007014c0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x1bc595, VADDR 00007fcc40000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x701581400000, 6208 KiB, the card sees it at 0x701480000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x701440000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+8 rounds back to back, the last one timed
+ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    32.2 us, combine    36.3 us, together    68.5 us (experts 11.5; gather 4.5); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 10.9 | gather 4.5, commands written 3.5, released 5.9, doorbell 7.7 | other's first word here 12.6, last word 31.4, flag 32.2
+     quarters pack  32: rows np/4 15.7, np/2 21.0, 3np/4 25.8
+ok   Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    79.0 us, combine    90.9 us, together   169.9 us (experts 13.3; gather 4.3); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 3.8 | gather 4.3, commands written 3.5, released 6.1, doorbell 7.8 | other's first word here 19.8, last word 78.2, flag 79.0
+     quarters pack 128: rows np/4 33.6, np/2 48.5, 3np/4 63.2
+ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   228.2 us, combine   247.0 us, together   475.2 us (experts 18.1; gather 7.5); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 3.8 | gather 7.5, commands written 4.2, released 9.6, doorbell 11.2 | other's first word here 22.9, last word 227.5, flag 228.2
+     quarters pack 512: rows np/4 77.1, np/2 132.2, 3np/4 186.9
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

@@ -1,0 +1,6 @@
+# 6. What else differs between MoE and the long streams: the copy pieces, the number of chunks, the packet limit, the length of a stream (flow: 8 MiB instead of 512, a TCP round between streams)
+PROG=gpu_moe_n2
+for k in 1 2; do moe_env piece1M_$k "MOE_ONLY=pack MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_PIECE=4194304 MOE_T=512 MOE_BACK=8 MOE_REPS=400"; moe_env c4b8_$k "$best MOE_T=512 MOE_BACK=8 MOE_REPS=400"
+    moe_env win64_$k "$best MOE_TXWIN=64 MOE_T=512 MOE_BACK=8 MOE_REPS=400"; moe_env win16_$k "$best MOE_TXWIN=16 MOE_T=512 MOE_BACK=8 MOE_REPS=400"; done
+flow short "FLOW_MIB=8 FLOW_MODES=0 FLOW_REPS=20"; flow long "FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4"
+st; say "G5 DONE"; PROG=

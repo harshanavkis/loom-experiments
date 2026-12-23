@@ -1,0 +1,6 @@
+# 2. MOE_BACK=n: n rounds back to back in one kernel, the last one timed: does Loom's packed MoE reach the long streams' rate once the GPU is busy? 3. MOE_ONLY=store: GPU threads store the tokens
+# straight into the other GPU (uncached window, PACK on), as RCCL sends; how many waves?
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc/gpu_moe_new $G:$W/ && on "chmod 755 $W/gpu_moe_new" || say "copy failed"; PROG=gpu_moe_new
+if moe_env stck "MOE_ONLY=store MOE_REPS=100" && moe_env bkck "$best MOE_BACK=4 MOE_REPS=100"; then
+    for k in 1 2 3; do for b in 1 2 8; do moe_env back${b}_$k "$best MOE_BACK=$b MOE_REPS=400"; done; for g in 1 4 16; do moe_env store${g}_$k "MOE_ONLY=store MOE_STORE_GROUPS=$g MOE_REPS=400"; done; done
+fi; st; say "G2 DONE"; PROG=

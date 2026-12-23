@@ -1,0 +1,6 @@
+# 7. The same counters around long two-way streams (10.2-10.3 GB/s), to set beside MoE's; and around RCCL's stores (send both ways + all-reduce, 5.9 GB/s) and one-way sends (9.3)
+snap flow.0; flow csr "FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=6"; snap flow.1
+rm_f() { on "rm -f $W/librccl.so.1"; }; rm_f
+r1() { RCCL_ENV="RCCL_ONLY='$2'" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary"; echo "WHY rccl $1: $(tail -1 "$OUT/rccl_$1.summary") $(grep -h ' 67108864 B' "$OUT/rccl_$1.rank0.log" | grep -oE 'ok +[a-z].*B|p50 [0-9.]+ us' | tr -s ' ' | tr '\n' ' ')"; }
+snap oneway.0; r1 oneway "send 0 -> 1"; snap oneway.1; snap bothways.0; r1 bothways "send both ways"; snap bothways.1
+st; say "G6 DONE"; rm -f "$OUT/release"; touch "$OUT/release"

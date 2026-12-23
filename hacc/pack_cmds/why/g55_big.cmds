@@ -1,0 +1,3 @@
+# 6b. Does the lower rate belong to the first 1-2 MB of a two-way transfer? The same packed MoE with 1024 tokens a GPU (~4 MB each way; gpu_moe built with MOE_BIG)
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc/gpu_moe_big $G:$W/ && on "chmod 755 $W/gpu_moe_big" || say "copy failed"; PROG=gpu_moe_big
+for k in 1 2 3; do moe_env big_$k "$best MOE_REPS=200"; done; moe_env big1c_1 "MOE_ONLY=pack MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_T=1024 MOE_REPS=200"; say "G55 DONE"; PROG=
