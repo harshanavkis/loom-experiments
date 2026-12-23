@@ -6,4 +6,4 @@ if go; then pack 0; loom_rccl packoff15 4194304 > "$OUT/rccl_packoff15.summary" 
 st_arm() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./stamps arm" | tail -1; done; }
 st_dump() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 60 ./stamps dump st.$d && gzip -f st.$d" | tail -1; scp -q -o BatchMode=yes $G:$W/st.$d.gz "$OUT/stamps_$1.$d.gz"; done; }
 if go; then for s in 0 4 12 15; do land $s || break; Q="MOE_ONLY=pack MOE_CHUNKS=1 $B MOE_REPS=12 MOE_T=512"; st_arm; moe st512_l$s "$Q"; st_dump t512_l$s; st_arm; moe stone_l$s "$Q MOE_ONEWAY=0"; st_dump one_l$s; done; fi
-land 0; st; say "LAND FULL DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_land.py "$OUT"; touch "$OUT/release"
+land 0; st; say "LAND FULL DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_land.py "$OUT"
