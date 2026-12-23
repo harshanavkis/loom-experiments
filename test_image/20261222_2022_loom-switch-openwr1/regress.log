@@ -1,0 +1,96 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: 9094f55e Revert "shell, loom_switch: up to 64 host writes open at once (N_OUTSTANDING_WR)", 2026-12-22
+
+=== software: rebuild on clara, copy to amy and rose (20:24:22)
+[100%] Built target ce_colln
+[100%] Built target loom_scatter
+
+=== health (20:24:26)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 6 days 10:29,  6 users,  load average: 0.60, 0.31, 0.19 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up  15:32,  1 user,  load average: 1.88, 1.39, 1.23 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== 3. CPU puts through the window (uwin_probe 1 MiB) (20:24:27)
+-- amy: ok   bulk: 1048576 bytes, flag seen after 689.8 us (1.52 GB/s) G2 PASS 
+-- rose: ok   bulk: 1048576 bytes, flag seen after 927.7 us (1.13 GB/s) G2 PASS 
+
+=== B. exact bytes (loom_bytes, amy's stores and loads -> rose's memory) (20:24:28)
+-- U1 STORES PASS (256 of 256 exact) U5 LOADS TO LINE END (0 of 3 end-of-export loads exact) LOOM BYTES PASS
+
+=== W. a window anywhere in the uwin (loom_bigwin, amy's window at the top of its uwin and at 0 -> rose's memory) (20:24:31)
+-- bigwin: uwin 131072 MiB, window 512 MiB at 0x1fe0000000: bulk 0.26 GB/s (top) vs 0.23 GB/s (low) LOOM BIGWIN PASS
+   top (uwin 0x1fe0000000): loads at 6 points: 0 wrong; stores: 0 bytes wrong
+   top (uwin 0x1fe0000000): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.26 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+   low (uwin 0): loads at 6 points: 0 wrong; stores: 0 bytes wrong
+   low (uwin 0): bulk 16 MiB at window offset 0xf800000..0x10800000: 0.23 GB/s (CPU stores to the read behind them), 0 of 2097152 words wrong
+
+=== G. CPU gets (get_bench, rose reads amy) (20:24:35)
+-- CPU gets (rose reads amy):  ok 8 B load: median 7.35 us, p99 7.69 us, min 7.18 us;  ok 16384 B: median 88.80 us, 0.185 GB/s, 301.0 reads per transfer
+   GET BENCH PASS
+
+=== L. CPU-store latency, host -> host (uwin_pingpong, 4100 rounds, one-way p50) (20:24:40)
+-- 0 B: one-way p50 4025 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 64 B: one-way p50 4245 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+-- 4096 B: one-way p50 9025 ns UWIN PINGPONG PASS UWIN PINGPONG PASS 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (20:24:53)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== P. PTDMA puts, host -> network -> peer host, acked (ce_remote --engine ptdma --ptq-user --ack) (20:24:54)
+-- 4096 B x 1024: landed 5.10 7.39 6.37 7.26 7.40 7.34 7.40 7.31 7.34 7.32 7.33 | G4 PASS G4 PASS 
+-- 1048576 B x 64: landed 12.11 12.39 12.39 12.39 12.40 12.40 12.40 12.40 12.40 12.39 12.39 | G4 PASS G4 PASS 
+-- 16777216 B x 4: landed 12.14 12.38 12.38 12.37 12.38 11.99 12.39 12.38 12.38 12.38 12.39 | G4 PASS G4 PASS 
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (20:25:08)
+-- PTDMA reads: 4 KiB 9.19 us, 64 KiB 4.498 GB/s, 16 MiB 11.861 GB/s; read-ahead reads 516392, blocks 34945, streams 90
+   64 KiB flag times: min 14.47 p10 14.52 p90 14.64 max 14.67 (n 20) | GET BENCH PASS
+
+=== C. collectives, 2 ranks over PTDMA (ce_coll --engine ptdma --ptq-user --acked) (20:25:13)
+-- ag 65536 verify: 11.30 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- a2a 65536 verify: 8.66 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- bc 65536 verify: 15.97 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ar_ring 1048576 verify: 124.73 us, server: verify: 0 blocks seen before their data (flag ahead of data) client: verify: 0 blocks seen before their data (flag ahead of data) COLL PASS COLL PASS 
+-- ag 1048576: 93.95 us, server: 0 of 262144 result words wrong client: 0 of 262144 result words wrong COLL PASS COLL PASS 
+-- ar_ring 65536: 18.49 us, server: 0 of 16384 result words wrong client: 0 of 16384 result words wrong COLL PASS COLL PASS 
+
+=== S. stamps: every point once per round (uwin_pingpong 0 B, 1100 rounds) (20:25:40)
+-- amy: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+-- rose: data_in=1100 post=1100 to_stack=1100 ack=1100 rq_wr=1100 from_stack=1100 land_wr=1100 land_beat=1100 land_done=1100 
+
+=== PTDMA engines back to the stock driver (20:25:45)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (20:25:46)
+amy: up 6 days 10:30,  6 users,  load average: 0.67, 0.38, 0.23 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2315197 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up  15:34,  1 user,  load average: 1.38, 1.36, 1.23 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 2315197 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261216_2253_loom-switch-w38hdr1g/regress/metrics.tsv (20:25:48)
+uwin_probe_amy                             1.15       1.52   +32.2%  
+uwin_probe_rose                            1.20       1.13    -5.8%  
+bytes_stores_exact                          256        256    +0.0%  
+bytes_end_loads_exact                         0          0           
+bigwin_uwin_mib                          131072     131072    +0.0%  
+bigwin_bulk_top_gbs                        0.24       0.26    +8.3%  
+cpuget_load8_us                            7.38       7.35    -0.4%  
+cpuget_16K                                0.183      0.185    +1.1%  
+pingpong_0_p50_ns                          3990       4025    +0.9%  
+pingpong_64_p50_ns                         4240       4245    +0.1%  
+pingpong_4096_p50_ns                      10455       9025   -13.7%  CHECK
+ptdma_put_4096_landed                     7.555      7.335    -2.9%  
+ptdma_put_1048576_landed                  12.39     12.395    +0.0%  
+ptdma_put_16777216_landed                 12.39      12.38    -0.1%  
+ptdma_read_4096_us                         9.22       9.19    -0.3%  
+ptdma_read_65536                          4.495      4.498    +0.1%  
+ptdma_read_16777216                      11.863     11.861    -0.0%  
+coll_ag_1048576_us                        93.83      93.95    +0.1%  
+coll_ar_ring_65536_us                     18.32      18.49    +0.9%  
+stamps_points_off_amy                         0          0           
+stamps_points_off_rose                        0          0           
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+1 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261222_2022_loom-switch-openwr1/regress)

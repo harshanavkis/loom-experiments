@@ -1,0 +1,7 @@
+# One limit at a time (as yesterday d_diag; budget.py <OUT> d1-256-n1 ...): cycles a write, waits for a done (131); packets in flight 2..32
+go && {
+A="STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES=4 STORE_WIDTHS=16 STORE_REPS=12"; B="STORE_MAPS=uc STORE_KINDS=plain STORE_WAVES=1 STORE_WIDTHS=8 STORE_REPS=6"
+pack 1; for n in 1 0; do numa_run d1-256-n$n $n "$A"; numa_run d1-64-n$n $n "$B"; done
+for w in 2 4 8 16 32; do numa_run d2-w$w 1 "$A STORE_TXWIN=$w"; done
+}
+pack 0; st; say "DIAG DONE"

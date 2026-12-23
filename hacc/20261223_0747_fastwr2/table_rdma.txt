@@ -1,0 +1,30 @@
+failures or wrong values: 0
+
+ONE WAY, GPU memory -> the other GPU, us p50
+    bytes stores PACK off stores PACK on    copy engine    RDMA by GPU
+        0           5.76           5.76           6.52              -
+        8              -              -              -          12.64
+       64           8.00           7.92           7.36          13.20
+      256           8.08           8.00           7.36          13.04
+     1024           8.08           8.08           7.40          13.20
+     4096           8.40           8.40           7.36          12.80
+     8192              -              -           7.92              -
+    16384          18.40          10.80           8.00          13.20
+    65536          62.40          23.28          10.64          16.40
+   262144         198.88          73.44          20.40              -
+  1048576         732.56         272.24          56.88              -
+  4194304              -              -         184.24              -
+
+STREAM 64 MiB, GB/s by message size (n runs)
+    bytes copy eng w16 copy eng w32  RDMA by GPU
+     4096         7.14         7.14         1.37  (18, 3)
+    16384            -            -         5.11  (0, 3)
+    65536        11.63        11.64        10.50  (18, 3)
+   262144            -            -        10.52  (0, 3)
+  1048576        12.11        12.11        10.55  (18, 3)
+
+MoE dispatch + combine together, us p50
+ tokens Loom direct   Loom pack   RDMA direct   RDMA pack
+     32       81.20       74.50         98.10       64.60
+    128      225.35      179.60        330.60      169.40
+    512      650.00      481.70       1065.40      504.20

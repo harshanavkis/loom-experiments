@@ -1,0 +1,4 @@
+# The rest of the booking: the whole RCCL check again and again, PACK on, until 15 min before the end; stops at the first failure
+if go; then pack 1; csr2 soak.0; m=0; while [ $(( $(TZ=Europe/Zurich date -d "$END" +%s) - $(date +%s) )) -gt 900 ]; do RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl soak 67108864 > "$OUT/rccl_soak.summary"; r=$?
+    [ $r = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_soak.rank?.log && m=$((m + 1)) || { stop "soak failed after $m good runs"; break; }; echo $m > "$OUT/soak.count"; done; csr2 soak.1; echo "SOAK: $m good runs"; fi
+pack 0; st; say "SOAK DONE"

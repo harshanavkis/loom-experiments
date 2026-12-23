@@ -1,0 +1,9 @@
+# Added 09:17: does the ORDER of the addresses decide? 256 B writes nearly in order (uncached window, 4 B stores, 1 and 4 waves) against the scattered ones of the cached window (d1-256), near and far memory
+if go; then pack 1; for n in 1 0; do numa_run ord-uc-n$n $n "STORE_MAPS=uc STORE_KINDS=plain STORE_WAVES='1 4' STORE_WIDTHS=4 STORE_REPS=6"; done; for n in 1 0; do numa_run ord-w1-n$n $n "STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES=1 STORE_WIDTHS=16 STORE_REPS=6"; done; fi
+say "ORDER DONE"
+# RCCL over the network card (today's way), then PyTorch, PACK off / on (yesterday: h_apps h2, h3)
+if go; then
+for k in 1 2 3; do rccl net$k 67108864 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" > "$OUT/rccl_net$k.summary"; done; rccl asis1 67108864 NCCL_IB_DISABLE=1 > "$OUT/rccl_asis1.summary"; say "H2 DONE"
+if torch_ready; then torch_both; for k in 1 2 3; do for p in 0 1; do n=p$([ $p = 1 ] && echo on || echo off)$k; pack $p && csr2 torch_$n.0 && RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_loom $n | tail -1 || break 2; csr2 torch_$n.1; done; done; torch_pair pnet1 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" | tail -3; fi
+fi
+pack 0; st; say "APPS DONE"

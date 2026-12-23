@@ -1,0 +1,18 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x2eba3e, VADDR 00007badc0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xee8c54, VADDR 000077ffc0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+info MMU before: page faults (126) 30, longest miss run (166) 13902552, drain cycles (207) 0
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 10
+ok   uc: window mapped with MTYPE_UC: 35651584 bytes at 0x7bab00000000 (GEM handle 1, placed by one submission)
+GPU 0 stores into card loom_fpga's rdma window -> network -> the other card -> host memory; 16 MiB a case, packet limit 32
+info vis  uc  plain a store without a fence (kernel spins 50 ms, then releases): landed after 255376.2 us = only with the release (held in the L2)
+ok   uc  plain waves   1 width  8: 2.114 GB/s (GPU done 3833 us, far side saw the flag 3896 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 4653 (full 4006, idle-closed 1, cut 646) masked writes 1 drops 0 | 3605 B a packet; landed 0 packets + 1 masked
+ok   uc  plain waves   1 width  8: 1.965 GB/s (GPU done 4667 us, far side saw the flag 4776 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 4815 (full 3918, idle-closed 195, cut 702) masked writes 1 drops 0 | 3484 B a packet; landed 0 packets + 1 masked
+ok   uc  plain waves   1 width  8: 1.939 GB/s (GPU done 4784 us, far side saw the flag 4909 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 4813 (full 3810, idle-closed 188, cut 815) masked writes 1 drops 0 | 3485 B a packet; landed 0 packets + 1 masked
+ok   uc  plain waves   1 width  8: 1.930 GB/s (GPU done 4833 us, far side saw the flag 4960 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 4815 (full 3774, idle-closed 186, cut 855) masked writes 1 drops 0 | 3484 B a packet; landed 0 packets + 1 masked
+ok   uc  plain waves   1 width  8: 1.891 GB/s (GPU done 5007 us, far side saw the flag 5145 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 4653 (full 3955, idle-closed 0, cut 698) masked writes 1 drops 0 | 3605 B a packet; landed 0 packets + 1 masked
+ok   uc  plain waves   1 width  8: 1.971 GB/s (GPU done 4661 us, far side saw the flag 4776 us); wrong words 0 | bursts 262145 (1 beat 262145, 2-4 0, >4 0, misaligned 0) rdma packets 4650 (full 3960, idle-closed 0, cut 690) masked writes 1 drops 0 | 3607 B a packet; landed 1 packets + 1 masked
+info MMU after: page faults (126) 30, longest miss run (166) 13902552, drain cycles (207) 0
+GPU STORE PASS (1 mappings)
+rc 0

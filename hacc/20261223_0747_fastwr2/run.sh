@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+START='2026-12-23 08:52' END='2026-12-23 12:00' OUT=/home/harshanavkis/loom-experiments/hacc/20261223_0747_fastwr2 DRV=/scratch/harshanavkis/loom-proj/hacc-two-k6.8.0-163 STAGE=/scratch/harshanavkis/loom-proj/hacc-stage-fastwr1 BYTES=1 WINS= HOLD=10 exec bash /home/harshanavkis/loom-experiments/hacc/gpu/start_when_logged_in.sh > /home/harshanavkis/loom-experiments/hacc/20261223_0747_fastwr2/start.log 2>&1

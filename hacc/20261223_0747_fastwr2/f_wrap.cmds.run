@@ -1,0 +1,10 @@
+# The counter overflow (8a046e33): push both cards to ~40,000 below 2^23 writes under 64 B with 8 B ping-pongs, then RCCL with PACK off and on across it (yesterday's image hung here)
+small() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 113" | awk '$1 == 113 {printf "%s ", $NF}'; done; }
+push() { # push <target count>: ping-pong until the larger of the two is there
+    local s r; for t in 1 2 3; do s=$(small | tr ' ' '\n' | sort -n | tail -1); r=$(( $1 - s )); [ $r -gt 1500 ] || break; [ $t = 1 ] && r=$((r / 20)); PORT=$((PORT + 10))
+        T=290 on "cd $W && LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W timeout 285 ./uwin_pingpong_v --server --port $PORT --size 8 --rounds $((r / PER))" > "$OUT/push_$t.server.log" & sp=$!; sleep 3
+        T=285 on "cd $W && LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W timeout 280 ./uwin_pingpong_v --client 127.0.0.1 --port $PORT --size 8 --rounds $((r / PER))" > "$OUT/push_$t.client.log"; wait $sp
+        local n; n=$(small | tr ' ' '\n' | sort -n | tail -1); [ $t = 1 ] && PER=$(( (n - s) / (r / PER) )); [ "$PER" -ge 1 ] || PER=1; echo "WRAP: push $t: $r wanted, now $(small) ($PER per round) $(date +%T)"; done; }
+if go; then pack 0; PER=1; echo "WRAP: small writes landed $(small)"; push $((8388608 - 40000)); for k in 1 2 3; do for p in 0 1; do pack $p; RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl wrap$p-$k 67108864 > "$OUT/rccl_wrap$p-$k.summary"; r=$?
+    echo "WRAP: RCCL PACK $p run $k: rc $r, small writes now $(small)"; [ $r = 0 ] || { stop "RCCL across 2^23 failed"; break 2; }; done; done; fi
+pack 0; st; say "WRAP DONE"

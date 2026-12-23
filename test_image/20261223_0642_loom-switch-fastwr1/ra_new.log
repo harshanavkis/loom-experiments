@@ -1,0 +1,38 @@
+hosthog: under the parent's claim (off (no hosthog for dev runs))
+regress.sh: c88c9ba2 shell: a lock during an open page fault no longer loses the request and leaves the TLB locked (test tb_tlb_wr Q), 2026-12-23
+
+=== software: rebuild on clara, copy to amy and rose (06:46:30)
+[100%] Built target ce_coll
+[100%] Built target loom_bigwin
+
+=== health (06:46:35)
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+amy: up 6 days 20:51,  6 users,  load average: 1.07, 0.58, 0.29 U280 IP 0a000001, V80 driver nodes 0  | ROCE TX pkgs: 111463927 PSN drop cnt: 0 Retrans cnt: 0 
+zsh:1: no matches found: /sys/kernel/loom_versal_sysfs_*
+rose: up 1 day  1:54,  0 users,  load average: 0.41, 0.36, 0.26 U280 IP 0a000003, V80 driver nodes 0  | ROCE TX pkgs: 111463927 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== PTDMA engines to ptdma_q (0000:e8:00.2) (06:46:36)
+   amy: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+   rose: claimed 0000:e8:00.2 -> /dev/ptq_0000_e8_00_2
+
+=== R. PTDMA window reads (get_bench --ptq, rose's engine reads amy's host memory through Loom) (06:46:36)
+-- PTDMA reads: 4 KiB 9.20 us, 64 KiB 4.495 GB/s, 16 MiB 11.864 GB/s; read-ahead reads 8722630, blocks 560900, streams 600
+   64 KiB flag times: min 14.44 p10 14.49 p90 14.66 max 22.95 (n 100) | GET BENCH PASS
+
+=== PTDMA engines back to the stock driver (06:46:41)
+   amy: released 0000:e8:00.2 -> ptdma
+   rose: released 0000:e8:00.2 -> ptdma
+
+=== health after (06:46:42)
+amy: up 6 days 20:51,  6 users,  load average: 1.22, 0.62, 0.30 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 112799261 PSN drop cnt: 0 Retrans cnt: 0 
+rose: up 1 day  1:55,  0 users,  load average: 0.57, 0.40, 0.28 kernel BUG/Oops/AER since the start: 0, IOMMU faults: 0 | ROCE TX pkgs: 112799261 PSN drop cnt: 0 Retrans cnt: 0 
+
+=== compared with /home/harshanavkis/loom-experiments/test_image/20261223_0642_loom-switch-fastwr1/regress/metrics.tsv (06:46:43)
+ptdma_read_4096_us                         9.16       9.20    +0.4%  
+ptdma_read_65536                          4.480      4.495    +0.3%  
+ptdma_read_16777216                      11.863     11.864    +0.0%  
+kernel_errors_amy                             0          0           
+kernel_errors_rose                            0          0           
+0 metric(s) to CHECK
+
+REGRESS DONE (logs /home/harshanavkis/loom-experiments/test_image/20261223_0642_loom-switch-fastwr1/ra_new)

@@ -1,0 +1,15 @@
+# Added 09:18: does the UNCACHED window (256 B pieces nearly in order: 11.4 GB/s with 4 waves) also win with many waves, and when every wave writes its own slice (as RCCL's kernels)? kfd = cached, uc = uncached; PACK on
+if go; then pack 1; M="STORE_KINDS=plain STORE_WAVES='1 4 16 64 256 1024' STORE_WIDTHS='4 8 16' STORE_REPS=3"
+for n in 1 0; do numa_run map-uc-n$n $n "STORE_MAPS=uc $M"; numa_run map-kfd-n$n $n "STORE_MAPS=kfd $M"; numa_run map-ucsl-n$n $n "STORE_MAPS=uc STORE_SLICES=1 $M"; numa_run map-kfdsl-n$n $n "STORE_MAPS=kfd STORE_SLICES=1 $M"; done
+numa_run map-nt-n1 1 "STORE_MAPS='kfd uc' STORE_KINDS=nt STORE_WAVES='4 16 256' STORE_WIDTHS='4 16' STORE_REPS=3"; fi
+say "MAPS DONE"
+# Loom's counterparts of gpu_rdma lat / stream on THIS image: the GPUs' own stores (gpu_pp, PACK off and on) and the copy engine started by the GPU (gpu_sdma pair), GPU memory -> the other GPU's memory
+if go; then for p in 0 1; do pack $p; for k in 1 2 3; do PORT=$((PORT + 10)); T=95 on "$L 85 env TXWIN=32 ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/pp_p$p-$k.server.log" & sp=$!; sleep 5
+    T=90 on "$L 80 env TXWIN=32 ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/pp_p$p-$k.client.log"; wait $sp; echo "PP PACK $p run $k: $(grep -E '^(FAIL|GPU PP)' "$OUT/pp_p$p-$k.client.log" | tail -1 | cut -c1-100)"; done; done; fi
+if go; then pack 1; for k in 1 2 3; do for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 1 loom_fpga 0"; do set -- $pr; PORT=$((PORT + 10)); T=165 on "cd $W && LOOM_DEV=$3 GPU=$4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 155 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/sdma_peer_gpu$4_$k.log" & sp=$!; sleep 5
+    T=150 on "cd $W && LOOM_DEV=$1 GPU=$2 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 140 ./gpu_sdma pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/sdma_from_gpu$2_$k.log"; wait $sp; echo "SDMA from GPU $2 run $k: $(grep -E '^(FAIL|GPU SDMA)' "$OUT/sdma_from_gpu$2_$k.log" | tail -1 | cut -c1-100)"; done; done; fi
+st; say "COUNTERPARTS DONE"
+# Endurance: the whole RCCL check again and again, PACK on, 10 minutes; then give the cards back (the RDMA baseline image comes next)
+if go; then pack 1; csr2 soak.0; m=0; t0=$(date +%s); while [ $(( $(date +%s) - t0 )) -lt 600 ]; do RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl soak 67108864 > "$OUT/rccl_soak.summary"; r=$?
+    [ $r = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_soak.rank?.log && m=$((m + 1)) || { stop "soak failed after $m good runs"; break; }; echo $m > "$OUT/soak.count"; done; csr2 soak.1; echo "SOAK: $m good runs"; fi
+pack 0; st; say "SOAK DONE"; touch "$OUT/release"

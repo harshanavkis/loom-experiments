@@ -1,0 +1,6 @@
+# RCCL over the network card (today's way), then PyTorch, PACK off / on (yesterday: h_apps h2, h3)
+if go; then
+for k in 1 2 3; do rccl net$k 67108864 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" > "$OUT/rccl_net$k.summary"; done; rccl asis1 67108864 NCCL_IB_DISABLE=1 > "$OUT/rccl_asis1.summary"; say "H2 DONE"
+if torch_ready; then torch_both; for k in 1 2 3; do for p in 0 1; do n=p$([ $p = 1 ] && echo on || echo off)$k; pack $p && csr2 torch_$n.0 && RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_loom $n | tail -1 || break 2; csr2 torch_$n.1; done; done; torch_pair pnet1 "NCCL_P2P_DISABLE=1 NCCL_IB_HCA=mlx5_0 NCCL_IB_GID_INDEX=3" | tail -3; fi
+fi
+pack 0; st; say "APPS DONE"

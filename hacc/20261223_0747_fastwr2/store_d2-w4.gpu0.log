@@ -1,0 +1,23 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x92b3b4, VADDR 00007fb1c0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x3af87a, VADDR 00007b79c0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+info MMU before: page faults (126) 34, longest miss run (166) 13902552, drain cycles (207) 0
+ok   kfd: window mapped (cached, NC) at 0x7faf00000000
+GPU 0 stores into card loom_fpga's rdma window -> network -> the other card -> host memory; 16 MiB a case, packet limit 4
+info vis  kfd plain a store without a fence (kernel spins 50 ms, then releases): landed after 305750.6 us = only with the release (held in the L2)
+ok   kfd plain waves   4 width 16: 1.825 GB/s (GPU done 5194 us, far side saw the flag 5154 us); wrong words 0 | bursts 65569 (1 beat 1, 2-4 65568, >4 0, misaligned 0) rdma packets 4264 (full 4047, idle-closed 19, cut 198) masked writes 1 drops 0 | 3934 B a packet; landed 3 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.866 GB/s (GPU done 5206 us, far side saw the flag 5193 us); wrong words 0 | bursts 65577 (1 beat 1, 2-4 65576, >4 0, misaligned 0) rdma packets 4263 (full 4047, idle-closed 20, cut 196) masked writes 1 drops 0 | 3935 B a packet; landed 3 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.869 GB/s (GPU done 5208 us, far side saw the flag 5209 us); wrong words 0 | bursts 65573 (1 beat 1, 2-4 65572, >4 0, misaligned 0) rdma packets 4268 (full 4074, idle-closed 18, cut 176) masked writes 1 drops 0 | 3930 B a packet; landed 3 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.876 GB/s (GPU done 5204 us, far side saw the flag 5205 us); wrong words 0 | bursts 65579 (1 beat 1, 2-4 65578, >4 0, misaligned 0) rdma packets 4264 (full 4072, idle-closed 18, cut 174) masked writes 1 drops 0 | 3934 B a packet; landed 3 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.876 GB/s (GPU done 5200 us, far side saw the flag 5202 us); wrong words 0 | bursts 65556 (1 beat 1, 2-4 65555, >4 0, misaligned 0) rdma packets 4266 (full 4105, idle-closed 19, cut 142) masked writes 1 drops 0 | 3932 B a packet; landed 3 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.876 GB/s (GPU done 5205 us, far side saw the flag 5208 us); wrong words 0 | bursts 65568 (1 beat 1, 2-4 65567, >4 0, misaligned 0) rdma packets 4271 (full 4000, idle-closed 19, cut 252) masked writes 1 drops 0 | 3927 B a packet; landed 4 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.875 GB/s (GPU done 5204 us, far side saw the flag 5206 us); wrong words 0 | bursts 65579 (1 beat 1, 2-4 65578, >4 0, misaligned 0) rdma packets 4270 (full 3990, idle-closed 19, cut 261) masked writes 1 drops 0 | 3928 B a packet; landed 4 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.738 GB/s (GPU done 5195 us, far side saw the flag 5198 us); wrong words 0 | bursts 65565 (1 beat 1, 2-4 65564, >4 0, misaligned 0) rdma packets 4263 (full 4128, idle-closed 19, cut 116) masked writes 1 drops 0 | 3935 B a packet; landed 4 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.866 GB/s (GPU done 5225 us, far side saw the flag 5213 us); wrong words 0 | bursts 65575 (1 beat 1, 2-4 65574, >4 0, misaligned 0) rdma packets 4264 (full 4100, idle-closed 18, cut 146) masked writes 1 drops 0 | 3934 B a packet; landed 4 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.870 GB/s (GPU done 5207 us, far side saw the flag 5208 us); wrong words 0 | bursts 65577 (1 beat 1, 2-4 65576, >4 0, misaligned 0) rdma packets 4266 (full 4054, idle-closed 18, cut 194) masked writes 1 drops 0 | 3932 B a packet; landed 3 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.872 GB/s (GPU done 5209 us, far side saw the flag 5210 us); wrong words 0 | bursts 65587 (1 beat 1, 2-4 65586, >4 0, misaligned 0) rdma packets 4268 (full 4084, idle-closed 19, cut 165) masked writes 1 drops 0 | 3930 B a packet; landed 5 packets + 1 masked
+ok   kfd plain waves   4 width 16: 1.871 GB/s (GPU done 5199 us, far side saw the flag 5200 us); wrong words 0 | bursts 65577 (1 beat 1, 2-4 65576, >4 0, misaligned 0) rdma packets 4265 (full 3984, idle-closed 19, cut 262) masked writes 1 drops 0 | 3933 B a packet; landed 4 packets + 1 masked
+info MMU after: page faults (126) 34, longest miss run (166) 13902552, drain cycles (207) 0
+GPU STORE PASS (1 mappings)
+rc 0
