@@ -1,0 +1,21 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x77d3ff000000, 6208 KiB, the card sees it at 0x77d300000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x77d2c0000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    28.0 us, combine    34.6 us, together    62.6 us (experts 18.6; gather 6.4); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.7 | gather 6.4, commands written 3.7, released 7.5, doorbell 9.0 | other's first word here 11.4, last word 27.0, flag 28.0
+     quarters pack  32: rows np/4 14.4, np/2 18.7, 3np/4 22.2
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    78.6 us, combine    75.4 us, together   153.9 us (experts 19.0; gather 6.7); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 38.4 | gather 6.7, commands written 3.7, released 8.0, doorbell 9.4 | other's first word here 10.9, last word 77.6, flag 78.6
+     quarters pack 128: rows np/4 26.9, np/2 43.5, 3np/4 60.3
+ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   229.3 us, combine   227.5 us, together   456.8 us (experts 22.4; gather 7.8); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 46.2 | gather 7.8, commands written 3.8, released 9.6, doorbell 10.9 | other's first word here 16.2, last word 228.6, flag 229.3
+     quarters pack 512: rows np/4 71.5, np/2 131.4, 3np/4 190.4
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

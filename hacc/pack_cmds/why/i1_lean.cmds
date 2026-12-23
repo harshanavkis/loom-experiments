@@ -1,0 +1,10 @@
+# The MoE program with all its test options is ~5 us slower at 32 tokens than this morning's. morning = hacc-gpu-stage/gpu_moe (12-20); lean1 = packed only, lean2 = token by token only (options fixed at compile time)
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; scp -q -o BatchMode=yes $GST/gpu_moe $UCS/gpu_moe_{new,lean1,lean2} $G:$W/ && on "chmod 755 $W/gpu_moe*; md5sum $W/gpu_moe*"
+moe_p() { # moe_p <program> <name> <env>
+    PORT=$((PORT + 10)); T=60 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./$1 server $PORT; echo rc \$?" > "$OUT/moe_$2.gpu1.log" & local sp=$!; sleep 3
+    T=55 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./$1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$2.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu1.log" && echo "LEAN $2: PASS" || echo "LEAN $2: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$2.gpu?.log | head -2 | cut -c1-150)"; }
+K="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000"; Q="MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000"
+for k in 1 2 3 4 5; do [ $(date +%s) -lt $(TZ=Europe/Zurich date -d '2026-12-23 11:56:30' +%s) ] || break
+    moe_p gpu_moe morning_$k "$K"; moe_p gpu_moe_lean1 leanpack_$k "$K"; moe_p gpu_moe_lean2 leantoken_$k "$Q"; moe_p gpu_moe_lean1 leanpack2_$k "${K/CHUNKS=4/CHUNKS=2}"; moe_p gpu_moe_new allpack_$k "$K"; done
+st; say "LEAN DONE"; touch "$OUT/release"
