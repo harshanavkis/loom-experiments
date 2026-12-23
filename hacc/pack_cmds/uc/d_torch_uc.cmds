@@ -1,4 +1,4 @@
 # PyTorch with ITS OWN, unchanged RCCL over Loom: only libloom_rccl.so preloaded, uncached window, no flusher; fenced + cached as this morning for comparison
 if go; then pack 1; if torch_ready; then torch_both; for k in 1 2 3; do RCCL_ENV="LOOM_RCCL_MAP=uc LOOM_RCCL_FLUSH=none" torch_loom uc_orig_$k | tail -1 | sed 's/^/UC TORCH /'; done
-    RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 LOOM_FLUSH_GAP=50" torch_loom cached_fenced_1 | tail -1 | sed 's/^/UC TORCH /'; fi; fi
+    RCCL_ENV="LD_PRELOAD=$W/libloom_rccl.so:$W/librccl.so.1 $OLDWAY LOOM_FLUSH_GAP=50" torch_loom cached_fenced_1 | tail -1 | sed 's/^/UC TORCH /'; fi; fi
 st; say "TORCH UC DONE"

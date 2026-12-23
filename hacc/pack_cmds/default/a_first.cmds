@@ -1,7 +1,7 @@
 # U55C image with everything (loom-u55c-fastwr1-opt2: 64 open host writes, fast translation, faster unpacking, 3 bug fixes), 2026-12-23. a: helpers for all files + the first answer.
 # Files a-g run in this order, each only while $OUT/STOP does not exist; a failure creates it. Before: 4.60 GB/s (4 waves x 16 B, PACK on, node 1); expected 10.5-11 (ESTIMATE), less if CSR 131 (waits for a done) is high.
 rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ] || { say "SKIPPED: $(cat "$OUT/STOP")"; return 1; }; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
-scp -q -o BatchMode=yes $GST/{gpu_store,csrs,rccl_check,gpu_moe,gpu_loom,gpu_flags,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || stop "copy failed"      # fenced RCCL: without it wrong values
+scp -q -o BatchMode=yes $GST/{gpu_store,csrs,rccl_check,gpu_moe,gpu_loom,gpu_flags,libloom_rccl.so} $G:$W/ || stop "copy failed"      # RCCL as it is: the window is uncached (README 3.16)
 WL="48 66 67 68 73 82 84 91 92 97 98 112 113 $(seq -s ' ' 114 143) 249 250 251 252 253"
 pack() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$1" > /dev/null; done
     local r; r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248" | awk '$1 == 248 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] && echo "PACK $1 on both cards" || { echo "PACK NOT SET: read back '$r'"; return 1; }; }

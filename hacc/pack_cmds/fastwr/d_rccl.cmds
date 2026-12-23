@@ -1,7 +1,7 @@
 # Unchanged RCCL over Loom (4 B - 64 MiB) and MoE, PACK off / on alternating (yesterday: g_rccl)
 if go; then
 good=1; for k in 1 2 3; do for p in 0 1; do n=$([ $p = 1 ] && echo on || echo off)$k; pack $p || { good=0; break 2; }; csr2 rccl_$n.0
-    RCCL_ENV="LOOM_FLUSH_GAP=50" loom_rccl $n 67108864 > "$OUT/rccl_$n.summary"; r=$?; csr2 rccl_$n.1; echo "RCCL PACK $n: $(grep -E 'RCCL OVER LOOM|FAIL' "$OUT/rccl_$n.summary" | head -2 | tr '\n' ' ')"
+    RCCL_ENV="$OLDWAY LOOM_FLUSH_GAP=50" loom_rccl $n 67108864 > "$OUT/rccl_$n.summary"; r=$?; csr2 rccl_$n.1; echo "RCCL PACK $n: $(grep -E 'RCCL OVER LOOM|FAIL' "$OUT/rccl_$n.summary" | head -2 | tr '\n' ' ')"
     [ $r = 0 ] || { good=0; break 2; }; done; done
 [ $good = 1 ] && for k in 1 2; do for p in 0 1; do n=$([ $p = 1 ] && echo on || echo off)$k; pack $p; csr2 moe_$n.0; moe_run $n > "$OUT/moe_$n.summary" || { echo "MOE $n FAILED"; break 2; }; csr2 moe_$n.1; echo "MOE PACK $n done"; done; done
 [ $good = 1 ] || stop "RCCL failed"; fi
