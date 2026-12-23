@@ -1,0 +1,10 @@
+# Who is slow in the slow phase: the GPU's copy engine handing data to its card, or the card taking it? Ingress counters 88-111 of both cards around single runs. T=512: wholly in the slow phase; 1024: half;
+# one way 0 -> 1 (12.1 GB/s); flow: long two-way streams
+WL="30 44 48 69 70 74 $(seq -s ' ' 82 135) 207"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
+flow() { PORT=$((PORT + 10)); T=60 on "cd $W && env $2 GPU_SEND=1 RX=1 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$1.r1.log" & local sp=$!; sleep 3
+    T=55 on "cd $W && env $2 GPU_SEND=0 RX=0 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$1.r0.log"; wait $sp; }
+Q="MOE_ONLY=pack MOE_CHUNKS=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=400"
+snap t512.0; moe_env sup512_1 "$Q MOE_T=512"; snap t512.1; snap t1024.0; moe_env sup1024_1 "$Q MOE_T=1024"; snap t1024.1
+snap one.0; moe_env supone_1 "$Q MOE_T=1024 MOE_ONEWAY=0"; snap one.1; snap flw.0; flow sup "FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=6"; snap flw.1
+st; say "H5 DONE"

@@ -1,0 +1,5 @@
+# Does the waiting side's own polling slow the landing? The lane that waits for the flag looks every z x 1024 cycles instead of all the time (MOE_SLEEP), the 63 groups at the barrier too (MOE_SYNC_SLEEP);
+# MOE_MARKS=0: nobody watches the rows either
+scp -q -o BatchMode=yes $UCS/gpu_moe_new $G:$W/.m && on "chmod 755 $W/.m && mv -f $W/.m $W/gpu_moe_new" || say "copy failed"; P="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_MARKS=0 MOE_REPS=400"
+for k in 1 2; do moe_std nomarks_$k "$P"; moe_std zf1_$k "$P MOE_SLEEP=1"; moe_std zf4_$k "$P MOE_SLEEP=4"; moe_std zs1_$k "$P MOE_SYNC_SLEEP=1"; moe_std zfs1_$k "$P MOE_SLEEP=1 MOE_SYNC_SLEEP=1"; moe_std zfs4_$k "$P MOE_SLEEP=4 MOE_SYNC_SLEEP=4"; done
+st; say "H3 DONE"

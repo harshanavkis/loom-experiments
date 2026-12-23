@@ -1,0 +1,5 @@
+# The stamps (h6): at the start a card sends at 12.3 GB/s while its landings into the GPU get only 9.4 (sum 21.5 = the PCIe path's limit both ways); up to 22 us of received data wait in the card. Does holding
+# the sender back a little (packet limit just below the full rate: 13 x 4 KiB / 4.9 us = 10.9 GB/s) make the exchange faster?
+P="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=400"
+for k in 1 2 3; do for w in 32 10 12 13 14 15 18; do moe_std w${w}_$k "$P MOE_TXWIN=$w"; done; done
+st; say "H7 DONE"

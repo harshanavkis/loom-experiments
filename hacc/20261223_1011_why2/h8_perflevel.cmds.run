@@ -1,0 +1,11 @@
+# The GPU takes the card's writes at only ~10 GB/s at first, whatever is sent. Its fabric clock (fclk) always read 400 MHz, its lowest step. With the performance level "high" (allowed for users on HACC by sudo):
+# is the landing fast from the start? ALWAYS back to auto at the end, checked
+perf() { ont "sudo -n /opt/rocm/bin/rocm-smi --setperflevel $1" | grep -iE 'level|error|denied|not' | head -4; on 'rocm-smi --showperflevel | grep Level; rocm-smi --showclocks | grep -E "GPU\[[01]\].*(fclk|socclk|sclk|mclk)" | tr -s " \t" " "' | sed 's/^/   /'; }
+echo "PERF before"; perf_now=$(on 'rocm-smi --showperflevel | grep Level' | grep -c auto); echo "   GPUs on auto: $perf_now"
+P="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=400"
+echo "PERF high"; perf high; if on 'rocm-smi --showperflevel | grep Level' | grep -q high; then
+    for k in 1 2 3; do moe_std high_$k "$P"; moe_std highpar_$k "MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=400"; done; moe_std highstore_1 "MOE_ONLY=store MOE_REPS=400"
+    st_arm; moe_env sthigh_1 "MOE_ONLY=pack MOE_CHUNKS=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=12 MOE_T=512"; st_dump high512; flow high "FLOW_MIB=512 FLOW_MODES=012 FLOW_REPS=3"; clk2() { on 'for i in 1 2 3; do rocm-smi --showclocks | grep -E "GPU\[0\].*(fclk|sclk)" | tr -s " \t" " "; done'; }; clk2
+fi
+echo "PERF auto"; perf auto; for k in 1 2; do moe_std autoagain_$k "$P"; done
+st; say "H8 DONE"

@@ -1,0 +1,20 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xd49abf, VADDR 000070d940000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xc2b57c, VADDR 000074a700000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region in host memory 0x70d900000000 (GPU sees it at 0x70d900000000), 12352 KiB
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 16777216 bytes at 0x70d8c0000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+test: curve 1, rows +0 in the receive buffer, +0 in the gather buffer, one way -1, rank 1 late by 0 ticks
+ok   Loom MoE pack  1024 tokens a GPU (527 out, 510 in, 8 KiB a token): dispatch p50   534.1 us, combine   540.0 us, together  1074.1 us (experts 353.8; gather 24.5); wrong words 0
+     phases pack 1024 (p50 us from both ready; this GPU sends 527 rows, gets 510): handshake 355.7 | gather 24.5, commands written 10.2, released 27.0, doorbell 28.8 | other's first word here 29.0, last word 722.7, flag 534.1
+     quarters pack 1024: rows np/4 554.2, np/2 609.8, 3np/4 665.3
+     curve pack 1024 (row: us): 8:39.2 16:506.1 24:511.2 32:514.6 40:517.9 48:521.4 56:524.8 64:528.3 72:531.7 80:535.0 88:538.6 96:542.1 104:545.4 112:549.0 120:552.5 128:555.8 136:559.4 144:562.9 152:566.4 160:570.1 168:573.6 176:577.0 184:580.5 192:583.8 200:587.4 208:590.7 216:594.2 224:597.8 232:601.1 240:604.6 248:608.0 256:611.5 264:614.9 272:618.4 280:622.1 288:625.6 296:629.1 304:632.5 312:635.8 320:639.4 328:642.9 336:646.2 344:649.8 352:653.3 360:656.6 368:660.2 376:663.5 384:667.0 392:670.6 400:674.1 408:677.6 416:681.0 424:684.5 432:688.0 440:691.4 448:694.9 456:698.4 464:701.9 472:705.3 480:708.8 488:712.3 496:715.7 504:719.2
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

@@ -1,0 +1,10 @@
+# Does something in the server warm up with the traffic (slow for the first ~190 us / 2 MB of a two-way transfer)? (a) rank 1 starts 200 us later: is the two-way part then fast at once? (b) both GPUs copy from
+# host memory all the time (28 GB/s, does not slow a one-way landing, README 3.13), so links, root complexes and fabric never idle: is MoE faster?
+moe_env skew200_1 "$best MOE_T=1024 MOE_SKEW=200"; moe_env skew200_2 "$best MOE_T=1024 MOE_SKEW=200"
+scp -q -o BatchMode=yes $GST/gpu_p2p_local $G:$W/ || say "copy failed"
+P="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=400"
+hot() { T=60 on "cd $W && export LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib; timeout 50 ./gpu_p2p_local hostloop 0 $1 $2 & timeout 50 ./gpu_p2p_local hostloop 1 $1 $2; wait" > "$OUT/hot_$1.log" 2>&1; }
+hot h2d 26 & h=$!; sleep 3; for k in 1 2 3; do moe_std hot_h2d_$k "$P"; done; wait $h
+hot d2h 26 & h=$!; sleep 3; for k in 1 2 3; do moe_std hot_d2h_$k "$P"; done; wait $h
+for k in 1 2 3; do moe_std cold_$k "$P"; done; cat "$OUT"/hot_?2?.log | grep -h hostloop | cut -c1-140
+st; say "H4 DONE"

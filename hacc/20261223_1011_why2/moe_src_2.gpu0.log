@@ -1,0 +1,20 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0xc0308d, VADDR 00007b7100000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xb8f3dc, VADDR 0000767e00000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x7b729ce00000, 12352 KiB, the card sees it at 0x7b70c0000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 16777216 bytes at 0x7b7080000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+test: curve 1, rows +0 in the receive buffer, +2359296 in the gather buffer, one way -1, rank 1 late by 0 ticks
+ok   Loom MoE pack  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   234.7 us, combine   244.3 us, together   479.0 us (experts 23.2; gather 15.4); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.7 | gather 15.4, commands written 7.7, released 17.4, doorbell 19.0 | other's first word here 32.3, last word 234.6, flag 234.7
+     quarters pack 512: rows np/4 84.0, np/2 140.3, 3np/4 192.6
+     curve pack 512 (row: us): 8:39.0 16:45.9 24:53.0 32:59.8 40:66.6 48:73.4 56:80.5 64:87.5 72:94.7 80:101.8 88:109.0 96:116.0 104:122.9 112:129.8 120:136.6 128:143.7 136:150.7 144:157.6 152:164.8 160:171.8 168:178.7 176:185.8 184:192.6 192:199.4 200:205.6 208:211.4 216:217.4 224:222.9 232:225.8 240:229.1 248:233.4
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+rc 0

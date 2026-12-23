@@ -1,0 +1,8 @@
+# The cards' own time stamps of the last 4096 packets at 9 points (stamp_rec): where does the slow phase of a new two-way stream sit? arm both cards, a short run, dump both
+scp -q -o BatchMode=yes $UCS/stamps $G:$W/ && on "chmod 755 $W/stamps" || say "copy failed"
+st_arm() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./stamps arm" | tail -1; done; }
+st_dump() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 60 ./stamps dump st.$d && gzip -f st.$d" | tail -1; scp -q -o BatchMode=yes $G:$W/st.$d.gz "$OUT/stamps_$1.$d.gz"; done; }
+Q="MOE_ONLY=pack MOE_CHUNKS=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=12"
+st_arm; moe_env st1024_1 "$Q MOE_T=1024"; st_dump t1024; st_arm; moe_env st512_1 "$Q MOE_T=512"; st_dump t512; st_arm; moe_env stone_1 "$Q MOE_T=1024 MOE_ONEWAY=0"; st_dump one
+st_arm; flow st16 "FLOW_MIB=16 FLOW_MODES=0 FLOW_REPS=1"; st_dump flow16
+ls -la "$OUT"/stamps_*; st; say "H6 DONE"

@@ -1,0 +1,21 @@
+ok   SDMA queue 0, doorbell slot 256
+Server registered
+receive region 0x740025a00000, 6208 KiB, the card sees it at 0x73fe40000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x73fe00000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+ok   Loom MoE copy   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    29.1 us, combine    42.2 us, together    71.4 us (experts 10.9; gather 0.0); wrong words 0
+     phases copy  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 32.2 | gather 0.0, commands written 9.0, released 10.2, doorbell 12.3 | other's first word here 12.8, last word 28.2, flag 29.1
+     quarters copy  32: rows np/4 15.8, np/2 20.2, 3np/4 23.7
+ok   Loom MoE copy  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    83.5 us, combine    81.0 us, together   164.5 us (experts 11.8; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 69.0 | gather 0.0, commands written 9.1, released 10.4, doorbell 12.5 | other's first word here 13.9, last word 82.7, flag 83.5
+     quarters copy 128: rows np/4 30.7, np/2 47.7, 3np/4 65.0
+ok   Loom MoE copy  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   252.0 us, combine   236.3 us, together   488.3 us (experts 16.5; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 94.9 | gather 0.0, commands written 10.1, released 11.2, doorbell 13.3 | other's first word here 27.2, last word 251.2, flag 252.0
+     quarters copy 512: rows np/4 95.7, np/2 161.0, 3np/4 213.9
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+Successfully closed connection to the client
+ERROR: Failed to send close connection request to the server
+rc 0

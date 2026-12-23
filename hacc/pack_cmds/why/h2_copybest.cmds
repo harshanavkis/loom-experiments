@@ -1,0 +1,9 @@
+# Loom's best token-by-token MoE (no gather), beside RDMA's best (20261223_1002_rdma_uc: 67.6 / 193.6 / 622.3 us): the copy engine with its ring in GPU memory, one and two queues; the GPUs' stores
+scp -q -o BatchMode=yes $UCS/gpu_moe_new $G:$W/ && on "chmod 755 $W/gpu_moe_new" || say "copy failed"
+moe_std() { PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_moe_new server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe_new 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log" && echo "COPY $1: PASS" || echo "COPY $1: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$1.gpu?.log | head -2 | cut -c1-150)"; }
+moe_std parck_1 "MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=100"      # MOE_PAR=1: the commands written by 256 lanes at once (one lane: 178 us for 264 of them)
+for k in 1 2 3; do moe_std copypar_$k "MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=400"; moe_std copyparhost_$k "MOE_ONLY=copy MOE_PAR=1 MOE_REPS=400"; moe_std copyold_$k "MOE_ONLY=copy MOE_REPS=400"
+    moe_std copyring2q_$k "MOE_ONLY=copy LOOM_RING_VRAM=1 MOE_QUEUES=2 MOE_REPS=400"; moe_std packbest_$k "MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000"; done
+st; say "H2 DONE"

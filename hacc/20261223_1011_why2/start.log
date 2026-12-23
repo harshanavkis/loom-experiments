@@ -1,0 +1,266 @@
+== 11:18:56 waiting for 2026-12-23 11:18
+== 11:18:56 waiting for the login on hacc-gpu-u55c-01
+== 11:18:57 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 11:18:58 up  4:21,  0 users,  load average: 2.69, 3.07, 4.14
+0
+No KFD PIDs currently running
+== 11:19:03 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 11:22:09 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 11:22:30 cards held
+== 11:22:30 commands h1_curve.cmds
+== 11:22:32 copy failed
+CURVE base_1: PASS MoE pack 512 tokens dispatch p50 234.6
+CURVE big_1: PASS MoE pack 1024 tokens dispatch p50 450.1
+CURVE one0_1: PASS MoE pack 1024 tokens dispatch p50 29.0
+CURVE one1_1: PASS MoE pack 1024 tokens dispatch p50 382.7
+CURVE dst_1: PASS MoE pack 512 tokens dispatch p50 234.4
+CURVE src_1: PASS MoE pack 512 tokens dispatch p50 234.2
+CURVE both_1: PASS MoE pack 512 tokens dispatch p50 234.2
+CURVE dst_2: PASS MoE pack 512 tokens dispatch p50 233.8
+CURVE src_2: PASS MoE pack 512 tokens dispatch p50 234.7
+CURVE both_2: PASS MoE pack 512 tokens dispatch p50 234.2
+CURVE skew_1: PASS MoE pack 1024 tokens dispatch p50 492.0
+CURVE host_1: PASS MoE pack 1024 tokens dispatch p50 534.1
+CURVE base_2: PASS MoE pack 512 tokens dispatch p50 234.4
+CURVE big_2: PASS MoE pack 1024 tokens dispatch p50 446.1
+   loom_sysfs_0: ROCE RX pkgs: 7460113 ROCE TX pkgs: 7460111 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 7460113 ROCE TX pkgs: 7460111 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:23:43 H1 DONE
+== 11:23:43 commands h1_curve.cmds END
+== 11:23:43 commands h2_copybest.cmds
+== 11:23:45 copy failed
+COPY parck_1: PASS
+COPY copypar_1: PASS
+COPY copyparhost_1: PASS
+COPY copyold_1: PASS
+COPY copyring2q_1: PASS
+COPY packbest_1: PASS
+COPY copypar_2: PASS
+COPY copyparhost_2: PASS
+COPY copyold_2: PASS
+COPY copyring2q_2: PASS
+COPY packbest_2: PASS
+COPY copypar_3: PASS
+COPY copyparhost_3: PASS
+COPY copyold_3: PASS
+COPY copyring2q_3: PASS
+COPY packbest_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 29497584 ROCE TX pkgs: 29497581 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 29497584 ROCE TX pkgs: 29497581 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:25:14 H2 DONE
+== 11:25:14 commands h2_copybest.cmds END
+== 11:25:15 commands h3_polling.cmds
+== 11:25:17 copy failed
+COPY nomarks_1: PASS
+COPY zf1_1: PASS
+COPY zf4_1: PASS
+COPY zs1_1: PASS
+COPY zfs1_1: PASS
+COPY zfs4_1: PASS
+COPY nomarks_2: PASS
+COPY zf1_2: PASS
+COPY zf4_2: PASS
+COPY zs1_2: PASS
+COPY zfs1_2: PASS
+COPY zfs4_2: PASS
+   loom_sysfs_0: ROCE RX pkgs: 42885648 ROCE TX pkgs: 42885644 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 42885648 ROCE TX pkgs: 42885644 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:26:20 H3 DONE
+== 11:26:20 commands h3_polling.cmds END
+== 11:26:38 commands h4_warm.cmds
+CURVE skew200_1: PASS MoE pack 1024 tokens dispatch p50 604.0
+CURVE skew200_2: PASS MoE pack 1024 tokens dispatch p50 604.5
+COPY hot_h2d_1: PASS
+COPY hot_h2d_2: PASS
+COPY hot_h2d_3: PASS
+COPY hot_d2h_1: PASS
+COPY hot_d2h_2: PASS
+COPY hot_d2h_3: PASS
+COPY cold_1: PASS
+COPY cold_2: PASS
+COPY cold_3: PASS
+ok   hostloop GPU 1 (0000:25:00.0) GPU->host: 10840 x 64 MiB in 26.0 s = 27.98 GB/s
+ok   hostloop GPU 0 (0000:03:00.0) GPU->host: 10832 x 64 MiB in 26.0 s = 27.95 GB/s
+ok   hostloop GPU 0 (0000:03:00.0) host->GPU: 10592 x 64 MiB in 26.0 s = 27.34 GB/s
+ok   hostloop GPU 1 (0000:25:00.0) host->GPU: 10608 x 64 MiB in 26.0 s = 27.36 GB/s
+   loom_sysfs_0: ROCE RX pkgs: 55186958 ROCE TX pkgs: 55186952 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 55186958 ROCE TX pkgs: 55186952 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:28:11 H4 DONE
+== 11:28:11 commands h4_warm.cmds END
+== 11:28:12 commands h5_supply.cmds
+CURVE sup512_1: PASS MoE pack 512 tokens dispatch p50 234.4
+CURVE sup1024_1: PASS MoE pack 1024 tokens dispatch p50 447.2
+CURVE supone_1: PASS MoE pack 1024 tokens dispatch p50 29.6
+   loom_sysfs_0: ROCE RX pkgs: 60091387 ROCE TX pkgs: 60091380 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 60091387 ROCE TX pkgs: 60091380 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:28:49 H5 DONE
+== 11:28:49 commands h5_supply.cmds END
+== 11:28:49 commands h6_stamps.cmds
+== 11:28:51 copy failed
+stamps armed (9 points, 4096 events each)
+ERROR: Failed to send close connection request to the server
+CURVE st1024_1: PASS MoE pack 1024 tokens dispatch p50 446.6
+ERROR: Failed to send close connection request to the server
+stamps: wrote st.loom_fpgab
+ERROR: Failed to send close connection request to the server
+stamps armed (9 points, 4096 events each)
+CURVE st512_1: PASS MoE pack 512 tokens dispatch p50 235.7
+ERROR: Failed to send close connection request to the server
+ERROR: Failed to send close connection request to the server
+stamps armed (9 points, 4096 events each)
+ERROR: Failed to send close connection request to the server
+CURVE stone_1: PASS MoE pack 1024 tokens dispatch p50 30.9
+ERROR: Failed to send close connection request to the server
+ERROR: Failed to send close connection request to the server
+ERROR: Failed to send close connection request to the server
+stamps armed (9 points, 4096 events each)
+stamps: wrote st.loom_fpga
+stamps: wrote st.loom_fpgab
+-rw-r--r-- 1 harshanavkis users 183586 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_flow16.loom_fpgab.gz
+-rw-r--r-- 1 harshanavkis users 189202 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_flow16.loom_fpga.gz
+-rw-r--r-- 1 harshanavkis users 202986 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_one.loom_fpgab.gz
+-rw-r--r-- 1 harshanavkis users 200321 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_one.loom_fpga.gz
+-rw-r--r-- 1 harshanavkis users 200855 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_t1024.loom_fpgab.gz
+-rw-r--r-- 1 harshanavkis users 203125 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_t1024.loom_fpga.gz
+-rw-r--r-- 1 harshanavkis users 201168 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_t512.loom_fpgab.gz
+-rw-r--r-- 1 harshanavkis users 201908 Dec 23 10:29 /home/harshanavkis/loom-experiments/hacc/20261223_1011_why2/stamps_t512.loom_fpga.gz
+   loom_sysfs_0: ROCE RX pkgs: 60199520 ROCE TX pkgs: 60199513 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 60199520 ROCE TX pkgs: 60199513 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:29:33 H6 DONE
+== 11:29:33 commands h6_stamps.cmds END
+== 11:29:34 commands h7_pace.cmds
+COPY w32_1: PASS
+COPY w10_1: PASS
+COPY w12_1: PASS
+COPY w13_1: PASS
+COPY w14_1: PASS
+COPY w15_1: PASS
+COPY w18_1: PASS
+COPY w32_2: PASS
+COPY w10_2: PASS
+COPY w12_2: PASS
+COPY w13_2: PASS
+COPY w14_2: PASS
+COPY w15_2: PASS
+COPY w18_2: PASS
+COPY w32_3: PASS
+COPY w10_3: PASS
+COPY w12_3: PASS
+COPY w13_3: PASS
+COPY w14_3: PASS
+COPY w15_3: PASS
+COPY w18_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 83624764 ROCE TX pkgs: 83624755 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 83624764 ROCE TX pkgs: 83624755 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:31:26 H7 DONE
+== 11:31:26 commands h7_pace.cmds END
+== 11:31:27 commands h8_perflevel.cmds
+PERF before
+   GPUs on auto: 2
+PERF high
+================================= Set Performance Level ==================================
+GPU[0]		: Performance level set to high
+GPU[1]		: Performance level set to high
+   WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+   ================================= Show Performance Level =================================
+   GPU[0]		: Performance Level: high
+   GPU[1]		: Performance Level: high
+   WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+   GPU[0] : fclk clock level: 0: (400Mhz)
+   GPU[0] : mclk clock level: 3: (1600Mhz)
+   GPU[0] : sclk clock level: 0: (1700Mhz)
+   GPU[0] : socclk clock level: 3: (1090Mhz)
+   GPU[1] : fclk clock level: 0: (400Mhz)
+   GPU[1] : mclk clock level: 3: (1600Mhz)
+   GPU[1] : sclk clock level: 0: (1700Mhz)
+   GPU[1] : socclk clock level: 3: (1090Mhz)
+COPY high_1: PASS
+COPY highpar_1: PASS
+COPY high_2: PASS
+COPY highpar_2: PASS
+COPY high_3: PASS
+COPY highpar_3: PASS
+COPY highstore_1: PASS
+ERROR: Failed to send close connection request to the server
+ERROR: Failed to send close connection request to the server
+CURVE sthigh_1: PASS MoE pack 512 tokens dispatch p50 236.2
+ERROR: Failed to send close connection request to the server
+stamps: wrote st.loom_fpgab
+WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+GPU[0] : fclk clock level: 0: (400Mhz)
+GPU[0] : sclk clock level: 0: (1700Mhz)
+WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+GPU[0] : fclk clock level: 0: (400Mhz)
+GPU[0] : sclk clock level: 0: (1700Mhz)
+WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+GPU[0] : fclk clock level: 0: (400Mhz)
+GPU[0] : sclk clock level: 0: (1700Mhz)
+PERF auto
+================================= Set Performance Level ==================================
+GPU[0]		: Performance level set to auto
+GPU[1]		: Performance level set to auto
+   WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+   ================================= Show Performance Level =================================
+   GPU[0]		: Performance Level: auto
+   GPU[1]		: Performance Level: auto
+   WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+   GPU[0] : fclk clock level: 0: (400Mhz)
+   GPU[0] : mclk clock level: 3: (1600Mhz)
+   GPU[0] : sclk clock level: 1: (800Mhz)
+   GPU[0] : socclk clock level: 3: (1090Mhz)
+   GPU[1] : fclk clock level: 0: (400Mhz)
+   GPU[1] : mclk clock level: 3: (1600Mhz)
+   GPU[1] : sclk clock level: 1: (800Mhz)
+   GPU[1] : socclk clock level: 3: (1090Mhz)
+COPY autoagain_1: PASS
+COPY autoagain_2: PASS
+   loom_sysfs_0: ROCE RX pkgs: 95310179 ROCE TX pkgs: 95310169 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 95310179 ROCE TX pkgs: 95310169 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:32:38 H8 DONE
+== 11:32:38 commands h8_perflevel.cmds END
+== 11:33:18 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 11:35:16 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_1011_why2)

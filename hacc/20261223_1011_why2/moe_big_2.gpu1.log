@@ -1,0 +1,17 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x7d9eccc00000, 12352 KiB, the card sees it at 0x7d9cc0000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 16777216 bytes at 0x7d9c80000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+test: curve 1, rows +0 in the receive buffer, +0 in the gather buffer, one way -1, rank 1 late by 0 ticks
+ok   Loom MoE pack  1024 tokens a GPU (510 out, 527 in, 8 KiB a token): dispatch p50   461.6 us, combine   443.8 us, together   905.4 us (experts 30.6; gather 22.7); wrong words 0
+     phases pack 1024 (p50 us from both ready; this GPU sends 510 rows, gets 527): handshake 46.9 | gather 22.7, commands written 9.1, released 25.1, doorbell 26.9 | other's first word here 29.6, last word 460.8, flag 461.6
+     quarters pack 1024: rows np/4 153.4, np/2 264.3, 3np/4 369.1
+     curve pack 1024 (row: us): 8:36.3 16:44.2 24:51.5 32:58.9 40:66.1 48:73.6 56:81.8 64:90.2 72:99.4 80:107.4 88:115.5 96:123.4 104:130.9 112:138.1 120:145.6 128:153.4 136:161.0 144:168.6 152:176.3 160:182.9 168:189.6 176:195.8 184:202.4 192:209.1 200:215.2 208:221.6 216:228.6 224:234.9 232:241.0 240:248.0 248:254.2 256:261.1 264:267.4 272:273.9 280:280.2 288:286.6 296:292.8 304:299.4 312:305.4 320:312.2 328:318.1 336:324.8 344:330.9 352:337.8 360:343.7 368:350.1 376:356.3 384:363.0 392:369.1 400:375.8 408:382.2 416:388.6 424:394.9 432:401.1 440:407.4 448:413.6 456:419.8 464:425.9 472:432.2 480:437.0 488:439.8 496:443.5 504:448.0 512:452.5 520:457.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0
