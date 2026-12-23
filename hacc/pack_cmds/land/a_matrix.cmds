@@ -3,7 +3,7 @@
 # Every round goes through all settings, so a drift of the server hits them all alike. Simulated (not a promise): RCCL one way ~11.6, both ways ~11 GB/s with 15; long copies unchanged except by 4 + 8
 UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ] || { say "SKIPPED: $(cat "$OUT/STOP")"; return 1; }; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
 P=gpu_moe_fix; [ -s $UCS/$P ] || stop "$UCS/gpu_moe_fix is missing: pack_cmds/land/build_moe_fix.sh"
-go && { scp -q -o BatchMode=yes $GST/{gpu_flow,csrs,rccl_check,libloom_rccl.so} $UCS/{$P,stamps} $G:$W/ && on "chmod 755 $W/{$P,stamps,gpu_flow}; rm -f $W/librccl.so.1" || stop "copy failed"; }
+go && { scp -q -o BatchMode=yes $GST/{gpu_flow,csrs,rccl_check,libloom_rccl.so} $UCS/{$P,stamps} $G:$W/ && on "chmod 755 $W/{$P,stamps,gpu_flow}; rm -f $W/librccl.so.1; md5sum $W/{$P,stamps,gpu_flow}" || stop "copy failed"; }
 WL="30 44 48 66 67 68 69 70 72 73 82 84 91 97 98 112 113 $(seq -s ' ' 114 143) 207 249 250 251 252 253"
 snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
 land() { # land <value>: on both cards, read back

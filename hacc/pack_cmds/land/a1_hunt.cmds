@@ -1,0 +1,3 @@
+# The GPU memory fault of 20261223_2238_land (moe_pack_l8_2, LAND_CTL 8, address 0x367d2000): switch 8, the program, or chance? Packed MoE, 5000 rounds a size, settings 8 / 0 / 12 in turn; stops at the first failure (a dead program leaves
+# the link of its card down). gpu_moe_addr prints its buffers' addresses; kernel.log (tmux hacc_klog) has the kernel's line about the fault. After a0_setup.cmds
+if go; then P0=$P; P=gpu_moe_addr; for k in $(seq ${HUNT:-4}); do for s in 8 0 12; do land $s || break 2; t0=$(date +%s); moe hunt_l${s}_$k "MOE_ADDR=1 MOE_ONLY=pack MOE_CHUNKS=4 $B MOE_REPS=5000" && echo "HUNT $s run $k: PASS, 15000 rounds in $(( $(date +%s) - t0 )) s" || { stop "hunt: setting $s run $k failed"; break 2; }; done; done; P=$P0; st; say "HUNT DONE"; fi

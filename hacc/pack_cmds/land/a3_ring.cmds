@@ -1,0 +1,4 @@
+# The rare MoE failure (packed, copy engine, 2 in ~190,000 rounds): does the copy engine read a command from the ring before all its words are there? Ring in the GPU's memory (LOOM_RING_VRAM=1, as in the failed runs) against
+# the server's memory, 128 tokens only, RING_REPS rounds a run, LAND_CTL 0 (as in the second failure), in turn for RING_S seconds. After a1_hunt2.cmds (uses hunt)
+if go && land 0; then t1=$(date +%s); k=0; Q1="MOE_ADDR=1 MOE_ONLY=pack MOE_T=128 MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_REPS=${RING_REPS:-20000}"; while [ $(( $(date +%s) - t1 )) -lt ${RING_S:-600} ]; do k=$((k + 1))
+    hunt vram_$k gpu_moe_addr "$Q1 LOOM_RING_VRAM=1" && hunt host_$k gpu_moe_addr "$Q1 LOOM_RING_VRAM=0" || break; done; st; say "RING DONE after $k runs each"; fi

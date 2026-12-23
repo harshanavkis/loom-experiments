@@ -1,0 +1,5 @@
+# a_matrix.cmds' rounds 3 and 4 for the settings that change something (0 4 8 12 15), after the hunt; the same tests. A MoE run that only waited in vain does not stop them, a GPU fault or a lost link does. After a0_setup.cmds
+for k in 3 4; do go || break; for s in 0 4 8 12 15; do go && land $s || break 2
+    rc1 one_l${s}_$k "send 0 -> 1"; go || break 2; rc1 both_l${s}_$k "send both ways"; go || break 2; rc1 ar_l${s}_$k "all-reduce"; go || break 2
+    for x in "pack $pk" "token $tk" "store $sr"; do moe ${x%% *}_l${s}_$k "${x#* }"; ! grep -q 'Memory access' "$OUT"/moe_${x%% *}_l${s}_$k.gpu?.log && ! st | grep -q 'STRM down: 1' || { stop "MoE ${x%% *}, setting $s, round $k: GPU fault or link down"; break 3; }; done; snap flow_l${s}_$k.0; flow l${s}_$k "FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4"; snap flow_l${s}_$k.1; done
+    st; say "LAND ROUND $k DONE"; done; land 0; st; say "ROUNDS DONE"
