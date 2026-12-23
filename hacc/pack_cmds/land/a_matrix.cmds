@@ -1,0 +1,27 @@
+# The four switches of CSR 256 LAND_CTL (image loom-u55c-land1, DESIGN.md 39), each alone and together, in one session: 0 as before | 1 ROOM: a landing never holds up the outgoing packets |
+# 2 OPEN: 128 writes open, not 64 | 4 NOCNT: no counter write for received data | 8 NOCNT_TX: none for sent packets | 12 = 4 + 8 | 15 all. Table: table_land.py <OUT>
+# Every round goes through all settings, so a drift of the server hits them all alike. Simulated (not a promise): RCCL one way ~11.6, both ways ~11 GB/s with 15; long copies unchanged except by 4 + 8
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ] || { say "SKIPPED: $(cat "$OUT/STOP")"; return 1; }; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+P=gpu_moe_fix; [ -s $UCS/$P ] || stop "$UCS/gpu_moe_fix is missing: pack_cmds/land/build_moe_fix.sh"
+go && { scp -q -o BatchMode=yes $GST/{gpu_flow,csrs,rccl_check,libloom_rccl.so} $UCS/{$P,stamps} $G:$W/ && on "chmod 755 $W/{$P,stamps,gpu_flow}; rm -f $W/librccl.so.1" || stop "copy failed"; }
+WL="30 44 48 66 67 68 69 70 72 73 82 84 91 97 98 112 113 $(seq -s ' ' 114 143) 207 249 250 251 252 253"
+snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
+land() { # land <value>: on both cards, read back
+    local d r; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=$1" > /dev/null; done
+    r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256" | awk '$1 == 256 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] || { stop "LAND_CTL $1 not set: read back '$r'"; return 1; }; }
+moe() { # moe <name> <env>: both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./$P server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./$P 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log" || { echo "LAND moe $1: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$1.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+flow() { # flow <name> <env>
+    PORT=$((PORT + 10)); T=60 on "cd $W && env $2 GPU_SEND=1 RX=1 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$1.r1.log" & local sp=$!; sleep 3
+    T=55 on "cd $W && env $2 GPU_SEND=0 RX=0 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$1.r0.log"; wait $sp; }
+rc1() { snap $1.0; RCCL_ENV="RCCL_ONLY='$2'" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary" || { echo "LAND rccl $1: FAIL"; stop "RCCL $1 failed"; }; snap $1.1; }
+B="MOE_PREWRITE=1 LOOM_RING_VRAM=1"; pk="MOE_ONLY=pack MOE_CHUNKS=4 $B MOE_REPS=1000"; tk="MOE_ONLY=copy MOE_PAR=1 $B MOE_REPS=1000"; sr="MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400"
+# does each switch act? CSR 127 (counter writes) around one two-way copy: about one per packet sent and some per packet landed with 0; none from landings with 4, none from acks with 8, ~0 with 12
+if go; then for s in 0 4 8 12; do land $s || break; snap chk_l$s.0; flow chk_l$s "FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=2"; snap chk_l$s.1; done; python3 -I ~/loom-experiments/hacc/pack_cmds/table_land.py "$OUT" chk; fi
+for k in 1 2 3; do go || break; for s in 0 1 2 4 8 12 15; do go && land $s || break 2
+    rc1 one_l${s}_$k "send 0 -> 1"; go || break 2; rc1 both_l${s}_$k "send both ways"; go || break 2; rc1 ar_l${s}_$k "all-reduce"; go || break 2
+    moe pack_l${s}_$k "$pk"; moe token_l${s}_$k "$tk"; moe store_l${s}_$k "$sr"; snap flow_l${s}_$k.0; flow l${s}_$k "FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4"; snap flow_l${s}_$k.1; done
+    st; say "LAND ROUND $k DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_land.py "$OUT"; done
+land 0; st; say "LAND MATRIX DONE"
