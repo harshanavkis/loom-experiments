@@ -1,0 +1,19 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x1fbb73, VADDR 00007a35bee00000, SIZE 0000000000e00000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xea079c, VADDR 0000707fd2000000, SIZE 0000000000e00000, IP 0x0afd4a72
+Client registered
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x7a3580000000
+command page cached: a write-back after every command
+rank 0, GPU 0, card loom_fpga, ctid 0: my buffer 0x7a35bee00000, the other's 0x707fd2000000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE direct  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    60.2 us, combine    33.6 us, together    93.8 us (experts 15.8; copies into registered memory 0.0 + 0.0 us); 8800 commands, FIFO waits 0; wrong words 0
+     phases direct  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 5.8 | gather 0.0, data commands posted 50.4, flag posted 53.3 | other's first word here 16.5, last word 57.9, flag 60.2
+     quarters direct  32: rows np/4 23.8, np/2 35.0, 3np/4 44.6
+ok   RDMA MoE direct 128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   213.4 us, combine    87.8 us, together   301.3 us (experts 19.7; copies into registered memory 0.0 + 0.0 us); 33200 commands, FIFO waits 0; wrong words 0
+     phases direct 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.6 | gather 0.0, data commands posted 208.8, flag posted 212.3 | other's first word here 16.6, last word 190.1, flag 213.4
+     quarters direct 128: rows np/4 56.5, np/2 100.8, 3np/4 145.4
+ok   RDMA MoE direct 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   713.8 us, combine   253.4 us, together   967.2 us (experts 22.6; copies into registered memory 0.0 + 0.0 us); 110000 commands, FIFO waits 0; wrong words 0
+     phases direct 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 4.6 | gather 0.0, data commands posted 709.4, flag posted 712.6 | other's first word here 16.6, last word 666.1, flag 713.8
+     quarters direct 512: rows np/4 176.6, np/2 339.0, 3np/4 501.3
+GPU RDMA moe PASS (rank 0)
+Successfully closed connection to the server
+rc 0

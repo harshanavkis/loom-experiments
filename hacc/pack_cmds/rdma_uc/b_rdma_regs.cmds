@@ -1,0 +1,4 @@
+# RDMA at its best, second step: "best" = uc + the kernel keeps its bookkeeping in registers, so no load waits for the acknowledgement of the previous command
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc/gpu_rdma_new $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_rdma; md5sum $W/gpu_rdma" || say "copy failed"
+if rv probe probe_best "$uc"; then for k in 1 2 3; do rv lat lat_best_$k "$uc"; rv stream stream_best_$k "$uc"; rv moe direct_best_$k "$uc MOE_ONLY=direct MOE_REPS=400"; rv moe pack_best_c4_$k "$uc MOE_ONLY=pack MOE_CHUNKS=4 MOE_REPS=1000"; done; rv bi bi_best_1 "$uc"; fi
+st; say "RDMA REGS DONE"; rm -f "$OUT/release"; touch "$OUT/release"

@@ -1,0 +1,16 @@
+Server registered
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x744800000000
+command page cached: a write-back after every command
+rank 1, GPU 1, card loom_fpgab, ctid 0: my buffer 0x744816600000, the other's 0x70324b000000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE direct  32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    57.1 us, combine    32.2 us, together    89.3 us (experts 15.4; copies into registered memory 0.0 + 0.0 us); 8400 commands, FIFO waits 0; wrong words 0
+     phases direct  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.2 | gather 0.0, data commands posted 47.5, flag posted 50.6 | other's first word here 7.5, last word 54.6, flag 57.1
+     quarters direct  32: rows np/4 16.3, np/2 29.4, 3np/4 40.3
+ok   RDMA MoE direct 128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50   213.1 us, combine    72.2 us, together   285.3 us (experts 17.9; copies into registered memory 0.0 + 0.0 us); 29200 commands, FIFO waits 0; wrong words 0
+     phases direct 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 55.7 | gather 0.0, data commands posted 178.2, flag posted 181.3 | other's first word here 6.2, last word 210.4, flag 213.1
+     quarters direct 128: rows np/4 55.0, np/2 105.9, 3np/4 156.8
+ok   RDMA MoE direct 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   714.6 us, combine   232.8 us, together   947.4 us (experts 20.6; copies into registered memory 0.0 + 0.0 us); 104400 commands, FIFO waits 0; wrong words 0
+     phases direct 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 42.1 | gather 0.0, data commands posted 654.7, flag posted 657.6 | other's first word here 6.4, last word 711.8, flag 714.6
+     quarters direct 512: rows np/4 181.4, np/2 358.4, 3np/4 535.0
+GPU RDMA moe PASS (rank 1)
+Successfully closed connection to the client
+rc 0

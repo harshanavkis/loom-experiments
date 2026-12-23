@@ -1,0 +1,115 @@
+== 11:07:59 waiting for 2026-12-23 11:07
+== 11:07:59 waiting for the login on hacc-gpu-u55c-01
+== 11:08:00 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 11:08:01 up  4:10,  0 users,  load average: 2.65, 4.03, 5.38
+0
+No KFD PIDs currently running
+== 11:08:06 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 11:11:10 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 830ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+== 11:11:15 cards held
+== 11:11:15 commands a_rdma_uc.cmds
+e80ef10e8d738e69766a23004fdce1f8  /tmp/hunnibhavi_loom/gpu_rdma
+RDMA UC probe_uc: PASS
+RDMA UC lat_asis_1: PASS
+RDMA UC stream_asis_1: PASS
+RDMA UC lat_batch_1: PASS
+RDMA UC stream_batch_1: PASS
+RDMA UC lat_uc_1: PASS
+RDMA UC stream_uc_1: PASS
+RDMA UC bi_uc_1: PASS
+RDMA UC lat_asis_2: PASS
+RDMA UC stream_asis_2: PASS
+RDMA UC lat_batch_2: PASS
+RDMA UC stream_batch_2: PASS
+RDMA UC lat_uc_2: PASS
+RDMA UC stream_uc_2: PASS
+RDMA UC bi_uc_2: PASS
+RDMA UC lat_asis_3: PASS
+RDMA UC stream_asis_3: PASS
+RDMA UC lat_batch_3: PASS
+RDMA UC stream_batch_3: PASS
+RDMA UC lat_uc_3: PASS
+RDMA UC stream_uc_3: PASS
+RDMA UC bi_uc_3: PASS
+RDMA UC direct_batch_1: PASS
+RDMA UC direct_uc_1: PASS
+RDMA UC pack_batch_c4_1: PASS
+RDMA UC pack_uc_c1_1: PASS
+RDMA UC pack_uc_c4_1: PASS
+RDMA UC pack_uc_c8_1: PASS
+RDMA UC direct_batch_2: PASS
+RDMA UC direct_uc_2: PASS
+RDMA UC pack_batch_c4_2: PASS
+RDMA UC pack_uc_c1_2: PASS
+RDMA UC pack_uc_c4_2: PASS
+RDMA UC pack_uc_c8_2: PASS
+RDMA UC direct_batch_3: PASS
+RDMA UC direct_uc_3: PASS
+RDMA UC pack_batch_c4_3: PASS
+RDMA UC pack_uc_c1_3: PASS
+RDMA UC pack_uc_c4_3: PASS
+RDMA UC pack_uc_c8_3: PASS
+RDMA UC pack_awake_uc_c4_1: PASS
+RDMA UC pack_awake_uc_c4_2: PASS
+RDMA UC pack_awake_uc_c4_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 56705936 ROCE TX pkgs: 56705932 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 56705936 ROCE TX pkgs: 56705932 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:15:40 RDMA UC DONE
+touch: cannot touch '/home/harshanavkis/loom-experiments/hacc/20261223_1002_rdma_uc/release': No such file or directory
+== 11:15:40 commands a_rdma_uc.cmds END
+== 11:15:41 commands b_rdma_regs.cmds
+834f0dabd9d20ad616cfc59019751956  /tmp/hunnibhavi_loom/gpu_rdma
+RDMA UC probe_best: PASS
+RDMA UC lat_best_1: PASS
+RDMA UC stream_best_1: PASS
+RDMA UC direct_best_1: PASS
+RDMA UC pack_best_c4_1: PASS
+RDMA UC lat_best_2: PASS
+RDMA UC stream_best_2: PASS
+RDMA UC direct_best_2: PASS
+RDMA UC pack_best_c4_2: PASS
+RDMA UC lat_best_3: PASS
+RDMA UC stream_best_3: PASS
+RDMA UC direct_best_3: PASS
+RDMA UC pack_best_c4_3: PASS
+RDMA UC bi_best_1: PASS
+   loom_sysfs_0: ROCE RX pkgs: 72821917 ROCE TX pkgs: 72821912 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 72821917 ROCE TX pkgs: 72821912 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:16:58 RDMA REGS DONE
+== 11:16:58 commands b_rdma_regs.cmds END
+== 11:16:59 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 11:18:55 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_1002_rdma_uc)
