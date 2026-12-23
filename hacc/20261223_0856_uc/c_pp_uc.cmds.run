@@ -1,0 +1,4 @@
+# The GPUs' own stores, GPU <-> GPU, one way by size: cached against uncached window (64 KiB cached 23 us, RDMA 16 us)
+if go; then for p in 1 0; do pack $p; for m in uc kfd; do for k in 1 2 3; do PORT=$((PORT + 10)); T=95 on "$L 85 env TXWIN=32 GPU_MAP=$m ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/pp-$m-p$p-$k.server.log" & sp=$!; sleep 5
+    T=90 on "$L 80 env TXWIN=32 GPU_MAP=$m ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/pp-$m-p$p-$k.client.log"; wait $sp; echo "UC PP $m PACK $p run $k: $(grep -E '^(FAIL|GPU PP)' "$OUT/pp-$m-p$p-$k.client.log" | tail -1 | cut -c1-100)"; done; done; done; fi
+st; say "PP UC DONE"

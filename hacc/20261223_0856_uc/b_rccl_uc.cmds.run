@@ -1,0 +1,12 @@
+# RCCL over Loom with the UNCACHED window (LOOM_RCCL_MAP=uc, libloom_rccl.so 2026-12-23). Questions: faster? right without the flusher, and with the ORIGINAL RCCL (no fence patch)?
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; scp -q -o BatchMode=yes $UCS/{gpu_pp,libloom_rccl.so} $G:$W/ || stop "copy of the uc programs failed"
+fenced() { on "cd $W && [ -f librccl.fenced ] && mv librccl.fenced librccl.so.1; true"; }; orig() { on "cd $W && [ -f librccl.so.1 ] && mv librccl.so.1 librccl.fenced; true"; }
+which_rccl() { on "cd $W && LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib ldd ./rccl_check | grep -o '/[^ ]*librccl[^ ]*'"; }
+rr() { # rr <name> <largest size> <env>: one whole check; does not stop the others
+    RCCL_ENV="$3" loom_rccl $1 $2 > "$OUT/rccl_$1.summary"; echo "UC $1: rc $? | $(which_rccl) | $(grep -hE '^RCCL CHECK' "$OUT"/rccl_$1.rank?.log | sort -u | tr '\n' ' ') wrong cases $(cat "$OUT"/rccl_$1.rank?.log | grep -cE 'wrong values [1-9]')"; }
+if go; then pack 1; C="LOOM_FLUSH_GAP=50"; N="LOOM_RCCL_MAP=uc LOOM_RCCL_FLUSH=none"
+    fenced; rr uc_small 4096 "$N"
+    for k in 1 2 3; do fenced; rr cached_fenced_$k 67108864 "$C"; rr uc_fenced_flush_$k 67108864 "$C LOOM_RCCL_MAP=uc"; rr uc_fenced_$k 67108864 "$N"; orig; rr uc_orig_$k 67108864 "$N"; done
+    pack 0; rr uc_orig_packoff 67108864 "$N"; pack 1
+    rr cached_orig_mustfail 4194304 "$C"; fi       # the control: original RCCL + cached window: wrong values expected
+fenced; st; say "RCCL UC DONE"

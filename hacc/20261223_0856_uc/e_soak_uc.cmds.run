@@ -1,0 +1,20 @@
+# Added 10:09: PyTorch with its own RCCL again: in d_ torch_ready had copied the OLD libloom_rccl.so over the new one (no LOOM_RCCL_MAP = cached window + original RCCL = the case that must fail)
+scp -q -o BatchMode=yes $UCS/libloom_rccl.so $G:$W/ || stop "copy of the uc library failed"
+newlib() { [ "$(on "md5sum $W/libloom_rccl.so" | grep -oE '^[0-9a-f]{32}')" = "$(md5sum < $UCS/libloom_rccl.so | cut -c1-32)" ]; }
+newlib || stop "not the uc library in $W"
+if go; then pack 1; for k in 1 2 3; do RCCL_ENV="LOOM_RCCL_MAP=uc LOOM_RCCL_FLUSH=none" torch_loom ucnew_$k | tail -1 | sed "s/^/UC TORCH new library: /"; grep -c 'mapped with MTYPE_UC' "$OUT/torch_ucnew_$k.rank0.log" | sed 's/^/   uncached window lines: /'; done; fi
+# Added 10:06: gpu_pp with 16 B stores (as RCCL's kernels; its 8 B stores were the limit from 64 KiB on), cached and uncached window
+scp -q -o BatchMode=yes $UCS/gpu_pp16 $G:$W/ || echo "copy failed"
+if go; then pack 1; for m in uc kfd; do for k in 1 2 3; do PORT=$((PORT + 10)); T=95 on "$L 85 env PP_WIDTH=16 TXWIN=32 GPU_MAP=$m ./gpu_pp16 loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/pp-${m}16-p1-$k.server.log" & sp=$!; sleep 5
+    T=90 on "$L 80 env PP_WIDTH=16 TXWIN=32 GPU_MAP=$m ./gpu_pp16 loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/pp-${m}16-p1-$k.client.log"; wait $sp; echo "UC PP16 $m run $k: $(grep -E '^(FAIL|GPU PP)' "$OUT/pp-${m}16-p1-$k.client.log" | tail -1 | cut -c1-100)"; done; done; fi
+# Added 10:03: the best Loom MoE of 12-20 (4 chunks, commands early, ring in GPU memory) against the plain pack, and both directions at once by the copy engines (gpu_sdma xchg)
+scp -q -o BatchMode=yes $GST/{gpu_moe,gpu_sdma} $G:$W/ || echo "copy failed"
+moe_v() { PORT=$((PORT + 10)); T=200 on "cd $W && env MOE_ONLY=pack $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env MOE_ONLY=pack $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp; echo "UC MOE $1: $(grep -hoE '^(FAIL.*|GPU MOE [A-Z]+)' "$OUT"/moe_$1.gpu?.log | sort | uniq -c | tr '\n' ' ')"; }
+if go; then pack 1; for k in 1 2 3; do moe_v fbest_$k "MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000"; moe_v fplain_$k "MOE_REPS=1000"; done
+    for k in 1 2 3; do PORT=$((PORT + 10)); T=125 on "cd $W && LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 115 ./gpu_sdma xchg server $PORT; echo rc \$?" > "$OUT/xchg_gpu1_$k.log" & sp=$!; sleep 5
+    T=110 on "cd $W && LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 100 ./gpu_sdma xchg 127.0.0.1 $PORT; echo rc \$?" > "$OUT/xchg_gpu0_$k.log"; wait $sp; echo "UC XCHG $k: $(grep -hoE '^(FAIL.*|GPU SDMA [A-Z]+)' "$OUT"/xchg_gpu?_$k.log | sort | uniq -c | tr '\n' ' ')"; done; fi
+# Does a flag ever arrive before its data? The original RCCL over the uncached window, the whole check (every value) again and again, 12 minutes, PACK on and off in turns
+if go; then orig; csr2 ucsoak.0; m=0; t0=$(date +%s); while [ $(( $(date +%s) - t0 )) -lt 720 ]; do pack $(( (m / 5 + 1) % 2 )) > /dev/null; RCCL_ENV="LOOM_RCCL_MAP=uc LOOM_RCCL_FLUSH=none" loom_rccl ucsoak 67108864 > "$OUT/rccl_ucsoak.summary"; r=$?
+    [ $r = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_ucsoak.rank?.log && m=$((m + 1)) || { mkdir -p "$OUT/ucsoak_fail"; cp "$OUT"/rccl_ucsoak.rank?.log "$OUT/ucsoak_fail/"; echo "UC SOAK FAILED after $m good runs"; break; }; echo $m > "$OUT/ucsoak.count"; done; csr2 ucsoak.1; echo "UC SOAK: $m good runs"; fenced; fi
+pack 0; st; say "UC SOAK DONE"; touch "$OUT/release"

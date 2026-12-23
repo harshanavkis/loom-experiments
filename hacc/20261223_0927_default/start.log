@@ -1,0 +1,76 @@
+== 10:33:48 waiting for 2026-12-23 10:33
+== 10:33:48 waiting for the login on hacc-gpu-u55c-01
+== 10:33:49 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 10:33:51 up  3:36,  0 users,  load average: 2.67, 3.10, 4.80
+0
+No KFD PIDs currently running
+== 10:33:57 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 10:37:02 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 825ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 10:37:21 cards held
+== 10:37:21 commands a_first.cmds
+PACK 1 on both cards
+   first-on loom_fpga: 48 +1883015422; 68 +79912; 91 +79894; 92 +19; 98 +217864; 119 +73269; 120 +3664; 121 +2961; 122 +1; 124 +1; 125 +11; 126 +2; 127 +79925; 134 +24712003; 135 +1; 249 +79000; 250 +1436185; 
+   first-on loom_fpgab: 48 +1874080317; 82 +2581; 112 +894; 113 +18; 115 +6859016; 117 +13698; 122 +1437097; 123 +8854779; 124 +1437097; 125 +5776747; 126 +2; 127 +79922; 129 +1200687; 130 +8831777; 131 +8861180; 134 +25927900; 135 +1437097; 251 +79000; 252 +1436185; 
+NUMA first-on: w4 x4 7.03 GB/s; w4 x16 8.62 GB/s; w16 x4 8.14 GB/s; w16 x16 8.08 GB/s; w256 x4 5.86 GB/s; w256 x16 5.30 GB/s; w4 x4 7.52 GB/s; w4 x16 8.80 GB/s; w16 x4 8.21 GB/s; w16 x16 7.99 GB/s; w256 x4 5.69 GB/s; w256 x16 5.11 GB/s; w4 x4 7.01 GB/s; w4 x16 8.48 GB/s; w16 x4 8.34 GB/s; w16 x16 7.85 GB/s; w256 x4 5.45 GB/s; w256 x16 5.02 GB/s; 
+== 10:37:37 FIRST DONE
+== 10:37:38 commands a_first.cmds END
+== 10:37:38 commands b_default.cmds
+PACK 1 on both cards
+UC DEFAULT def_1: RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  uncached 1 0 flushes 
+UC DEFAULT def_2: RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  uncached 1 0 flushes 
+UC DEFAULT def_3: RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  uncached 1 0 flushes 
+PACK 0 on both cards
+UC DEFAULT def_packoff: RCCL CHECK PASS (rank 0: 72 of 72 cases right) RCCL CHECK PASS (rank 1: 72 of 72 cases right)  uncached 1 PACK is off on loom_fpga (CSR 248) 0 flushes 
+PACK 1 on both cards
+== 10:38:24 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+== 10:41:18 PyTorch reference, one GPU, no RCCL, 200 steps
+      ok   it learns: loss 5.807 -> 2.134; p50 55.0 ms a step
+      TORCH CHECK DONE (both, 200 steps); the records decide whether it was right
+UC DEFAULT PyTorch 1: rc 0 p50 36.1 ms p50 35.5 ms  uncached 1 torch/lib/librccl.so
+UC DEFAULT PyTorch 2: rc 0 p50 35.7 ms p50 37.0 ms  uncached 1 torch/lib/librccl.so
+UC DEFAULT PyTorch 3: rc 0 p50 37.4 ms p50 35.5 ms  uncached 1 torch/lib/librccl.so
+UC PyTorch network card: p50 39.1 ms p50 37.7 ms 
+PACK 0 on both cards
+   loom_sysfs_0: ROCE RX pkgs: 30865435 ROCE TX pkgs: 30865428 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 30865435 ROCE TX pkgs: 30865428 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:44:32 DEFAULT DONE
+== 10:44:32 commands b_default.cmds END
+== 10:44:33 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 10:46:29 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_0927_default)

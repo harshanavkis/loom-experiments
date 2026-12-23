@@ -1,0 +1,7 @@
+scp -q -o BatchMode=yes $GST/{gpu_rdma,csrs} $G:$W/ 2> /dev/null || say "copy failed"
+rm_v() { PORT=$((PORT + 10)); say "RDMA MoE ($1) $2"
+    T=300 on "cd $W && env MOE_ONLY=pack GPU_RDMA_BATCH=1 $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 290 ./gpu_rdma moe server $PORT; echo rc \$?" > "$OUT/rdma_$1.gpu1.log" & local sp=$!; sleep 4
+    T=295 on "cd $W && env MOE_ONLY=pack GPU_RDMA_BATCH=1 $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 285 ./gpu_rdma moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$1.gpu0.log"; wait $sp
+    grep -hE '^(FAIL|GPU RDMA moe FAIL|rc [1-9])' "$OUT"/rdma_$1.gpu*.log | cut -c1-150; grep -q 'GPU RDMA moe PASS' "$OUT/rdma_$1.gpu0.log" && grep -q 'GPU RDMA moe PASS' "$OUT/rdma_$1.gpu1.log"; }
+for k in 1 2 3; do rm_v fbest_$k "MOE_CHUNKS=4 MOE_REPS=1000"; rm_v fplain_$k "MOE_REPS=1000"; done
+for k in 1 2 3; do rdma_run bi bi_$k; done; say "RBEST DONE"; touch "$OUT/release"

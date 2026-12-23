@@ -1,0 +1,17 @@
+# U55C image with everything (loom-u55c-fastwr1-opt2: 64 open host writes, fast translation, faster unpacking, 3 bug fixes), 2026-12-23. a: helpers for all files + the first answer.
+# Files a-g run in this order, each only while $OUT/STOP does not exist; a failure creates it. Before: 4.60 GB/s (4 waves x 16 B, PACK on, node 1); expected 10.5-11 (ESTIMATE), less if CSR 131 (waits for a done) is high.
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ] || { say "SKIPPED: $(cat "$OUT/STOP")"; return 1; }; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+scp -q -o BatchMode=yes $GST/{gpu_store,csrs,rccl_check,gpu_moe,gpu_loom,gpu_flags,libloom_rccl.so} $GST/fence/librccl.so.1 $G:$W/ || stop "copy failed"      # fenced RCCL: without it wrong values
+WL="48 66 67 68 73 82 84 91 92 97 98 112 113 $(seq -s ' ' 114 143) 249 250 251 252 253"
+pack() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$1" > /dev/null; done
+    local r; r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248" | awk '$1 == 248 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] && echo "PACK $1 on both cards" || { echo "PACK NOT SET: read back '$r'"; return 1; }; }
+numa_run() { # name node settings : gpu_store with the server under numactl
+    PORT=$((PORT + 10)); for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W ./csrs $WL" > "$OUT/$1.0.$d.csr"; done
+    T=200 on "cd $W && env $3 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 190 numactl -N $2 -m $2 ./gpu_store server $PORT; echo rc \$?" > "$OUT/store_$1.card81.log" & local sp=$!; sleep 4
+    T=195 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 185 ./gpu_store 127.0.0.1 $PORT; echo rc \$?" > "$OUT/store_$1.gpu0.log"; wait $sp
+    for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W ./csrs $WL" > "$OUT/$1.1.$d.csr"; echo "   $1 $d: $(paste "$OUT/$1.0.$d.csr" "$OUT/$1.1.$d.csr" | awk '$1 ~ /^[0-9]+$/ && $NF != $2 {printf "%s %+d; ", $1, $NF - $2}')"; done
+    echo "NUMA $1: $(grep -E '^(ok|FAIL) .*waves' "$OUT/store_$1.gpu0.log" | grep -oE 'waves +[0-9]+ width +[0-9]+|flag [0-9]+ us' | paste - - | awk '{printf "w%s x%s %.2f GB/s; ", $2, $4, 16777.216/$(NF-1)}')"; }
+csr2() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL 207" > "$OUT/$1.$d.csr"; done; }
+if go; then pack 1 || stop "PACK not set"; go && numa_run first-on 1 "STORE_MAPS=kfd STORE_KINDS=plain STORE_WAVES='4 16 256' STORE_WIDTHS='4 16' STORE_REPS=3"
+    { ! grep -qE '^FAIL|wrong words [1-9]' "$OUT"/store_first-on.*.log && grep -qE '^ok .*waves' "$OUT/store_first-on.gpu0.log"; } || stop "first store run failed"; fi
+say "FIRST DONE"

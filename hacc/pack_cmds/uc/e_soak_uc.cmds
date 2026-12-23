@@ -1,0 +1,4 @@
+# Does a flag ever arrive before its data? The original RCCL over the uncached window, the whole check (every value) again and again, 12 minutes, PACK on and off in turns
+if go; then orig; csr2 ucsoak.0; m=0; t0=$(date +%s); while [ $(( $(date +%s) - t0 )) -lt 720 ]; do pack $(( (m / 5 + 1) % 2 )) > /dev/null; RCCL_ENV="LOOM_RCCL_MAP=uc LOOM_RCCL_FLUSH=none" loom_rccl ucsoak 67108864 > "$OUT/rccl_ucsoak.summary"; r=$?
+    [ $r = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_ucsoak.rank?.log && m=$((m + 1)) || { mkdir -p "$OUT/ucsoak_fail"; cp "$OUT"/rccl_ucsoak.rank?.log "$OUT/ucsoak_fail/"; echo "UC SOAK FAILED after $m good runs"; break; }; echo $m > "$OUT/ucsoak.count"; done; csr2 ucsoak.1; echo "UC SOAK: $m good runs"; fenced; fi
+pack 0; st; say "UC SOAK DONE"; touch "$OUT/release"

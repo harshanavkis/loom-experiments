@@ -1,0 +1,145 @@
+== 09:56:00 waiting for 2026-12-23 09:56
+== 09:56:00 waiting for the login on hacc-gpu-u55c-01
+== 09:56:01 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 09:56:03 up  2:58,  0 users,  load average: 2.19, 2.36, 3.57
+0
+No KFD PIDs currently running
+== 09:56:08 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 09:59:13 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 832ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 09:59:31 cards held
+== 09:59:31 commands a_first.cmds
+PACK 1 on both cards
+   first-on loom_fpga: 48 +1821950055; 68 +79714; 91 +79696; 92 +19; 98 +216829; 119 +73224; 120 +3466; 121 +3006; 122 +1; 124 +1; 125 +11; 126 +2; 127 +79727; 134 +24622002; 135 +1; 249 +78841; 250 +1448692; 
+   first-on loom_fpgab: 48 +1800087458; 82 +2182; 112 +855; 113 +18; 115 +6872302; 117 +22157; 122 +1449565; 123 +8881186; 124 +1449565; 125 +5816182; 126 +2; 127 +79715; 129 +1194066; 130 +8853202; 131 +8887305; 134 +25827737; 135 +1449565; 251 +78841; 252 +1448692; 
+NUMA first-on: w4 x4 7.21 GB/s; w4 x16 8.85 GB/s; w16 x4 7.94 GB/s; w16 x16 8.05 GB/s; w256 x4 5.82 GB/s; w256 x16 5.25 GB/s; w4 x4 7.06 GB/s; w4 x16 8.58 GB/s; w16 x4 8.20 GB/s; w16 x16 7.99 GB/s; w256 x4 5.49 GB/s; w256 x16 4.98 GB/s; w4 x4 7.49 GB/s; w4 x16 8.74 GB/s; w16 x4 8.04 GB/s; w16 x16 7.99 GB/s; w256 x4 5.47 GB/s; w256 x16 5.05 GB/s; 
+== 09:59:47 FIRST DONE
+== 09:59:47 commands a_first.cmds END
+== 09:59:47 commands b_rccl_uc.cmds
+PACK 1 on both cards
+UC uc_small: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 36 of 36 cases right) RCCL CHECK PASS (rank 1: 36 of 36 cases right)  wrong cases 0
+UC cached_fenced_1: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_fenced_flush_1: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_fenced_1: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_orig_1: rc 0 | /opt/rocm-6.3.3/lib/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC cached_fenced_2: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_fenced_flush_2: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_fenced_2: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_orig_2: rc 0 | /opt/rocm-6.3.3/lib/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC cached_fenced_3: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_fenced_flush_3: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_fenced_3: rc 0 | /tmp/hunnibhavi_loom/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+UC uc_orig_3: rc 0 | /opt/rocm-6.3.3/lib/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+PACK 0 on both cards
+UC uc_orig_packoff: rc 0 | /opt/rocm-6.3.3/lib/librccl.so.1 | RCCL CHECK PASS (rank 0: 84 of 84 cases right) RCCL CHECK PASS (rank 1: 84 of 84 cases right)  wrong cases 0
+PACK 1 on both cards
+UC cached_orig_mustfail: rc 1 | /opt/rocm-6.3.3/lib/librccl.so.1 | RCCL CHECK FAIL (rank 0: 54 of 72 cases right) RCCL CHECK FAIL (rank 1: 54 of 72 cases right)  wrong cases 36
+   loom_sysfs_0: ROCE RX pkgs: 110180819 ROCE TX pkgs: 110180816 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 110180819 ROCE TX pkgs: 110180816 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:02:13 RCCL UC DONE
+== 10:02:13 commands b_rccl_uc.cmds END
+== 10:02:13 commands c_pp_uc.cmds
+PACK 1 on both cards
+UC PP uc PACK 1 run 1: GPU PP PASS (client)
+UC PP uc PACK 1 run 2: GPU PP PASS (client)
+UC PP uc PACK 1 run 3: GPU PP PASS (client)
+UC PP kfd PACK 1 run 1: GPU PP PASS (client)
+UC PP kfd PACK 1 run 2: GPU PP PASS (client)
+UC PP kfd PACK 1 run 3: GPU PP PASS (client)
+PACK 0 on both cards
+UC PP uc PACK 0 run 1: GPU PP PASS (client)
+UC PP uc PACK 0 run 2: GPU PP PASS (client)
+UC PP uc PACK 0 run 3: GPU PP PASS (client)
+UC PP kfd PACK 0 run 1: GPU PP PASS (client)
+UC PP kfd PACK 0 run 2: GPU PP PASS (client)
+UC PP kfd PACK 0 run 3: GPU PP PASS (client)
+   loom_sysfs_0: ROCE RX pkgs: 471311517 ROCE TX pkgs: 471311511 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 471311517 ROCE TX pkgs: 471311511 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:04:43 PP UC DONE
+== 10:04:43 commands c_pp_uc.cmds END
+== 10:04:43 commands d_torch_uc.cmds
+PACK 1 on both cards
+== 10:04:48 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+== 10:05:31 PyTorch reference, one GPU, no RCCL, 200 steps
+      ok   it learns: loss 5.807 -> 2.134; p50 55.1 ms a step
+      TORCH CHECK DONE (both, 200 steps); the records decide whether it was right
+UC TORCH PYTORCH OVER LOOM FAIL (uc_orig_1)
+UC TORCH PYTORCH OVER LOOM FAIL (uc_orig_2)
+UC TORCH PYTORCH OVER LOOM PASS (uc_orig_3)
+UC TORCH PYTORCH OVER LOOM PASS (cached_fenced_1)
+   loom_sysfs_0: ROCE RX pkgs: 481358648 ROCE TX pkgs: 481358638 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 481358648 ROCE TX pkgs: 481358638 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:09:40 TORCH UC DONE
+== 10:09:40 commands d_torch_uc.cmds END
+== 10:09:40 commands e_soak_uc.cmds
+PACK 1 on both cards
+UC TORCH new library: PYTORCH OVER LOOM PASS (ucnew_1)
+   uncached window lines: 1
+UC TORCH new library: PYTORCH OVER LOOM PASS (ucnew_2)
+   uncached window lines: 1
+UC TORCH new library: PYTORCH OVER LOOM PASS (ucnew_3)
+   uncached window lines: 1
+PACK 1 on both cards
+UC PP16 uc run 1: GPU PP PASS (client)
+UC PP16 uc run 2: GPU PP PASS (client)
+UC PP16 uc run 3: GPU PP PASS (client)
+UC PP16 kfd run 1: GPU PP PASS (client)
+UC PP16 kfd run 2: GPU PP PASS (client)
+UC PP16 kfd run 3: GPU PP PASS (client)
+PACK 1 on both cards
+UC MOE fbest_1:       2 GPU MOE PASS 
+UC MOE fplain_1:       2 GPU MOE PASS 
+UC MOE fbest_2:       2 GPU MOE PASS 
+UC MOE fplain_2:       2 GPU MOE PASS 
+UC MOE fbest_3:       2 GPU MOE PASS 
+UC MOE fplain_3:       2 GPU MOE PASS 
+UC XCHG 1:       2 GPU SDMA PASS 
+UC XCHG 2:       2 GPU SDMA PASS 
+UC XCHG 3:       2 GPU SDMA PASS 
+UC SOAK: 53 good runs
+PACK 0 on both cards
+   loom_sysfs_0: ROCE RX pkgs: 2095684717 ROCE TX pkgs: 2095684692 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 2095684717 ROCE TX pkgs: 2095684692 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 10:25:19 UC SOAK DONE
+== 10:25:19 commands e_soak_uc.cmds END
+== 10:25:20 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 10:27:16 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_0856_uc)
