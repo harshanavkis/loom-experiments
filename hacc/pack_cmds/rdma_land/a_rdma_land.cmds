@@ -1,0 +1,14 @@
+# GPU-initiated RDMA at its best on the image WITH LAND_CTL (loom-u55c-rdma-land, Coyote 4682563b: Loom's shell and host write settings): what do the switches gain RDMA? CSR 256: 0 off | 4 no counter writes for received data |
+# 8 none for sent packets (acks and finished host reads) | 12 both | 14 = 12 + 128 writes open. Three passes in turn. STAGE=hacc-stage-rdma-land DRV=hacc-two-rdma-k6.8.0-163 BYTES=0 WINS= RDMA=0. Table: table_rdma_land.py <OUT>
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+scp -q -o BatchMode=yes $UCS/gpu_rdma_new $G:$W/.n && scp -q -o BatchMode=yes $GST/csrs $G:$W/ && on "chmod 755 $W/.n $W/csrs && mv -f $W/.n $W/gpu_rdma; md5sum $W/gpu_rdma" || stop "copy failed"
+uc="GPU_RDMA_BATCH=1 GPU_RDMA_UC=1"
+rv() { # rv <mode> <name> <settings>
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local ok=1; for g in 0 1; do grep -q "GPU RDMA $1 PASS" "$OUT/rdma_$2.gpu$g.log" || ok=0; done; [ $ok = 1 ] && echo "RDMA LAND $2: PASS" || { echo "RDMA LAND $2: FAIL $(grep -hE '^FAIL' "$OUT"/rdma_$2.gpu?.log | head -2 | cut -c1-160 | tr '\n' '|')"; return 1; }; }
+land() { local d r; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=$1" > /dev/null; done
+    r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256" | awk '$1 == 256 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] || { stop "LAND_CTL $1 not set: read back '$r'"; return 1; }; }
+if go && land 0 && rv probe probe_l0 "$uc"; then for k in 1 2 3; do for s in 0 4 8 12 14; do go && land $s || break 2; rv lat lat_l${s}_$k "$uc" && rv stream stream_l${s}_$k "$uc" && rv moe direct_l${s}_$k "$uc MOE_ONLY=direct MOE_REPS=400" &&
+    rv moe pack_l${s}_$k "$uc MOE_ONLY=pack MOE_CHUNKS=4 MOE_REPS=1000" && rv bi bi_l${s}_$k "$uc" || { stop "failed with $s"; break 2; }; done; st; say "RDMA LAND ROUND $k DONE"; done; fi
+land 0; st; say "RDMA LAND DONE"

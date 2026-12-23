@@ -1,0 +1,5 @@
+# Loom's copy engine with messages of 16 KiB and 256 KiB too (gpu_sdma_sz = gpu_sdma + these two sizes), LAND_CTL 12: RDMA has a number for 16 KiB (10.5 GB/s); does Loom lose there? Both directions, two passes
+if go && land 12; then scp -q -o BatchMode=yes $UCS/gpu_sdma_sz $GST/gpu_sdma_peer $G:$W/ && on "chmod 755 $W/gpu_sdma_sz; md5sum $W/gpu_sdma_sz"; for k in 1 2; do for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 1 loom_fpga 0"; do set -- $pr; PORT=$((PORT + 10))
+    T=125 on "cd $W && LOOM_DEV=$3 GPU=$4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 115 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/sz_peer_gpu$4_$k.log" & sp=$!; sleep 5
+    T=110 on "cd $W && LOOM_DEV=$1 GPU=$2 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 100 ./gpu_sdma_sz pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/sz_from_gpu$2_$k.log"; wait $sp
+    echo "SIZES from GPU $2 run $k: $(grep -E '^(FAIL|GPU SDMA)' "$OUT/sz_from_gpu$2_$k.log" | tail -1 | cut -c1-60) $(grep -oE 'stream 64 MiB in +[0-9]+ B copies, window 16: [0-9.]+ ms = [0-9.]+' "$OUT/sz_from_gpu$2_$k.log" | awk '{printf "%s B %s; ", $5, $NF}')"; done; done; land 0; st; say "SIZES DONE"; fi
