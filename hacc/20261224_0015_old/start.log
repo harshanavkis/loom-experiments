@@ -1,0 +1,77 @@
+== 01:12:42 waiting for 2026-12-24 01:12
+== 01:12:42 waiting for the login on hacc-gpu-u55c-01
+== 01:12:43 login works
+logged in:  1 hunnibhavi;
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 01:12:44 up  9:53,  1 user,  load average: 3.07, 3.11, 3.48
+0
+No KFD PIDs currently running
+== 01:12:49 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 01:15:54 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 826ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 01:16:14 cards held
+== 01:16:14 commands a0_setup.cmds
+a865af311d5f402a1f866b3ef4d53afd  /tmp/hunnibhavi_loom/gpu_moe_fix
+3aafefcb6a402b1cfc0e37cf08a6e619  /tmp/hunnibhavi_loom/stamps
+5df11412d40c664d37d93b43e0eb6752  /tmp/hunnibhavi_loom/gpu_flow
+cc4ae2a166a757ba5eeeb502281a0de3  /tmp/hunnibhavi_loom/gpu_moe_addr
+PACK 1 on both cards
+   loom_sysfs_0: ROCE RX pkgs: 9934 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9934 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 01:16:22 SETUP DONE
+== 01:16:22 commands a0_setup.cmds END
+== 01:16:22 commands k_ring_old.cmds
+HUNT ovram_1: PASS in 18 s
+HUNT ovram_2: PASS in 18 s
+HUNT ovram_3: PASS in 18 s
+HUNT ohost_4: PASS in 17 s
+HUNT ovram_5: PASS in 18 s
+HUNT ovram_6: FAIL in 15 s: STOPPED: round 8391 of 128 tokens, value 9391, wait 3; ring reserved 2047692, rung 2047692, wptr 2047692, rptr 2047492; flags here 9391 9391 9390|STOPPED: round 8391 of 128 tokens, value 9391, wait 2; ring reserved 2047692, rung 2047692, wptr 2047692, rptr 2047692; flags here 9391 9391 9391|
+HUNT ovram_7: FAIL in 14 s: STOPPED: round 7191 of 128 tokens, value 8191, wait 3; ring reserved 1754892, rung 1754892, wptr 1754892, rptr 1754692; flags here 8191 8191 8190|STOPPED: round 7191 of 128 tokens, value 8191, wait 2; ring reserved 1754892, rung 1754892, wptr 1754892, rptr 1754892; flags here 8191 8191 8191|
+HUNT ohost_8: PASS in 17 s
+HUNT ovram_9: FAIL in 18 s: STOPPED: round 14661 of 128 tokens, value 15661, wait 3; ring reserved 3577772, rung 3577772, wptr 3577772, rptr 3577572; flags here 15661 15661 15660|STOPPED: round 14661 of 128 tokens, value 15661, wait 2; ring reserved 3577772, rung 3577772, wptr 3577772, rptr 3577772; flags here 15661 15661 15661|
+HUNT ovram_10: PASS in 21 s
+HUNT ovram_11: PASS in 20 s
+HUNT ohost_12: PASS in 17 s
+HUNT ovram_13: FAIL in 18 s: STOPPED: round 12322 of 128 tokens, value 13322, wait 3; ring reserved 3006956, rung 3006956, wptr 3006956, rptr 3006756; flags here 13322 13322 13321|STOPPED: round 12322 of 128 tokens, value 13322, wait 2; ring reserved 3006956, rung 3006956, wptr 3006956, rptr 3006956; flags here 13322 13322 13322|
+   loom_sysfs_0: ROCE RX pkgs: 129735072 ROCE TX pkgs: 129735068 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 129735072 ROCE TX pkgs: 129735068 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 01:20:24 OLD IMAGE RING DONE: 4 failures in 13 runs
+== 01:20:24 commands k_ring_old.cmds END
+== 01:20:25 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 01:22:21 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261224_0015_old)
