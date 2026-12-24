@@ -1,0 +1,27 @@
+the card sees the buffer at 0x7bc570000000 (large entries)
+Server registered
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x7ba540000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x7ba4c0000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 1, GPU 1, card loom_fpgab, ctid 0: my buffer 0x7bc570000000, the other's 0x780c70000000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE direct 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   229.0 us, combine   224.2 us, together   453.1 us (experts 10.6; copies into registered memory 0.0 + 0.0 us); 4400 commands, FIFO waits 4509; wrong words 0
+     phases direct 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 80.3 | gather 0.0, data commands posted 188.3, flag posted 189.4 | other's first word here 187.5, last word 226.2, flag 229.0
+     experts in parts direct 512: barrier and fence 1.6, rows (work-group 0) 7.5, barrier 1.4 us
+     quarters direct 512: rows np/4 188.3, np/2 189.1, 3np/4 189.8
+ok   RDMA MoE direct 1024 tokens a GPU (510 out, 527 in, 8 KiB a token): dispatch p50   450.6 us, combine   453.0 us, together   903.5 us (experts 17.4; copies into registered memory 0.0 + 0.0 us); 8400 commands, FIFO waits 10581; wrong words 0
+     phases direct 1024 (p50 us from both ready; this GPU sends 510 rows, gets 527): handshake 74.7 | gather 0.0, data commands posted 406.9, flag posted 407.5 | other's first word here 406.1, last word 448.2, flag 450.6
+     experts in parts direct 1024: barrier and fence 1.6, rows (work-group 0) 14.1, barrier 1.9 us
+     quarters direct 1024: rows np/4 406.6, np/2 407.2, 3np/4 407.8
+ok   RDMA MoE direct 2048 tokens a GPU (1052 out, 1051 in, 8 KiB a token): dispatch p50   905.4 us, combine   938.9 us, together  1844.3 us (experts 28.2; copies into registered memory 0.0 + 0.0 us); 16800 commands, FIFO waits 23429; wrong words 0
+     phases direct 2048 (p50 us from both ready; this GPU sends 1052 rows, gets 1051): handshake 14.9 | gather 0.0, data commands posted 870.2, flag posted 871.5 | other's first word here 868.5, last word 904.2, flag 905.4
+     experts in parts direct 2048: barrier and fence 1.6, rows (work-group 0) 24.0, barrier 2.6 us
+     quarters direct 2048: rows np/4 869.1, np/2 869.9, 3np/4 870.6
+ok   RDMA MoE direct 4096 tokens a GPU (2103 out, 2044 in, 8 KiB a token): dispatch p50  1774.2 us, combine  1903.4 us, together  3677.6 us (experts 49.3; copies into registered memory 0.0 + 0.0 us); 33000 commands, FIFO waits 77587; wrong words 0
+     phases direct 4096 (p50 us from both ready; this GPU sends 2103 rows, gets 2044): handshake 2.7 | gather 0.0, data commands posted 1772.0, flag posted 1773.1 | other's first word here 1769.9, last word 1773.4, flag 1774.2
+     experts in parts direct 4096: barrier and fence 1.8, rows (work-group 0) 43.5, barrier 3.4 us
+     quarters direct 4096: rows np/4 1770.4, np/2 1771.2, 3np/4 1771.8
+8 work-groups post the commands
+GPU RDMA moe PASS (rank 1)
+Successfully closed connection to the client
+rc 0

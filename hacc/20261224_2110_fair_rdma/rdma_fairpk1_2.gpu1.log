@@ -1,0 +1,33 @@
+Server registered
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x7cf280000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x7cf200000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 1, GPU 1, card loom_fpgab, ctid 0: my buffer 0x7cf2bee00000, the other's 0x77faae800000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE pack    16 tokens a GPU (  9 out,   9 in, 8 KiB a token): dispatch p50    24.5 us, combine    19.4 us, together    43.8 us (experts 4.3; copies into registered memory 6.7 + 1.9 us); 5000 commands, FIFO waits 0; wrong words 0
+     phases pack  16 (p50 us from both ready; this GPU sends 9 rows, gets 9): handshake 7.4 | gather 6.7, data commands posted 8.2, flag posted 9.0 | other's first word here 17.0, last word 24.2, flag 24.5
+     experts in parts pack  16: barrier and fence 1.8, rows (work-group 0) 1.6, barrier 1.1 us
+     quarters pack  16: rows np/4 18.1, np/2 19.5, 3np/4 21.4
+ok   RDMA MoE pack    32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    30.4 us, combine    28.5 us, together    58.9 us (experts 4.5; copies into registered memory 6.9 + 1.9 us); 5000 commands, FIFO waits 0; wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 8.6 | gather 6.9, data commands posted 8.5, flag posted 9.1 | other's first word here 15.7, last word 29.9, flag 30.4
+     experts in parts pack  32: barrier and fence 1.8, rows (work-group 0) 1.8, barrier 1.1 us
+     quarters pack  32: rows np/4 18.2, np/2 22.9, 3np/4 25.9
+ok   RDMA MoE pack    64 tokens a GPU ( 33 out,  39 in, 8 KiB a token): dispatch p50    42.9 us, combine    42.9 us, together    85.8 us (experts 5.1; copies into registered memory 7.7 + 2.2 us); 7000 commands, FIFO waits 0; wrong words 0
+     phases pack  64 (p50 us from both ready; this GPU sends 33 rows, gets 39): handshake 18.6 | gather 7.7, data commands posted 9.9, flag posted 10.7 | other's first word here 10.9, last word 42.2, flag 42.9
+     experts in parts pack  64: barrier and fence 1.8, rows (work-group 0) 2.2, barrier 1.1 us
+     quarters pack  64: rows np/4 17.4, np/2 25.4, 3np/4 33.9
+ok   RDMA MoE pack   128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    76.2 us, combine    70.1 us, together   146.2 us (experts 5.6; copies into registered memory 9.1 + 2.7 us); 9000 commands, FIFO waits 0; wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 17.4 | gather 9.1, data commands posted 12.2, flag posted 14.1 | other's first word here 12.2, last word 75.5, flag 76.2
+     experts in parts pack 128: barrier and fence 1.8, rows (work-group 0) 2.6, barrier 1.3 us
+     quarters pack 128: rows np/4 26.7, np/2 42.9, 3np/4 58.9
+ok   RDMA MoE pack   256 tokens a GPU (132 out, 133 in, 8 KiB a token): dispatch p50   129.9 us, combine   131.8 us, together   261.8 us (experts 6.4; copies into registered memory 11.4 + 3.5 us); 13000 commands, FIFO waits 0; wrong words 0
+     phases pack 256 (p50 us from both ready; this GPU sends 132 rows, gets 133): handshake 10.4 | gather 11.4, data commands posted 17.8, flag posted 18.7 | other's first word here 17.9, last word 129.4, flag 129.9
+     experts in parts pack 256: barrier and fence 1.8, rows (work-group 0) 3.5, barrier 1.1 us
+     quarters pack 256: rows np/4 45.0, np/2 72.5, 3np/4 100.5
+ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   241.6 us, combine   228.6 us, together   470.2 us (experts 9.9; copies into registered memory 14.7 + 5.0 us); 20000 commands, FIFO waits 0; wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 69.0 | gather 14.7, data commands posted 23.7, flag posted 24.3 | other's first word here 18.1, last word 241.3, flag 241.6
+     experts in parts pack 512: barrier and fence 1.8, rows (work-group 0) 6.6, barrier 1.6 us
+     quarters pack 512: rows np/4 73.1, np/2 128.8, 3np/4 185.6
+GPU RDMA moe PASS (rank 1)
+Successfully closed connection to the client
+rc 0

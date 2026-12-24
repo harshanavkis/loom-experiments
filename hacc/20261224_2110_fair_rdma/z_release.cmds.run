@@ -1,0 +1,6 @@
+# Small messages once more (a, b: the test compared 3 MiB although 16384 x 64 B are 1 MiB: "FAIL", not RDMA's fault), 64 B .. 4 KiB with 4 / 8 / 16 posting work-groups, the data in the GPU (h0) and in the server's memory (h1), 3 passes. Is the card's limit 8 open reads?
+# FIFO count > 0 = the card is the limit, 0 = the posting lanes. Compiled here. After a_fair_rdma.cmds
+C=/scratch/harshanavkis/loom-proj/Coyote; go && { tar -C $C --exclude='build*' --exclude='*.pre_*' -cf - sw examples/loom_switch/gpu examples/loom_switch/sw/src/loom_switch.hpp | ssh -o BatchMode=yes $G "mkdir -p $W/csrc && tar -C $W/csrc -xf -"
+    T=200 on "cd $W/csrc/examples/loom_switch/gpu; make -j4 ROCM=/opt/rocm-6.3.3 MARCH=znver2 OUT=outn outn/gpu_rdma > mn.log 2>&1; echo small rc \$?; cp outn/gpu_rdma $W/.n && mv -f $W/.n $W/gpu_rdma; rm -rf $W/csrc" | tee "$OUT/small_build.log"; grep -q 'rc 0' "$OUT/small_build.log" || stop "build failed"; }
+if go && land 12; then for k in 1 2 3; do for v in 0 1; do for p in 4 8 16; do rv stream sm${p}h${v}_$k "$uc GPU_RDMA_HOST=$v GPU_RDMA_SMALL=1 GPU_RDMA_PAR=$p"; done; done; done; fi; land 0; st; say "SMALL RDMA DONE"
+say "all done: release"; touch "$OUT/release"

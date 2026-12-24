@@ -12,11 +12,12 @@ for b in sorted(set(pp)&set(two)): m=min(two[b],one.get(b,9e9)); print(f'{b:8d} 
 s=collections.defaultdict(list)
 for f in glob.glob(f'{L}/fsm_from*.log'):
     for b,x in re.findall(r'in +(\d+) B copies.*?= ([\d.]+) GB/s',rd(f)): s[int(b),'L'].append(float(x))
-for p in '148':
-    for f in glob.glob(f'{R}/rdma_fsm{p}_*.gpu0.log'):
-        for b,x in re.findall(r'messages of +(\d+) B, 16384 messages.*?= +([\d.]+) GB/s',rd(f)): s[int(b),p].append(float(x))
-print('\n16384 messages, GB/s (million messages/s)\n'+f'{"":10s}{"Loom copy engine":>18s}{"RDMA 1 poster":>18s}{"4":>16s}{"8":>16s}')
-for b in (64,256,1024,4096): print(f'{b:8d} B'+''.join(f'{md(s[b,k]):{w}.2f} ({md(s[b,k])*1e3/b:4.1f})' for k,w in (('L',11),('1',11),('4',9),('8',9))))
+for v in '01':
+    for p in ('4','8','16'):
+        for f in glob.glob(f'{R}/rdma_sm{p}h{v}_*.gpu0.log'):
+            for b,x,w in re.findall(r'^ok .*?messages of +(\d+) B, 16384 messages.*?= +([\d.]+) GB/s;.*?count up to (\d+)',rd(f),re.M): s[int(b),p+'h'+v].append(float(x)); s[int(b),p+'h'+v,'c'].append(int(w))
+print('\n16384 messages, GB/s (million messages/s); * = the card\'s command queue filled up: the card is the limit, not the posting lanes\n'+f'{"":10s}{"Loom copy engine":>18s}{"RDMA 4 posters":>18s}{"8":>17s}{"16":>17s}{"data in host: 8":>19s}{"16":>17s}')
+for b in (64,256,1024,2048,4096): print(f'{b:8d} B'+''.join(f'{md(s[b,k]):{w}.2f} ({md(s[b,k])*1e3/b:4.1f}){"*" if md(s.get((b,k,"c"),[0]))>14 else " "}' for k,w in (('L',11),('4h0',10),('8h0',9),('16h0',9),('8h1',11),('16h1',9))))
 m=collections.defaultdict(dict); M=collections.defaultdict(list)
 for O,k in ((L,'L'),(R,'R')):
     for f in glob.glob(f'{O}/moe_fair*.gpu?.log')+glob.glob(f'{O}/moe_xl*.gpu?.log')+glob.glob(f'{O}/rdma_fair*.gpu?.log')+glob.glob(f'{O}/rdma_xl*.gpu?.log'):
@@ -35,6 +36,4 @@ print('\nwhy RDMA is slower: the data in the GPU / in the server\'s memory')
 for n,t in (('hl2','data + flag'),('hl1','one write')):
     g,h=(lat(f'{R}/rdma_{n}h{v}_*.gpu0.log',q) for v in '01'); print(f'one way us, {t:12s}'+'  '.join(f'{b} B {g[b]:.2f} / {h.get(b,float("nan")):.2f}' for b in sorted(g)))
 g,h=(lat(f'{R}/rdma_hst4h{v}_*.gpu0.log',r'messages of +(\d+) B, 64 MiB.*?= +([\d.]+) GB/s') for v in '01'); print('stream GB/s, 4 posters   '+'  '.join(f'{b} B {g[b]:.2f} / {h.get(b,float("nan")):.2f}' for b in sorted(g)))
-for p in '48':
-    g,h=(lat(f'{R}/rdma_hsm{p}h{v}_*.gpu0.log',r'messages of +(\d+) B, 16384 messages.*?= +([\d.]+) GB/s') for v in '01'); print(f'million messages/s, {p} posters '+'  '.join(f'{b} B {g[b]*1e3/b:.2f} / {h.get(b,float("nan"))*1e3/b:.2f}' for b in sorted(g))+(f'   = 8 reads of {8/(md([g[b]*1e3/b for b in g])):.2f} / {8/(md([h[b]*1e3/b for b in h])):.2f} us' if g and h else ''))
 print('both ways GB/s           '+' / '.join(f'{md([float(x) for f in glob.glob(f"{R}/rdma_hbih{v}_*.gpu?.log") for x in re.findall(r"ok   bi both.*?= ([0-9.]+) GB/s",rd(f))]):.2f}' for v in '01'))
