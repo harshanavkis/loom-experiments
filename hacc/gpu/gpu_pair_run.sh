@@ -10,7 +10,8 @@ set -uo pipefail
 G=hacc-gpu-u55c-01; END=${END:?END=HH:MM}; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; ST=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage-fastwr1}; DRV=${DRV:-/scratch/harshanavkis/loom-proj/hacc-two-k6.8.0-163}; W=/tmp/hunnibhavi_loom
 OUT=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_gpu_pair}; mkdir -p "$OUT"; say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
 clean() { tr -d '\r' | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | grep -vE '^\||^\+-|Ubuntu 22.04 \(x86_64\)|^Connection to .* closed|^$'; }
-on()  { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 $G "$1" 2>&1 | clean; }
+# LOOM_LAND_CTL=keep: Loom's programs would set LAND_CTL to 12 where it is 0; here only this script and the .cmds files set it
+on()  { timeout --foreground "${T:-60}" ssh -n -o BatchMode=yes -o ConnectTimeout=20 $G "export LOOM_LAND_CTL=keep; $1" 2>&1 | clean; }
 ont() { timeout --foreground "${T:-60}" ssh -tt -o BatchMode=yes -o ConnectTimeout=20 $G "$1" 2>&1 < /dev/null | clean; }
 # our own programming server, connected to until it answers (loom_pair.sh, HW)
 HW='setsid nohup hw_server -s tcp::3121 > /dev/null 2>&1 < /dev/null & sleep 4; echo "open_hw_manager; foreach i {1 2 3 4} { if {![catch {connect_hw_server -url localhost:3121 -allow_non_jtag}]} { puts \"HW_READY try \$i\"; break }; after 6000 }" > /tmp/hunnibhavi_hw.tcl; timeout 100 vivado -mode batch -nolog -nojournal -source /tmp/hunnibhavi_hw.tcl 2>&1 | grep -E "^HW_READY"; rm -f /tmp/hunnibhavi_hw.tcl;'
@@ -45,6 +46,9 @@ warm=0; [ "${BYTES:-0}" -gt 0 ] && for k in 1 2 3 4; do PORT=$((PORT + 10)); T=4
 pack() { local d r; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248=$1" > /dev/null; done
     r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 248" | awk '$1 == 248 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] && echo "PACK $1 on both cards" || { echo "PACK NOT SET: read back '$r'"; return 1; }; }
 [ $warm = 1 ] && pack "${PACK:-1}"
+# LAND_CTL (CSR 256): 12 = no counter writes into host memory for received and sent packets, the default since 2026-12-24 (LAND=<n> sets another value, LAND=0 = as before); an image without it reads 0
+[ $warm = 1 ] && { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=${LAND:-12}" > /dev/null; done
+    echo "LAND_CTL on the cards: $(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256" | awk '$1 == 256 {print $NF}'; done | tr '\n' ' ')(wanted ${LAND:-12}; 0 = this image has none)"; }
 # BYTES=n: n times the byte test (loom_bytes, CPU stores and loads) in each direction between the two cards: the --mem side's card answers the loads
 for k in $(seq ${BYTES:-0}); do for pr in "loom_fpga loom_fpgab" "loom_fpgab loom_fpga"; do set -- $pr; PORT=$((PORT + 10))
     T=50 on "cd $W && LOOM_DEV=$1 LD_LIBRARY_PATH=$W timeout 40 ./loom_bytes_v --mem --port $PORT" > "$OUT/bytes_$1_$k.server.log" & sp=$!; sleep 3; T=45 on "cd $W && LOOM_DEV=$2 LD_LIBRARY_PATH=$W timeout 35 ./loom_bytes_v --probe 127.0.0.1 --port $PORT --rounds ${ROUNDS:-0}" > "$OUT/bytes_$1_$k.client.log"; wait $sp
