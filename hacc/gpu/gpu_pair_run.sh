@@ -7,7 +7,7 @@
 #   Since 2026-12-23: PACK on (PACK=0 leaves it off), libloom_rccl.so with its defaults (uncached window, no flusher), RCCL and PyTorch as they are. The way before (patched RCCL,
 #   cached window, flusher): RCCL_ENV="$OLDWAY" and fenced_rccl
 set -uo pipefail
-G=hacc-gpu-u55c-01; END=${END:?END=HH:MM}; GST=/scratch/harshanavkis/loom-proj/hacc-gpu-stage; ST=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage-fastwr1}; DRV=${DRV:-/scratch/harshanavkis/loom-proj/hacc-two-k6.8.0-163}; W=/tmp/hunnibhavi_loom
+G=hacc-gpu-u55c-01; END=${END:?END=HH:MM}; GST=${GST:-/scratch/harshanavkis/loom-proj/hacc-gpu-stage}; ST=${STAGE:-/scratch/harshanavkis/loom-proj/hacc-stage-fastwr1}; DRV=${DRV:-/scratch/harshanavkis/loom-proj/hacc-two-k6.8.0-163}; W=/tmp/hunnibhavi_loom
 OUT=${OUT:-$HOME/loom-experiments/hacc/$(date -u +%Y%m%d_%H%M%S)_gpu_pair}; mkdir -p "$OUT"; say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }
 clean() { tr -d '\r' | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | grep -vE '^\||^\+-|Ubuntu 22.04 \(x86_64\)|^Connection to .* closed|^$'; }
 # LOOM_LAND_CTL=keep: Loom's programs would set LAND_CTL to 12 where it is 0; here only this script and the .cmds files set it

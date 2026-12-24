@@ -1,0 +1,4 @@
+# Is everything right with the big buffer? The whole RCCL check (every value) 3 times with 4 MiB (or BIG=<env>), PyTorch with 1 MiB (4 KiB entries) against 4 MiB (large entries), records against the reference. After a_area.cmds
+BIG=${BIG:-"LOOM_RCCL_AREA=require NCCL_BUFFSIZE=4194304"}
+if go; then for k in 1 2 3; do RCCL_ENV="$BIG" loom_rccl fullbig_$k 67108864 > "$OUT/rccl_fullbig_$k.summary" && echo "AREA FULL CHECK $k: PASS" || { echo "AREA FULL CHECK $k: FAIL"; break; }; link full || break; done; fi
+if go && torch_ready; then torch_both > /dev/null; for k in 1 2 3; do for v in "old LOOM_RCCL_AREA=0" "big $BIG"; do RCCL_ENV="${v#* }" torch_loom pt${v%% *}_$k > "$OUT/torch_pt${v%% *}_$k.summary"; echo "TORCH ${v%% *} run $k: $(tail -1 "$OUT/torch_pt${v%% *}_$k.summary") $(grep -hE 'it learns' "$OUT"/torch_pt${v%% *}_$k.rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')"; link torch || break 2; done; done; fi; st; say "AREA CHECK DONE"
