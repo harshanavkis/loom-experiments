@@ -5,7 +5,7 @@ set -u; S=${1:?start}; E=${2:?end}; H=$HOME/loom-experiments/hacc; X=$H/pack_cmd
 say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }; e=$(TZ=Europe/Zurich date -d "$E" +%s); exec > $A/evening.log 2>&1
 say "waiting for $S and the login; folders $R, $A"; while [ $(date +%s) -lt $(TZ=Europe/Zurich date -d "$S" +%s) ]; do sleep 5; done
 until timeout 40 ssh -n -o BatchMode=yes -o ConnectTimeout=15 $G 'test -r ~/.ssh/authorized_keys && echo LOGIN_OK' 2> /dev/null | grep -q LOGIN_OK; do [ $(date +%s) -lt $((e - 2700)) ] || { say "NOT STARTED: no login"; exit 1; }; sleep 15; done; say "login works"
-D=$(S=$G bash $X/area/build_drv.sh | tee /dev/stderr | sed -n 's/^DRIVER OK //p'); NS=$LP/hacc-gpu-stage-area; rm -rf $NS; cp -r $LP/hacc-gpu-stage $NS; ST=$NS S=$G bash $H/gpu/build.sh | tee $A/build.log; ok=0; [ -n "$D" ] && grep -q '^BUILD OK' $A/build.log && ok=1; say "built: driver '${D:-FAILED}', programs $(grep -cE '^BUILD OK' $A/build.log)"
+D=$(S=$G bash $X/area/build_drv.sh | tee /dev/stderr | sed -n 's/^DRIVER OK //p'); NS=$LP/hacc-gpu-stage-area; rm -rf $NS; cp -r $LP/hacc-gpu-stage $NS; ST=$NS S=$G bash $H/gpu/build.sh | tee $A/build.log; ok=0; [ -n "$D" ] && grep -q 'BUILD OK ' $A/build.log && ok=1; say "built: driver '${D:-FAILED}', programs $(grep -c 'BUILD OK ' $A/build.log)"
 RD=$LP/hacc-two-rdma-k6.8.0-163; case "$D" in *6.8.0-163|"") ;; *) RD=$D; say "the server has another kernel: RDMA with the new driver too" ;; esac
 cp $X/rdma_land/a_rdma_land.cmds $R/; echo 'say "all done: release"; touch "$OUT/release"' > $R/z_release.cmds
 now() { TZ=Europe/Zurich date '+%Y-%m-%d %H:%M'; }

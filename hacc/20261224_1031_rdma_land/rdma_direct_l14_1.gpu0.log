@@ -1,0 +1,21 @@
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x704c75, VADDR 000075ca45e00000, SIZE 0000000000e00000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xa799a7, VADDR 000077a140200000, SIZE 0000000000e00000, IP 0x0afd4a72
+Client registered
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x75c900000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x75c880000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 0, GPU 0, card loom_fpga, ctid 0: my buffer 0x75ca45e00000, the other's 0x77a140200000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE direct  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    36.0 us, combine    32.0 us, together    68.0 us (experts 15.5; copies into registered memory 0.0 + 0.0 us); 8800 commands, FIFO waits 0; wrong words 0
+     phases direct  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 7.4 | gather 0.0, data commands posted 27.8, flag posted 29.1 | other's first word here 12.2, last word 35.4, flag 36.0
+     quarters direct  32: rows np/4 17.0, np/2 22.7, 3np/4 28.2
+ok   RDMA MoE direct 128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   114.6 us, combine    89.1 us, together   203.7 us (experts 17.6; copies into registered memory 0.0 + 0.0 us); 33200 commands, FIFO waits 0; wrong words 0
+     phases direct 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 1.9 | gather 0.0, data commands posted 112.3, flag posted 113.9 | other's first word here 17.0, last word 111.2, flag 114.6
+     quarters direct 128: rows np/4 39.0, np/2 63.0, 3np/4 87.0
+ok   RDMA MoE direct 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   380.5 us, combine   252.8 us, together   633.3 us (experts 21.4; copies into registered memory 0.0 + 0.0 us); 110000 commands, FIFO waits 0; wrong words 0
+     phases direct 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 1.9 | gather 0.0, data commands posted 378.2, flag posted 379.7 | other's first word here 17.1, last word 370.7, flag 380.5
+     quarters direct 512: rows np/4 105.0, np/2 193.0, 3np/4 281.0
+GPU RDMA moe PASS (rank 0)
+Successfully closed connection to the server
+rc 0

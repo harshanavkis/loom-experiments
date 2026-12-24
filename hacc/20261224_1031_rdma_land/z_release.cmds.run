@@ -1,0 +1,9 @@
+# After the switches, two more questions on the same image (LAND_CTL 12), programs of hacc-gpu-stage-split (compiled here, after the main table):
+# (1) RDMA at its best at small messages: one GPU lane posts the commands and leaves the command FIFO empty at 4 KiB. GPU_RDMA_PAR = 2, 4, 8 work-groups post: streams of 4 KiB .. 1 MiB, MoE token by token
+# (2) why do the experts take ~4 us less here than in Loom's program (same loop)? Clock reads inside the phase ("experts in parts"). Then the cards are released
+SP=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-split; go && ST=$SP S=$G bash ~/loom-experiments/hacc/gpu/build.sh < /dev/null > "$OUT/split_build.log" 2>&1; grep -E 'make rc| error' "$OUT/split_build.log" | head -5; tail -1 "$OUT/split_build.log" | grep -oE 'BUILD .*'
+if go && [ -s $SP/gpu_rdma ] && scp -q -o BatchMode=yes $SP/gpu_rdma $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_rdma" && land 12; then
+    for k in 1 2 3; do for p in 2 4 8; do rv stream par${p}_stream_$k "$uc GPU_RDMA_PAR=$p" || break 2; rv moe par${p}_direct_$k "$uc GPU_RDMA_PAR=$p MOE_ONLY=direct MOE_REPS=400" || break 2; done; done; say "RDMA PAR DONE"; st
+    for k in 1 2 3; do rv moe split_direct_$k "$uc MOE_ONLY=direct MOE_REPS=400" && rv moe split_pack_$k "$uc MOE_ONLY=pack MOE_CHUNKS=4 MOE_REPS=1000" || break; done; fi; land 0; st
+grep -hE 'GPU-posted RDMA stream|MoE direct' "$OUT"/rdma_par*.gpu0.log | cut -c1-230; grep -hE 'experts in parts' "$OUT"/rdma_split_*.gpu0.log
+say "all done: release"; touch "$OUT/release"

@@ -1,0 +1,18 @@
+Server registered
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x7c1780000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x7c1700000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 1, GPU 1, card loom_fpgab, ctid 0: my buffer 0x7c1792e00000, the other's 0x7b467c800000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE direct  32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    32.6 us, combine    34.6 us, together    67.2 us (experts 15.4; copies into registered memory 0.0 + 0.0 us); 8400 commands, FIFO waits 0; wrong words 0
+     phases direct  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 12.6 | gather 0.0, data commands posted 26.2, flag posted 27.4 | other's first word here 7.5, last word 32.3, flag 32.6
+     quarters direct  32: rows np/4 12.3, np/2 19.2, 3np/4 25.0
+ok   RDMA MoE direct 128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50   114.2 us, combine    71.2 us, together   185.4 us (experts 16.8; copies into registered memory 0.0 + 0.0 us); 29200 commands, FIFO waits 0; wrong words 0
+     phases direct 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 57.0 | gather 0.0, data commands posted 97.4, flag posted 99.2 | other's first word here 4.5, last word 113.4, flag 114.2
+     quarters direct 128: rows np/4 30.2, np/2 58.1, 3np/4 84.8
+ok   RDMA MoE direct 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   380.2 us, combine   230.1 us, together   610.2 us (experts 20.6; copies into registered memory 0.0 + 0.0 us); 104400 commands, FIFO waits 0; wrong words 0
+     phases direct 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 56.8 | gather 0.0, data commands posted 357.0, flag posted 358.2 | other's first word here 4.5, last word 379.5, flag 380.2
+     quarters direct 512: rows np/4 97.4, np/2 191.7, 3np/4 285.6
+GPU RDMA moe PASS (rank 1)
+Successfully closed connection to the client
+rc 0

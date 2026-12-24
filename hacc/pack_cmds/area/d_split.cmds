@@ -1,0 +1,9 @@
+# (1) Which part of the experts phase takes ~4 us longer in Loom's MoE program than in the RDMA one (15.5 us at 32 tokens; same loop)? Clock reads inside the phase ("experts in parts"), the same in both programs (RDMA: rdma_land/z_release.cmds).
+# (2) MoE again with the new driver (it must not change a program that does not use it): whole round before 71.0 / 151.5 / 418.8 us (stores / stores / token by token). gpu_moe of hacc-gpu-stage-split, LAND_CTL 12
+SP=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-split; go && { [ -s $SP/gpu_moe ] && scp -q -o BatchMode=yes $SP/gpu_moe $G:$W/gpu_moe_split && on "chmod 755 $W/gpu_moe_split; md5sum $W/gpu_moe_split" || stop "gpu_moe_split: copy failed"; }
+moe() { # moe <name> <env>: both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_moe_split server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe_split 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log" && echo "SPLIT $1: PASS" || { echo "SPLIT $1: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$1.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+if go; then for k in 1 2 3; do moe split_tok_$k "MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 MOE_EARLY=1 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_REPS=1000" && moe split_pack_$k "MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_EARLY=1 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_REPS=1000" &&
+    moe split_store_$k "MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400" && link split || break; done; fi; st; say "SPLIT DONE"; grep -hE 'experts in parts' "$OUT"/moe_split_*.gpu0.log
