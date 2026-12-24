@@ -1,0 +1,6 @@
+# Does the library REFUSE more than 16 MiB of buffers without large entries (the state in which cards froze), instead of only warning? LOOM_RCCL_AREA=0 with RCCL's 4 MiB buffers: must stop at the start with "LOOM-RCCL FAIL: ... KiB of buffers without large
+# entries"; with 1 MiB buffers and 2 channels (exactly 16 MiB) it must still run. Library built by e_vram4k.cmds. After d_pool.cmds
+PS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-pool; go && { scp -q -o BatchMode=yes $PS/libloom_rccl.so $G:$W/libloom_rccl_h.so && on "md5sum $W/libloom_rccl_h.so" || stop "copy failed"; }
+C2="NCCL_MIN_NCHANNELS=2 NCCL_MAX_NCHANNELS=2 NCCL_MIN_P2P_NCHANNELS=2 NCCL_MAX_P2P_NCHANNELS=2"; if go; then
+r1 guard4_both_1 "send both ways" "LOOM_RCCL_AREA=0 $C2 NCCL_BUFFSIZE=4194304 LD_PRELOAD=$W/libloom_rccl_h.so"; echo "GUARD (must refuse): $(cat "$OUT"/rccl_guard4_both_1.rank?.log | grep -ahoE 'LOOM-RCCL FAIL: [0-9]+ KiB of buffers without large entries' | sort | uniq -c | tr '\n' '|')"
+r1 guard1_both_1 "send both ways" "LOOM_RCCL_AREA=0 $C2 NCCL_BUFFSIZE=1048576 LD_PRELOAD=$W/libloom_rccl_h.so"; echo "GUARD (must run): $(grep -cE 'RCCL CHECK PASS' "$OUT"/rccl_guard1_both_1.rank0.log)"; fi; st; say "GUARD DONE"
