@@ -1,0 +1,103 @@
+== 21:05:40 waiting for 2026-12-24 21:05
+== 21:05:40 waiting for the login on hacc-gpu-u55c-01
+== 21:05:41 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 21:05:42 up 14:08,  0 users,  load average: 3.27, 3.36, 4.74
+0
+No KFD PIDs currently running
+== 21:05:47 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 21:08:51 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 831ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 829ms
+== 21:08:56 cards held
+== 21:08:56 commands b_rdma_par.cmds
+BUILD OK /scratch/harshanavkis/loom-proj/hacc-gpu-stage-split
+f2469337bcde75e442b23ce8c76a3b08  /tmp/hunnibhavi_loom/gpu_rdma
+RDMA LAND probe_par: PASS
+RDMA LAND latw0_1: PASS
+RDMA LAND latw1_1: PASS
+RDMA LAND packf1w1_1: PASS
+RDMA LAND par1_stream_1: PASS
+RDMA LAND par1_direct_1: PASS
+RDMA LAND packf0_1: PASS
+RDMA LAND packf1_1: PASS
+RDMA LAND par2_stream_1: PASS
+RDMA LAND par2_direct_1: PASS
+RDMA LAND directp2f1_1: PASS
+RDMA LAND par4_stream_1: PASS
+RDMA LAND par4_direct_1: PASS
+RDMA LAND directp4f1_1: PASS
+RDMA LAND par8_stream_1: PASS
+RDMA LAND par8_direct_1: PASS
+RDMA LAND directp8f1_1: PASS
+RDMA LAND latw0_2: PASS
+RDMA LAND latw1_2: PASS
+RDMA LAND packf1w1_2: PASS
+RDMA LAND par1_stream_2: PASS
+RDMA LAND par1_direct_2: PASS
+RDMA LAND packf0_2: PASS
+RDMA LAND packf1_2: PASS
+RDMA LAND par2_stream_2: PASS
+RDMA LAND par2_direct_2: PASS
+RDMA LAND directp2f1_2: PASS
+RDMA LAND par4_stream_2: PASS
+RDMA LAND par4_direct_2: PASS
+RDMA LAND directp4f1_2: PASS
+RDMA LAND par8_stream_2: PASS
+RDMA LAND par8_direct_2: PASS
+RDMA LAND directp8f1_2: PASS
+RDMA LAND latw0_3: PASS
+RDMA LAND latw1_3: PASS
+RDMA LAND packf1w1_3: PASS
+RDMA LAND par1_stream_3: PASS
+RDMA LAND par1_direct_3: PASS
+RDMA LAND packf0_3: PASS
+RDMA LAND packf1_3: PASS
+RDMA LAND par2_stream_3: PASS
+RDMA LAND par2_direct_3: PASS
+RDMA LAND directp2f1_3: PASS
+RDMA LAND par4_stream_3: PASS
+RDMA LAND par4_direct_3: PASS
+RDMA LAND directp4f1_3: PASS
+RDMA LAND par8_stream_3: PASS
+RDMA LAND par8_direct_3: PASS
+RDMA LAND directp8f1_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 59076008 ROCE TX pkgs: 59076004 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 59076008 ROCE TX pkgs: 59076004 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 21:13:39 RDMA PAR DONE
+== 21:13:39 commands b_rdma_par.cmds END
+== 21:13:39 commands z_release.cmds
+== 21:13:39 all done: release
+== 21:13:39 commands z_release.cmds END
+== 21:13:40 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 21:15:41 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261224_2005_rdma_par)
