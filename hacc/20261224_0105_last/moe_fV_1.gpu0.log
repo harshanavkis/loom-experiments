@@ -1,0 +1,24 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x5732f9, VADDR 000072d780000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000001, PSN 0xfde98c, VADDR 00007dba80000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x72d929200000, 6208 KiB, the card sees it at 0x72d740000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x72d700000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+ok   Loom MoE copy   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    34.2 us, combine    28.8 us, together    63.0 us (experts 17.0; gather 0.0); wrong words 0
+     phases copy  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 6.2 | gather 0.0, commands written 6.9, released 8.0, doorbell 9.4 | other's first word here 21.3, last word 33.4, flag 34.2
+     quarters copy  32: rows np/4 24.6, np/2 27.5, 3np/4 30.2
+ok   Loom MoE copy  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    69.3 us, combine    76.6 us, together   145.9 us (experts 18.2; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 6.1 | gather 0.0, commands written 5.8, released 6.9, doorbell 8.3 | other's first word here 22.4, last word 68.5, flag 69.3
+     quarters copy 128: rows np/4 33.6, np/2 45.3, 3np/4 57.0
+ok   Loom MoE copy  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   193.9 us, combine   214.7 us, together   408.6 us (experts 22.7; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 6.1 | gather 0.0, commands written 8.2, released 9.3, doorbell 10.7 | other's first word here 22.6, last word 193.1, flag 193.9
+     quarters copy 512: rows np/4 65.1, np/2 107.5, 3np/4 150.1
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+rc 0

@@ -1,0 +1,21 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x701886000000, 6208 KiB, the card sees it at 0x701780000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x701740000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+ok   Loom MoE copy   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    26.1 us, combine    33.4 us, together    59.5 us (experts 16.3; gather 0.0); wrong words 0
+     phases copy  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 15.2 | gather 0.0, commands written 7.8, released 9.0, doorbell 10.4 | other's first word here -1.0, last word -1.0, flag 26.1
+     quarters copy  32: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    64.0 us, combine    68.3 us, together   132.3 us (experts 17.0; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 34.4 | gather 0.0, commands written 8.2, released 9.3, doorbell 10.7 | other's first word here -1.0, last word -1.0, flag 64.0
+     quarters copy 128: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   194.1 us, combine   193.1 us, together   387.2 us (experts 20.8; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 56.5 | gather 0.0, commands written 8.2, released 9.3, doorbell 10.7 | other's first word here -1.0, last word -1.0, flag 194.1
+     quarters copy 512: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+Successfully closed connection to the client
+ERROR: Failed to send close connection request to the server
+rc 0

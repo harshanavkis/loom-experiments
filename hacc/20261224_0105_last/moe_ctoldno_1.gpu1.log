@@ -1,0 +1,16 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x7a6cdce00000, 6208 KiB, the card sees it at 0x7a6b00000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7a6ac0000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+STOPPED: round 10354 of 128 tokens, value 11354, wait 2; ring reserved 2526764, rung 2526764, wptr 2526764, rptr 2526764; flags here 11354 11354 11354; ring from wptr - 704: dc200000 7a6c c0000000 7a6a 1 21fff 0 dc220000 7a6c c0020000 7a6a 1 21fff 0 dc242000 7a6c c0042000 7a6a 1 21fff 0 dc264000 7a6c c0064000 7a6a 5 c0600008 7a6a 2c58 1 3ffff 0 d7200000 7a6b c0300000 7a6a 1 3ffff 0 d7240000 7a6b c0340000 7a6a 1 19fff 0 d7280000 7a6b c0380000 7a6a 5 c0600010 7a6a 2c58 5 c0600000 7a6a 2c59 1 1ffff 0 dc200000 7a6c c0000000 7a6a 1 21fff 0 dc220000 7a6c c0020000 7a6a 1 21fff 0 dc242000 7a6c c0042000 7a6a 1 21fff 0 dc264000 7a6c c0064000 7a6a 5 c0600008 7a6a 2c59 1 3ffff 0 d7200000 7a6b c0300000 7a6a 1 3ffff 0 d7240000 7a6b c0340000 7a6a 1 19fff 0 d7280000 7a6b c0380000 7a6a 5 c0600010 7a6a 2c59 5 c0600000 7a6a 2c5a 1 1ffff 0 dc200000 7a6c c0000000 7a6a 1 21fff 0 dc220000 7a6c c0020000 7a6a 1 21fff 0 dc242000 7a6c c0042000 7a6a 1 21fff 0 dc264000 7a6c c0064000 7a6a 5 c0600008 7a6a 2c5a 1 3ffff 0 d7200000 7a6b c0300000 7a6a 1 3ffff 0 d7240000 7a6b c0340000 7a6a 1 19fff 0 d7280000 7a6b c0380000 7a6a 5 c0600010 7a6a 2c5a |wptr| 7a6a 1b91 5 c0600000 7a6a 1b92 1 1ffff 0 dc200000 7a6c c0000000 7a6a 1 21fff 0
+FAIL Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    63.8 us, combine    63.4 us, together   127.2 us (experts 20.5; gather 5.8); wrong words 0, STOPPED WAITING
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 43.2 | gather 5.8, commands written 3.5, released 7.0, doorbell 8.3 | other's first word here 10.9, last word 63.2, flag 63.8
+     quarters pack 128: rows np/4 23.5, np/2 36.6, 3np/4 49.6
+GPU MOE FAIL (rank 1)
+Successfully closed connection to the server
+Successfully closed connection to the client
+ERROR: Failed to send close connection request to the server
+rc 1

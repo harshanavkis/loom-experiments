@@ -1,0 +1,107 @@
+== 02:05:07 waiting for 2026-12-24 02:05
+== 02:05:07 waiting for the login on hacc-gpu-u55c-01
+== 02:05:08 login works
+logged in:  1 hunnibhavi;
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 02:05:09 up 10:45,  1 user,  load average: 2.48, 7.72, 7.65
+0
+No KFD PIDs currently running
+== 02:05:14 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 02:08:27 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 02:08:48 cards held
+== 02:08:48 commands a0_setup.cmds
+a865af311d5f402a1f866b3ef4d53afd  /tmp/hunnibhavi_loom/gpu_moe_fix
+3aafefcb6a402b1cfc0e37cf08a6e619  /tmp/hunnibhavi_loom/stamps
+5df11412d40c664d37d93b43e0eb6752  /tmp/hunnibhavi_loom/gpu_flow
+cc4ae2a166a757ba5eeeb502281a0de3  /tmp/hunnibhavi_loom/gpu_moe_addr
+PACK 1 on both cards
+   loom_sysfs_0: ROCE RX pkgs: 9934 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 9934 ROCE TX pkgs: 9934 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 02:08:56 SETUP DONE
+== 02:08:56 commands a0_setup.cmds END
+== 02:08:56 commands b1_final.cmds
+42f5be951476c0ed820eb3e2cd61342a  /tmp/hunnibhavi_loom/gpu_moe_final
+LAND moe fH_1: FAIL rc 124
+FINAL tok 1: PASS in 16 s
+FINAL pac 1: PASS in 16 s
+FINAL tok 2: PASS in 17 s
+FINAL pac 2: PASS in 16 s
+FINAL tok 3: PASS in 16 s
+FINAL pac 3: PASS in 16 s
+FINAL tok 4: PASS in 17 s
+FINAL pac 4: PASS in 16 s
+   loom_sysfs_0: ROCE RX pkgs: 115573390 ROCE TX pkgs: 115573385 PSN drop cnt: 1 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 115573390 ROCE TX pkgs: 115573385 PSN drop cnt: 0 Retrans cnt: 1 STRM down: 0 
+   Oops/BUG 0
+== 02:13:37 FINAL DONE
+== 02:13:37 commands b1_final.cmds END
+== 02:13:37 commands b2_ctrl.cmds
+5853c143e7cc3f1f32c2eeb1926bf334  /tmp/hunnibhavi_loom/gpu_moe_ctrl
+CTRL oldno 1: STOP round 10354, 200 B left, stopped at 4 mod 32
+CTRL newno 1: STOP round 7607, 200 B left, stopped at 4 mod 32
+CTRL oldpad 1: PASS in 16 s
+CTRL newpad 1: PASS in 17 s
+CTRL oldno 2: PASS in 17 s
+CTRL newno 2: STOP round 8511, 200 B left, stopped at 4 mod 32
+CTRL oldpad 2: PASS in 16 s
+CTRL newpad 2: PASS in 16 s
+CTRL oldno 3: PASS in 21 s
+CTRL newno 3: PASS in 16 s
+CTRL oldpad 3: PASS in 16 s
+CTRL newpad 3: PASS in 17 s
+CTRL oldno 4: STOP round 10042, 200 B left, stopped at 4 mod 32
+CTRL newno 4: STOP round 4654, 0 B left, stopped at 24 mod 32
+CTRL oldpad 4: PASS in 16 s
+CTRL newpad 4: PASS in 16 s
+   loom_sysfs_0: ROCE RX pkgs: 267676555 ROCE TX pkgs: 267676546 PSN drop cnt: 1 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 267676555 ROCE TX pkgs: 267676546 PSN drop cnt: 0 Retrans cnt: 1 STRM down: 0 
+   Oops/BUG 0
+== 02:18:12 CTRL DONE
+== 02:18:12 commands b2_ctrl.cmds END
+== 02:18:12 commands b3_swap.cmds
+2df5885211ebd125759c73b21bf19440  /tmp/hunnibhavi_loom/gpu_moe_diag
+ARM F 1 | client: late r238 f3 476.67 ms late r2398 f3 746.63 ms late r3190 f3 532.53 ms STOP r7815 w3 1907148-1906948  | server: late r238 f2 476.66 ms late r2398 f2 746.60 ms late r3190 f2 532.51 ms STOP r7815 w3 1907148-1907148 
+ARM F 2 | client: late r3766 f3 424.63 ms STOP r11610 w3 2833228-2833028  | server: late r3766 f2 423.27 ms STOP r11610 w2 2833228-2833228 
+ARM F: 2 of 2 runs with a stop
+== 02:18:48 STOP HUNT DONE
+== 02:18:48 commands b3_swap.cmds END
+== 02:18:48 commands z_release.cmds
+== 02:18:48 all done: release
+== 02:18:48 commands z_release.cmds END
+== 02:18:49 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 02:20:45 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261224_0105_last)
