@@ -1,0 +1,16 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000001, PSN 0x241351, VADDR 000075e1c0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000001, PSN 0xf090a5, VADDR 000077f7c0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x75e359600000, 6208 KiB, the card sees it at 0x75e180000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x75e140000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+ok   Loom MoE pack   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    26.7 us, combine    34.2 us, together    61.0 us (experts 22.1; gather 6.1); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 21.4 | gather 6.1, commands written 5.1, released 7.2, doorbell 8.6 | other's first word here 10.4, last word 25.9, flag 26.7
+     quarters pack  32: rows np/4 12.2, np/2 16.8, 3np/4 20.6
+Memory access fault by GPU node-2 (Agent handle: 0x3fae3220) on address 0x367d2000. Reason: Unknown.
+rc 134
+bash: line 1: 117259 Aborted                 env MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=1000 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=/tmp/hunnibhavi_loom:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe_fix 127.0.0.1 20310

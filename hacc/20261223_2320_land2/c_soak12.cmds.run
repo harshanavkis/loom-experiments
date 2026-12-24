@@ -1,0 +1,5 @@
+SOAK_L=12
+# Soak: the whole RCCL check (84 cases, every value, 4 B - 64 MiB) with LAND_CTL = SOAK_L (15), again and again for SOAK_S seconds. Question: does anything go wrong only now and then? After a_matrix.cmds (uses its functions)
+SL=${SOAK_L:-15}; if go && land $SL; then pack 1; snap soak$SL.0; m=0; t0=$(date +%s); while [ $(( $(date +%s) - t0 )) -lt ${SOAK_S:-660} ]; do loom_rccl soak$SL 67108864 > "$OUT/rccl_soak$SL.summary"; r=$?
+    [ $r = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_soak$SL.rank?.log && m=$((m + 1)) || { mkdir -p "$OUT/soak_fail"; cp "$OUT"/rccl_soak$SL.rank?.log "$OUT/rccl_soak$SL.summary" "$OUT/soak_fail/"; echo "SOAK FAILED after $m good runs"; break; }; echo $m > "$OUT/soak$SL.count"; done
+    snap soak$SL.1; echo "SOAK: $m good runs in $(( $(date +%s) - t0 )) s with LAND_CTL $SL"; land 0; st; say "SOAK $SL DONE"; fi

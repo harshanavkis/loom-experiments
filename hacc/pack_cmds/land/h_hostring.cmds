@@ -1,0 +1,2 @@
+# MoE by the copy engine with its command ring in the server's memory (LOOM_RING_VRAM=0: the safe place, a3_ring) and LAND_CTL 12: what does it cost against RDMA? Three passes. After a0_setup.cmds
+if go && land 12; then for k in 1 2 3; do moe hrpack_l12_$k "MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=0 MOE_REPS=1000"; moe hrtoken_l12_$k "MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 LOOM_RING_VRAM=0 MOE_REPS=1000"; done; land 0; st; say "HOSTRING DONE"; fi

@@ -1,0 +1,63 @@
+== 00:11:58 waiting for 2026-12-24 00:11
+== 00:11:58 waiting for the login on hacc-gpu-u55c-01
+== 00:11:59 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 00:12:00 up  8:52,  0 users,  load average: 2.33, 1.34, 0.89
+0
+No KFD PIDs currently running
+== 00:12:05 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 00:15:09 small pings from the host port (without them the first packets can get lost)
+Connection timed out during banner exchange
+Connection to UNKNOWN port 65535 timed out
+== 00:15:29 cards held
+== 00:15:29 commands b_rdma_best.cmds
+e80ef10e8d738e69766a23004fdce1f8  /tmp/hunnibhavi_loom/gpu_rdma
+834f0dabd9d20ad616cfc59019751956  /tmp/hunnibhavi_loom/gpu_rdma
+RDMA UC probe_best: PASS
+RDMA UC lat_best_1: PASS
+RDMA UC stream_best_1: PASS
+RDMA UC direct_best_1: PASS
+RDMA UC pack_best_c4_1: PASS
+RDMA UC lat_best_2: PASS
+RDMA UC stream_best_2: PASS
+RDMA UC direct_best_2: PASS
+RDMA UC pack_best_c4_2: PASS
+RDMA UC lat_best_3: PASS
+RDMA UC stream_best_3: PASS
+RDMA UC direct_best_3: PASS
+RDMA UC pack_best_c4_3: PASS
+RDMA UC bi_best_1: PASS
+   loom_sysfs_0: ROCE RX pkgs: 16115981 ROCE TX pkgs: 16115980 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 16115981 ROCE TX pkgs: 16115980 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 00:16:48 RDMA REGS DONE
+== 00:16:48 commands b_rdma_best.cmds END
+== 00:16:49 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 00:18:44 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_2238_land_rdma)

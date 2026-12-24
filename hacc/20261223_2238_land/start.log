@@ -1,0 +1,351 @@
+== 23:50:12 waiting for 2026-12-23 23:50
+== 23:50:12 waiting for the login on hacc-gpu-u55c-01
+== 23:50:13 login works
+logged in:  1 hunnibhavi;
+OTHERS 0
+programs of other users:
+665668 msears                 03:58:42 systemd
+665668 msears                 03:58:42 (sd-pam) <defunct>
+665668 msears                 03:58:42 pipewire <defunct>
+665668 msears                 03:58:42 pipewire-media- <defunct>
+665668 msears                 03:58:42 dbus-daemon <defunct>
+PyTorch folder: bindtest2 venv 
+ 23:50:14 up  8:31,  1 user,  load average: 0.46, 0.17, 0.08
+0
+No KFD PIDs currently running
+== 23:50:20 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 23:53:13 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 23:53:35 plain flag stores of GPU 0 into loom_fpga
+ok   flag store without a fence, help: none               3 of 3 seen, us p50 1562210.6 p99 2010412.5 max 2010412.5; 0 flushes in 3947754 us
+ok   flag store without a fence, help: barrier packets    2000 of 2000 seen, us p50 3.7 p99 4.0 max 153.4; 2018 flushes in 10783 us
+ok   flag store without a fence, help: a flushing kernel  2000 of 2000 seen, us p50 2.7 p99 3.8 max 4.0; 6081 flushes in 9496 us
+GPU FLAGS PASS
+== 23:53:40 plain flag stores of GPU 1 into loom_fpgab
+ok   flag store without a fence, help: none               3 of 3 seen, us p50 1621757.9 p99 2011427.0 max 2011427.0; 0 flushes in 3901668 us
+ok   flag store without a fence, help: barrier packets    2000 of 2000 seen, us p50 3.4 p99 3.8 max 131.8; 2019 flushes in 10105 us
+ok   flag store without a fence, help: a flushing kernel  2000 of 2000 seen, us p50 2.7 p99 3.5 max 3.8; 6083 flushes in 8886 us
+GPU FLAGS PASS
+== 23:53:45 RCCL loom_small, up to 4096 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 36 of 36 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x747816e00000, 2048 KiB, the card sees it at 0x7476c0000000
+      LOOM-RCCL: export 2 = my buffer 0x747816a00000, 2048 KiB, the card sees it at 0x7476c0200000
+      LOOM-RCCL: export 3 = my buffer 0x747816600000, 2048 KiB, the card sees it at 0x7476c0400000
+      LOOM-RCCL: export 4 = my buffer 0x747816200000, 2048 KiB, the card sees it at 0x7476c0600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x747781000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x747782000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x747783000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x747784000000
+      LOOM-RCCL: export 5 = my buffer 0x747814200000, 2048 KiB, the card sees it at 0x7476c0800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x747785000000
+      LOOM-RCCL: export 6 = my buffer 0x747803a00000, 2048 KiB, the card sees it at 0x7476c0a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x747786000000
+      ok   through Loom: 1476 bursts and 222 packets sent, 0 dropped here; the operations had to send 117936 bytes = at least 460 bursts
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 36 of 36 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x741dfb200000, 2048 KiB, the card sees it at 0x741c80000000
+      LOOM-RCCL: export 2 = my buffer 0x741dfae00000, 2048 KiB, the card sees it at 0x741c80200000
+      LOOM-RCCL: export 3 = my buffer 0x741dfaa00000, 2048 KiB, the card sees it at 0x741c80400000
+      LOOM-RCCL: export 4 = my buffer 0x741dfa600000, 2048 KiB, the card sees it at 0x741c80600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x741d41000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x741d42000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x741d43000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x741d44000000
+      LOOM-RCCL: export 5 = my buffer 0x741df8600000, 2048 KiB, the card sees it at 0x741c80800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x741d45000000
+      LOOM-RCCL: export 6 = my buffer 0x741df8200000, 2048 KiB, the card sees it at 0x741c80a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x741d46000000
+      ok   through Loom: 1476 bursts and 219 packets sent, 0 dropped here; the operations had to send 117936 bytes = at least 460 bursts
+   loom_sysfs_0: ROCE RX pkgs: 11384 ROCE TX pkgs: 11383 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 11384 ROCE TX pkgs: 11383 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM PASS (loom_small)
+== 23:53:50 RCCL loom_1, up to 67108864 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 84 of 84 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x701d44200000, 2048 KiB, the card sees it at 0x701bc0000000
+      LOOM-RCCL: export 2 = my buffer 0x701d32000000, 2048 KiB, the card sees it at 0x701bc0200000
+      LOOM-RCCL: export 3 = my buffer 0x701d31c00000, 2048 KiB, the card sees it at 0x701bc0400000
+      LOOM-RCCL: export 4 = my buffer 0x701d31800000, 2048 KiB, the card sees it at 0x701bc0600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x701c81000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x701c82000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x701c83000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x701c84000000
+      LOOM-RCCL: export 5 = my buffer 0x701d2b400000, 2048 KiB, the card sees it at 0x701bc0800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x701c85000000
+      LOOM-RCCL: export 6 = my buffer 0x701d2b000000, 2048 KiB, the card sees it at 0x701bc0a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x701c86000000
+      ok   through Loom: 30859324 bursts and 2051381 packets sent, 0 dropped here; the operations had to send 7730941104 bytes = at least 30198988 bursts
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 84 of 84 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7c64d3800000, 2048 KiB, the card sees it at 0x7c6380000000
+      LOOM-RCCL: export 2 = my buffer 0x7c64d3400000, 2048 KiB, the card sees it at 0x7c6380200000
+      LOOM-RCCL: export 3 = my buffer 0x7c64d3000000, 2048 KiB, the card sees it at 0x7c6380400000
+      LOOM-RCCL: export 4 = my buffer 0x7c64d2c00000, 2048 KiB, the card sees it at 0x7c6380600000
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c6441000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c6442000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c6443000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c6444000000
+      LOOM-RCCL: export 5 = my buffer 0x7c64d0c00000, 2048 KiB, the card sees it at 0x7c6380800000
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c6445000000
+      LOOM-RCCL: export 6 = my buffer 0x7c64d0800000, 2048 KiB, the card sees it at 0x7c6380a00000
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7c6446000000
+      ok   through Loom: 30860530 bursts and 2003758 packets sent, 0 dropped here; the operations had to send 7730941104 bytes = at least 30198988 bursts
+   loom_sysfs_0: ROCE RX pkgs: 4254347 ROCE TX pkgs: 4254346 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4254347 ROCE TX pkgs: 4254346 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM PASS (loom_1)
+== 23:53:57 GPU 0 (card a1) <-> GPU 1 (card 81), run 1, ack window 16
+ok   GPU memory 0x729cb6c00000, 4194304 bytes mapped for Loom
+ok   window as dma-buf -> GPU through KFD (gpu_id 53592): 6291456 bytes at 0x729bc0000000
+ok   GPU <-> GPU      0 B one-way us: p0 5.52 p50 5.68 p99 6.32 max 6.6; wrong words here 0 (clock check: GPU 24321 us, CPU 25743 us)
+ok   GPU <-> GPU     64 B one-way us: p0 7.36 p50 8.00 p99 8.56 max 8.6; wrong words here 0 (clock check: GPU 33744 us, CPU 34003 us)
+ok   GPU <-> GPU    256 B one-way us: p0 7.28 p50 7.84 p99 8.48 max 8.5; wrong words here 0 (clock check: GPU 33221 us, CPU 33476 us)
+ok   GPU <-> GPU   1024 B one-way us: p0 7.28 p50 7.92 p99 8.56 max 8.6; wrong words here 0 (clock check: GPU 33679 us, CPU 33930 us)
+ok   GPU <-> GPU   4096 B one-way us: p0 8.00 p50 8.24 p99 8.88 max 9.1; wrong words here 0 (clock check: GPU 35225 us, CPU 35475 us)
+ok   GPU <-> GPU  16384 B one-way us: p0 10.08 p50 10.48 p99 11.20 max 11.4; wrong words here 0 (clock check: GPU 44273 us, CPU 44536 us)
+ok   GPU <-> GPU  65536 B one-way us: p0 23.04 p50 23.20 p99 23.84 max 23.8; wrong words here 0 (clock check: GPU 97966 us, CPU 98240 us)
+ok   GPU <-> GPU 262144 B one-way us: p0 71.84 p50 72.16 p99 73.44 max 1225.7; wrong words here 0 (clock check: GPU 306146 us, CPU 306439 us)
+ok   GPU <-> GPU 1048576 B one-way us: p0 271.52 p50 272.32 p99 272.64 max 273.0; wrong words here 0 (clock check: GPU 1143367 us, CPU 1143642 us)
+GPU PP PASS (client)
+rc 0
+GPU PP PASS (server)
+rc 0
+   loom_sysfs_0: ROCE RX pkgs: 5818143 ROCE TX pkgs: 5818142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5818143 ROCE TX pkgs: 5818142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 23:54:06 cards held
+== 23:54:06 commands a_matrix.cmds
+== 23:54:08 STOP: copy failed
+== 23:54:08 SKIPPED: copy failed
+== 23:54:08 SKIPPED: copy failed
+   loom_sysfs_0: ROCE RX pkgs: 5818143 ROCE TX pkgs: 5818142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5818143 ROCE TX pkgs: 5818142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 23:54:12 LAND MATRIX DONE
+== 23:54:12 commands a_matrix.cmds END
+== 23:54:12 commands b_full.cmds
+== 23:54:12 SKIPPED: copy failed
+== 23:54:12 SKIPPED: copy failed
+== 23:54:12 SKIPPED: copy failed
+== 23:54:12 SKIPPED: copy failed
+   loom_sysfs_0: ROCE RX pkgs: 5818143 ROCE TX pkgs: 5818142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 5818143 ROCE TX pkgs: 5818142 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 23:54:17 LAND FULL DONE
+LAND_CTL         RCCL one way  both ways all-reduce  copy both   GB/s, 64 MiB (copy: 512 MiB streams)      runs
+0 as before                 -          -          -          -                                             0
+1 ROOM                      -          -          -          -                                             0
+2 OPEN                      -          -          -          -                                             0
+4 NOCNT                     -          -          -          -                                             0
+8 NOCNT_TX                  -          -          -          -                                             0
+12 no counters              -          -          -          -                                             0
+15 all                      -          -          -          -                                             0
+MoE packed, us (dispatch + combine | whole round)
+0 as before                  - | -             - | -             - | -
+1 ROOM                       - | -             - | -             - | -
+2 OPEN                       - | -             - | -             - | -
+4 NOCNT                      - | -             - | -             - | -
+8 NOCNT_TX                   - | -             - | -             - | -
+12 no counters               - | -             - | -             - | -
+15 all                       - | -             - | -             - | -
+MoE token by token, us (dispatch + combine | whole round)
+0 as before                  - | -             - | -             - | -
+1 ROOM                       - | -             - | -             - | -
+2 OPEN                       - | -             - | -             - | -
+4 NOCNT                      - | -             - | -             - | -
+8 NOCNT_TX                   - | -             - | -             - | -
+12 no counters               - | -             - | -             - | -
+15 all                       - | -             - | -             - | -
+MoE by GPU stores, us (dispatch + combine | whole round)
+0 as before                  - | -             - | -             - | -
+1 ROOM                       - | -             - | -             - | -
+2 OPEN                       - | -             - | -             - | -
+4 NOCNT                      - | -             - | -             - | -
+8 NOCNT_TX                   - | -             - | -             - | -
+12 no counters               - | -             - | -             - | -
+15 all                       - | -             - | -             - | -
+counters, busier card: counter writes (thousand), cycles waited for a done per host write, cycles waited for the port per packet sent
+== 23:54:17 commands b_full.cmds END
+== 23:54:33 commands a_matrix.cmds
+a865af311d5f402a1f866b3ef4d53afd  /tmp/hunnibhavi_loom/gpu_moe_fix
+3aafefcb6a402b1cfc0e37cf08a6e619  /tmp/hunnibhavi_loom/stamps
+5df11412d40c664d37d93b43e0eb6752  /tmp/hunnibhavi_loom/gpu_flow
+   LAND_CTL  0 card a1: 358709 counter writes for 262159 packets sent, 262160 landed
+   LAND_CTL  0 card 81: 262504 counter writes for 262160 packets sent, 262159 landed
+   LAND_CTL  4 card a1: 262173 counter writes for 262161 packets sent, 262155 landed
+   LAND_CTL  4 card 81: 262167 counter writes for 262155 packets sent, 262161 landed
+   LAND_CTL  8 card a1: 134945 counter writes for 262161 packets sent, 262162 landed
+   LAND_CTL  8 card 81: 116148 counter writes for 262162 packets sent, 262161 landed
+   LAND_CTL 12 card a1: 12 counter writes for 262160 packets sent, 262167 landed
+   LAND_CTL 12 card 81: 12 counter writes for 262167 packets sent, 262160 landed
+   loom_sysfs_0: ROCE RX pkgs: 74153618 ROCE TX pkgs: 74153609 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 74153618 ROCE TX pkgs: 74153609 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 00:02:58 LAND ROUND 1 DONE
+LAND_CTL         RCCL one way  both ways all-reduce  copy both   GB/s, 64 MiB (copy: 512 MiB streams)      runs
+0 as before              9.20       5.84       5.90      10.25                                             1
+1 ROOM                   9.19       6.19       6.23      10.25                                             1
+2 OPEN                   9.22       5.93       6.08      10.24                                             1
+4 NOCNT                 11.54       7.78       8.37      10.26                                             1
+8 NOCNT_TX               9.34       7.78       8.12      11.96                                             1
+12 no counters          11.55       7.81      10.16      11.96                                             1
+15 all                  11.57       7.78      10.13      11.95                                             1
+MoE packed, us (dispatch + combine | whole round)
+0 as before            66.9 | 86.8     163.0 | 184.8     466.4 | 490.1
+1 ROOM                 67.2 | 86.7     164.0 | 184.6     466.0 | 489.0
+2 OPEN                 67.2 | 88.7     163.3 | 185.6     465.9 | 490.9
+4 NOCNT                64.7 | 87.1     154.1 | 176.0     461.5 | 486.8
+8 NOCNT_TX             65.5 | 84.5     154.7 | 175.1     414.6 | 437.8
+12 no counters         62.0 | 82.0     134.5 | 155.8     395.2 | 419.0
+15 all                 62.2 | 82.7     135.0 | 157.1     395.4 | 420.3
+MoE token by token, us (dispatch + combine | whole round)
+0 as before            64.0 | 82.5     164.8 | 184.9     465.8 | 488.8
+1 ROOM                 65.2 | 85.7     164.0 | 185.9     466.4 | 491.4
+2 OPEN                 65.6 | 85.8     164.9 | 185.7     466.1 | 489.9
+4 NOCNT                60.8 | 81.9     153.8 | 174.8     460.2 | 485.0
+8 NOCNT_TX             62.9 | 82.1     154.9 | 174.9     414.1 | 437.6
+12 no counters         57.5 | 76.1     134.9 | 155.1     394.5 | 418.1
+15 all                 57.5 | 79.2     134.6 | 156.7     394.3 | 419.1
+MoE by GPU stores, us (dispatch + combine | whole round)
+0 as before            61.1 | 81.0     200.4 | 221.4     692.2 | 716.2
+1 ROOM                 64.9 | 86.2     202.1 | 225.2     670.2 | 695.2
+2 OPEN                 61.2 | 81.6     198.7 | 221.0     679.1 | 703.9
+4 NOCNT                54.3 | 74.0     151.6 | 172.1     488.0 | 511.7
+8 NOCNT_TX             55.8 | 74.9     151.8 | 172.6     492.2 | 516.4
+12 no counters         50.4 | 69.5     130.1 | 151.0     399.9 | 424.2
+15 all                 52.0 | 70.1     129.9 | 149.8     401.4 | 424.2
+counters, busier card: counter writes (thousand), cycles waited for a done per host write, cycles waited for the port per packet sent
+one   0 as before          236.2       5.8       0.0
+one   1 ROOM               236.2       5.8       0.0
+one   2 OPEN               236.2       5.7       0.0
+one   4 NOCNT              229.6       0.0       0.0
+one   8 NOCNT_TX           229.6       5.6       0.0
+one   12 no counters         0.0       0.0       0.0
+one   15 all                 0.0       0.0       0.0
+both  0 as before          496.5       8.7      92.0
+both  1 ROOM               485.5       8.9       0.1
+both  2 OPEN               497.5       8.7      91.5
+both  4 NOCNT              269.2       0.0       0.2
+both  8 NOCNT_TX           268.8       0.1       0.7
+both  12 no counters         0.0       0.0       0.1
+both  15 all                 0.0       0.0       0.1
+flow  0 as before          710.1       0.0       0.0
+flow  1 ROOM               728.4       0.0       0.0
+flow  2 OPEN               724.0       0.0       0.0
+flow  4 NOCNT              524.3       0.0       0.0
+flow  8 NOCNT_TX           270.7       0.0       0.0
+flow  12 no counters         0.0       0.0       0.0
+flow  15 all                 0.0       0.0       0.0
+LAND moe pack_l8_2: FAIL rc 134
+FAIL Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    75.7 us, combine    73.8 us, together   149.4 us (experts 18.4;
+LAND moe token_l8_2: FAIL FAIL Loom MoE copy   32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50     0.0 us, combine     0.0 us, together     0.0 us (experts 0.0; 
+rc 1
+LAND moe store_l8_2: FAIL FAIL Loom MoE store  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50     0.0 us, combine     0.0 us, together     0.0 us (experts 0.0; 
+rc 1
+LAND rccl one_l12_2: FAIL
+== 00:08:57 STOP: RCCL one_l12_2 failed
+== 00:08:59 SKIPPED: RCCL one_l12_2 failed
+   loom_sysfs_0: ROCE RX pkgs: 114039735 ROCE TX pkgs: 114039757 PSN drop cnt: 0 Retrans cnt: 12 STRM down: 1 
+   loom_sysfsb_0: ROCE RX pkgs: 114039772 ROCE TX pkgs: 114040173 PSN drop cnt: 12 Retrans cnt: 384 STRM down: 0 
+   Oops/BUG 0
+== 00:09:04 LAND MATRIX DONE
+== 00:09:04 commands a_matrix.cmds END
+== 00:09:04 commands b_full.cmds
+== 00:09:04 SKIPPED: RCCL one_l12_2 failed
+== 00:09:04 SKIPPED: RCCL one_l12_2 failed
+== 00:09:04 SKIPPED: RCCL one_l12_2 failed
+== 00:09:04 SKIPPED: RCCL one_l12_2 failed
+   loom_sysfs_0: ROCE RX pkgs: 114039735 ROCE TX pkgs: 114039757 PSN drop cnt: 0 Retrans cnt: 12 STRM down: 1 
+   loom_sysfsb_0: ROCE RX pkgs: 114039772 ROCE TX pkgs: 114040173 PSN drop cnt: 12 Retrans cnt: 384 STRM down: 0 
+   Oops/BUG 0
+== 00:09:08 LAND FULL DONE
+LAND_CTL         RCCL one way  both ways all-reduce  copy both   GB/s, 64 MiB (copy: 512 MiB streams)      runs
+0 as before              9.21       5.84       5.89      10.24                                             2
+1 ROOM                   9.17       6.19       6.24      10.24                                             2
+2 OPEN                   9.21       5.94       6.06      10.25                                             2
+4 NOCNT                 11.56       7.79       8.36      10.26                                             2
+8 NOCNT_TX               9.35       7.79       8.12      12.13                                             2
+12 no counters          11.55       7.81      10.16      11.96                                             1
+15 all                  11.57       7.78      10.13      11.95                                             1
+MoE packed, us (dispatch + combine | whole round)
+0 as before            66.9 | 86.8     163.0 | 184.4     466.2 | 490.4
+1 ROOM                 67.2 | 86.7     164.0 | 184.6     467.1 | 490.9
+2 OPEN                 67.2 | 87.9     163.3 | 185.6     465.9 | 490.9
+4 NOCNT                64.8 | 86.8     154.6 | 176.8     461.2 | 486.8
+8 NOCNT_TX             65.5 | 84.5     154.7 | 175.1     414.6 | 437.8
+12 no counters         62.0 | 82.0     134.5 | 155.8     395.2 | 419.0
+15 all                 62.2 | 82.7     135.0 | 157.1     395.4 | 420.3
+MoE token by token, us (dispatch + combine | whole round)
+0 as before            64.5 | 83.8     165.0 | 185.8     466.1 | 490.4
+1 ROOM                 65.2 | 85.7     164.0 | 185.9     466.4 | 491.4
+2 OPEN                 65.5 | 85.8     164.0 | 185.6     464.4 | 489.3
+4 NOCNT                62.5 | 81.3     154.3 | 174.2     460.2 | 484.7
+8 NOCNT_TX             62.9 | 82.1     154.9 | 174.9     414.1 | 437.6
+12 no counters         57.5 | 76.1     134.9 | 155.1     394.5 | 418.1
+15 all                 57.5 | 79.2     134.6 | 156.7     394.3 | 419.1
+MoE by GPU stores, us (dispatch + combine | whole round)
+0 as before            61.2 | 81.0     200.6 | 221.8     692.2 | 716.3
+1 ROOM                 65.3 | 85.2     202.1 | 225.2     670.2 | 695.1
+2 OPEN                 62.8 | 81.6     198.7 | 220.2     679.1 | 703.2
+4 NOCNT                55.1 | 74.0     152.1 | 171.8     486.8 | 510.9
+8 NOCNT_TX             55.8 | 74.9     151.8 | 172.6     492.2 | 516.4
+12 no counters         50.4 | 69.5     130.1 | 151.0     399.9 | 424.2
+15 all                 52.0 | 70.1     129.9 | 149.8     401.4 | 424.2
+counters, busier card: counter writes (thousand), cycles waited for a done per host write, cycles waited for the port per packet sent
+one   0 as before          236.2       5.7       0.0
+one   1 ROOM               236.2       5.8       0.0
+one   2 OPEN               236.2       5.7       0.0
+one   4 NOCNT              229.6       0.0       0.0
+one   8 NOCNT_TX           229.6       5.6       0.0
+one   12 no counters         0.0       0.0       0.0
+one   15 all                 0.0       0.0       0.0
+both  0 as before          496.8       8.7      92.3
+both  1 ROOM               484.7       8.9       0.1
+both  2 OPEN               497.2       8.6      91.0
+both  4 NOCNT              269.1       0.0       0.2
+both  8 NOCNT_TX           268.6       0.1       0.6
+both  12 no counters         0.0       0.0       0.1
+both  15 all                 0.0       0.0       0.1
+flow  0 as before          712.4       0.0       0.0
+flow  1 ROOM               727.7       0.0       0.0
+flow  2 OPEN               721.4       0.0       0.0
+flow  4 NOCNT              524.3       0.0       0.0
+flow  8 NOCNT_TX           135.3       0.0       0.0
+flow  12 no counters         0.0       0.0       0.0
+flow  15 all                 0.0       0.0       0.0
+== 00:09:08 commands b_full.cmds END
+== 00:09:59 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 00:11:56 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261223_2238_land)

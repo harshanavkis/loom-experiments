@@ -1,0 +1,9 @@
+# All four switches on: is everything still right? The whole RCCL check (every value, 4 B - 64 MiB) 3 times, PyTorch 3 times against the reference records, RCCL's stores with PACK off, then the cards' packet stamps
+if go; then land 15; pack 1; for k in 1 2 3; do loom_rccl full15_$k 67108864 > "$OUT/rccl_full15_$k.summary" && echo "LAND FULL $k: PASS" || { stop "whole RCCL check $k failed with LAND_CTL 15"; break; }; done; fi
+if go && torch_ready; then torch_both; for k in 1 2 3; do torch_loom land15_$k | tail -1; done; fi
+if go; then pack 0; loom_rccl packoff15 4194304 > "$OUT/rccl_packoff15.summary" && echo "LAND PACK OFF: PASS" || echo "LAND PACK OFF: FAIL"; pack 1; fi
+# the slow landing at the start of a two-way transfer (h6 of 12-23): does the GPU take the data at a flat 12.3 GB/s without the counter writes? stamps_confirm.py, table_stamps.py
+st_arm() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./stamps arm" | tail -1; done; }
+st_dump() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 60 ./stamps dump st.$d && gzip -f st.$d" | tail -1; scp -q -o BatchMode=yes $G:$W/st.$d.gz "$OUT/stamps_$1.$d.gz"; done; }
+if go; then for s in 0 4 12 15; do land $s || break; Q="MOE_ONLY=pack MOE_CHUNKS=1 $B MOE_REPS=12 MOE_T=512"; st_arm; moe st512_l$s "$Q"; st_dump t512_l$s; st_arm; moe stone_l$s "$Q MOE_ONEWAY=0"; st_dump one_l$s; done; fi
+land 0; st; say "LAND FULL DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_land.py "$OUT"

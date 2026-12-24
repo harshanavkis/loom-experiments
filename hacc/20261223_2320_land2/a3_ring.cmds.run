@@ -1,0 +1,6 @@
+# The rare MoE failure (packed, copy engine, 2 in ~190,000 rounds): does the copy engine read a command from the ring before all its words are there? Ring in the GPU's memory (LOOM_RING_VRAM=1, as in the failed runs) against
+# the server's memory, both with LAND_CTL 0 (as in the second failure); third: ring in the GPU, LAND_CTL 12: all failures so far were with counter writes for received data (0, 8; never 4, 12, 15). 128 tokens only, RING_REPS rounds a run,
+# in turn for RING_S seconds. After a1_hunt2.cmds (uses hunt). Table: table_moefail.py <OUT>
+scp -q -o BatchMode=yes $UCS/gpu_moe_addr $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_moe_addr; md5sum $W/gpu_moe_addr"      # this one also says which wait gave up and shows the ring
+if go; then t1=$(date +%s); k=0; Q1="MOE_ADDR=1 MOE_ONLY=pack MOE_T=128 MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_REPS=${RING_REPS:-20000}"; while [ $(( $(date +%s) - t1 )) -lt ${RING_S:-600} ]; do k=$((k + 1))
+    land 0 && hunt vram_$k gpu_moe_addr "$Q1 LOOM_RING_VRAM=1" && hunt host_$k gpu_moe_addr "$Q1 LOOM_RING_VRAM=0" && land 12 && hunt v12_$k gpu_moe_addr "$Q1 LOOM_RING_VRAM=1" || break; done; land 0; st; say "RING DONE after $k runs each"; fi

@@ -1,0 +1,18 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x77f862200000, 6208 KiB, the card sees it at 0x77f780000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x77f740000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    38.4 us, combine    31.8 us, together    70.2 us (experts 18.1; gather 5.6); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 4.3 | gather 5.6, commands written 4.0, released 6.7, doorbell 8.2 | other's first word here 21.4, last word 37.6, flag 38.4
+     quarters pack  32: rows np/4 24.8, np/2 29.6, 3np/4 32.8
+FAIL Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    75.7 us, combine    73.8 us, together   149.4 us (experts 18.4; gather 5.8); wrong words 137216, STOPPED WAITING
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 21.8 | gather 5.8, commands written 4.0, released 6.9, doorbell 8.3 | other's first word here 10.4, last word 74.7, flag 75.7
+     quarters pack 128: rows np/4 26.6, np/2 42.2, 3np/4 57.9
+GPU MOE FAIL (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+ERROR: Failed to read close connection request from the client
+rc 1

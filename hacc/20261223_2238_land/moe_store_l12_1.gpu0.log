@@ -1,0 +1,27 @@
+ok   SDMA queue 0, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000001, PSN 0xe24110, VADDR 00007d5e40000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000001, PSN 0x0c86ca, VADDR 00007bed80000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x7d5ef0400000, 6208 KiB, the card sees it at 0x7d5e00000000
+route: sends and receives through loom_fpga (network)
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: window mapped with MTYPE_UC: 8388608 bytes at 0x7d5dc0000000 (GEM handle 1, placed by one submission)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7d5d40000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+store: 4 work-groups (16 waves) store
+ok   Loom MoE store  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    21.4 us, combine    25.6 us, together    47.0 us (experts 20.5; gather 0.0); wrong words 0
+     phases store  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 13.6 | gather 0.0, commands written 17.4, released 18.1, doorbell 18.1 | other's first word here 17.6, last word 21.0, flag 21.4
+     quarters store  32: rows np/4 18.2, np/2 19.0, 3np/4 19.8
+ok   Loom MoE store 128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    64.5 us, combine    70.9 us, together   135.4 us (experts 22.9; gather 0.0); wrong words 0
+     phases store 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.1 | gather 0.0, commands written 55.4, released 56.0, doorbell 56.0 | other's first word here 55.5, last word 63.0, flag 64.5
+     quarters store 128: rows np/4 56.0, np/2 56.6, 3np/4 57.4
+ok   Loom MoE store 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   195.5 us, combine   212.2 us, together   407.7 us (experts 25.4; gather 0.0); wrong words 0
+     phases store 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 5.1 | gather 0.0, commands written 187.2, released 188.0, doorbell 188.0 | other's first word here 187.4, last word 194.1, flag 195.5
+     quarters store 512: rows np/4 187.8, np/2 188.5, 3np/4 189.3
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

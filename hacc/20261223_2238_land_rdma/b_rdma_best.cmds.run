@@ -1,0 +1,13 @@
+# GPU-initiated RDMA at its best (2026-12-23): how much of its latency is the CACHED mapping of the command page (Loom's window is uncached since today) and the write-back before every command?
+# asis = as in 20261223_0824_rdma_base (cached, a write-back before and after every command); batch = GPU_RDMA_BATCH=1 (data written back once); uc = batch + GPU_RDMA_UC=1 (command page uncached).
+# RDMA image (STAGE=hacc-stage-rdma DRV=hacc-two-rdma-k6.8.0-163 BYTES=0 WINS= RDMA=0 HOLD=10). Table: table_rdma_uc.py <OUT>
+UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; scp -q -o BatchMode=yes $UCS/gpu_rdma_uc $G:$W/gpu_rdma && on "chmod 755 $W/gpu_rdma; md5sum $W/gpu_rdma" || say "copy failed"
+asis="GPU_RDMA_UC=0"; batch="GPU_RDMA_BATCH=1"; uc="GPU_RDMA_BATCH=1 GPU_RDMA_UC=1"
+rv() { # rv <mode> <name> <settings>
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local ok=1; for g in 0 1; do grep -q "GPU RDMA $1 PASS" "$OUT/rdma_$2.gpu$g.log" || ok=0; done; [ $ok = 1 ] && echo "RDMA UC $2: PASS" || { echo "RDMA UC $2: FAIL $(grep -hE '^FAIL' "$OUT"/rdma_$2.gpu?.log | head -2 | cut -c1-160 | tr '\n' '|')"; return 1; }; }
+# RDMA at its best, second step: "best" = uc + the kernel keeps its bookkeeping in registers, so no load waits for the acknowledgement of the previous command
+scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc/gpu_rdma_new $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_rdma; md5sum $W/gpu_rdma" || say "copy failed"
+if rv probe probe_best "$uc"; then for k in 1 2 3; do rv lat lat_best_$k "$uc"; rv stream stream_best_$k "$uc"; rv moe direct_best_$k "$uc MOE_ONLY=direct MOE_REPS=400"; rv moe pack_best_c4_$k "$uc MOE_ONLY=pack MOE_CHUNKS=4 MOE_REPS=1000"; done; rv bi bi_best_1 "$uc"; fi
+st; say "RDMA REGS DONE"; rm -f "$OUT/release"; touch "$OUT/release"

@@ -1,0 +1,8 @@
+# The MoE test also failed with LAND_CTL 0 (moe_hunt_l0_1: both GPUs waited in vain, 0 packets lost): is it the program of tonight (gpu_moe_addr = gpu_moe_fix + a print) or was it in the version of this morning (gpu_moe_new) too?
+# Packed, 15000 rounds a run, in turn, LAND_CTL 12. A run that only waited in vain does not stop the hunt; a GPU fault or a lost link does. After a0_setup.cmds
+rm -f "$OUT/STOP"; scp -q -o BatchMode=yes $UCS/gpu_moe_new $G:$W/ && on "chmod 755 $W/gpu_moe_new; md5sum $W/gpu_moe_new"
+hunt() { # hunt <name> <program> <env>
+    local P0=$P t0=$(date +%s); P=$2; moe $1 "$3" > /dev/null && echo "HUNT $1: PASS in $(( $(date +%s) - t0 )) s" || echo "HUNT $1: FAIL in $(( $(date +%s) - t0 )) s: $(grep -hE '^FAIL Loom|Memory access' "$OUT"/moe_$1.gpu?.log | cut -c1-60 | tr -s ' ' | tr '\n' '|')"; P=$P0
+    ! grep -q 'Memory access' "$OUT"/moe_$1.gpu?.log && ! st | grep -q 'STRM down: 1' || { stop "$1: GPU fault or link down"; return 1; }; }
+Q="MOE_ADDR=1 MOE_ONLY=pack MOE_CHUNKS=4 $B MOE_REPS=5000"
+if go && land 12; then for k in 1 2 3 4; do hunt new_$k gpu_moe_addr "$Q" && hunt old_$k gpu_moe_new "$Q" || break; done; land 0; st; say "HUNT2 DONE"; fi

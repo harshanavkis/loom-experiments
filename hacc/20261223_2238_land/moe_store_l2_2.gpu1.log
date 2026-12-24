@@ -1,0 +1,24 @@
+ok   SDMA queue 0, doorbell slot 256
+Server registered
+receive region 0x792314c00000, 6208 KiB, the card sees it at 0x792140000000
+route: sends and receives through loom_fpgab (network)
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 8388608 bytes at 0x792100000000 (GEM handle 1, placed by one submission)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x792080000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+store: 4 work-groups (16 waves) store
+ok   Loom MoE store  32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    31.7 us, combine    30.1 us, together    61.8 us (experts 18.7; gather 0.0); wrong words 0
+     phases store  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 11.7 | gather 0.0, commands written 17.3, released 17.9, doorbell 17.9 | other's first word here 17.4, last word 28.8, flag 31.7
+     quarters store  32: rows np/4 18.1, np/2 20.3, 3np/4 24.6
+ok   Loom MoE store 128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    97.8 us, combine    90.1 us, together   187.8 us (experts 23.0; gather 0.0); wrong words 0
+     phases store 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 38.7 | gather 0.0, commands written 69.0, released 69.8, doorbell 69.8 | other's first word here 69.1, last word 96.0, flag 97.8
+     quarters store 128: rows np/4 69.6, np/2 70.2, 3np/4 74.1
+ok   Loom MoE store 512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   327.8 us, combine   339.7 us, together   667.5 us (experts 25.4; gather 0.0); wrong words 0
+     phases store 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 54.4 | gather 0.0, commands written 322.2, released 322.9, doorbell 322.9 | other's first word here 322.2, last word 326.4, flag 327.8
+     quarters store 512: rows np/4 322.7, np/2 323.4, 3np/4 324.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0
