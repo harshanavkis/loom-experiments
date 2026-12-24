@@ -1,0 +1,7 @@
+# Why does RCCL "send both ways" stay at 7.8 GB/s with LAND_CTL 12 while the cards wait for nothing? (1) RCCL's buffer (NCCL_BUFFSIZE) 256 KiB / 512 KiB / 1 MiB: does the hand-over between sender and receiver set the rate? (never more
+# than 1 MiB: the card's address slots) (2) the cards' packet stamps of the last 4096 packets of 64 MiB: one steady slower stream, or bursts at full speed with pauses? After a0_setup.cmds
+st_arm() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./stamps arm" | tail -1; done; }
+st_dump() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 60 ./stamps dump st.$d && gzip -f st.$d" | tail -1; scp -q -o BatchMode=yes $G:$W/st.$d.gz "$OUT/stamps_$1.$d.gz"; done; }
+if go && land 12; then pack 1; for k in 1 2; do for b in 262144 524288 1048576; do for o in "both:send both ways" "one:send 0 -> 1" "ar:all-reduce"; do n=bf${b}_${o%%:*}_$k; RCCL_ENV="RCCL_ONLY='${o#*:}' NCCL_BUFFSIZE=$b" loom_rccl $n 67108864 > "$OUT/rccl_$n.summary" || { stop "RCCL $n failed"; break 3; }
+    echo "BUFFER $b ${o#*:} run $k: $(grep -hE '^ok .* 67108864 B' "$OUT"/rccl_$n.rank?.log | grep -oE 'p50 [0-9.]+ us' | awk '{if($2>m)m=$2} END {printf "%.2f GB/s", 67108.864/m}')"; done; done; done
+    for o in "both:send both ways" "one:send 0 -> 1" "ar:all-reduce int"; do st_arm; RCCL_ENV="RCCL_ONLY='${o#*:}'" loom_rccl rs_${o%%:*} 67108864 > "$OUT/rccl_rs_${o%%:*}.summary"; st_dump rccl_${o%%:*}; done; land 0; st; say "O RCCL DONE"; fi

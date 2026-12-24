@@ -1,0 +1,20 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000001, PSN 0x083ea1, VADDR 0000758f00000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000001, PSN 0xf7102d, VADDR 0000749f80000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x758fc2400000, 6208 KiB, the card sees it at 0x758ec0000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x758e80000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+LATE: round 4222 of 128 tokens: flag 3 (1 ready, 2 dispatch, 3 combine) came after 162.94 ms
+STOPPED: round 8503 of 128 tokens, value 9503, wait 3; ring reserved 2075020, rung 2075020, wptr 2075020, rptr 2074820; flags here 9503 9503 9502; ring from wptr - 704: c1800000 758f 80000000 758e 1 25fff 0 c1826000 758f 80026000 758e 1 25fff 0 c184c000 758f 8004c000 758e 1 27fff 0 c1872000 758f 80072000 758e 5 80600008 758e 251d 1 3ffff 0 c0c00000 758f 80300000 758e 1 3ffff 0 c0c40000 758f 80340000 758e 1 5fff 0 c0c80000 758f 80380000 758e 5 80600010 758e 251d 5 80600000 758e 251e 1 25fff 0 c1800000 758f 80000000 758e 1 25fff 0 c1826000 758f 80026000 758e 1 25fff 0 c184c000 758f 8004c000 758e 1 27fff 0 c1872000 758f 80072000 758e 5 80600008 758e 251e 1 3ffff 0 c0c00000 758f 80300000 758e 1 3ffff 0 c0c40000 758f 80340000 758e 1 5fff 0 c0c80000 758f 80380000 758e 5 80600010 758e 251e 5 80600000 758e 251f 1 25fff 0 c1800000 758f 80000000 758e 1 25fff 0 c1826000 758f 80026000 758e 1 25fff 0 c184c000 758f 8004c000 758e 1 27fff 0 c1872000 758f 80072000 758e 5 80600008 758e 251f 1 3ffff 0 c0c00000 758f 80300000 758e 1 3ffff 0 c0c40000 758f 80340000 758e 1 5fff 0 c0c80000 758f 80380000 758e 5 80600010 758e 251f |wptr| 0 c0c40000 758f 80340000 758e 1 5fff 0 c0c80000 758f 80380000 758e 5 80600010 758e 1456
+FAIL Loom MoE pack  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    67.4 us, combine    74.9 us, together   142.2 us (experts 21.0; gather 5.8); wrong words 157696, STOPPED WAITING
+     phases pack 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 4.8 | gather 5.8, commands written 4.5, released 7.0, doorbell 8.5 | other's first word here 20.8, last word 66.7, flag 67.4
+     quarters pack 128: rows np/4 31.8, np/2 43.4, 3np/4 55.0
+GPU MOE FAIL (rank 0)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+rc 1

@@ -1,0 +1,5 @@
+# As n0_pad.cmds, but the NOPs BEFORE the commands (MOE_PADPRE=1), so every doorbell ends with the last dword of a copy or flag command, at a multiple of 32 B + MOE_PADOFF, as in the real stops (4). VP = ring in the GPU, HP = in the
+# server's memory. Expected: VP4 stops soon, the other offsets not
+scp -q -o BatchMode=yes $UCS/gpu_moe_pre $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_moe_pad; md5sum $W/gpu_moe_pad"
+if go && land 12; then K="MOE_PAD=32 MOE_PADPRE=1"; pd VP4_1 1 "$K MOE_PADOFF=4" && pd VP0_1 1 "$K" && pd VP4_2 1 "$K MOE_PADOFF=4" && pd VP8_1 1 "$K MOE_PADOFF=8" && pd VP4_3 1 "$K MOE_PADOFF=4" && pd HP4_1 0 "$K MOE_PADOFF=4" && pd VP12_1 1 "$K MOE_PADOFF=12" &&
+    pd HP4_2 0 "$K MOE_PADOFF=4" && pd VP20_1 1 "$K MOE_PADOFF=20" && pd VP28_1 1 "$K MOE_PADOFF=28"; land 0; st; say "PRE DONE"; fi

@@ -1,0 +1,4 @@
+# Why does Loom's copy engine lose to RDMA at 32 tokens (whole round 79.4 against 77.8 us)? Its experts take ~4 us longer: work-group 0's lead lane writes combine's copy commands meanwhile. late = as before, early = MOE_EARLY=1: written
+# while it waits for the tokens anyway. Token by token and packed, ring in the server's memory, LAND_CTL 12, three passes in turn. After a0_setup.cmds
+if go && land 12; then scp -q -o BatchMode=yes $UCS/gpu_moe_early $G:$W/ && on "chmod 755 $W/gpu_moe_early; md5sum $W/gpu_moe_early"; P0=$P; P=gpu_moe_early; for k in 1 2 3; do for e in 0 1; do C="MOE_PREWRITE=1 LOOM_RING_VRAM=0 MOE_REPS=1000 MOE_EARLY=$e"
+    moe eatoken${e}_$k "MOE_ONLY=copy MOE_PAR=1 $C"; moe eapack${e}_$k "MOE_ONLY=pack MOE_CHUNKS=4 $C"; done; done; P=$P0; land 0; st; say "EARLY DONE"; fi

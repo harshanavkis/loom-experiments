@@ -1,0 +1,3 @@
+while tmux has-session -t '=hacc_old' 2>/dev/null; do sleep 2; done
+grep -q '^SERVER RESTORED' /home/harshanavkis/loom-experiments/hacc/20261224_0015_old/start.log || { echo 'NOT STARTED: the server was not restored after old' > /home/harshanavkis/loom-experiments/hacc/20261224_0025_safe/start.log; exit 1; }
+START="$(TZ=Europe/Zurich date '+%Y-%m-%d %H:%M')" END='2026-12-24 02:45' OUT=/home/harshanavkis/loom-experiments/hacc/20261224_0025_safe STAGE=/scratch/harshanavkis/loom-proj/hacc-stage-land1 BYTES=1 WINS= RCCL=0 LOGIN_BY=900 HOLD=20 exec bash /home/harshanavkis/loom-experiments/hacc/gpu/start_when_logged_in.sh > /home/harshanavkis/loom-experiments/hacc/20261224_0025_safe/start.log 2>&1

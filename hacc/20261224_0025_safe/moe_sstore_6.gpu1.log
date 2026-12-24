@@ -1,0 +1,20 @@
+ok   SDMA queue 0, doorbell slot 256
+Server registered
+receive region 0x789a0e400000, 6208 KiB, the card sees it at 0x789940000000
+route: sends and receives through loom_fpgab (network)
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 8388608 bytes at 0x789900000000 (GEM handle 1, placed by one submission)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x789880000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+store: 4 work-groups (16 waves) store
+addresses: act 0x789a0c600000 eout 0x78987e000000 out 0x78987da00000 idx 0x789a0e001000 pk 0x789a0cc00000 card's region 0x789a0e400000 window 0x789880000000 tick 0x789a0c400000 ring 0x789a0ee00000 host 0x78987d5ff010
+STOPPED: round 1 of 32 tokens, value 1001, wait 2; ring reserved 120, rung 16, wptr 16, rptr 16; flags here 1000 1001 1001; ring from wptr - 704: 5 80600000 7898 3e8 |wptr| 1 23fff 0 7e000000 7898 80300000 7898 5 80600010 7898 3e8 5 80600000 7898 3e9 1
+FAIL Loom MoE store  32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50     0.0 us, combine     0.0 us, together     0.0 us (experts 0.0; gather 0.0); wrong words 0, STOPPED WAITING
+     phases store  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 0.0 | gather 0.0, commands written 0.0, released 0.0, doorbell 0.0 | other's first word here 0.0, last word 0.0, flag 0.0
+     quarters store  32: rows np/4 0.0, np/2 0.0, 3np/4 0.0
+GPU MOE FAIL (rank 1)
+Successfully closed connection to the server
+Successfully closed connection to the client
+ERROR: Failed to send close connection request to the server
+rc 1

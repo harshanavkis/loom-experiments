@@ -1,0 +1,23 @@
+ok   SDMA queue 0, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x083908, VADDR 000076c340000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x641576, VADDR 0000725d00000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x76c3f7400000, 6208 KiB, the card sees it at 0x76c300000000
+route: sends and receives through loom_fpga (network)
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: window mapped with MTYPE_UC: 8388608 bytes at 0x76c2c0000000 (GEM handle 1, placed by one submission)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x76c240000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+store: 4 work-groups (16 waves) store
+addresses: act 0x76c3f5600000 eout 0x76c3f5000000 out 0x76c3f4a00000 idx 0x76c3f7001000 pk 0x76c3f5c00000 card's region 0x76c3f7400000 window 0x76c240000000 tick 0x76c3f4800000 ring 0x76c3f7e00000 host 0x76c3f43ff010
+STOPPED: round 1 of 32 tokens, value 1001, wait 1; ring reserved 120, rung 16, wptr 16, rptr 16; flags here 1000 1001 1001; ring from wptr - 704: 5 40600000 76c2 3e8 |wptr| 1 21fff 0 f5000000 76c3 40300000 76c2 5 40600010 76c2 3e8 5 40600000 76c2 3e9 1
+FAIL Loom MoE store  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50     0.0 us, combine     0.0 us, together     0.0 us (experts 0.0; gather 0.0); wrong words 0, STOPPED WAITING
+     phases store  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 0.0 | gather 0.0, commands written 0.0, released 0.0, doorbell 0.0 | other's first word here 0.0, last word 0.0, flag 0.0
+     quarters store  32: rows np/4 0.0, np/2 0.0, 3np/4 0.0
+GPU MOE FAIL (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 1

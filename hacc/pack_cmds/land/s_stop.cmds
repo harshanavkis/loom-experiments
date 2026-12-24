@@ -1,0 +1,12 @@
+# Why does GPU 0's copy engine stop (README 3.17)? gpu_moe_diag: packed MoE, 128 tokens, 20,000 rounds, ring in the GPU, LAND_CTL 12. Arms: A / B client gives up after 0.3 / 1 s, the server waits 10 s and reports when the flag came
+# (LATE; run: A, C, F only) | C both wait 10 s | D as C, after 10 ms look only every ms | E as C, ring the doorbell once more after 10 ms | F roles swapped (GPU 1 = client, 77 rows out) | G only the ring in the GPU | H only the pointers. After a0_setup.cmds
+scp -q -o BatchMode=yes $UCS/gpu_moe_diag $G:$W/ && on "chmod 755 $W/gpu_moe_diag; md5sum $W/gpu_moe_diag"
+mo2() { # mo2 <name> <env both> <env server> <env client> [swap]
+    local a="loom_fpgab GPU=1" b="loom_fpga GPU=0"; [ "${5:-}" = swap ] && { a="loom_fpga GPU=0"; b="loom_fpgab GPU=1"; }; PORT=$((PORT + 10))
+    T=100 on "cd $W && env $2 $3 LOOM_DEV=$a LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_moe_diag server $PORT; echo rc \$?" > "$OUT/dg_$1.server.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 $4 LOOM_DEV=$b LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe_diag 127.0.0.1 $PORT; echo rc \$?" > "$OUT/dg_$1.client.log"; wait $sp; }
+arm() { # arm <name> <events wanted> <most runs> <env both> <env server> <env client> [swap]
+    local ev=0 k s r; for k in $(seq $3); do go || return 1; mo2 $1_$k "MOE_ONLY=pack MOE_T=128 MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_REPS=20000 $4" "${5:-}" "${6:-}" ${7:-}
+        r=""; for s in client server; do r="$r | $s: $(grep -hE '^(LATE|STOPPED|Memory|ok   Loom)' "$OUT/dg_$1_$k.$s.log" | sed -E 's/^LATE: round ([0-9]+) of 128 tokens: flag ([0-9]).*after ([0-9.]+) ms/late r\1 f\2 \3 ms/; s/^STOPPED: round ([0-9]+).*wait ([0-9]+);.*wptr ([0-9]+), rptr ([0-9]+); flags here ([0-9]+) ([0-9]+) ([0-9]+).*/STOP r\1 w\2 \3-\4/; s/^ok   Loom.*/ok/' | head -4 | tr '\n' ' ')"; done
+        echo "ARM $1 $k$r"; grep -qE '^(LATE|STOPPED|Memory)' "$OUT"/dg_$1_$k.*.log && ev=$((ev + 1)); st | grep -q 'STRM down: 1' && { stop "link down after $1 $k"; return 1; }; [ $ev -ge $2 ] && break; done; echo "ARM $1: $ev of $k runs with a stop"; }
+V="LOOM_RING_VRAM=1"; if go && land 12; then arm A 2 5 "$V" MOE_LIM_MS=10000 MOE_LIM_MS=300; arm C 1 5 "$V MOE_LIM_MS=10000"; arm F 2 6 "$V" "" "" swap; say "STOP HUNT DONE"; fi

@@ -1,0 +1,6 @@
+# One program (gpu_moe_ctrl), ring in the GPU, packed, 128 tokens, 20,000 rounds, LAND_CTL 12; the wait of before (MOE_SLEEP=-1: old) or the new one (new: a flag later than 10 ms is reported), without padding (no) or every doorbell
+# padded to 32 B (pad): which of the two keeps GPU 0's copy engine from stopping? In turn for CTRL_S seconds. After a0_setup.cmds, n0_pad.cmds
+scp -q -o BatchMode=yes $UCS/gpu_moe_ctrl $G:$W/ && on "chmod 755 $W/gpu_moe_ctrl; md5sum $W/gpu_moe_ctrl"
+if go && land 12; then t1=$(date +%s); k=0; P0=$P; P=gpu_moe_ctrl; while [ $(( $(date +%s) - t1 )) -lt ${CTRL_S:-420} ]; do k=$((k + 1)); for v in "oldno MOE_SLEEP=-1" "newno MOE_SLEEP=0" "oldpad MOE_SLEEP=-1 MOE_PAD=32" "newpad MOE_SLEEP=0 MOE_PAD=32"; do t0=$(date +%s)
+    moe ct${v%% *}_$k "MOE_ONLY=pack MOE_T=128 MOE_CHUNKS=4 MOE_PREWRITE=1 LOOM_RING_VRAM=1 MOE_REPS=20000 ${v#* }" > /dev/null && echo "CTRL ${v%% *} $k: PASS in $(( $(date +%s) - t0 )) s" || echo "CTRL ${v%% *} $k: STOP $(grep -hE '^STOPPED|Memory' "$OUT"/moe_ct${v%% *}_$k.gpu0.log | sed -E 's/^STOPPED: round ([0-9]+).*wptr ([0-9]+), rptr ([0-9]+);.*/\1 \2 \3/' | awk '{print "round " $1 ", " $2-$3 " B left, stopped at " $3%32 " mod 32"}')"
+    st | grep -q 'STRM down: 1' && { stop "link down"; break 2; }; done; done; P=$P0; land 0; st; say "CTRL DONE"; fi
