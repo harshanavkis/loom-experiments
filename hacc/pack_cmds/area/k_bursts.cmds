@@ -1,0 +1,8 @@
+# Do the sender's pauses go with 2 channels? RCCL "send both ways": with one channel 75-90 pauses longer than 1.5 us in the last 4096 packets (12-24 night), explained by a receiver with half its threads (read in the source, not measured). The cards' packet
+# stamps with 1 and 2 channels and with 6 MiB buffers, 64 MiB, two passes; table_bursts.py. After a_area.cmds (RQ, CH)
+RQ=${RQ:-LOOM_RCCL_AREA=require}; CH=${CH:-NCCL_MIN_NCHANNELS=2 NCCL_MAX_NCHANNELS=2 NCCL_MIN_P2P_NCHANNELS=2 NCCL_MAX_P2P_NCHANNELS=2}; UCS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-uc; go && { scp -q -o BatchMode=yes $UCS/stamps $G:$W/ && on "chmod 755 $W/stamps; md5sum $W/stamps" || stop "stamps: copy failed"; }
+st_arm() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./stamps arm" | tail -1; done; }
+st_dump() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 60 ./stamps dump st.$d && gzip -f st.$d" | tail -1; scp -q -o BatchMode=yes $G:$W/st.$d.gz "$OUT/stamps_$1.$d.gz"; done; }
+if go; then for k in 1 2; do for v in "c1 NCCL_BUFFSIZE=1048576" "c1b6 NCCL_BUFFSIZE=6291456" "c2 $CH NCCL_BUFFSIZE=1048576"; do go || break 2; n=${v%% *}_$k; st_arm > /dev/null; RCCL_ENV="RCCL_ONLY='send both ways' $RQ ${v#* }" loom_rccl bu_$n 67108864 > "$OUT/rccl_bu_$n.summary" && r=PASS || r=FAIL; st_dump $n > /dev/null
+    echo "BURSTS $n: $r $(grep -hE '^ok .* 67108864 B' "$OUT"/rccl_bu_$n.rank?.log | grep -oE 'p50 [0-9.]+ us' | awk '{if($2>m)m=$2} END {if(m) printf "%.2f GB/s", 67108.864/m}')"; link bursts || break 2; done; done; fi; st; say "BURSTS DONE"
+python3 -I ~/loom-experiments/hacc/pack_cmds/table_bursts.py "$OUT" c1_1 c1_2 c1b6_1 c1b6_2 c2_1 c2_2
