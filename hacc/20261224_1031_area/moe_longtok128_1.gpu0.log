@@ -1,0 +1,20 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x731798, VADDR 00007411c0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x6c7b37, VADDR 00007d9cc0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x74135ce00000, 6208 KiB, the card sees it at 0x741180000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x741140000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+one lane discards the L2, not one of every work-group (MOE_ONEFENCE=1)
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+ok   Loom MoE copy  128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    71.2 us, combine    68.3 us, together   139.5 us (experts 9.0; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.0 | gather 0.0, commands written 8.0, released 9.1, doorbell 10.6 | other's first word here -1.0, last word -1.0, flag 71.2
+     experts in parts copy 128: barrier and fence 1.8, rows (work-group 0) 6.6, barrier 0.8 us
+     quarters copy 128: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

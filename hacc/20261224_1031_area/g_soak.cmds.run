@@ -1,0 +1,3 @@
+# Soak: the whole RCCL check with the best setting (BIG, set by f_check.cmds) again and again for SOAK_S seconds: every run imports and releases all buffers, so it also exercises the driver's new code. After f_check.cmds
+if go; then snap soak.0; m=0; t0=$(date +%s); while [ $(( $(date +%s) - t0 )) -lt ${SOAK_S:-660} ]; do RCCL_ENV="$BIG" loom_rccl soak 67108864 > "$OUT/rccl_soak.summary" && ! grep -q '^FAIL' "$OUT"/rccl_soak.rank?.log && m=$((m + 1)) ||
+    { mkdir -p "$OUT/soak_fail"; cp "$OUT"/rccl_soak.* "$OUT/soak_fail/"; echo "AREA SOAK FAILED after $m good runs"; break; }; done; snap soak.1; echo "AREA SOAK: $m good runs in $(( $(date +%s) - t0 )) s"; st; say "AREA SOAK DONE"; fi

@@ -1,0 +1,9 @@
+# Are Loom's copies and latencies unchanged with the new driver (dmabuf_area=1; these programs import the ordinary way)? Before (12-24 night, LAND_CTL 12): one way 64 B / 4 / 16 / 64 KiB 7.4 / 7.4 / 8.0 / 10.1 us; copy commands written by 256 lanes
+# (SDMA_PAR=1) 4 / 16 / 64 KiB 9.9 / 11.6 / 12.0 GB/s; both ways at once 11.95 GB/s each. Both directions. gpu_sdma, gpu_flow of the stage
+if go; then scp -q -o BatchMode=yes $GST/{gpu_sdma,gpu_sdma_peer,gpu_flow} $G:$W/ && on "chmod 755 $W/gpu_sdma $W/gpu_sdma_peer $W/gpu_flow; md5sum $W/gpu_sdma" || stop "copies: copy failed"; fi
+if go; then for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 1 loom_fpga 0"; do set -- $pr; PORT=$((PORT + 10))
+    T=125 on "cd $W && LOOM_DEV=$3 GPU=$4 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 115 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/cp_peer_gpu$4_1.log" & sp=$!; sleep 5
+    T=110 on "cd $W && LOOM_DEV=$1 GPU=$2 SDMA_PAR=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 100 ./gpu_sdma pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/cp_from_gpu$2_1.log"; wait $sp; echo "COPIES from GPU $2: $(grep -E '^(FAIL|GPU SDMA)' "$OUT/cp_from_gpu$2_1.log" | tail -1 | cut -c1-100)"; done
+    PORT=$((PORT + 10)); T=60 on "cd $W && FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4 GPU_SEND=1 RX=1 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/cp_flow_1.r1.log" & sp=$!; sleep 3
+    T=55 on "cd $W && FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4 GPU_SEND=0 RX=0 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/cp_flow_1.r0.log"; wait $sp
+    grep -hE 'pair .* (64|4096|16384|65536) B|messages|copies of' "$OUT"/cp_from_gpu?_1.log | cut -c1-200 | head -16; echo "both ways: $(cat "$OUT"/cp_flow_1.r?.log | grep -hoE '= [0-9.]+ GB/s' | tr '\n' ' ')"; link copies; fi; st; say "COPIES DONE"

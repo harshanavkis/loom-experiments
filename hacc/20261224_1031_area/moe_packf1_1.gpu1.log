@@ -1,0 +1,25 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x79a3d8a00000, 6208 KiB, the card sees it at 0x79a200000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x79a1c0000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+one lane discards the L2, not one of every work-group (MOE_ONEFENCE=1)
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    32.6 us, combine    27.7 us, together    60.3 us (experts 6.6; gather 8.0); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.6 | gather 8.0, commands written 6.9, released 9.1, doorbell 10.6 | other's first word here -1.0, last word -1.0, flag 32.6
+     experts in parts pack  32: barrier and fence 1.8, rows (work-group 0) 3.8, barrier 0.8 us
+     quarters pack  32: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    65.1 us, combine    59.0 us, together   124.2 us (experts 8.2; gather 7.7); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 43.4 | gather 7.7, commands written 6.9, released 9.0, doorbell 10.4 | other's first word here -1.0, last word -1.0, flag 65.1
+     experts in parts pack 128: barrier and fence 1.8, rows (work-group 0) 5.6, barrier 0.8 us
+     quarters pack 128: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   194.4 us, combine   185.3 us, together   379.7 us (experts 12.0; gather 8.3); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 59.4 | gather 8.3, commands written 7.4, released 10.1, doorbell 11.5 | other's first word here -1.0, last word -1.0, flag 194.4
+     experts in parts pack 512: barrier and fence 1.8, rows (work-group 0) 9.4, barrier 0.8 us
+     quarters pack 512: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

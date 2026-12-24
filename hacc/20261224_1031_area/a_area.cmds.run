@@ -1,0 +1,15 @@
+# RCCL's buffers under the card's 1 GiB entries (driver option dmabuf_area=1, DESIGN.md 40), image loom-u55c-land1, LAND_CTL 12. (1) right and no slower with the usual 1 MiB buffer (old = 4 KiB entries, area = one large entry)?
+# (2) bigger buffers (2, 4, 8 MiB; RCCL's own default is 4): does "send both ways" get past 7.8 GB/s? (3) two channels, impossible before (12 buffers): twice the GPU threads. Never falls back with area: LOOM_RCCL_AREA=require. Table: table_area.py <OUT>
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+WL="30 44 67 69 70 91 97 98 112 113 114 118 122 125 126 127 131 134 135 137 207 256"; snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
+link() { ! st | grep -q 'STRM down: 1' || { stop "link down after $1"; return 1; }; }
+r1() { # r1 <name> <part of an operation's name> <env>
+    snap $1.0; RCCL_ENV="RCCL_ONLY='$2' $3" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary"; local ok=$?; snap $1.1
+    echo "AREA $1: $([ $ok = 0 ] && echo PASS || echo FAIL) $(grep -hE '^ok .* 67108864 B' "$OUT"/rccl_$1.rank?.log | grep -oE 'p50 [0-9.]+ us' | awk '{if($2>m)m=$2} END {if(m) printf "%.2f GB/s", 67108.864/m}') | under a large entry $(cat "$OUT"/rccl_$1.rank?.log | grep -c 'under a large entry)'), not $(cat "$OUT"/rccl_$1.rank?.log | grep -c 'not under a large entry') $(grep -hoE 'not under a large entry: .*' "$OUT"/rccl_$1.rank?.log | sort | uniq -c | head -2 | tr '\n' ' ') | page faults $(for d in loom_fpga loom_fpgab; do paste "$OUT/csr_$1.0.$d" "$OUT/csr_$1.1.$d" | awk '$1==126{print $NF-$(NF/2)}'; done | tr '\n' ' ')"
+    link $1; }
+OPS=("one:send 0 -> 1" "both:send both ways" "ar:all-reduce" "a2a:all-to-all"); RQ="LOOM_RCCL_AREA=require"
+on 'cat /sys/module/loom_coyote/parameters/dmabuf_area /sys/module/loom_coyoteb/parameters/dmabuf_area' | tr '\n' ' '; echo "= dmabuf_area on the two drivers"
+if go; then for k in 1 2; do for o in "${OPS[@]}"; do r1 b1old_${o%%:*}_$k "${o#*:}" "LOOM_RCCL_AREA=0" || break 2; r1 b1area_${o%%:*}_$k "${o#*:}" "$RQ" || break 2; done; done; say "AREA 1 MiB DONE"; fi
+for k in 1 2; do for b in 2 4 8; do for o in "${OPS[@]}"; do go || break 3; r1 b${b}area_${o%%:*}_$k "${o#*:}" "$RQ NCCL_BUFFSIZE=$((b << 20))"; done; done; done; say "AREA BIG BUFFERS DONE"
+CH="NCCL_MIN_NCHANNELS=2 NCCL_MAX_NCHANNELS=2 NCCL_MIN_P2P_NCHANNELS=2 NCCL_MAX_P2P_NCHANNELS=2"
+for k in 1 2; do for b in 1 4; do for o in "${OPS[@]}"; do go || break 3; r1 c2b${b}area_${o%%:*}_$k "${o#*:}" "$RQ $CH NCCL_BUFFSIZE=$((b << 20))"; done; done; done; st; say "AREA CHANNELS DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_area.py "$OUT"

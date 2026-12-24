@@ -1,0 +1,24 @@
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x7e169d800000, 6208 KiB, the card sees it at 0x7e15c0000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7e1580000000
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+ok   Loom MoE copy   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    22.6 us, combine    32.2 us, together    54.7 us (experts 18.2; gather 0.0); wrong words 0
+     phases copy  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 17.0 | gather 0.0, commands written 5.4, released 6.7, doorbell 8.2 | other's first word here -1.0, last word -1.0, flag 22.6
+     experts in parts copy  32: barrier and fence 1.6, rows (work-group 0) 15.7, barrier 0.8 us
+     quarters copy  32: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    62.7 us, combine    65.1 us, together   127.8 us (experts 19.8; gather 0.0); wrong words 0
+     phases copy 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 41.8 | gather 0.0, commands written 5.8, released 6.9, doorbell 8.3 | other's first word here -1.0, last word -1.0, flag 62.7
+     experts in parts copy 128: barrier and fence 1.6, rows (work-group 0) 17.6, barrier 0.8 us
+     quarters copy 128: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   192.2 us, combine   189.1 us, together   381.3 us (experts 22.6; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 55.8 | gather 0.0, commands written 5.9, released 7.0, doorbell 8.5 | other's first word here -1.0, last word -1.0, flag 192.2
+     experts in parts copy 512: barrier and fence 1.6, rows (work-group 0) 20.2, barrier 0.8 us
+     quarters copy 512: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

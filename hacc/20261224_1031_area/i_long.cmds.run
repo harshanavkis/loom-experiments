@@ -1,0 +1,8 @@
+# Are the values right over many rounds with only ONE discard of the GPU's L2 (MOE_ONEFENCE=1)? Stale data would show rarely: 20,000 rounds a run at 128 tokens and 32 tokens, every word of every returned row checked, all three variants. After e3_fence.cmds (gpu_moe_fence)
+moe() { # moe <program> <name> <env>: both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./$1 server $PORT; echo rc \$?" > "$OUT/moe_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./$1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$2.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu1.log" && echo "LONG $2: PASS" || { echo "LONG $2: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$2.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+go && { on "test -x $W/gpu_moe_fence && echo there" || stop "no gpu_moe_fence"; }; O="MOE_PREWRITE=1 MOE_EARLY=0 MOE_MARKS=0 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_ONEFENCE=1 MOE_REPS=20000"
+if go; then for T_ in 128 32; do for v in "store MOE_ONLY=store MOE_STORE_GROUPS=4" "tok MOE_ONLY=copy MOE_PAR=1" "pack MOE_ONLY=pack MOE_CHUNKS=4"; do t0=$(date +%s); moe gpu_moe_fence long${v%% *}${T_}_1 "${v#* } $O MOE_T=$T_" > /dev/null && r=PASS || r=FAIL
+    echo "LONG ${v%% *} $T_ tokens, 20,000 rounds: $r in $(( $(date +%s) - t0 )) s, $(cat "$OUT"/moe_long${v%% *}${T_}_1.gpu?.log | grep -ohE 'wrong words [0-9]+' | tr '\n' ' ')"; link long || break 2; [ $r = PASS ] || break 2; done; done; fi; st; say "LONG DONE"

@@ -1,0 +1,558 @@
+== 20:13:37 waiting for 2026-12-24 20:13
+== 20:13:37 waiting for the login on hacc-gpu-u55c-01
+== 20:13:38 login works
+logged in: 
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 20:13:39 up 13:16,  0 users,  load average: 3.16, 3.15, 3.08
+0
+No KFD PIDs currently running
+== 20:13:45 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 20:16:57 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 824ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+LAND_CTL on the cards: 12 12 (wanted 12; 0 = this image has none)
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 20:17:23 plain flag stores of GPU 0 into loom_fpga
+ok   flag store without a fence, help: none               3 of 3 seen, us p50 1627540.8 p99 2011421.1 max 2011421.1; 0 flushes in 3902422 us
+ok   flag store without a fence, help: barrier packets    2000 of 2000 seen, us p50 3.7 p99 4.0 max 153.6; 2017 flushes in 10842 us
+ok   flag store without a fence, help: a flushing kernel  2000 of 2000 seen, us p50 2.7 p99 4.0 max 4.2; 6051 flushes in 9550 us
+GPU FLAGS PASS
+== 20:17:28 plain flag stores of GPU 1 into loom_fpgab
+ok   flag store without a fence, help: none               3 of 3 seen, us p50 1626137.3 p99 2011416.0 max 2011416.0; 0 flushes in 3903016 us
+ok   flag store without a fence, help: barrier packets    2000 of 2000 seen, us p50 3.7 p99 4.0 max 145.9; 2019 flushes in 10669 us
+ok   flag store without a fence, help: a flushing kernel  2000 of 2000 seen, us p50 2.7 p99 3.8 max 4.2; 6090 flushes in 9544 us
+GPU FLAGS PASS
+== 20:17:33 RCCL loom_small, up to 4096 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 36 of 36 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7d9ed8400000, 2048 KiB, the card sees it at 0x7d9d60000000 (under a large entry)
+      LOOM-RCCL: export 2 = my buffer 0x7d9ed3c00000, 2048 KiB, the card sees it at 0x7d9d5fe00000 (under a large entry)
+      LOOM-RCCL: export 3 = my buffer 0x7d9ed3800000, 2048 KiB, the card sees it at 0x7d9d5fc00000 (under a large entry)
+      LOOM-RCCL: export 4 = my buffer 0x7d9ed3400000, 2048 KiB, the card sees it at 0x7d9d5fa00000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d9e41000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d9e42000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d9e43000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d9e44000000
+      LOOM-RCCL: export 5 = my buffer 0x7d9ed1800000, 2048 KiB, the card sees it at 0x7d9d5f600000 (under a large entry)
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d9e45000000
+      LOOM-RCCL: export 6 = my buffer 0x7d9ed1400000, 2048 KiB, the card sees it at 0x7d9d5f400000 (under a large entry)
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7d9e46000000
+      ok   through Loom: 1476 bursts and 223 packets sent, 0 dropped here; the operations had to send 117936 bytes = at least 460 bursts
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 36 of 36 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x76f304e00000, 2048 KiB, the card sees it at 0x76f160000000 (under a large entry)
+      LOOM-RCCL: export 2 = my buffer 0x76f304a00000, 2048 KiB, the card sees it at 0x76f15fe00000 (under a large entry)
+      LOOM-RCCL: export 3 = my buffer 0x76f304600000, 2048 KiB, the card sees it at 0x76f15fc00000 (under a large entry)
+      LOOM-RCCL: export 4 = my buffer 0x76f304200000, 2048 KiB, the card sees it at 0x76f15fa00000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x76f241000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x76f242000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x76f243000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x76f244000000
+      LOOM-RCCL: export 5 = my buffer 0x76f2fe000000, 2048 KiB, the card sees it at 0x76f15f600000 (under a large entry)
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x76f245000000
+      LOOM-RCCL: export 6 = my buffer 0x76f2fdc00000, 2048 KiB, the card sees it at 0x76f15f400000 (under a large entry)
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x76f246000000
+      ok   through Loom: 1476 bursts and 221 packets sent, 0 dropped here; the operations had to send 117936 bytes = at least 460 bursts
+   loom_sysfs_0: ROCE RX pkgs: 11387 ROCE TX pkgs: 11386 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 11387 ROCE TX pkgs: 11386 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM PASS (loom_small)
+== 20:17:38 RCCL loom_1, up to 67108864 B
+   rank 0: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 0: 84 of 84 cases right)
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7cffbd600000, 2048 KiB, the card sees it at 0x7cfe10000000 (under a large entry)
+      LOOM-RCCL: export 2 = my buffer 0x7cffbd200000, 2048 KiB, the card sees it at 0x7cfe0fe00000 (under a large entry)
+      LOOM-RCCL: export 3 = my buffer 0x7cffbce00000, 2048 KiB, the card sees it at 0x7cfe0fc00000 (under a large entry)
+      LOOM-RCCL: export 4 = my buffer 0x7cffbca00000, 2048 KiB, the card sees it at 0x7cfe0fa00000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7cff01000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7cff02000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7cff03000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7cff04000000
+      LOOM-RCCL: export 5 = my buffer 0x7cffa2800000, 2048 KiB, the card sees it at 0x7cfe0f600000 (under a large entry)
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7cff05000000
+      LOOM-RCCL: export 6 = my buffer 0x7cffa2400000, 2048 KiB, the card sees it at 0x7cfe0f400000 (under a large entry)
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7cff06000000
+      ok   through Loom: 31030471 bursts and 2062517 packets sent, 0 dropped here; the operations had to send 7730941104 bytes = at least 30198988 bursts
+   rank 1: paths RCCL took: 3 via P2P/IPC; RCCL CHECK PASS (rank 1: 84 of 84 cases right)
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7e9833600000, 2048 KiB, the card sees it at 0x7e9690000000 (under a large entry)
+      LOOM-RCCL: export 2 = my buffer 0x7e9833200000, 2048 KiB, the card sees it at 0x7e968fe00000 (under a large entry)
+      LOOM-RCCL: export 3 = my buffer 0x7e9832e00000, 2048 KiB, the card sees it at 0x7e968fc00000 (under a large entry)
+      LOOM-RCCL: export 4 = my buffer 0x7e9832a00000, 2048 KiB, the card sees it at 0x7e968fa00000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e9781000000
+      LOOM-RCCL: window 2 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e9782000000
+      LOOM-RCCL: window 3 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e9783000000
+      LOOM-RCCL: window 4 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e9784000000
+      LOOM-RCCL: export 5 = my buffer 0x7e9830a00000, 2048 KiB, the card sees it at 0x7e968f600000 (under a large entry)
+      LOOM-RCCL: window 5 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e9785000000
+      LOOM-RCCL: export 6 = my buffer 0x7e9830600000, 2048 KiB, the card sees it at 0x7e968f400000 (under a large entry)
+      LOOM-RCCL: window 6 = the other rank's buffer, 2048 KiB, seen by this GPU at 0x7e9786000000
+      ok   through Loom: 31025409 bursts and 2062549 packets sent, 0 dropped here; the operations had to send 7730941104 bytes = at least 30198988 bursts
+   loom_sysfs_0: ROCE RX pkgs: 4324277 ROCE TX pkgs: 4324276 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 4324277 ROCE TX pkgs: 4324276 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL OVER LOOM PASS (loom_1)
+== 20:17:45 cards held
+== 20:17:45 commands a_area.cmds
+Y Y = dmabuf_area on the two drivers
+AREA b1old_one_1: PASS 11.56 GB/s | under a large entry 0, not 0  | page faults 6 6 
+AREA b1area_one_1: PASS 11.59 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b1old_both_1: PASS 7.77 GB/s | under a large entry 0, not 0  | page faults 7 7 
+AREA b1area_both_1: PASS 7.80 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b1old_ar_1: PASS 10.17 GB/s | under a large entry 0, not 0  | page faults 5 5 
+AREA b1area_ar_1: PASS 10.13 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b1old_a2a_1: PASS 4.77 GB/s | under a large entry 0, not 0  | page faults 7 7 
+AREA b1area_a2a_1: PASS 4.78 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b1old_one_2: PASS 11.55 GB/s | under a large entry 0, not 0  | page faults 6 6 
+AREA b1area_one_2: PASS 11.57 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b1old_both_2: PASS 7.76 GB/s | under a large entry 0, not 0  | page faults 7 7 
+AREA b1area_both_2: PASS 7.75 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b1old_ar_2: PASS 10.11 GB/s | under a large entry 0, not 0  | page faults 5 5 
+AREA b1area_ar_2: PASS 10.12 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b1old_a2a_2: PASS 4.80 GB/s | under a large entry 0, not 0  | page faults 7 7 
+AREA b1area_a2a_2: PASS 4.80 GB/s | under a large entry 12, not 0  | page faults 7 7 
+== 20:20:25 AREA 1 MiB DONE
+AREA b2area_one_1: PASS 11.58 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b2area_both_1: PASS 8.11 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b2area_ar_1: PASS 10.05 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b2area_a2a_1: PASS 4.90 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b4area_one_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b4area_both_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b4area_ar_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b4area_a2a_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_one_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_both_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_ar_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_a2a_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b2area_one_2: PASS 11.58 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b2area_both_2: PASS 8.12 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b2area_ar_2: PASS 10.09 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b2area_a2a_2: PASS 4.90 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b4area_one_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b4area_both_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b4area_ar_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b4area_a2a_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_one_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_both_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_ar_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA b8area_a2a_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+== 20:24:15 AREA BIG BUFFERS DONE
+AREA c2b1area_one_1: PASS 11.56 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA c2b1area_both_1: PASS 11.22 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b1area_ar_1: PASS 10.10 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA c2b1area_a2a_1: PASS 7.70 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b4area_one_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b4area_both_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b4area_ar_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b4area_a2a_1: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b1area_one_2: PASS 11.58 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA c2b1area_both_2: PASS 11.24 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b1area_ar_2: PASS 10.19 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA c2b1area_a2a_2: PASS 7.74 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b4area_one_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b4area_both_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b4area_ar_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+AREA c2b4area_a2a_2: FAIL  | under a large entry 2, not 2       2 not under a large entry: Operation not supported  | page faults 2 2 
+   loom_sysfs_0: ROCE RX pkgs: 21770223 ROCE TX pkgs: 21770214 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 21770223 ROCE TX pkgs: 21770214 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:26:52 AREA CHANNELS DONE
+RCCL buffer                   one way    both ways   all-reduce   all-to-all
+1 MiB, 4 KiB entries            11.56         7.77        10.14         4.78
+1 MiB, large entry              11.58         7.78        10.13         4.79
+2 MiB, large entry              11.58         8.11        10.07         4.90
+2 channels, 1 MiB               11.57        11.23        10.15         7.72
+no result: ['rccl_b4area_a2a_1.rank0.log', 'rccl_b4area_a2a_2.rank0.log', 'rccl_b4area_ar_1.rank0.log', 'rccl_b4area_ar_2.rank0.log', 'rccl_b4area_both_1.rank0.log', 'rccl_b4area_both_2.rank0.log', 'rccl_b4area_one_1.rank0.log', 'rccl_b4area_one_2.rank0.log', 'rccl_b8area_a2a_1.rank0.log', 'rccl_b8area_a2a_2.rank0.log', 'rccl_b8area_ar_1.rank0.log', 'rccl_b8area_ar_2.rank0.log', 'rccl_b8area_both_1.rank0.log', 'rccl_b8area_both_2.rank0.log', 'rccl_b8area_one_1.rank0.log', 'rccl_b8area_one_2.rank0.log', 'rccl_c2b4area_a2a_1.rank0.log', 'rccl_c2b4area_a2a_2.rank0.log', 'rccl_c2b4area_ar_1.rank0.log', 'rccl_c2b4area_ar_2.rank0.log', 'rccl_c2b4area_both_1.rank0.log', 'rccl_c2b4area_both_2.rank0.log', 'rccl_c2b4area_one_1.rank0.log', 'rccl_c2b4area_one_2.rank0.log']
+== 20:26:52 commands a_area.cmds END
+== 20:26:53 commands e_whole.cmds
+AREA b3area_one_1: PASS 11.57 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b3area_both_1: PASS 8.17 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b3area_ar_1: PASS 10.04 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b3area_a2a_1: PASS 4.95 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b6area_one_1: PASS 11.57 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b6area_both_1: PASS 8.26 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b6area_ar_1: PASS 9.98 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b6area_a2a_1: PASS 4.94 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b14area_one_1: PASS 11.57 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b14area_both_1: PASS 8.25 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b14area_ar_1: PASS 9.95 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b14area_a2a_1: PASS 4.97 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b3area_one_2: PASS 11.58 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b3area_both_2: PASS 8.26 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b3area_ar_2: PASS 10.06 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b3area_a2a_2: PASS 4.98 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b6area_one_2: PASS 11.57 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b6area_both_2: PASS 8.27 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b6area_ar_2: PASS 9.99 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b6area_a2a_2: PASS 4.94 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b14area_one_2: PASS 11.54 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA b14area_both_2: PASS 8.25 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA b14area_ar_2: PASS 9.96 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA b14area_a2a_2: PASS 4.95 GB/s | under a large entry 12, not 0  | page faults 7 7 
+== 20:30:54 AREA WHOLE BLOCKS DONE
+AREA c2b2area_one_1: PASS 11.59 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA c2b2area_both_1: PASS 11.28 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b2area_ar_1: PASS 10.12 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA c2b2area_a2a_1: PASS 7.73 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b6area_one_1: PASS 11.56 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA c2b6area_both_1: PASS 11.26 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b6area_ar_1: PASS 9.98 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA c2b6area_a2a_1: PASS 7.74 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c4b1area_one_1: PASS 11.57 GB/s | under a large entry 24, not 0  | page faults 13 13 
+AREA c4b1area_both_1: FAIL  | under a large entry 30, not 0  | page faults 16 16 
+AREA c4b1area_ar_1: PASS 11.06 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c4b1area_a2a_1: FAIL  | under a large entry 30, not 0  | page faults 16 16 
+AREA c2b2area_one_2: PASS 11.57 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA c2b2area_both_2: PASS 11.26 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b2area_ar_2: PASS 10.09 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA c2b2area_a2a_2: PASS 7.73 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b6area_one_2: PASS 11.58 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA c2b6area_both_2: PASS 11.27 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c2b6area_ar_2: PASS 9.98 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA c2b6area_a2a_2: PASS 7.73 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c4b1area_one_2: PASS 11.58 GB/s | under a large entry 24, not 0  | page faults 13 13 
+AREA c4b1area_both_2: FAIL  | under a large entry 30, not 0  | page faults 16 16 
+AREA c4b1area_ar_2: PASS 11.13 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c4b1area_a2a_2: FAIL  | under a large entry 30, not 0  | page faults 16 16 
+   loom_sysfs_0: ROCE RX pkgs: 45054937 ROCE TX pkgs: 45054920 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 45054937 ROCE TX pkgs: 45054920 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+RCCL buffer                   one way    both ways   all-reduce   all-to-all
+1 MiB, 4 KiB entries            11.56         7.77        10.14         4.78
+1 MiB, large entry              11.58         7.78        10.13         4.79
+2 MiB, large entry              11.58         8.11        10.07         4.90
+3 MiB, large entry              11.57         8.21        10.05         4.96
+6 MiB, large entry              11.57         8.27         9.98         4.94
+14 MiB, large entry             11.56         8.25         9.96         4.96
+2 channels, 1 MiB               11.57        11.23        10.15         7.72
+2 channels, 2 MiB               11.58        11.27        10.11         7.73
+2 channels, 6 MiB               11.57        11.26         9.98         7.74
+4 channels, 1 MiB               11.57            -        11.09            -
+no result: ['rccl_b4area_a2a_1.rank0.log', 'rccl_b4area_a2a_2.rank0.log', 'rccl_b4area_ar_1.rank0.log', 'rccl_b4area_ar_2.rank0.log', 'rccl_b4area_both_1.rank0.log', 'rccl_b4area_both_2.rank0.log', 'rccl_b4area_one_1.rank0.log', 'rccl_b4area_one_2.rank0.log', 'rccl_b8area_a2a_1.rank0.log', 'rccl_b8area_a2a_2.rank0.log', 'rccl_b8area_ar_1.rank0.log', 'rccl_b8area_ar_2.rank0.log', 'rccl_b8area_both_1.rank0.log', 'rccl_b8area_both_2.rank0.log', 'rccl_b8area_one_1.rank0.log', 'rccl_b8area_one_2.rank0.log', 'rccl_c2b4area_a2a_1.rank0.log', 'rccl_c2b4area_a2a_2.rank0.log', 'rccl_c2b4area_ar_1.rank0.log', 'rccl_c2b4area_ar_2.rank0.log', 'rccl_c2b4area_both_1.rank0.log', 'rccl_c2b4area_both_2.rank0.log', 'rccl_c2b4area_one_1.rank0.log', 'rccl_c2b4area_one_2.rank0.log', 'rccl_c4b1area_a2a_1.rank0.log', 'rccl_c4b1area_a2a_2.rank0.log', 'rccl_c4b1area_both_1.rank0.log', 'rccl_c4b1area_both_2.rank0.log']
+== 20:34:54 AREA WHOLE BLOCKS, CHANNELS DONE
+== 20:34:54 commands e_whole.cmds END
+== 20:34:55 commands d2_mixed.cmds
+AREA c42b1area_one_1: PASS 11.56 GB/s | under a large entry 20, not 0  | page faults 11 11 
+AREA c42b1area_both_1: PASS 11.24 GB/s | under a large entry 24, not 0  | page faults 13 13 
+AREA c42b1area_ar_1: PASS 11.01 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c42b1area_a2a_1: PASS 7.72 GB/s | under a large entry 24, not 0  | page faults 13 13 
+AREA c42b1area_one_2: PASS 11.58 GB/s | under a large entry 20, not 0  | page faults 11 11 
+AREA c42b1area_both_2: PASS 11.23 GB/s | under a large entry 24, not 0  | page faults 13 13 
+AREA c42b1area_ar_2: PASS 11.11 GB/s | under a large entry 16, not 0  | page faults 9 9 
+AREA c42b1area_a2a_2: PASS 7.73 GB/s | under a large entry 24, not 0  | page faults 13 13 
+   loom_sysfs_0: ROCE RX pkgs: 49269176 ROCE TX pkgs: 49269158 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 49269176 ROCE TX pkgs: 49269158 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:36:17 AREA MIXED CHANNELS DONE
+RCCL buffer                   one way    both ways   all-reduce   all-to-all
+1 MiB, 4 KiB entries            11.56         7.77        10.14         4.78
+1 MiB, large entry              11.58         7.78        10.13         4.79
+2 MiB, large entry              11.58         8.11        10.07         4.90
+3 MiB, large entry              11.57         8.21        10.05         4.96
+6 MiB, large entry              11.57         8.27         9.98         4.94
+14 MiB, large entry             11.56         8.25         9.96         4.96
+2 channels, 1 MiB               11.57        11.23        10.15         7.72
+2 channels, 2 MiB               11.58        11.27        10.11         7.73
+2 channels, 6 MiB               11.57        11.26         9.98         7.74
+4 channels, 1 MiB               11.57            -        11.09            -
+4 / 2 p2p, 1 MiB                11.57        11.24        11.06         7.73
+no result: ['rccl_b4area_a2a_1.rank0.log', 'rccl_b4area_a2a_2.rank0.log', 'rccl_b4area_ar_1.rank0.log', 'rccl_b4area_ar_2.rank0.log', 'rccl_b4area_both_1.rank0.log', 'rccl_b4area_both_2.rank0.log', 'rccl_b4area_one_1.rank0.log', 'rccl_b4area_one_2.rank0.log', 'rccl_b8area_a2a_1.rank0.log', 'rccl_b8area_a2a_2.rank0.log', 'rccl_b8area_ar_1.rank0.log', 'rccl_b8area_ar_2.rank0.log', 'rccl_b8area_both_1.rank0.log', 'rccl_b8area_both_2.rank0.log', 'rccl_b8area_one_1.rank0.log', 'rccl_b8area_one_2.rank0.log', 'rccl_c2b4area_a2a_1.rank0.log', 'rccl_c2b4area_a2a_2.rank0.log', 'rccl_c2b4area_ar_1.rank0.log', 'rccl_c2b4area_ar_2.rank0.log', 'rccl_c2b4area_both_1.rank0.log', 'rccl_c2b4area_both_2.rank0.log', 'rccl_c2b4area_one_1.rank0.log', 'rccl_c2b4area_one_2.rank0.log', 'rccl_c4b1area_a2a_1.rank0.log', 'rccl_c4b1area_a2a_2.rank0.log', 'rccl_c4b1area_both_1.rank0.log', 'rccl_c4b1area_both_2.rank0.log']
+== 20:36:17 commands d2_mixed.cmds END
+== 20:36:17 commands d_split.cmds
+3ccb79fbc93f2a6cca373d722eab882a  /tmp/hunnibhavi_loom/gpu_moe_full
+hacc-gpu-u55c-01.inf.ethz.ch - Ubuntu 22.04 (x86_64) [Systems_Cluster]
++-----------------------------------------------------------+
+|                                                           |
+|     Heterogeneous Accelerated Compute Clusters (HACC)     |
+|            AMD University Program (AUP)                   |
+|                                                           |
+|         The HACC - AUP is a special initiative to         |
+|  support novel research in adaptive compute acceleration  |
+|               for high-performance computing              |
+|                                                           |
+|          Learn more at https://www.amd-haccs.io           |
+|                                                           |
+|         -----------------------------------------         |
+|                                                           |
+|     Institute for Computing Platforms - Systems Group     |
+|                                                           |
+|                     ETH Zürich - 2022                     |
+|                                                           |
++-----------------------------------------------------------+
+
+lean 1 rc 0
+lean 2 rc 0
+-rwxr-xr-x 1 hunnibhavi systems-all 117736 Dec 24 20:36 /tmp/hunnibhavi_loom/gpu_moe_lean1
+-rwxr-xr-x 1 hunnibhavi systems-all 106600 Dec 24 20:36 /tmp/hunnibhavi_loom/gpu_moe_lean2
+SPLIT tokfull_1: PASS
+SPLIT toklean_1: PASS
+SPLIT packfull_1: PASS
+SPLIT packlean_1: PASS
+SPLIT store_1: PASS
+SPLIT tokfull_2: PASS
+SPLIT toklean_2: PASS
+SPLIT packfull_2: PASS
+SPLIT packlean_2: PASS
+SPLIT store_2: PASS
+SPLIT tokfull_3: PASS
+SPLIT toklean_3: PASS
+SPLIT packfull_3: PASS
+SPLIT packlean_3: PASS
+SPLIT store_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 86229555 ROCE TX pkgs: 86229535 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 86229555 ROCE TX pkgs: 86229535 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:38:06 SPLIT DONE
+tokens variant         dispatch   experts  =barrier     +rows  +barrier   combine     WHOLE
+    32 packfull            33.0      18.6       1.6      15.8       1.3      30.4      82.1
+    32 packlean            32.4      18.6       1.4      16.2       0.8      30.1      80.9
+    32 store               23.9      19.4       1.6       9.5       5.0      27.2      70.5
+    32 tokfull             30.4      18.3       1.6      15.8       0.8      30.2      79.3
+    32 toklean             27.9      19.2       1.6      16.2       1.1      29.9      76.7
+   128 packfull            66.1      19.9       1.6      17.1       1.3      69.2     155.1
+   128 packlean            65.7      20.2       1.4      18.0       0.8      68.7     154.6
+   128 store               62.2      20.5       1.6      10.8       7.3      68.0     150.9
+   128 tokfull             68.2      20.0       1.5      17.6       0.8      69.3     157.0
+   128 toklean             65.3      20.0       1.6      17.5       1.1      68.6     154.2
+   512 packfull           193.9      22.9       1.6      20.0       1.5     201.3     417.9
+   512 packlean           194.1      23.1       1.4      20.8       0.8     199.4     416.6
+   512 store              194.1      24.3       1.6      18.4       4.0     206.1     425.4
+   512 tokfull            195.2      23.2       1.6      20.5       0.8     202.0     420.2
+   512 toklean            192.5      23.0       1.6      20.2       1.3     199.6     416.1
+== 20:38:06 commands d_split.cmds END
+== 20:38:06 commands e2_lib.cmds
+make rc 0
+BUILD OK /scratch/harshanavkis/loom-proj/hacc-gpu-stage-whole
+6d141e73b4bdaf782bfccb7e8d486e90  /tmp/hunnibhavi_loom/libloom_rccl.so
+1bd2b87596ff56c4bab5921001ea011b  /tmp/hunnibhavi_loom/libloom_rccl_w.so
+AREA w4area_one_1: PASS 11.56 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA w4area_both_1: PASS 8.27 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA w4area_ar_1: PASS 10.01 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA w4area_a2a_1: PASS 4.95 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA w4area_one_2: PASS 11.57 GB/s | under a large entry 10, not 0  | page faults 6 6 
+AREA w4area_both_2: PASS 8.26 GB/s | under a large entry 12, not 0  | page faults 7 7 
+AREA w4area_ar_2: PASS 10.02 GB/s | under a large entry 8, not 0  | page faults 5 5 
+AREA w4area_a2a_2: PASS 4.94 GB/s | under a large entry 12, not 0  | page faults 7 7 
+   loom_sysfs_0: ROCE RX pkgs: 90524463 ROCE TX pkgs: 90524441 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 90524463 ROCE TX pkgs: 90524441 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:39:47 AREA DEFAULT BUFFER DONE
+RCCL buffer                   one way    both ways   all-reduce   all-to-all
+1 MiB, 4 KiB entries            11.56         7.77        10.14         4.78
+1 MiB, large entry              11.58         7.78        10.13         4.79
+2 MiB, large entry              11.58         8.11        10.07         4.90
+3 MiB, large entry              11.57         8.21        10.05         4.96
+6 MiB, large entry              11.57         8.27         9.98         4.94
+14 MiB, large entry             11.56         8.25         9.96         4.96
+4 MiB, rounded up               11.56         8.27        10.01         4.95
+2 channels, 1 MiB               11.57        11.23        10.15         7.72
+2 channels, 2 MiB               11.58        11.27        10.11         7.73
+2 channels, 6 MiB               11.57        11.26         9.98         7.74
+4 channels, 1 MiB               11.57            -        11.09            -
+4 / 2 p2p, 1 MiB                11.57        11.24        11.06         7.73
+no result: ['rccl_b4area_a2a_1.rank0.log', 'rccl_b4area_a2a_2.rank0.log', 'rccl_b4area_ar_1.rank0.log', 'rccl_b4area_ar_2.rank0.log', 'rccl_b4area_both_1.rank0.log', 'rccl_b4area_both_2.rank0.log', 'rccl_b4area_one_1.rank0.log', 'rccl_b4area_one_2.rank0.log', 'rccl_b8area_a2a_1.rank0.log', 'rccl_b8area_a2a_2.rank0.log', 'rccl_b8area_ar_1.rank0.log', 'rccl_b8area_ar_2.rank0.log', 'rccl_b8area_both_1.rank0.log', 'rccl_b8area_both_2.rank0.log', 'rccl_b8area_one_1.rank0.log', 'rccl_b8area_one_2.rank0.log', 'rccl_c2b4area_a2a_1.rank0.log', 'rccl_c2b4area_a2a_2.rank0.log', 'rccl_c2b4area_ar_1.rank0.log', 'rccl_c2b4area_ar_2.rank0.log', 'rccl_c2b4area_both_1.rank0.log', 'rccl_c2b4area_both_2.rank0.log', 'rccl_c2b4area_one_1.rank0.log', 'rccl_c2b4area_one_2.rank0.log', 'rccl_c4b1area_a2a_1.rank0.log', 'rccl_c4b1area_a2a_2.rank0.log', 'rccl_c4b1area_both_1.rank0.log', 'rccl_c4b1area_both_2.rank0.log']
+== 20:39:47 commands e2_lib.cmds END
+== 20:39:48 commands e3_fence.cmds
+BUILD OK /scratch/harshanavkis/loom-proj/hacc-gpu-stage-split
+3326854ef191162231e2a19bdefc6946  /tmp/hunnibhavi_loom/gpu_moe_fence
+SPLIT storef0_1: PASS
+SPLIT tokf0_1: PASS
+SPLIT packf0_1: PASS
+SPLIT storef1_1: PASS
+SPLIT tokf1_1: PASS
+SPLIT packf1_1: PASS
+SPLIT storef0_2: PASS
+SPLIT tokf0_2: PASS
+SPLIT packf0_2: PASS
+SPLIT storef1_2: PASS
+SPLIT tokf1_2: PASS
+SPLIT packf1_2: PASS
+SPLIT storef0_3: PASS
+SPLIT tokf0_3: PASS
+SPLIT packf0_3: PASS
+SPLIT storef1_3: PASS
+SPLIT tokf1_3: PASS
+SPLIT packf1_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 130997806 ROCE TX pkgs: 130997782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 130997806 ROCE TX pkgs: 130997782 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:42:01 FENCE DONE
+tokens variant         dispatch   experts  =barrier     +rows  +barrier   combine     WHOLE
+    32 packf0              33.3      18.9       1.8      16.1       1.3      30.6      83.2
+    32 packf1              34.6       6.5       1.8       3.8       0.8      25.6      66.0
+    32 storef0             23.7      19.2       1.9      13.3       2.5      27.4      69.7
+    32 storef1             23.7       4.8       1.9       1.8       1.3      23.0      51.5
+    32 tokf0               30.8      18.2       1.8      15.7       0.8      30.0      79.1
+    32 tokf1               31.3       7.0       1.7       4.4       0.8      25.5      63.3
+   128 packf0              65.8      20.3       1.8      17.4       1.4      69.1     155.9
+   128 packf1              66.3       8.0       1.8       5.3       0.8      64.5     138.4
+   128 storef0             62.1      20.5       1.8      11.4       6.9      67.9     150.9
+   128 storef1             62.3       5.9       1.8       2.7       1.3      62.8     131.1
+   128 tokf0               68.2      20.2       1.8      17.6       0.8      69.3     156.8
+   128 tokf1               68.1       8.9       1.8       6.5       0.8      64.5     141.4
+   512 packf0             194.2      23.2       1.8      20.0       1.6     199.9     417.7
+   512 packf1             194.3      11.9       1.8       9.4       0.8     196.4     402.7
+   512 storef0            194.1      23.9       1.8      18.8       4.1     205.8     424.6
+   512 storef1            194.1       8.6       1.8       5.2       1.6     200.7     403.6
+   512 tokf0              195.2      23.2       1.8      20.6       0.8     200.2     418.5
+   512 tokf1              195.6      12.5       1.8      10.1       0.8     195.8     403.4
+== 20:42:01 commands e3_fence.cmds END
+== 20:42:01 commands f_check.cmds
+BEST = LOOM_RCCL_AREA=require NCCL_MIN_NCHANNELS=4 NCCL_MAX_NCHANNELS=4 NCCL_MIN_P2P_NCHANNELS=2 NCCL_MAX_P2P_NCHANNELS=2 NCCL_BUFFSIZE=1048576 LD_PRELOAD=/tmp/hunnibhavi_loom/libloom_rccl_w.so
+AREA FULL CHECK 1: PASS 84 of 84 cases right 84 of 84 cases right 
+AREA FULL CHECK 2: PASS 84 of 84 cases right 84 of 84 cases right 
+AREA FULL CHECK 3: PASS 84 of 84 cases right 84 of 84 cases right 
+== 20:42:24 PyTorch from shared scratch
+PyTorch 2.7.1+rocm6.3 sees 2 GPUs, RCCL (2, 21, 5)
+TORCH old run 1: PYTORCH OVER LOOM PASS (ptold_1) p50 34.1 ms p50 35.2 ms 
+TORCH best run 1: PYTORCH OVER LOOM PASS (ptbest_1) p50 35.3 ms p50 34.2 ms 
+TORCH old run 2: PYTORCH OVER LOOM PASS (ptold_2) p50 34.0 ms p50 35.0 ms 
+TORCH best run 2: PYTORCH OVER LOOM PASS (ptbest_2) p50 34.9 ms p50 35.4 ms 
+TORCH old run 3: PYTORCH OVER LOOM PASS (ptold_3) p50 34.5 ms p50 34.1 ms 
+TORCH best run 3: PYTORCH OVER LOOM PASS (ptbest_3) p50 34.6 ms p50 35.7 ms 
+   loom_sysfs_0: ROCE RX pkgs: 172546459 ROCE TX pkgs: 172546431 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 172546459 ROCE TX pkgs: 172546431 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:46:33 AREA CHECK DONE
+== 20:46:33 commands f_check.cmds END
+== 20:46:33 commands g_soak.cmds
+AREA SOAK: 105 good runs in 667 s
+   loom_sysfs_0: ROCE RX pkgs: 613976624 ROCE TX pkgs: 613976586 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 613976624 ROCE TX pkgs: 613976586 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:57:43 AREA SOAK DONE
+== 20:57:43 commands g_soak.cmds END
+== 20:57:44 commands h_default.cmds
+common settings: HSA_FORCE_FINE_GRAIN_PCIE=1 NCCL_SOCKET_IFNAME=lo NCCL_SHM_DISABLE=1 NCCL_P2P_READ_ENABLE=0 NCCL_PROTO=^LL128 NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,P2P,NET 
+AREA d4area_one_1: FAIL  | under a large entry 30, not 0  | page faults 16 15 
+AREA d4area_both_1: FAIL  | under a large entry 30, not 0  | page faults 16 16 
+AREA d4area_ar_1: FAIL  | under a large entry 30, not 0  | page faults 15 16 
+AREA d4area_a2a_1: FAIL  | under a large entry 30, not 0  | page faults 16 16 
+AREA DEFAULTS, FULL CHECK: FAIL       2 FAIL: ncclCommInitRank(&c, 2, id, int(me)): unhandled cuda error (run with NCCL_DEBUG=INFO for details) (Cuda failure 'unknown error|      2 LOOM-RCCL FAIL: export of 2097152 bytes (status 0, export -1 of 16)|
+   loom_sysfs_0: ROCE RX pkgs: 613976625 ROCE TX pkgs: 613976586 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 613976625 ROCE TX pkgs: 613976586 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:58:27 AREA DEFAULTS DONE
+== 20:58:27 commands h_default.cmds END
+== 20:58:27 commands i_long.cmds
+there
+LONG store 128 tokens, 20,000 rounds: PASS in 14 s, wrong words 0 wrong words 0 
+LONG tok 128 tokens, 20,000 rounds: PASS in 15 s, wrong words 0 wrong words 0 
+LONG pack 128 tokens, 20,000 rounds: PASS in 15 s, wrong words 0 wrong words 0 
+LONG store 32 tokens, 20,000 rounds: PASS in 9 s, wrong words 0 wrong words 0 
+LONG tok 32 tokens, 20,000 rounds: PASS in 8 s, wrong words 0 wrong words 0 
+LONG pack 32 tokens, 20,000 rounds: PASS in 9 s, wrong words 0 wrong words 0 
+   loom_sysfs_0: ROCE RX pkgs: 658549734 ROCE TX pkgs: 658549694 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 658549734 ROCE TX pkgs: 658549694 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 20:59:43 LONG DONE
+== 20:59:43 commands i_long.cmds END
+== 20:59:43 commands j_copies.cmds
+67e16e85c7a953aaefb9de07cc64fe4f  /tmp/hunnibhavi_loom/gpu_sdma
+COPIES from GPU 0: GPU SDMA PASS (pair, submitted by gpu)
+COPIES from GPU 1: GPU SDMA PASS (pair, submitted by gpu)
+both ways: = 11.96 GB/s = 11.95 GB/s = 11.95 GB/s = 11.95 GB/s = 11.96 GB/s = 11.96 GB/s = 11.96 GB/s = 11.96 GB/s 
+   loom_sysfs_0: ROCE RX pkgs: 672299034 ROCE TX pkgs: 672298993 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 672299034 ROCE TX pkgs: 672298993 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 21:00:12 COPIES DONE
+== 21:00:12 commands j_copies.cmds END
+== 21:00:12 commands k_bursts.cmds
+3aafefcb6a402b1cfc0e37cf08a6e619  /tmp/hunnibhavi_loom/stamps
+BURSTS c1_1: PASS 7.79 GB/s
+BURSTS c1b6_1: PASS 8.28 GB/s
+BURSTS c2_1: PASS 11.25 GB/s
+BURSTS c1_2: PASS 7.74 GB/s
+BURSTS c1b6_2: PASS 8.31 GB/s
+BURSTS c2_2: PASS 11.26 GB/s
+   loom_sysfs_0: ROCE RX pkgs: 675371894 ROCE TX pkgs: 675371852 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 675371894 ROCE TX pkgs: 675371852 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 21:01:27 BURSTS DONE
+c1_1         card a1 sends: 4096 packets in    1656 us =  2.47 a us; without pauses  2.83 a us; 97 pauses > 1.5 us, 12.5 % of the time, median   2.1 us; packets between pauses median 42; gap p50 0.32 us
+c1_1         card a1 lands: 4096 packets in     215 us = 19.08 a us; without pauses 37.06 a us; 14 pauses > 1.5 us, 48.5 % of the time, median   3.6 us; packets between pauses median 1; gap p50 0.02 us
+c1_1         card 81 sends: 4096 packets in    1740 us =  2.35 a us; without pauses  2.85 a us; 102 pauses > 1.5 us, 17.5 % of the time, median   2.2 us; packets between pauses median 41; gap p50 0.32 us
+c1_1         card 81 lands: 4096 packets in     120 us = 34.18 a us; without pauses 37.36 a us; 4 pauses > 1.5 us,  8.5 % of the time, median   2.4 us; packets between pauses median 519; gap p50 0.02 us
+c1_2         card a1 sends: 4096 packets in    1678 us =  2.44 a us; without pauses  2.63 a us; 63 pauses > 1.5 us,  7.3 % of the time, median   1.9 us; packets between pauses median 42; gap p50 0.32 us
+c1_2         card a1 lands: 4096 packets in     193 us = 21.22 a us; without pauses 34.94 a us; 11 pauses > 1.5 us, 39.3 % of the time, median   2.0 us; packets between pauses median 510; gap p50 0.02 us
+c1_2         card 81 sends: 4096 packets in    1728 us =  2.37 a us; without pauses  2.71 a us; 82 pauses > 1.5 us, 12.6 % of the time, median   1.9 us; packets between pauses median 42; gap p50 0.32 us
+c1_2         card 81 lands: 4096 packets in     135 us = 30.25 a us; without pauses 33.66 a us; 7 pauses > 1.5 us, 10.1 % of the time, median   1.8 us; packets between pauses median 514; gap p50 0.02 us
+c1b6_1       card a1 sends: 4096 packets in    1667 us =  2.46 a us; without pauses  2.70 a us; 36 pauses > 1.5 us,  9.1 % of the time, median   2.6 us; packets between pauses median 141; gap p50 0.32 us
+c1b6_1       card a1 lands: 4096 packets in     177 us = 23.15 a us; without pauses 34.78 a us; 4 pauses > 1.5 us, 33.4 % of the time, median  10.7 us; packets between pauses median 8; gap p50 0.02 us
+c1b6_1       card 81 sends: 4096 packets in    1659 us =  2.47 a us; without pauses  2.69 a us; 35 pauses > 1.5 us,  8.1 % of the time, median   2.6 us; packets between pauses median 153; gap p50 0.32 us
+c1b6_1       card 81 lands: 4096 packets in     191 us = 21.45 a us; without pauses 34.48 a us; 4 pauses > 1.5 us, 37.8 % of the time, median  11.7 us; packets between pauses median 6; gap p50 0.02 us
+c1b6_2       card a1 sends: 4096 packets in    1964 us =  2.09 a us; without pauses  2.78 a us; 35 pauses > 1.5 us, 25.0 % of the time, median   6.3 us; packets between pauses median 153; gap p50 0.32 us
+c1b6_2       card a1 lands: 4096 packets in     193 us = 21.25 a us; without pauses 34.93 a us; 4 pauses > 1.5 us, 39.2 % of the time, median  19.3 us; packets between pauses median 1; gap p50 0.02 us
+c1b6_2       card 81 sends: 4096 packets in    1678 us =  2.44 a us; without pauses  2.69 a us; 33 pauses > 1.5 us,  9.1 % of the time, median   2.9 us; packets between pauses median 158; gap p50 0.32 us
+c1b6_2       card 81 lands: 4096 packets in     455 us =  9.00 a us; without pauses 36.49 a us; 7 pauses > 1.5 us, 75.3 % of the time, median  59.9 us; packets between pauses median 1; gap p50 0.02 us
+c2_1         card a1 sends: 4096 packets in    1328 us =  3.08 a us; without pauses  3.11 a us; 2 pauses > 1.5 us,  0.9 % of the time, median   6.3 us; packets between pauses median 43; gap p50 0.32 us
+c2_1         card a1 lands: 4096 packets in     117 us = 35.05 a us; without pauses 46.55 a us; 3 pauses > 1.5 us, 24.7 % of the time, median  10.2 us; packets between pauses median 1; gap p50 0.02 us
+c2_1         card 81 sends: 4096 packets in    1342 us =  3.05 a us; without pauses  3.13 a us; 4 pauses > 1.5 us,  2.5 % of the time, median   8.7 us; packets between pauses median 1; gap p50 0.32 us
+c2_1         card 81 lands: 4096 packets in     102 us = 40.12 a us; without pauses 44.38 a us; 1 pauses > 1.5 us,  9.6 % of the time, median   9.8 us; packets between pauses median 2048; gap p50 0.02 us
+c2_2         card a1 sends: 4096 packets in    1302 us =  3.15 a us; without pauses  3.15 a us; 1 pauses > 1.5 us,  0.2 % of the time, median   2.7 us; packets between pauses median 2048; gap p50 0.28 us
+c2_2         card a1 lands: 4096 packets in     156 us = 26.33 a us; without pauses 40.58 a us; 7 pauses > 1.5 us, 35.1 % of the time, median  10.1 us; packets between pauses median 1; gap p50 0.02 us
+c2_2         card 81 sends: 4096 packets in    1365 us =  3.00 a us; without pauses  3.13 a us; 8 pauses > 1.5 us,  4.2 % of the time, median   7.6 us; packets between pauses median 1; gap p50 0.31 us
+c2_2         card 81 lands: 4096 packets in      91 us = 45.22 a us; without pauses 45.22 a us; 0 pauses > 1.5 us,  0.0 % of the time, median   0.0 us; packets between pauses median 4096; gap p50 0.02 us
+== 21:01:27 commands k_bursts.cmds END
+== 21:01:28 commands y_c2old.cmds
+AREA c2b1old_one_1: PASS 11.58 GB/s | under a large entry 0, not 0  | page faults 7 7 
+AREA c2b1old_ar_1: PASS 10.19 GB/s | under a large entry 0, not 0  | page faults 5 5 
+AREA c2b1old_both_1: PASS 11.24 GB/s | under a large entry 0, not 0  | page faults 9 9 
+AREA c2b1old_a2a_1: PASS 7.73 GB/s | under a large entry 0, not 0  | page faults 9 9 
+AREA c2b1old_one_2: PASS 11.59 GB/s | under a large entry 0, not 0  | page faults 7 7 
+AREA c2b1old_ar_2: PASS 10.12 GB/s | under a large entry 0, not 0  | page faults 5 5 
+AREA c2b1old_both_2: PASS 11.27 GB/s | under a large entry 0, not 0  | page faults 9 9 
+AREA c2b1old_a2a_2: PASS 7.71 GB/s | under a large entry 0, not 0  | page faults 9 9 
+   loom_sysfs_0: ROCE RX pkgs: 679580274 ROCE TX pkgs: 679580231 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 679580274 ROCE TX pkgs: 679580231 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 21:02:48 AREA 2 CHANNELS, SMALL ENTRIES DONE
+RCCL buffer                   one way    both ways   all-reduce   all-to-all
+1 MiB, 4 KiB entries            11.56         7.77        10.14         4.78
+1 MiB, large entry              11.58         7.78        10.13         4.79
+2 MiB, large entry              11.58         8.11        10.07         4.90
+3 MiB, large entry              11.57         8.21        10.05         4.96
+6 MiB, large entry              11.57         8.27         9.98         4.94
+14 MiB, large entry             11.56         8.25         9.96         4.96
+4 MiB, rounded up               11.56         8.27        10.01         4.95
+2 channels, 1 MiB, 4 KiB        11.58        11.26        10.16         7.72
+2 channels, 1 MiB               11.57        11.23        10.15         7.72
+2 channels, 2 MiB               11.58        11.27        10.11         7.73
+2 channels, 6 MiB               11.57        11.26         9.98         7.74
+4 channels, 1 MiB               11.57            -        11.09            -
+4 / 2 p2p, 1 MiB                11.57        11.24        11.06         7.73
+no result: ['rccl_b4area_a2a_1.rank0.log', 'rccl_b4area_a2a_2.rank0.log', 'rccl_b4area_ar_1.rank0.log', 'rccl_b4area_ar_2.rank0.log', 'rccl_b4area_both_1.rank0.log', 'rccl_b4area_both_2.rank0.log', 'rccl_b4area_one_1.rank0.log', 'rccl_b4area_one_2.rank0.log', 'rccl_b8area_a2a_1.rank0.log', 'rccl_b8area_a2a_2.rank0.log', 'rccl_b8area_ar_1.rank0.log', 'rccl_b8area_ar_2.rank0.log', 'rccl_b8area_both_1.rank0.log', 'rccl_b8area_both_2.rank0.log', 'rccl_b8area_one_1.rank0.log', 'rccl_b8area_one_2.rank0.log', 'rccl_c2b4area_a2a_1.rank0.log', 'rccl_c2b4area_a2a_2.rank0.log', 'rccl_c2b4area_ar_1.rank0.log', 'rccl_c2b4area_ar_2.rank0.log', 'rccl_c2b4area_both_1.rank0.log', 'rccl_c2b4area_both_2.rank0.log', 'rccl_c2b4area_one_1.rank0.log', 'rccl_c2b4area_one_2.rank0.log', 'rccl_c4b1area_a2a_1.rank0.log', 'rccl_c4b1area_a2a_2.rank0.log', 'rccl_c4b1area_both_1.rank0.log', 'rccl_c4b1area_both_2.rank0.log', 'rccl_d4area_a2a_1.rank0.log', 'rccl_d4area_ar_1.rank0.log', 'rccl_d4area_both_1.rank0.log', 'rccl_d4area_one_1.rank0.log']
+== 21:02:48 commands y_c2old.cmds END
+== 21:02:49 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 21:04:45 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261224_1031_area)
