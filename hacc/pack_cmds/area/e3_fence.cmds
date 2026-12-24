@@ -1,0 +1,12 @@
+# The experts (one XOR a value) take 16-19 us in one load and one store a lane, whatever the kernel's size (d_split.cmds: idea "instruction cache" WRONG) and whichever way the data came. Idea 2: at the start of the phase one lane of EVERY of the 64
+# work-groups discards the GPU's L2; once is enough (MOE_ONEFENCE=1, moe.hpp moe_see). In turn 0 / 1, three variants. Predicted: experts well below 10 us, and the same again in combine's last step; the values must stay right. The same option in
+# gpu_rdma (rdma_land/b_rdma_par.cmds), so that both sides gain it. Compiled first into hacc-gpu-stage-split. LAND_CTL 12
+SP=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-split; go && ST=$SP S=$G bash ~/loom-experiments/hacc/gpu/build.sh < /dev/null > "$OUT/fence_build.log" 2>&1; tail -1 "$OUT/fence_build.log" | grep -oE 'BUILD .*' | grep 'BUILD OK' || stop "fence build failed"
+go && { scp -q -o BatchMode=yes $SP/gpu_moe $G:$W/gpu_moe_fence && on "chmod 755 $W/gpu_moe_fence; md5sum $W/gpu_moe_fence" || stop "gpu_moe_fence: copy failed"; }
+moe() { # moe <program> <name> <env>: both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./$1 server $PORT; echo rc \$?" > "$OUT/moe_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./$1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$2.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu1.log" && echo "SPLIT $2: PASS" || { echo "SPLIT $2: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$2.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+O="MOE_PREWRITE=1 MOE_EARLY=0 MOE_MARKS=0 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_REPS=1000"
+if go; then for k in 1 2 3; do for n in 0 1; do moe gpu_moe_fence storef${n}_$k "MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400 MOE_ONEFENCE=$n" && moe gpu_moe_fence tokf${n}_$k "MOE_ONLY=copy MOE_PAR=1 $O MOE_ONEFENCE=$n" &&
+    moe gpu_moe_fence packf${n}_$k "MOE_ONLY=pack MOE_CHUNKS=4 $O MOE_ONEFENCE=$n" && link fence || break 2; done; done; fi; st; say "FENCE DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_split.py "$OUT" | grep -E 'tokens|f[01] '

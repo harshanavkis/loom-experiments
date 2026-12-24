@@ -1,0 +1,4 @@
+# If RCCL's 4 / 8 MiB buffers are refused because they are two pieces (6 = 4 + 2 MiB, 10 = 8 + 2 MiB with the header): are buffers that fill a power of two one piece? NCCL_BUFFSIZE 3 / 6 / 14 MiB + header = 4 / 8 / 16 MiB of GPU memory.
+# Settings only, no new code. Then 2 channels with 2 and 6 MiB, 4 channels with 1 MiB. After a_area.cmds (its r1, OPS, RQ, CH). Table: table_area.py <OUT>
+for k in 1 2; do for b in 3 6 14; do for o in "${OPS[@]}"; do go || break 3; r1 b${b}area_${o%%:*}_$k "${o#*:}" "$RQ NCCL_BUFFSIZE=$((b << 20))"; done; done; done; say "AREA WHOLE BLOCKS DONE"
+for k in 1 2; do for c in "2 2" "2 6" "4 1"; do for o in "${OPS[@]}"; do go || break 3; n=${c% *}; b=${c#* }; r1 c${n}b${b}area_${o%%:*}_$k "${o#*:}" "$RQ ${CH//=2/=$n} NCCL_BUFFSIZE=$((b << 20))"; done; done; done; st; python3 -I ~/loom-experiments/hacc/pack_cmds/table_area.py "$OUT"; say "AREA WHOLE BLOCKS, CHANNELS DONE"

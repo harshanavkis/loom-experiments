@@ -1,0 +1,4 @@
+# 4 channels gain all-reduce (11.06 against 10.15 GB/s) but "both ways" and all-to-all then need 16 released buffers a GPU and the card's table has 15 free places ("export -1 of 16"). RCCL sets the two kinds of channels apart: 4 for collective
+# operations, 2 for send/receive = 8 + 4 = 12 places (counted from the logs). Does this one setting give the best of both? After a_area.cmds. Table: table_area.py <OUT>
+MX="NCCL_MIN_NCHANNELS=4 NCCL_MAX_NCHANNELS=4 NCCL_MIN_P2P_NCHANNELS=2 NCCL_MAX_P2P_NCHANNELS=2"
+for k in 1 2; do for o in "${OPS[@]}"; do go || break 2; r1 c42b1area_${o%%:*}_$k "${o#*:}" "$RQ $MX NCCL_BUFFSIZE=1048576"; done; done; st; say "AREA MIXED CHANNELS DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_area.py "$OUT"

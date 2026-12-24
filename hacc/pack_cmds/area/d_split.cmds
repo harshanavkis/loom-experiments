@@ -1,9 +1,15 @@
-# (1) Which part of the experts phase takes ~4 us longer in Loom's MoE program than in the RDMA one (15.5 us at 32 tokens; same loop)? Clock reads inside the phase ("experts in parts"), the same in both programs (RDMA: rdma_land/z_release.cmds).
-# (2) MoE again with the new driver (it must not change a program that does not use it): whole round before 71.0 / 151.5 / 418.8 us (stores / stores / token by token). gpu_moe of hacc-gpu-stage-split, LAND_CTL 12
-SP=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-split; go && { [ -s $SP/gpu_moe ] && scp -q -o BatchMode=yes $SP/gpu_moe $G:$W/gpu_moe_split && on "chmod 755 $W/gpu_moe_split; md5sum $W/gpu_moe_split" || stop "gpu_moe_split: copy failed"; }
-moe() { # moe <name> <env>: both GPUs
-    PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_moe_split server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
-    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe_split 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
-    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log" && echo "SPLIT $1: PASS" || { echo "SPLIT $1: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$1.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
-if go; then for k in 1 2 3; do moe split_tok_$k "MOE_ONLY=copy MOE_PAR=1 MOE_PREWRITE=1 MOE_EARLY=1 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_REPS=1000" && moe split_pack_$k "MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_EARLY=1 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_REPS=1000" &&
-    moe split_store_$k "MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400" && link split || break; done; fi; st; say "SPLIT DONE"; grep -hE 'experts in parts' "$OUT"/moe_split_*.gpu0.log
+# Where do the ~4 us come from that the experts take longer in Loom's MoE program than in the RDMA one (15.5 us at 32 tokens; same loop)? Clock reads inside the phase ("experts in parts"), the same in both programs (RDMA: rdma_land/b_rdma_par.cmds).
+# Idea (12-24): instruction cache. The kernel k_moe is 82 KB with all its test options, RDMA's 22 KB, the cache 32 KB (KFD topology: shared by 2 CUs). MOE_LEAN fixes the options at compile time: 17 KB (2: token by token), 27 KB (1: packed). In turn, same settings:
+# full kernel / lean kernel. Predicted: experts 19.5 -> ~15.5 us. Also: MoE with the new driver, which it does not use, must be as before (stores 71.0 us at 32 tokens). LAND_CTL 12. After a_area.cmds (go, stop, link)
+SP=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-split; C=/scratch/harshanavkis/loom-proj/Coyote
+go && { [ -s $SP/gpu_moe ] && scp -q -o BatchMode=yes $SP/gpu_moe $G:$W/gpu_moe_full && on "chmod 755 $W/gpu_moe_full; md5sum $W/gpu_moe_full" || stop "gpu_moe_full: copy failed"; }
+go && { tar -C $C --exclude='build*' --exclude='*.pre_*' -cf - sw examples/loom_switch/gpu examples/loom_switch/sw/src/loom_switch.hpp | ssh -o BatchMode=yes $G "mkdir -p $W/src && tar -C $W/src -xf -"
+    T=200 on "cd $W/src/examples/loom_switch/gpu; for v in 1 2; do make ROCM=/opt/rocm-6.3.3 MARCH='znver2 -DMOE_LEAN='\$v OUT=out\$v out\$v/gpu_moe > make\$v.log 2>&1; echo lean \$v rc \$?; done; cp out1/gpu_moe $W/gpu_moe_lean1; cp out2/gpu_moe $W/gpu_moe_lean2; ls -la $W/gpu_moe_lean*; rm -rf $W/src" | tee "$OUT/lean_build.log"
+    [ "$(grep -c 'rc 0' "$OUT/lean_build.log")" = 2 ] || stop "lean build failed"; }
+moe() { # moe <program> <name> <env>: both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./$1 server $PORT; echo rc \$?" > "$OUT/moe_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./$1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$2.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu1.log" && echo "SPLIT $2: PASS" || { echo "SPLIT $2: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$2.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+O="MOE_PREWRITE=1 MOE_EARLY=0 MOE_MARKS=0 MOE_PAD=32 LOOM_RING_VRAM=1 MOE_REPS=1000"
+if go; then for k in 1 2 3; do moe gpu_moe_full tokfull_$k "MOE_ONLY=copy MOE_PAR=1 $O" && moe gpu_moe_lean2 toklean_$k "MOE_ONLY=copy MOE_PAR=1 $O" && moe gpu_moe_full packfull_$k "MOE_ONLY=pack MOE_CHUNKS=4 $O" &&
+    moe gpu_moe_lean1 packlean_$k "MOE_ONLY=pack MOE_CHUNKS=4 $O" && moe gpu_moe_full store_$k "MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400" && link split || break; done; fi; st; say "SPLIT DONE"; python3 -I ~/loom-experiments/hacc/pack_cmds/table_split.py "$OUT"
