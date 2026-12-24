@@ -23,6 +23,8 @@ part() { # part <name> <image folder> <BYTES> <files ...>
     say "$(basename $O): $(grep -E '^SERVER|NOT STARTED|FAILED' $O/start.log | tail -1); $(grep -cE ': PASS' $O/start.log) passed, $(grep -cE ': FAIL' $O/start.log) failed; $(grep -h 'host write queues' $O/start.log)"
     grep -q '^SERVER RESTORED' $O/start.log || { say "the server was not restored after $(basename $O): stopping here"; exit 1; }; }
 part rdma8 hacc-stage-rdma-land 0 $X/0_image.cmds $F/{a_fair_rdma,b_xl_rdma}.cmds $X/c_small.cmds
+if grep -q 'FAILED: up' $R/rdma8/start.log 2> /dev/null; then      # the card may refuse the 48 queues (never tried before 12-25): then the driver before, which cannot run the 16-read image
+    zcat $R/rdma8/dmesg.txt.gz 2> /dev/null | grep -aE 'not granted|failed to enable' | head -3; D=$LP/hacc-area-k6.8.0-163; ONLY="rdma8 loom"; mv $R/rdma8 $R/rdma8_48_queues_failed; say "the driver with 48 write queues did not come up: again with $D, WITHOUT the 16-read image"; part rdma8 hacc-stage-rdma-land 0 $X/0_image.cmds $F/{a_fair_rdma,b_xl_rdma}.cmds $X/c_small.cmds; fi
 part rdma16 hacc-stage-rdma-rd16 0 $X/0_image.cmds $F/{a_fair_rdma,b_xl_rdma}.cmds $X/c_small.cmds
 [ $(left) -ge 15 ] && part loom hacc-stage-land1 1 $X/0_image.cmds $X/l_loom.cmds || say "Loom left out: $(left) min left"
 say "ALL DONE"; python3 -I $X/table_rd16.py $R | tee $R/table.txt
