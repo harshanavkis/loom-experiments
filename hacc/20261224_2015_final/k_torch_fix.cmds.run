@@ -1,0 +1,6 @@
+# PyTorch slows down with the number of RCCL's channels (i_torch_ch.cmds: 1 -> 12 channels, 34 -> 37 ms a step). Two ways out, in turn with the old setting, 3 passes, bit for bit: a = few channels for collective operations only (NCCL_MAX_NCHANNELS=1, RCCL makes 2 of
+# it), send/receive as RCCL likes; h = the gradients summed with the copy engine (DDP hook, loom_ddp.cpp) instead of RCCL's kernels, uncached window, no flusher; o = 1 channel for everything. Then RCCL's speed with a. After h2_all.cmds, i_torch_ch.cmds
+AA="NCCL_MIN_NCHANNELS=1 NCCL_MAX_NCHANNELS=1"
+if go; then for o in "${OPS[@]}"; do RENV=$RDEF; r1 ka_${o%%:*}_1 "${o#*:}" "$LPH $AA"; wn ka_${o%%:*}_1; RENV=$RENV0; done; fi
+if go; then for k in 1 2 3; do for v in o a h; do go || break 2; RENV=$RDEF; case $v in o) RENV=$RENV0; e="";; a) e=$AA;; h) RENV=$RENV0; e="TORCH_HOOK=loom";; esac
+    RCCL_ENV="$LPH $e" torch_loom pf${v}_$k > "$OUT/torch_pf${v}_$k.summary"; RENV=$RENV0; echo "TORCHFIX $v run $k: $(tail -1 "$OUT/torch_pf${v}_$k.summary") $(grep -hE 'it learns' "$OUT"/torch_pf${v}_$k.rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')$(cat "$OUT"/torch_pf${v}_$k.rank?.log | grep -ahE '^FAIL|every gradient sum' | sort | uniq -c | head -2 | cut -c1-110 | tr '\n' '|')"; link torch || break 2; done; done; fi; RENV=$RENV0; st; say "TORCH FIX DONE"

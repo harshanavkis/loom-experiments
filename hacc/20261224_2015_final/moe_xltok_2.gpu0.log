@@ -1,0 +1,31 @@
+ok   SDMA queue 2, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x86da96, VADDR 000075bdc0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xd6ad62, VADDR 0000730300000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x75be14000000, 36928 KiB, the card sees it at 0x75bd68000000
+route: sends and receives through loom_fpga (network)
+ok   window mapped for the GPU and its copy engines: 41943040 bytes at 0x759d40000000
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks, commands written before the gather ends
+ok   Loom MoE copy  512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   196.8 us, combine   207.2 us, together   404.0 us (experts 12.3; gather 0.0); wrong words 0
+     phases copy 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 10.7 | gather 0.0, commands written 9.6, released 10.7, doorbell 12.3 | other's first word here -1.0, last word -1.0, flag 196.8
+     experts in parts copy 512: barrier and fence 1.8, rows (work-group 0) 9.9, barrier 0.8 us
+     quarters copy 512: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  1024 tokens a GPU (527 out, 510 in, 8 KiB a token): dispatch p50   374.4 us, combine   395.2 us, together   769.6 us (experts 18.1; gather 0.0); wrong words 0
+     phases copy 1024 (p50 us from both ready; this GPU sends 527 rows, gets 510): handshake 5.0 | gather 0.0, commands written 9.9, released 11.0, doorbell 12.5 | other's first word here -1.0, last word -1.0, flag 374.4
+     experts in parts copy 1024: barrier and fence 1.8, rows (work-group 0) 15.5, barrier 0.8 us
+     quarters copy 1024: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  2048 tokens a GPU (1051 out, 1052 in, 8 KiB a token): dispatch p50   741.8 us, combine   761.8 us, together  1503.5 us (experts 31.7; gather 0.0); wrong words 0
+     phases copy 2048 (p50 us from both ready; this GPU sends 1051 rows, gets 1052): handshake 15.5 | gather 0.0, commands written 12.3, released 13.4, doorbell 15.0 | other's first word here -1.0, last word -1.0, flag 741.8
+     experts in parts copy 2048: barrier and fence 1.8, rows (work-group 0) 29.1, barrier 0.8 us
+     quarters copy 2048: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE copy  4096 tokens a GPU (2044 out, 2103 in, 8 KiB a token): dispatch p50  1461.0 us, combine  1433.1 us, together  2894.1 us (experts 57.4; gather 0.0); wrong words 0
+     phases copy 4096 (p50 us from both ready; this GPU sends 2044 rows, gets 2103): handshake 209.4 | gather 0.0, commands written 13.3, released 14.4, doorbell 16.2 | other's first word here -1.0, last word -1.0, flag 1461.0
+     experts in parts copy 4096: barrier and fence 1.6, rows (work-group 0) 55.0, barrier 0.8 us
+     quarters copy 4096: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+GPU MOE PASS (rank 0)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+rc 0

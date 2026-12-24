@@ -1,0 +1,37 @@
+== 21:55:20 PyTorch pfa_2, two GPUs, 200 steps
+   rank 0: paths RCCL took: 1 via P2P/IPC;
+      hacc-gpu-u55c-01:325930:325930 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL pe
+      hacc-gpu-u55c-01:325930:325930 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system ins
+      ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+      ok   uc: window mapped with MTYPE_UC: 268435456 bytes at 0x714c40000000 (GEM handle 1, placed by one submission)
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x714bc0000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x714e70c00000, 16384 KiB, the card sees it at 0x714b51000000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 16384 KiB, seen by this GPU at 0x714c41000000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x714c41600000
+      hacc-gpu-u55c-01:325930:326341 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:2065 NCCL WARN MSCCL++: Cannot enable MSCCL++; environment is not MSCCL compatible
+      ok   it learns: loss 5.807 -> 2.179; p50 35.8 ms a step
+      ok   through Loom: 34889713 bursts (at most 256 B) and 2778726 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+      LOOM-RCCL: 0 flushes
+      TORCH CHECK DONE (0, 200 steps); the records decide whether it was right
+   rank 1: paths RCCL took: 1 via P2P/IPC;
+      hacc-gpu-u55c-01:325927:325927 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL pe
+      hacc-gpu-u55c-01:325927:325927 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system ins
+      ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+      ok   uc: window mapped with MTYPE_UC: 268435456 bytes at 0x7f8c40000000 (GEM handle 1, placed by one submission)
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7f8bc0000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7f8d38a00000, 16384 KiB, the card sees it at 0x7f8b51000000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 16384 KiB, seen by this GPU at 0x7f8c41000000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x7f8c41600000
+      hacc-gpu-u55c-01:325927:326342 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:2065 NCCL WARN MSCCL++: Cannot enable MSCCL++; environment is not MSCCL compatible
+      ok   it learns: loss 5.807 -> 2.089; p50 34.8 ms a step
+      ok   through Loom: 34906854 bursts (at most 256 B) and 2840457 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+      LOOM-RCCL: 0 flushes
+      TORCH CHECK DONE (1, 200 steps); the records decide whether it was right
+   loom_sysfs_0: ROCE RX pkgs: 622430578 ROCE TX pkgs: 622430544 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 622430578 ROCE TX pkgs: 622430544 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (pfa_2)

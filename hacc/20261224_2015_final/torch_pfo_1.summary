@@ -1,0 +1,37 @@
+== 21:53:30 PyTorch pfo_1, two GPUs, 200 steps
+   rank 0: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:322933:322933 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL pe
+      hacc-gpu-u55c-01:322933:322933 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system ins
+      ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+      ok   uc: window mapped with MTYPE_UC: 268435456 bytes at 0x7b0980000000 (GEM handle 1, placed by one submission)
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x7b0900000000
+      LOOM-RCCL: GPU 0, card loom_fpga, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x7b0a90c00000, 16384 KiB, the card sees it at 0x7b0891000000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 16384 KiB, seen by this GPU at 0x7b0981000000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x7b0981400000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x7b0981200000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x7b0981600000
+      hacc-gpu-u55c-01:322933:323349 [0] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:2065 NCCL WARN MSCCL++: Cannot enable MSCCL++; environment is not MSCCL compatible
+      ok   it learns: loss 5.807 -> 2.179; p50 34.1 ms a step
+      ok   through Loom: 36827980 bursts (at most 256 B) and 2390065 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   rank 1: paths RCCL took: 2 via P2P/IPC;
+      hacc-gpu-u55c-01:322938:322938 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:142 NCCL WARN NUMA auto balancing enabled which can lead to variability in the RCCL pe
+      hacc-gpu-u55c-01:322938:322938 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:163 NCCL WARN Missing "iommu=pt" from kernel command line which can lead to system ins
+      ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+      ok   uc: window mapped with MTYPE_UC: 268435456 bytes at 0x73e4c0000000 (GEM handle 1, placed by one submission)
+      ok   window mapped for the GPU and its copy engines: 268435456 bytes at 0x73e440000000
+      LOOM-RCCL: GPU 1, card loom_fpgab, connected; flags pushed out by none; HDP not flushed
+      LOOM-RCCL: export 1 = my buffer 0x73e668c00000, 16384 KiB, the card sees it at 0x73e3d1000000 (under a large entry)
+      LOOM-RCCL: window 1 = the other rank's buffer, 16384 KiB, seen by this GPU at 0x73e4c1000000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x73e4c1400000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x73e4c1200000
+      LOOM-RCCL: window 1 (shared) = the other rank's buffer, 16384 KiB, seen by this GPU at 0x73e4c1600000
+      hacc-gpu-u55c-01:322938:323350 [1] /long_pathname_so_that_rpms_can_package_the_debug_info/src/rccl/build/hipify/src/init.cc:2065 NCCL WARN MSCCL++: Cannot enable MSCCL++; environment is not MSCCL compatible
+      ok   it learns: loss 5.807 -> 2.089; p50 34.9 ms a step
+      ok   through Loom: 36747074 bursts (at most 256 B) and 2383455 packets sent, 0 dropped here; the gradients were 8714854400 bytes = at least 34042400 bursts
+   loom_sysfs_0: ROCE RX pkgs: 601703806 ROCE TX pkgs: 601703774 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 601703806 ROCE TX pkgs: 601703774 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+   rank 0: identical to the reference in all 200 steps
+   rank 1: identical to the reference in all 200 steps
+PYTORCH OVER LOOM PASS (pfo_1)

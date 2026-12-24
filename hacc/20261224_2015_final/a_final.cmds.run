@@ -1,0 +1,23 @@
+# The final code (libloom_rccl.so with whole blocks, MoE with one cache discard as the default) and the best RCCL setting: right over an hour? Until SOAK_END (HH:MM, Zurich): the whole RCCL check (84 cases, every value), after every 8th MoE by stores and
+# packed, 20,000 rounds of 128 tokens, every word checked. The first failure stops it and keeps the logs. Every run imports and releases all buffers. Then the numbers once more: RCCL one by one, MoE 32 / 128 / 512 tokens
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+WL="30 44 67 69 70 91 97 98 112 113 114 118 122 125 126 127 131 134 135 137 207 256"; snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
+link() { ! st | grep -q 'STRM down: 1' || { stop "link down after $1"; return 1; }; }
+r1() { # r1 <name> <part of an operation's name> <env>
+    snap $1.0; RCCL_ENV="RCCL_ONLY='$2' $3" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary"; local ok=$?; snap $1.1
+    echo "AREA $1: $([ $ok = 0 ] && echo PASS || echo FAIL) $(grep -hE '^ok .* 67108864 B' "$OUT"/rccl_$1.rank?.log | grep -oE 'p50 [0-9.]+ us' | awk '{if($2>m)m=$2} END {if(m) printf "%.2f GB/s", 67108.864/m}') | under a large entry $(cat "$OUT"/rccl_$1.rank?.log | grep -c 'under a large entry)'), not $(cat "$OUT"/rccl_$1.rank?.log | grep -c 'not under a large entry') $(grep -hoE 'not under a large entry: .*' "$OUT"/rccl_$1.rank?.log | sort | uniq -c | head -2 | tr '\n' ' ') | page faults $(for d in loom_fpga loom_fpgab; do paste "$OUT/csr_$1.0.$d" "$OUT/csr_$1.1.$d" | awk '$1==126{print $NF-$(NF/2)}'; done | tr '\n' ' ')"
+    link $1; }
+OPS=("one:send 0 -> 1" "both:send both ways" "ar:all-reduce" "a2a:all-to-all"); RQ="LOOM_RCCL_AREA=require"
+BEST="LOOM_RCCL_AREA=require NCCL_MIN_NCHANNELS=4 NCCL_MAX_NCHANNELS=4 NCCL_MIN_P2P_NCHANNELS=2 NCCL_MAX_P2P_NCHANNELS=2 NCCL_BUFFSIZE=1048576"
+moe() { # moe <name> <env>: both GPUs
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/moe_$1.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$1.gpu1.log"; }
+go && { scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/ && on "chmod 755 $W/gpu_moe; md5sum $W/gpu_moe $W/libloom_rccl.so" || stop "copy failed"; }
+V1="MOE_ONLY=store MOE_STORE_GROUPS=4"; V2="MOE_ONLY=pack MOE_CHUNKS=4 MOE_PREWRITE=1 MOE_EARLY=0 MOE_MARKS=0 MOE_PAD=32 LOOM_RING_VRAM=1"
+if go; then for k in 1 2; do for o in "${OPS[@]}"; do r1 fin_${o%%:*}_$k "${o#*:}" "$BEST" || break 2; done; moe fst_$k "$V1 MOE_REPS=400" && moe fpk_$k "$V2 MOE_REPS=1000" && echo "FINAL MOE $k: PASS" || { echo "FINAL MOE $k: FAIL"; break; }; done; python3 -I ~/loom-experiments/hacc/pack_cmds/table_split.py "$OUT"; fi
+if go; then snap soak.0; m=0; q=0; t0=$(date +%s); e=$(TZ=Europe/Zurich date -d "${SOAK_END:-22:38}" +%s); bad=""
+    while [ $(date +%s) -lt $e ] && [ ! -f "$OUT/release" ]; do RCCL_ENV="$BEST" loom_rccl soak 67108864 > "$OUT/rccl_soak.summary" && ! grep -q '^FAIL' "$OUT"/rccl_soak.rank?.log && m=$((m + 1)) || { bad="RCCL after $m good checks"; break; }
+        [ $((m % 8)) != 0 ] || { moe soakst "$V1 MOE_T=128 MOE_REPS=20000" && moe soakpk "$V2 MOE_T=128 MOE_REPS=20000" && q=$((q + 2)) || { bad="MoE after $q good runs"; break; }; }; [ $((m % 40)) != 0 ] || say "SOAK so far: $m checks, $q MoE runs"; done
+    [ -z "$bad" ] || { mkdir -p "$OUT/soak_fail"; cp "$OUT"/rccl_soak.* "$OUT"/moe_soak* "$OUT/soak_fail/" 2> /dev/null; echo "FINAL SOAK FAILED: $bad"; }
+    snap soak.1; echo "FINAL SOAK: $m whole RCCL checks, $q MoE runs of 20,000 rounds in $(( $(date +%s) - t0 )) s"; st; say "FINAL SOAK DONE"; fi

@@ -1,0 +1,5 @@
+# Why does all-to-all stay at 7.7 GB/s? Each GPU also sends its own part to itself. RCCL_EXTRA=1 takes it apart (rccl_check): other GPU's part only | own part only | own part by a plain copy | other part + plain copy (= the whole all-to-all). 64 MiB a part,
+# best setting (4 / 2 channels), two passes. If "other part only" is ~11.2 GB/s and "own part only" ~2.7 ms, it is RCCL's own copy, not Loom. After a_final.cmds
+PS=/scratch/harshanavkis/loom-proj/hacc-gpu-stage-pool; go && { scp -q -o BatchMode=yes $PS/rccl_check $G:$W/ && on "chmod 755 $W/rccl_check; md5sum $W/rccl_check" || stop "copy failed"; }
+for k in 1 2; do for o in "a2a:all-to-all" "a2o:a2a other part only" "a2s:a2a own part only" "a2m:own part by hipMemcpy" "a2x:a2a other + hipMemcpy"; do go || break 2; r1 x_${o%%:*}_$k "${o#*:}" "$BEST RCCL_EXTRA=1"
+    echo "   $(grep -ahE '^ok .* 67108864 B' "$OUT"/rccl_x_${o%%:*}_$k.rank?.log | sed -E 's/ +/ /g' | cut -c1-120 | tr '\n' '|')"; done; done; st; say "A2A PARTS DONE"

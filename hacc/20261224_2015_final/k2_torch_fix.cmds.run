@@ -1,0 +1,6 @@
+# Fix 1 once more: NCCL_MAX_NCHANNELS=1 alone (k_torch_fix.cmds, a) also holds send/receive at 1 channel (all-to-all 4.96, both ways 8.26, all-reduce 7.23 GB/s). Now both kinds set: b = 4 channels for collective operations, 16 for send/receive. PyTorch did not
+# tell 1, 2 and 4 channels apart (i_torch_ch.cmds). RCCL's speed, two passes, then PyTorch in turn with the old setting, 3 passes. After h2_all.cmds
+BB="NCCL_MIN_NCHANNELS=4 NCCL_MAX_NCHANNELS=4 NCCL_MIN_P2P_NCHANNELS=16 NCCL_MAX_P2P_NCHANNELS=16"
+if go; then for k in 1 2; do for o in "${OPS[@]}"; do go || break 2; RENV=$RDEF; r1 kb_${o%%:*}_$k "${o#*:}" "$LPH $BB"; wn kb_${o%%:*}_$k; RENV=$RENV0; done; done; fi
+if go; then for k in 1 2 3; do for v in o b; do go || break 2; [ $v = o ] && { RENV=$RENV0; e="LOOM_RCCL_AREA=0"; } || { RENV=$RDEF; e="$LPH $BB"; }; RCCL_ENV="$e" torch_loom pg${v}_$k > "$OUT/torch_pg${v}_$k.summary"; RENV=$RENV0
+    echo "TORCHFIX2 $v run $k: $(tail -1 "$OUT/torch_pg${v}_$k.summary") $(grep -hE 'it learns' "$OUT"/torch_pg${v}_$k.rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')"; link torch || break 2; done; done; fi; RENV=$RENV0; st; say "TORCH FIX 2 DONE"

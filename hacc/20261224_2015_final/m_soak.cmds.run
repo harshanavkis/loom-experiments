@@ -1,0 +1,6 @@
+# Endurance once more with RCCL's defaults until SOAK_END (22:38), after i_torch_ch.cmds (functions full, moe of h_all.cmds, a_final.cmds)
+if go; then snap soakj.0; m=0; q=0; t0=$(date +%s); e=$(TZ=Europe/Zurich date -d "${SOAK_END:-22:38}" +%s); bad=""
+    while [ $(date +%s) -lt $e ] && [ ! -f "$OUT/release" ]; do full soakj && m=$((m + 1)) || { bad="RCCL after $m good checks"; break; }
+        [ $((m % 8)) != 0 ] || { moe soakj "$V1 MOE_T=128 MOE_REPS=20000" && q=$((q + 1)) || { bad="MoE after $q good runs"; break; }; }; [ $((m % 40)) != 0 ] || say "SOAK so far: $m checks, $q MoE runs"; done
+    [ -z "$bad" ] || { mkdir -p "$OUT/soak_fail"; cp "$OUT"/rccl_soakj.* "$OUT"/moe_soakj* "$OUT/soak_fail/" 2> /dev/null; echo "LAST SOAK FAILED: $bad"; }
+    snap soakj.1; echo "LAST SOAK: $m whole RCCL checks with RCCL's defaults, $q MoE runs of 20,000 rounds in $(( $(date +%s) - t0 )) s"; st; say "LAST SOAK DONE"; fi

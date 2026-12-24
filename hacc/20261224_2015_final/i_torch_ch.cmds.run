@@ -1,0 +1,5 @@
+# Why is PyTorch slower with RCCL's defaults (36-37 against 34 ms a step) although every operation of 64 MiB is as fast or faster? Shared windows or the number of channels (12: more GPU threads for RCCL, fewer for the training)? In turn, new library everywhere:
+# c1 = 1 channel, 1 MiB (as before, but shared windows) | c2, c4 = 2 / 4 channels, 1 MiB | db = RCCL's channels, 1 MiB buffers | d = defaults. 3 passes, bit for bit against the reference. After h2_all.cmds (LPH, RDEF, RENV0)
+ch() { echo "NCCL_MIN_NCHANNELS=$1 NCCL_MAX_NCHANNELS=$1 NCCL_MIN_P2P_NCHANNELS=$1 NCCL_MAX_P2P_NCHANNELS=$1 NCCL_BUFFSIZE=1048576"; }
+if go; then for k in 1 2 3; do for v in c1 c2 c4 db d; do go || break 2; RENV=$RDEF; case $v in c1) RENV=$RENV0; e="";; c2) e=$(ch 2);; c4) e=$(ch 4);; db) e="NCCL_BUFFSIZE=1048576";; d) e="";; esac
+    RCCL_ENV="$LPH $e" torch_loom pc${v}_$k > "$OUT/torch_pc${v}_$k.summary"; RENV=$RENV0; echo "TORCHCH $v run $k: $(tail -1 "$OUT/torch_pc${v}_$k.summary") $(grep -hE 'it learns' "$OUT"/torch_pc${v}_$k.rank?.log | grep -oE 'p50 [0-9.]+ ms' | tr '\n' ' ')"; link torch || break 2; done; done; fi; RENV=$RENV0; st; say "TORCH CHANNELS DONE"
