@@ -1,0 +1,2 @@
+# Small messages, as fair/c_small_rdma.cmds (64 B .. 4 KiB with 4 / 8 / 16 posting work-groups, the data in the GPU (h0) and in the server's memory (h1), 3 passes), without its compile step. After a_fair_rdma.cmds
+if go && land 12; then for k in 1 2 3; do for v in 0 1; do for p in 4 8 16; do rv stream sm${p}h${v}_$k "$uc GPU_RDMA_HOST=$v GPU_RDMA_SMALL=1 GPU_RDMA_PAR=$p"; done; done; done; fi; land 0; st; say "SMALL RDMA DONE"

@@ -1,0 +1,20 @@
+settings of gpu_rdma (* = given, all others = default): GPU=0* LOOM_DEV=loom_fpga* GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=16* GPU_RDMA_ONE=0 GPU_RDMA_SMALL=1* GPU_RDMA_HOST=0* GPU_RDMA_AREA=0 GPU_RDMA_WAIT=0 BI_MIB=512 MOE_ONLY=all MOE_T=all MOE_SIZES=0 MOE_REPS=200 MOE_CHUNKS=1 MOE_MARKS=1 MOE_ONEFENCE=1 LOOM_RING_VRAM=0 LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep*
+program gpu_rdma, mode stream; the card's LAND_CTL (CSR 256) = 12
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x1971e6, VADDR 000075b7a2e00000, SIZE 0000000000e00000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x5a50af, VADDR 000079e15ee00000, SIZE 0000000000e00000, IP 0x0afd4a72
+Client registered
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x75b780000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x75b700000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 0, GPU 0, card loom_fpga, ctid 0: my buffer 0x75b7a2e00000, the other's 0x79e15ee00000; data released once a batch (GPU_RDMA_BATCH=1)
+16 work-groups post the commands
+ok   GPU-posted RDMA stream, messages of      64 B, 16384 messages until the echo: p50   4032.0 us =  0.26 GB/s; 16385 commands a round, FIFO waits 0 (count up to 1); wrong words in the target 0
+ok   GPU-posted RDMA stream, messages of     256 B, 16384 messages until the echo: p50   4276.5 us =  0.98 GB/s; 16385 commands a round, FIFO waits 0 (count up to 1); wrong words in the target 0
+ok   GPU-posted RDMA stream, messages of    1024 B, 16384 messages until the echo: p50   3988.6 us =  4.21 GB/s; 16385 commands a round, FIFO waits 0 (count up to 1); wrong words in the target 0
+ok   GPU-posted RDMA stream, messages of    2048 B, 16384 messages until the echo: p50   4182.2 us =  8.02 GB/s; 16385 commands a round, FIFO waits 0 (count up to 1); wrong words in the target 0
+ok   GPU-posted RDMA stream, messages of    4096 B, 16384 messages until the echo: p50   6657.6 us = 10.08 GB/s; 16385 commands a round, FIFO waits 8240 (count up to 23); wrong words in the target 0
+GPU RDMA stream PASS (rank 0)
+Successfully closed connection to the server
+rc 0

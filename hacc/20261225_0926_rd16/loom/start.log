@@ -1,0 +1,103 @@
+== 10:54:35 waiting for 2026-12-25 10:54
+== 10:54:35 waiting for the login on hacc-gpu-u55c-01
+== 10:54:36 login works
+logged in:  1 hunnibhavi;
+OTHERS 0
+programs of other users:
+PyTorch folder: bindtest2 venv 
+ 10:54:37 up  3:57,  1 user,  load average: 2.69, 2.80, 2.74
+0
+No KFD PIDs currently running
+== 10:54:43 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 10:57:56 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 825ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+LAND_CTL on the cards: 12 12 (wanted 12; 0 = this image has none)
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 10:58:20 cards held
+== 10:58:20 commands 0_image.cmds
+e34b41d9241b566f79b90b055f1d3dbb  cyt_top.bit
+263e5eb47d21cd7ca5358aee8cb6aa61  loom_coyote.ko
+6c6fa03b5f049e2f1dcc885c23fe2dde  loom_coyoteb.ko
+host write queues opened: 48, the last one 303; refused: 0
+== 10:58:22 commands 0_image.cmds END
+== 10:58:22 commands l_loom.cmds
+dab2ac80f4b7b3ca565379d1f65a320a  gpu_moe
+2dbc7789888d46913ebf3ad8f3091c78  gpu_moe_xl
+227dab8b20a522347369cab07e10e44a  gpu_sdma
+2f900032f6d31f94639de575508dfc73  gpu_pp
+f98bceb2cdb2520a8c25bf71dbab5d3d  gpu_flow
+LOOM PP 1: GPU PP PASS (client)
+LOOM PP 2: GPU PP PASS (client)
+LOOM PP 3: 
+LOOM COPY fsm_from0_1: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY vrv_from0_1: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY fsm_from1_1: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY vrv_from1_1: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY fsm_from0_2: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY vrv_from0_2: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY fsm_from1_2: GPU SDMA PASS (pair, submitted by gpu)
+LOOM COPY vrv_from1_2: GPU SDMA PASS (pair, submitted by gpu)
+LOOM BOTH WAYS 1: 4 rounds, 
+LOOM BOTH WAYS 2: 4 rounds, 
+LOOM BOTH WAYS 3: 4 rounds, 
+LOOM MOE fairstore_1: PASS
+LOOM MOE fairpack_1: PASS
+LOOM MOE fairtok_1: PASS
+LOOM MOE xlst4_1: PASS
+LOOM MOE xlpk4_1: PASS
+LOOM MOE xlpk16_1: PASS
+LOOM MOE xltok_1: PASS
+LOOM MOE fairstore_2: PASS
+LOOM MOE fairpack_2: PASS
+LOOM MOE fairtok_2: PASS
+LOOM MOE xlst4_2: PASS
+LOOM MOE xlpk4_2: PASS
+LOOM MOE xlpk16_2: PASS
+LOOM MOE xltok_2: PASS
+LOOM MOE fairstore_3: PASS
+LOOM MOE fairpack_3: PASS
+LOOM MOE fairtok_3: PASS
+LOOM MOE xlst4_3: PASS
+LOOM MOE xlpk4_3: PASS
+LOOM MOE xlpk16_3: PASS
+LOOM MOE xltok_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 101041968 ROCE TX pkgs: 101041963 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 101041968 ROCE TX pkgs: 101041963 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:03:25 LOOM DONE
+== 11:03:25 commands l_loom.cmds END
+== 11:03:25 commands z_release.cmds
+== 11:03:25 all done: release
+== 11:03:25 commands z_release.cmds END
+== 11:03:26 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 11:05:23 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261225_0926_rd16/loom)

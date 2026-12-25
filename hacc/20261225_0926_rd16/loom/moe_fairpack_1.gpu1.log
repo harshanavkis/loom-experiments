@@ -1,0 +1,38 @@
+settings of gpu_moe (* = given, all others = default): GPU=1* LOOM_DEV=loom_fpgab* LOOM_DEV_RX=same card LOOM_RING_VRAM=1* LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep* MOE_ONLY=pack* MOE_T=all MOE_SIZES=1* MOE_REPS=1000* MOE_CHUNKS=4* MOE_PIECE=262144 MOE_PAR=0 MOE_QUEUES=1 MOE_STORE_GROUPS=4 MOE_TXWIN=32 MOE_PREWRITE=1* MOE_EARLY=0* MOE_PAD=32* MOE_PADPRE=0 MOE_PADOFF=0 MOE_ONEFENCE=1 MOE_MERGE=0 MOE_MARKS=0* MOE_COARSE=0 MOE_HOSTRX=0 MOE_BACK=1 MOE_SLEEP=0 MOE_SYNC_SLEEP=0 MOE_LIM_MS=2000 MOE_DIAG=0 MOE_CURVE=0 MOE_OFF_DST=0 MOE_OFF_SRC=0 MOE_ONEWAY=-1 MOE_SKEW=0 MOE_ADDR=0
+ok   SDMA queue 2, doorbell slot 256
+Server registered
+receive region 0x7efe9c200000, 6208 KiB, the card sees it at 0x7efcc0000000
+route: sends and receives through loom_fpgab (network)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x7efc80000000
+program gpu_moe; the card's LAND_CTL (CSR 256) = 12, packet limit (TX_CTL) 32
+rank 1, GPU 1, card loom_fpgab: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 4 chunks, commands written before the gather ends
+ok   Loom MoE pack   16 tokens a GPU (  9 out,   9 in, 8 KiB a token): dispatch p50    33.3 us, combine    19.7 us, together    53.0 us (experts 6.9; gather 8.0); wrong words 0
+     phases pack  16 (p50 us from both ready; this GPU sends 9 rows, gets 9): handshake 12.6 | gather 8.0, commands written 7.0, released 9.1, doorbell 10.6 | other's first word here -1.0, last word -1.0, flag 33.3
+     experts in parts pack  16: barrier and fence 1.8, rows (work-group 0) 4.0, barrier 0.8 us
+     quarters pack  16: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack   32 tokens a GPU ( 17 out,  18 in, 8 KiB a token): dispatch p50    33.4 us, combine    26.9 us, together    60.3 us (experts 6.7; gather 8.0); wrong words 0
+     phases pack  32 (p50 us from both ready; this GPU sends 17 rows, gets 18): handshake 14.4 | gather 8.0, commands written 7.2, released 9.1, doorbell 10.6 | other's first word here -1.0, last word -1.0, flag 33.4
+     experts in parts pack  32: barrier and fence 1.8, rows (work-group 0) 4.0, barrier 1.0 us
+     quarters pack  32: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack   64 tokens a GPU ( 33 out,  39 in, 8 KiB a token): dispatch p50    39.2 us, combine    38.6 us, together    77.8 us (experts 7.5; gather 8.2); wrong words 0
+     phases pack  64 (p50 us from both ready; this GPU sends 33 rows, gets 39): handshake 27.7 | gather 8.2, commands written 7.2, released 9.3, doorbell 10.6 | other's first word here -1.0, last word -1.0, flag 39.2
+     experts in parts pack  64: barrier and fence 1.8, rows (work-group 0) 4.6, barrier 1.0 us
+     quarters pack  64: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack  128 tokens a GPU ( 67 out,  77 in, 8 KiB a token): dispatch p50    65.0 us, combine    59.8 us, together   124.8 us (experts 8.3; gather 8.2); wrong words 0
+     phases pack 128 (p50 us from both ready; this GPU sends 67 rows, gets 77): handshake 42.1 | gather 8.2, commands written 7.2, released 9.4, doorbell 10.9 | other's first word here -1.0, last word -1.0, flag 65.0
+     experts in parts pack 128: barrier and fence 1.8, rows (work-group 0) 5.6, barrier 1.0 us
+     quarters pack 128: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack  256 tokens a GPU (132 out, 133 in, 8 KiB a token): dispatch p50   111.8 us, combine   104.6 us, together   216.5 us (experts 9.6; gather 9.0); wrong words 0
+     phases pack 256 (p50 us from both ready; this GPU sends 132 rows, gets 133): handshake 12.0 | gather 9.0, commands written 7.8, released 10.6, doorbell 11.8 | other's first word here -1.0, last word -1.0, flag 111.8
+     experts in parts pack 256: barrier and fence 1.8, rows (work-group 0) 6.9, barrier 1.0 us
+     quarters pack 256: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+ok   Loom MoE pack  512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   194.4 us, combine   185.4 us, together   379.8 us (experts 12.3; gather 8.6); wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 128.2 | gather 8.6, commands written 7.7, released 10.4, doorbell 11.8 | other's first word here -1.0, last word -1.0, flag 194.4
+     experts in parts pack 512: barrier and fence 1.8, rows (work-group 0) 9.6, barrier 1.0 us
+     quarters pack 512: rows np/4 -1.0, np/2 -1.0, 3np/4 -1.0
+GPU MOE PASS (rank 1)
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the client
+rc 0

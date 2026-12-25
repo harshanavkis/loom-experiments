@@ -42,10 +42,14 @@ def row(n,k,key,p,up):
     d=f'{(m[1]/m[0]-1)*100:+.0f} %' if m[0] and m[1] else '-'; best=(max if up else min)([x for x in m[:2] if x],default=None); g=f'{(m[2]/best-1)*100:+.0f} %' if m[2] and best else '-'
     print(f'{n:34s}{(f"{st.median(o):.{p}f}" if o else "-"):>9s}{fm(a,p):>24s}{fm(b,p):>24s}{d:>8s}{fm(l,p):>24s}{g:>8s}')
 print(f'{"":34s}{"8, 12-24":>9s}{"RDMA, 8 reads":>24s}{"RDMA, 16 reads":>24s}{"16 to 8":>8s}{"Loom":>24s}{"Loom to better RDMA":>21s}')
-for t,k,keys,p,up,f in (('one way, us','lat',(64,4096,16384,65536),2,0,'{} B'),('stream out of the GPU, GB/s','stream',(4096,16384,65536,1048576),2,1,'messages of {} B'),('both ways, each way, GB/s','both',('both',),2,1,'512 MiB'),('small messages, million a second','small',(64,256,1024),1,1,'{} B'),
-        ('MoE, whole round, us','moe',tuple((T,False) for T in (16,32,64,128,256,512))+tuple((T,True) for T in (512,1024,2048,4096)),1,0,None),('data in the SERVER\'s memory: stream, GB/s','shost',(4096,16384,65536,1048576),2,1,'messages of {} B'),('  both ways','bhost',('both',),2,1,'512 MiB'),('  small messages, million a second','smhost',(64,256,1024),1,1,'{} B')):
+for t,k,keys,p,up,f in (('one way, us','lat',(64,4096,16384,65536),2,0,'{} B'),('stream out of the GPU, GB/s','stream',(4096,16384,65536,1048576),2,1,'messages of {} B'),('both ways, each way, GB/s','both',('both',),2,1,'512 MiB'),('small messages, million a second','small',(64,256,1024,2048),1,1,'{} B'),
+        ('MoE, whole round, us','moe',tuple((T,False) for T in (16,32,64,128,256,512))+tuple((T,True) for T in (512,1024,2048,4096)),1,0,None),('data in the SERVER\'s memory: stream, GB/s','shost',(4096,16384,65536,1048576),2,1,'messages of {} B'),('  both ways','bhost',('both',),2,1,'512 MiB'),('  small messages, million a second','smhost',(64,256,1024,2048),1,1,'{} B')):
     print(f'{t}   [predicted: {P[k]}]')
     for key in keys: row('   '+(f.format(key) if f else f'{key[0]} tokens'+(' (area)' if key[1] else '')),k,key,p,up)
+print('\nWERE THE 16 READS IN USE? Commands waiting in the card, highest fill of its queue in each run (16 posting work-groups; above ~14 = the card is the limit, 0-1 = the GPU\'s posting is)')
+for h,n in ((0,'data in the GPU'),(1,'data in the server')):
+    for b in (64,256,1024,2048,4096):
+        print(f'   {n:20s}{b:5d} B'+''.join(f'   {t}: '+(' '.join(f'{int(x):2d}' for x in grab(f'{R}/{q}',f'rdma_sm16h{h}_*.gpu0.log',r'^ok .*?messages of +(\d+) B, 16384 messages.*?count up to (\d+)').get(b,[])) or '-') for q,t in (('rdma8',' 8 reads'),('rdma16','16 reads'))))
 print('\nSETTINGS, as printed by the programs (GPU, card and port left out); number of logs')
 for part in ('rdma8','rdma16','loom'):
     c=collections.Counter(); none=[]; land=collections.Counter(); unk=set()

@@ -1,0 +1,38 @@
+settings of gpu_sdma (* = given, all others = default): GPU=0* LOOM_DEV=loom_fpga* SDMA_PAR=1* SDMA_CHUNK=256* SDMA_SMALL=1* SDMA_VRAM=1 SDMA_CPU=0 SDMA_WR=0 BLAST_S=20 LOOM_RING_VRAM=0 LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep*
+ok   SDMA queue 2, doorbell slot 256
+ok   queue alone, cpu        : 1 MiB GPU memory -> host memory 45.1 us, wrong words 0
+ok   SDMA queue 3, doorbell slot 266
+ok   queue alone, gpu        : 1 MiB GPU memory -> host memory 54.7 us, wrong words 0
+submitting from now on: gpu
+program gpu_sdma, mode pair; the card's LAND_CTL (CSR 256) = 12, packet limit (TX_CTL) 32
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x8d80aa, VADDR 00007e29c0000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xed1fe9, VADDR 00007ce3c0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+ok   window mapped for the GPU and its copy engines: 69206016 bytes at 0x7e2940000000
+ok   net, cpu            4096 B, window 16: round trip us p0 11.96 p50 12.28 p99 16.76 (one way = half), 2431 B a packet; wrong words 0
+ok   net, gpu         stream 1 MiB in      64 B copies, window 32: 2.06 ms = 0.51 GB/s incl. echo; 123 B a burst, 134 B a packet; wrong words 0
+ok   net, gpu         stream 1 MiB in      64 B copies, window 32: 2.06 ms = 0.51 GB/s incl. echo; 123 B a burst, 135 B a packet; wrong words 0
+ok   net, gpu         stream 1 MiB in      64 B copies, window 32: 2.12 ms = 0.49 GB/s incl. echo; 123 B a burst, 135 B a packet; wrong words 0
+ok   net, gpu         stream 1 MiB in      64 B copies, window 32: 2.06 ms = 0.51 GB/s incl. echo; 122 B a burst, 135 B a packet; wrong words 0
+ok   net, gpu         stream 1 MiB in      64 B copies, window 32: 2.11 ms = 0.50 GB/s incl. echo; 123 B a burst, 135 B a packet; wrong words 0
+ok   net, gpu         stream 4 MiB in     256 B copies, window 32: 1.78 ms = 2.36 GB/s incl. echo; 253 B a burst, 415 B a packet; wrong words 0
+ok   net, gpu         stream 4 MiB in     256 B copies, window 32: 1.82 ms = 2.30 GB/s incl. echo; 253 B a burst, 411 B a packet; wrong words 0
+ok   net, gpu         stream 4 MiB in     256 B copies, window 32: 1.78 ms = 2.35 GB/s incl. echo; 253 B a burst, 418 B a packet; wrong words 0
+ok   net, gpu         stream 4 MiB in     256 B copies, window 32: 1.82 ms = 2.31 GB/s incl. echo; 253 B a burst, 415 B a packet; wrong words 0
+ok   net, gpu         stream 4 MiB in     256 B copies, window 32: 1.78 ms = 2.36 GB/s incl. echo; 253 B a burst, 415 B a packet; wrong words 0
+ok   net, gpu         stream 16 MiB in    1024 B copies, window 32: 1.87 ms = 8.97 GB/s incl. echo; 255 B a burst, 3685 B a packet; wrong words 0
+ok   net, gpu         stream 16 MiB in    1024 B copies, window 32: 1.81 ms = 9.28 GB/s incl. echo; 255 B a burst, 3696 B a packet; wrong words 0
+ok   net, gpu         stream 16 MiB in    1024 B copies, window 32: 1.88 ms = 8.93 GB/s incl. echo; 255 B a burst, 3675 B a packet; wrong words 0
+ok   net, gpu         stream 16 MiB in    1024 B copies, window 32: 1.81 ms = 9.25 GB/s incl. echo; 255 B a burst, 3692 B a packet; wrong words 0
+ok   net, gpu         stream 16 MiB in    1024 B copies, window 32: 1.89 ms = 8.88 GB/s incl. echo; 255 B a burst, 3652 B a packet; wrong words 0
+ok   net, gpu         stream 64 MiB in    4096 B copies, window 32: 5.52 ms = 12.16 GB/s incl. echo; 255 B a burst, 4096 B a packet; wrong words 0
+ok   net, gpu         stream 64 MiB in    4096 B copies, window 32: 5.57 ms = 12.05 GB/s incl. echo; 255 B a burst, 4096 B a packet; wrong words 0
+ok   net, gpu         stream 64 MiB in    4096 B copies, window 32: 5.52 ms = 12.17 GB/s incl. echo; 255 B a burst, 4096 B a packet; wrong words 0
+ok   net, gpu         stream 64 MiB in    4096 B copies, window 32: 5.57 ms = 12.05 GB/s incl. echo; 255 B a burst, 4096 B a packet; wrong words 0
+ok   net, gpu         stream 64 MiB in    4096 B copies, window 32: 5.52 ms = 12.17 GB/s incl. echo; 255 B a burst, 4096 B a packet; wrong words 0
+GPU SDMA PASS (pair, submitted by gpu)
+Successfully closed connection to the server
+Successfully closed connection to the server
+ERROR: Failed to send close connection request to the server
+rc 0

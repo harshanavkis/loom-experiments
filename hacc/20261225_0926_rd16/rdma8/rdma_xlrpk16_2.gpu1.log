@@ -1,0 +1,28 @@
+settings of gpu_rdma (* = given, all others = default): GPU=1* LOOM_DEV=loom_fpgab* GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=0 GPU_RDMA_ONE=0 GPU_RDMA_SMALL=0 GPU_RDMA_HOST=0 GPU_RDMA_AREA=1* GPU_RDMA_WAIT=0 BI_MIB=512 MOE_ONLY=pack* MOE_T=all MOE_SIZES=0 MOE_REPS=100* MOE_CHUNKS=16* MOE_MARKS=1 MOE_ONEFENCE=1 LOOM_RING_VRAM=0 LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep*
+program gpu_rdma, mode moe; the card's LAND_CTL (CSR 256) = 12
+the card sees the buffer at 0x7be7b0000000 (large entries)
+Server registered
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x7bc780000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x7bc700000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 1, GPU 1, card loom_fpgab, ctid 0: my buffer 0x7be7b0000000, the other's 0x7d8c70000000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   RDMA MoE pack   512 tokens a GPU (249 out, 264 in, 8 KiB a token): dispatch p50   230.6 us, combine   225.9 us, together   456.5 us (experts 9.0; copies into registered memory 5.6 + 4.8 us); 2800 commands, FIFO waits 0; wrong words 0
+     phases pack 512 (p50 us from both ready; this GPU sends 249 rows, gets 264): handshake 61.3 | gather 5.6, data commands posted 38.7, flag posted 39.5 | other's first word here 30.4, last word 230.1, flag 230.6
+     experts in parts pack 512: barrier and fence 1.6, rows (work-group 0) 5.9, barrier 1.4 us
+     quarters pack 512: rows np/4 62.7, np/2 119.0, 3np/4 175.4
+ok   RDMA MoE pack   1024 tokens a GPU (510 out, 527 in, 8 KiB a token): dispatch p50   457.8 us, combine   461.4 us, together   919.2 us (experts 13.3; copies into registered memory 5.8 + 12.2 us); 3600 commands, FIFO waits 0; wrong words 0
+     phases pack 1024 (p50 us from both ready; this GPU sends 510 rows, gets 527): handshake 58.7 | gather 5.8, data commands posted 46.2, flag posted 46.9 | other's first word here 44.2, last word 457.3, flag 457.8
+     experts in parts pack 1024: barrier and fence 1.6, rows (work-group 0) 9.8, barrier 1.8 us
+     quarters pack 1024: rows np/4 119.5, np/2 231.5, 3np/4 344.5
+ok   RDMA MoE pack   2048 tokens a GPU (1052 out, 1051 in, 8 KiB a token): dispatch p50   913.4 us, combine   964.2 us, together  1877.6 us (experts 22.4; copies into registered memory 8.2 + 23.0 us); 8400 commands, FIFO waits 7536; wrong words 0
+     phases pack 2048 (p50 us from both ready; this GPU sends 1052 rows, gets 1051): handshake 10.6 | gather 8.2, data commands posted 287.0, flag posted 287.7 | other's first word here 61.1, last word 913.0, flag 913.4
+     experts in parts pack 2048: barrier and fence 1.6, rows (work-group 0) 18.4, barrier 2.2 us
+     quarters pack 2048: rows np/4 237.9, np/2 462.4, 3np/4 686.7
+ok   RDMA MoE pack   4096 tokens a GPU (2103 out, 2044 in, 8 KiB a token): dispatch p50  1775.0 us, combine  1961.3 us, together  3736.3 us (experts 41.8; copies into registered memory 10.6 + 43.7 us); 14700 commands, FIFO waits 69290; wrong words 0
+     phases pack 4096 (p50 us from both ready; this GPU sends 2103 rows, gets 2044): handshake 2.7 | gather 10.6, data commands posted 1016.3, flag posted 1021.6 | other's first word here 92.6, last word 1774.6, flag 1775.0
+     experts in parts pack 4096: barrier and fence 1.6, rows (work-group 0) 37.3, barrier 3.0 us
+     quarters pack 4096: rows np/4 459.5, np/2 897.3, 3np/4 1335.5
+GPU RDMA moe PASS (rank 1)
+Successfully closed connection to the client
+rc 0

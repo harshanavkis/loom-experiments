@@ -1,0 +1,20 @@
+# Loom's side in the same booking, each at its best (settings of fair/n_fair_loom, fair/o_xl_loom, final/e_vram4k, land/a_matrix): (1) one way, GPU stores on both ends; (2) 16384 small messages and (3) 64 MiB in messages of 4 KiB .. 1 MiB by the copy engine;
+# (4) both ways at once; (5) MoE 16 .. 512 tokens; (6) MoE 512 .. 4096. 3 passes (2, 3: 2 each way). LAND_CTL 12 (gpu_pair_run.sh sets it). Programs from $GST
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }; link() { ! st | grep -q 'STRM down: 1' || { stop "link down after $1"; return 1; }; }
+R63="LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib"
+go && { scp -q -o BatchMode=yes $GST/{gpu_moe,gpu_moe_xl,gpu_sdma,gpu_sdma_peer,gpu_pp,gpu_flow} $G:$W/ && on "cd $W && chmod 755 gpu_moe gpu_moe_xl gpu_sdma gpu_sdma_peer gpu_pp gpu_flow; md5sum gpu_moe gpu_moe_xl gpu_sdma gpu_pp gpu_flow" || stop "copy failed"; }
+if go; then for k in 1 2 3; do PORT=$((PORT + 10)); T=60 on "cd $W && $R63 timeout 50 env PP_WIDTH=16 TXWIN=32 GPU_MAP=uc ./gpu_pp loom_fpgab:0 1 server $PORT; echo rc \$?" > "$OUT/fpp_$k.server.log" & sp=$!; sleep 3
+    T=55 on "cd $W && $R63 timeout 45 env PP_WIDTH=16 TXWIN=32 GPU_MAP=uc ./gpu_pp loom_fpga:0 0 127.0.0.1 $PORT; echo rc \$?" > "$OUT/fpp_$k.client.log"; wait $sp; echo "LOOM PP $k: $(grep -E '^(FAIL|GPU PP)' "$OUT/fpp_$k.client.log" | tail -1 | cut -c1-100)"; link pp || break; done; fi
+cs() { # cs <name> <settings> <card> <gpu> <peer card> <peer gpu>
+    PORT=$((PORT + 10)); T=95 on "cd $W && LOOM_DEV=$5 GPU=$6 $R63 timeout 85 ./gpu_sdma_peer $PORT; echo rc \$?" > "$OUT/$1.peer.log" & local sp=$!; sleep 3
+    T=85 on "cd $W && env $2 LOOM_DEV=$3 GPU=$4 $R63 timeout 75 ./gpu_sdma pair 127.0.0.1 $PORT; echo rc \$?" > "$OUT/$1.log"; wait $sp; echo "LOOM COPY $1: $(grep -E '^(FAIL|GPU SDMA)' "$OUT/$1.log" | tail -1 | cut -c1-80)"; }
+if go; then for k in 1 2; do for pr in "loom_fpga 0 loom_fpgab 1" "loom_fpgab 1 loom_fpga 0"; do g=$(echo $pr | cut -d' ' -f2); cs fsm_from${g}_$k "SDMA_PAR=1 SDMA_CHUNK=256 SDMA_SMALL=1" $pr; cs vrv_from${g}_$k "SDMA_PAR=1" $pr; link copy || break 2; done; done; fi
+if go; then for k in 1 2 3; do PORT=$((PORT + 10)); T=60 on "cd $W && env FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4 GPU_SEND=1 RX=1 LOOM_DEV=loom_fpgab $R63 timeout 50 ./gpu_flow server $PORT; echo rc \$?" > "$OUT/flow_$k.r1.log" & sp=$!; sleep 3
+    T=55 on "cd $W && env FLOW_MIB=512 FLOW_MODES=0 FLOW_REPS=4 GPU_SEND=0 RX=0 LOOM_DEV=loom_fpga $R63 timeout 45 ./gpu_flow 127.0.0.1 $PORT; echo rc \$?" > "$OUT/flow_$k.r0.log"; wait $sp; echo "LOOM BOTH WAYS $k: $(grep -hc '^ok   flow both' "$OUT/flow_$k.r0.log") rounds, $(grep -hE '^FAIL|rc [1-9]' "$OUT"/flow_$k.r?.log | head -1)"; link flow || break; done; fi
+lm() { # lm <program> <name> <settings>
+    PORT=$((PORT + 10)); T=130 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 $R63 timeout 120 ./$1 server $PORT; echo rc \$?" > "$OUT/moe_$2.gpu1.log" & local sp=$!; sleep 3
+    T=125 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 $R63 timeout 115 ./$1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/moe_$2.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/moe_$2.gpu1.log" && echo "LOOM MOE $2: PASS" || { echo "LOOM MOE $2: FAIL $(grep -hE '^FAIL|rc [1-9]' "$OUT"/moe_$2.gpu?.log | head -2 | cut -c1-150)"; return 1; }; }
+O="MOE_PREWRITE=1 MOE_EARLY=0 MOE_MARKS=0 MOE_PAD=32 LOOM_RING_VRAM=1"
+if go; then for k in 1 2 3; do lm gpu_moe fairstore_$k "MOE_SIZES=1 MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400"; lm gpu_moe fairpack_$k "MOE_SIZES=1 MOE_ONLY=pack MOE_CHUNKS=4 $O MOE_REPS=1000"; lm gpu_moe fairtok_$k "MOE_SIZES=1 MOE_ONLY=copy MOE_PAR=1 $O MOE_REPS=1000"
+    lm gpu_moe_xl xlst4_$k "MOE_REPS=100 MOE_ONLY=store MOE_STORE_GROUPS=4"; lm gpu_moe_xl xlpk4_$k "MOE_REPS=100 MOE_ONLY=pack MOE_CHUNKS=4 $O"; lm gpu_moe_xl xlpk16_$k "MOE_REPS=100 MOE_ONLY=pack MOE_CHUNKS=16 $O"; lm gpu_moe_xl xltok_$k "MOE_REPS=100 MOE_ONLY=copy MOE_PAR=1 $O"; link moe || break; done; fi; st; say "LOOM DONE"
