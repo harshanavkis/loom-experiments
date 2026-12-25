@@ -1,0 +1,12 @@
+# How many small RDMA messages can the GPU post? 16 posting work-groups (as before), 24 and 32, on the image with 16 open reads: 16384 messages of 64 B .. 4 KiB, data in the GPU (h0) and in the server's memory (h1), 3 passes. More than 32 cannot be safe: the card's
+# command queue holds 32 and each poster may have one command on its way. Predicted before (2026-12-25): 24 -> ~6, 32 -> 6 .. 8 million a second (now 4.1); the card's 16 reads of ~2.05 us allow 7.8. Functions from fair/a_fair_rdma.cmds
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+uc="GPU_RDMA_BATCH=1 GPU_RDMA_UC=1"
+rv() { # rv <mode> <name> <settings>
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local ok=1; for g in 0 1; do grep -q "GPU RDMA $1 PASS" "$OUT/rdma_$2.gpu$g.log" || ok=0; done; [ $ok = 1 ] && echo "RDMA LAND $2: PASS" || { echo "RDMA LAND $2: FAIL $(grep -hE '^FAIL' "$OUT"/rdma_$2.gpu?.log | head -2 | cut -c1-160 | tr '\n' '|')"; return 1; }; }
+land() { local d r; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=$1" > /dev/null; done
+    r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256" | awk '$1 == 256 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] || { stop "LAND_CTL $1 not set: read back '$r'"; return 1; }; }
+go && { scp -q -o BatchMode=yes $GST/{gpu_rdma,csrs} $G:$W/ && on "chmod 755 $W/gpu_rdma $W/csrs; md5sum $W/gpu_rdma" || stop "copy failed"; }
+if go && land 12 && rv probe probe_post "$uc"; then for k in 1 2 3; do for v in 0 1; do for p in 16 24 32; do rv stream po${p}h${v}_$k "$uc GPU_RDMA_HOST=$v GPU_RDMA_SMALL=1 GPU_RDMA_PAR=$p"; done; done; st | grep -q 'STRM down: 1' && { stop "link down"; break; }; done; fi; land 0; st; say "POSTERS DONE"

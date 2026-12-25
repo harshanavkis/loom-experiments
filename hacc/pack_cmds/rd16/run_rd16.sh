@@ -27,4 +27,5 @@ if grep -q 'FAILED: up' $R/rdma8/start.log 2> /dev/null; then      # the card ma
     zcat $R/rdma8/dmesg.txt.gz 2> /dev/null | grep -aE 'not granted|failed to enable' | head -3; D=$LP/hacc-area-k6.8.0-163; ONLY="rdma8 loom"; mv $R/rdma8 $R/rdma8_48_queues_failed; say "the driver with 48 write queues did not come up: again with $D, WITHOUT the 16-read image"; part rdma8 hacc-stage-rdma-land 0 $X/0_image.cmds $F/{a_fair_rdma,b_xl_rdma}.cmds $X/c_small.cmds; fi
 part rdma16 hacc-stage-rdma-rd16 0 $X/0_image.cmds $F/{a_fair_rdma,b_xl_rdma}.cmds $X/c_small.cmds
 [ $(left) -ge 15 ] && part loom hacc-stage-land1 1 $X/0_image.cmds $X/l_loom.cmds || say "Loom left out: $(left) min left"
+case " ${ONLY:-} " in *" posters "*) part posters hacc-stage-rdma-rd16 0 $X/0_image.cmds $X/d_posters.cmds; python3 -I $X/table_posters.py $R/posters | tee $R/table.txt; say "ALL DONE"; exit 0;; esac      # ONLY=posters: small messages with 16 / 24 / 32 posting work-groups (12-25)
 say "ALL DONE"; python3 -I $X/table_rd16.py $R | tee $R/table.txt
