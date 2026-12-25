@@ -1,0 +1,16 @@
+# Why does the card read only 10.5 GB/s out of a GPU (12.2 out of the server's memory)? No change of driver or image: 512 MiB streams one way and both ways (gpu_rdma bi) for every pairing of card and GPU: 01 = as always (card a1 reads GPU 0, card 81 reads GPU 1), 10 = swapped, 00 = both
+# cards read GPU 0, 11 = both read GPU 1, 0h / h1 = one side in the server's memory. If the GPU's answers are the limit, two cards on one GPU must share ~10.5; if each keeps ~9.5 or more, the limit is in the card or in the way to it. Functions from fair/a_fair_rdma.cmds
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+uc="GPU_RDMA_BATCH=1 GPU_RDMA_UC=1"
+rv() { # rv <mode> <name> <settings>
+    PORT=$((PORT + 10)); T=100 on "cd $W && env $3 LOOM_DEV=loom_fpgab GPU=1 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 90 ./gpu_rdma $1 server $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu1.log" & local sp=$!; sleep 3
+    T=95 on "cd $W && env $3 LOOM_DEV=loom_fpga GPU=0 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 85 ./gpu_rdma $1 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$2.gpu0.log"; wait $sp
+    local ok=1; for g in 0 1; do grep -q "GPU RDMA $1 PASS" "$OUT/rdma_$2.gpu$g.log" || ok=0; done; [ $ok = 1 ] && echo "RDMA LAND $2: PASS" || { echo "RDMA LAND $2: FAIL $(grep -hE '^FAIL' "$OUT"/rdma_$2.gpu?.log | head -2 | cut -c1-160 | tr '\n' '|')"; return 1; }; }
+land() { local d r; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=$1" > /dev/null; done
+    r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256" | awk '$1 == 256 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] || { stop "LAND_CTL $1 not set: read back '$r'"; return 1; }; }
+go && { scp -q -o BatchMode=yes $GST/{gpu_rdma,csrs} $G:$W/ && on "chmod 755 $W/gpu_rdma $W/csrs; md5sum $W/gpu_rdma" || stop "copy failed"; }
+rg() { # rg <name> <gpu, settings of rank 0 (card a1)> <the same of rank 1 (card 81)>
+    PORT=$((PORT + 10)); T=60 on "cd $W && env $uc $3 LOOM_DEV=loom_fpgab LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 50 ./gpu_rdma bi server $PORT; echo rc \$?" > "$OUT/rdma_$1.gpu1.log" & local sp=$!; sleep 3
+    T=55 on "cd $W && env $uc $2 LOOM_DEV=loom_fpga LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib timeout 45 ./gpu_rdma bi 127.0.0.1 $PORT; echo rc \$?" > "$OUT/rdma_$1.gpu0.log"; wait $sp
+    echo "PAIR $1: $(cat "$OUT"/rdma_$1.gpu?.log | grep -c 'GPU RDMA bi PASS') of 2 pass | $(for w in 'both at once' "rank 0's stream alone" "rank 1's stream alone"; do for g in 1 0; do grep "ok   bi $w" "$OUT/rdma_$1.gpu$g.log" | grep -oE '= +[0-9.]+ GB' | awk -v g=$g '{s+=$2; n++} END{if (n) printf "%s %.2f  ", (g ? "a1 reads" : "81 reads"), s/n}'; done; echo -n '| '; done)"; }
+if go && land 12 && rv probe probe_gr "$uc"; then for k in 1 2; do rg b01_$k "GPU=0" "GPU=1"; rg b10_$k "GPU=1" "GPU=0"; rg b00_$k "GPU=0" "GPU=0"; rg b11_$k "GPU=1" "GPU=1"; rg b0h_$k "GPU=0" "GPU=1 GPU_RDMA_HOST=1"; rg bh1_$k "GPU=0 GPU_RDMA_HOST=1" "GPU=1"; done; fi; st; say "WHO LIMITS DONE"

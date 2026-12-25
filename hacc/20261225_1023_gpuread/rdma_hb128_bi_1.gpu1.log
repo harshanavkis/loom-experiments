@@ -1,0 +1,19 @@
+settings of gpu_rdma (* = given, all others = default): GPU=1* LOOM_DEV=loom_fpgab* GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=0 GPU_RDMA_ONE=0 GPU_RDMA_SMALL=0 GPU_RDMA_HOST=0 GPU_RDMA_AREA=0 GPU_RDMA_WAIT=0 GPU_RDMA_MIX=0 BI_MIB=512 MOE_ONLY=all MOE_T=all MOE_SIZES=0 MOE_REPS=200 MOE_CHUNKS=1 MOE_MARKS=1 MOE_ONEFENCE=1 LOOM_RING_VRAM=0 LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep*
+program gpu_rdma, mode bi; the card's LAND_CTL (CSR 256) = 12
+Server registered
+ok   uc: /dev/dri/renderD129 open 1 time(s) in this process, using fd 8
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x773700000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x773680000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 1, GPU 1, card loom_fpgab, ctid 0: my buffer 0x773722e00000, the other's 0x7bf80e200000; data released once a batch (GPU_RDMA_BATCH=1)
+buffer in GPU memory
+ok   bi both at once           rep 1: the other side's 512 MiB here in 63.98 ms = 8.39 GB/s
+ok   bi rank 0's stream alone  rep 1: the other side's 512 MiB here in 49.69 ms = 10.80 GB/s
+ok   bi both at once           rep 2: the other side's 512 MiB here in 63.75 ms = 8.42 GB/s
+ok   bi rank 0's stream alone  rep 2: the other side's 512 MiB here in 49.81 ms = 10.78 GB/s
+ok   bi both at once           rep 3: the other side's 512 MiB here in 63.67 ms = 8.43 GB/s
+ok   bi rank 0's stream alone  rep 3: the other side's 512 MiB here in 49.82 ms = 10.78 GB/s
+ok   bi received data: 0 wrong words of 393216
+GPU RDMA bi PASS (rank 1)
+Successfully closed connection to the client
+rc 0

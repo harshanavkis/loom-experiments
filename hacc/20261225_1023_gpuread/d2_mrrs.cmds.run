@@ -1,0 +1,6 @@
+# Do small answers limit the card? The card's largest read request (driver option mrrs, 2db08fad): 128 B makes the server's memory answer in pieces of at most 128 B. Predicted (12-25 11:37): server 12.2 -> ~10.5 GB/s, GPU stays at 10.5 if it answers in 128 B pieces already.
+# 256, 512 (as always) and 4096 for comparison; data in the GPU (h0) and in the server's memory (h1), 64 MiB, 4 posters, 2 passes
+source ~/loom-experiments/hacc/pack_cmds/gpuread/lib.sh
+curve() { local h; for h in 0 1; do rv stream ${1}_sth$h "$uc GPU_RDMA_HOST=$h GPU_RDMA_PAR=4" > /dev/null; done; echo "MRRS $1: $(for h in 0 1; do echo -n "$([ $h = 0 ] && echo GPU || echo server) "; for s in 4096 65536 1048576; do grep -oE "messages of +$s B, 64 MiB.*= +[0-9.]+ GB" "$OUT/rdma_${1}_sth$h.gpu0.log" | awk '{printf "%s ", $(NF-1)}'; done; done) GB/s at 4 K / 64 K / 1 M"; }
+DN=$(ls -d /scratch/harshanavkis/loom-proj/hacc-throt-k*); go && scp -q -o BatchMode=yes $DN/*.ko $G:$W/
+for k in 1 2; do for m in 128 256 512 4096; do go || break 2; drv 0 mrrs=$m > "$OUT/mrrs_${m}_$k.log" && curve r${m}_$k; grep -h "max read" "$OUT/drv_0.log" | cut -c1-90 | head -1; done; done; st; say "MRRS DONE"

@@ -1,0 +1,4 @@
+# The brake of 0xE24 switched ON (bit 18) with 4 .. 64 KiB on the way: while it holds, rate = bytes on the way / time of a read; where the rate stops following it, something else limits. Data in the GPU (h0) and in the server's memory (h1), 64 MiB, 4 posters
+source ~/loom-experiments/hacc/pack_cmds/gpuread/lib.sh
+curve() { local h; for h in 0 1; do rv stream ${1}_sth$h "$uc GPU_RDMA_HOST=$h GPU_RDMA_PAR=4" > /dev/null; done; echo "CURVE $1: $(for h in 0 1; do echo -n "$([ $h = 0 ] && echo GPU || echo server) "; for s in 4096 65536 1048576; do grep -oE "messages of +$s B, 64 MiB.*= +[0-9.]+ GB" "$OUT/rdma_${1}_sth$h.gpu0.log" | awk '{printf "%s ", $(NF-1)}'; done; done) GB/s at 4 K / 64 K / 1 M"; }
+for kb in 24 32 64; do go || break; drv $((0x40000 + kb * 1024)) > /dev/null && curve kb$kb; done; go && drv $((0x08008000)) && curve back; st; say "CURVE2 DONE"

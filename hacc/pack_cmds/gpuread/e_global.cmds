@@ -1,0 +1,4 @@
+# The second, global read brake of AMD's DMA block (register 0x15C) and its latency counters (0x164, 0x168): read at load, after a run with GPU data only and after one with the server's memory only
+source ~/loom-experiments/hacc/pack_cmds/gpuread/lib.sh; DN=$(ls -d /scratch/harshanavkis/loom-proj/hacc-throt-k*); go && scp -q -o BatchMode=yes $DN/*.ko $G:$W/
+go && drv 0 mrrs=512 > "$OUT/glob_0.log" && rv stream g_gpu "$uc GPU_RDMA_PAR=4" && drv 0 mrrs=512 > "$OUT/glob_after_gpu.log" && rv stream g_srv "$uc GPU_RDMA_HOST=1 GPU_RDMA_PAR=4" && drv 0 mrrs=512 > "$OUT/glob_after_server.log"
+for f in 0 after_gpu after_server; do echo "GLOB $f"; grep -E "a1:00.0 (read lat|global)" "$OUT/glob_$f.log" | sed 's/^loom: 0000://'; done; st; say "GLOBAL DONE"

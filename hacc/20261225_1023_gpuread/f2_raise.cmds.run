@@ -1,0 +1,5 @@
+# The global read brake (0x15C, AMD's default 0x86045000: at most 20480 bytes and 192 requests on the way) raised step by step (driver option rrq_throt, eff04b3b); every word checked. Predicted 12-25 11:47: GPU 10.5 -> 12.2 GB/s from ~24 KiB on, server unchanged; 10 KiB (control): GPU ~6
+source ~/loom-experiments/hacc/pack_cmds/gpuread/lib.sh
+curve() { local h; for h in 0 1; do rv stream ${1}_sth$h "$uc GPU_RDMA_HOST=$h GPU_RDMA_PAR=4" > /dev/null || { echo "RAISE $1: FAIL $(grep -hE '^FAIL' "$OUT"/rdma_${1}_sth$h.gpu?.log | head -1 | cut -c1-140)"; return 1; }; done; echo "RAISE $1: $(for h in 0 1; do echo -n "$([ $h = 0 ] && echo GPU || echo server) "; for s in 4096 65536 1048576; do grep -oE "messages of +$s B, 64 MiB.*= +[0-9.]+ GB" "$OUT/rdma_${1}_sth$h.gpu0.log" | awk '{printf "%s ", $(NF-1)}'; done; done) GB/s at 4 K / 64 K / 1 M"; }
+gl() { drv 0 "mrrs=512 rrq_throt=$((0x86040000 + $1 * 1024))" > "$OUT/raise_$1.log"; }
+for kb in 10 20 24 28 32 48 64; do go || break; gl $kb && curve t$kb || { stop "raise $kb"; break; }; done; st; say "RAISE DONE"
