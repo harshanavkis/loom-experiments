@@ -3,9 +3,9 @@
 rm -f "$OUT/STOP"; scp -q -o BatchMode=yes $GST/{rccl_check,libloom_rccl.so} $G:$W/ && on "cd $W && md5sum libloom_rccl.so rccl_check gpu_moe"
 WL="30 44 67 69 70 91 97 98 112 113 114 116 118 122 125 126 127 131 134 135 137 207 256"; snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
 RENV0=$RENV; RDEF=$(printf '%s\n' $RENV | grep -vE '^NCCL_(MAX|MIN)_.*NCHANNELS|^NCCL_BUFFSIZE' | tr '\n' ' ')
-# A login from clara that hangs is not a failure of Loom (12-26, 11:05 and 12:26): wait and do the run again, at most 10 times in a row; counted in lo
-lo=0; nologin() { grep -qsE 'banner exchange|^Connection (to|closed|reset|timed)|kex_exchange|Could not resolve' "$@"; }
-full() { local ok k; for k in 1 2 3 4 5 6 7 8 9 10; do RENV=$RDEF; RCCL_ENV="LOOM_RCCL_AREA=require RCCL_EXTRA=1" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary"; ok=$?; RENV=$RENV0; nologin "$OUT"/rccl_$1.rank?.log || break; lo=$((lo + 1)); say "login failed ($lo), the check runs again"; sleep 10; done
+# A login from clara that hangs, or a TCP port somebody else holds (13:38), is not a failure of Loom (12-26, 11:05 and 12:26): wait and do the run again, at most 10 times in a row; counted in lo
+lo=0; nologin() { grep -qsE 'Could not bind a socket|banner exchange|^Connection (to|closed|reset|timed)|kex_exchange|Could not resolve' "$@"; }
+full() { local ok k; for k in 1 2 3 4 5 6 7 8 9 10; do RENV=$RDEF; RCCL_ENV="LOOM_RCCL_AREA=require RCCL_EXTRA=1" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary"; ok=$?; RENV=$RENV0; nologin "$OUT"/rccl_$1.rank?.log || break; lo=$((lo + 1)); say "login failed or TCP port in use ($lo), the check runs again"; sleep 10; done
     [ $ok = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_$1.rank?.log; }
 moes() { local k; for k in 1 2 3 4 5 6 7 8 9 10; do : > "$OUT/soak_moe.gpu0.log"; : > "$OUT/soak_moe.gpu1.log"      # emptied first: an old log must not pass for a new one
         two soak_moe gpu_moe "MOE_PATHS=both MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_STORE_EACH=${SOAK_EACH:-0} MOE_T=128 MOE_REPS=20000"; [ -s "$OUT/soak_moe.gpu0.log" ] && break; lo=$((lo + 1)); say "login failed ($lo), MoE runs again"; sleep 10; done

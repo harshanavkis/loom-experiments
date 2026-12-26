@@ -1,0 +1,106 @@
+== 13:31:28 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 13:34:41 NO small pings (gpu_pair_ann.sh)
+== 13:34:41 cards held
+== 13:34:41 commands a_announce.cmds
+a7efd6dfaef0a9a99ababc97311f74c8  /tmp/hunnibhavi_loom/gpu_moe
+options: a1 announce_ms=0, 81 announce_ms=250
+13:34:44 before any traffic
+   loom_sysfs_0 RX: 34;TX: 0;ARP RX: 30;ARP TX: 0;ICMP RX: 0;ICMP TX: 0;
+   loom_sysfsb_0 RX: 4;TX: 30;ARP RX: 0;ARP TX: 30;ICMP RX: 0;ICMP TX: 0;
+10.253.74.112 dev data1 lladdr 00:0a:35:0f:5d:60 STALE
+10.253.74.114 dev data1 lladdr 00:0a:35:0f:52:18 STALE
+13:34:44 two pings to .112 (a1, no timer): 1 received
+13:34:45 two pings to .114 (81, timer): 1 received
+   loom_sysfs_0 RX: 49;TX: 2;ARP RX: 42;ARP TX: 1;ICMP RX: 2;ICMP TX: 2;
+   loom_sysfsb_0 RX: 11;TX: 42;ARP RX: 3;ARP TX: 41;ICMP RX: 2;ICMP TX: 2;
+13:34:50 4 s later
+   loom_sysfs_0 RX: 68;TX: 3;ARP RX: 59;ARP TX: 2;ICMP RX: 2;ICMP TX: 2;
+   loom_sysfsb_0 RX: 15;TX: 59;ARP RX: 4;ARP TX: 58;ICMP RX: 2;ICMP TX: 2;
+10.253.74.112 dev data1 lladdr 00:0a:35:0f:5d:60 REACHABLE
+10.253.74.114 dev data1 lladdr 00:0a:35:0f:52:18 REACHABLE
+PACK 1 on both cards
+timer off: 0 250 Connection to hacc-gpu-u55c-01.inf.ethz.ch closed.
+THE OPTION CANNOT BE CHANGED WHILE LOADED (sudo)
+announce_ms for the soak: 0 250 Connection to hacc-gpu-u55c-01.inf.ethz.ch closed.
+   loom_sysfs_0: ROCE RX pkgs: 0 ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 0 ROCE TX pkgs: 0 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+78238467452115dfa86264744c7576c8  libloom_rccl.so
+6d86b4ceb414747455063ff8b4126cdd  rccl_check
+a7efd6dfaef0a9a99ababc97311f74c8  gpu_moe
+== 13:34:59 SOAK START, until 13:49
+SOAK: 3 whole RCCL checks with RCCL's defaults, 0 MoE runs of 20,000 rounds, 0 failed logins, in 0 min
+   loom_sysfs_0: ROCE RX pkgs: 14997812 ROCE TX pkgs: 14997811 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 14997812 ROCE TX pkgs: 14997811 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 13:35:59 SOAK DONE
+== 13:35:59 commands a_announce.cmds END
+== 13:36:00 commands b_perf.cmds
+loom_sysfs_0 ARP TX pkgs: 15
+loom_sysfsb_0 ARP TX pkgs: 346
+2 s later loom_sysfs_0 ARP TX pkgs: 24
+2 s later loom_sysfsb_0 ARP TX pkgs: 354
+PP announcing 1: one-way 64 B (ns, 19900 samples): p0 3854  p1 3860  p10 3865  p50 3876  p90 3890  p99 4155  p99.9 7400  max 40460 UWIN PINGPONG PASS 
+LOCAL LOOM ann_1: PASS
+PP announcing 2: one-way 64 B (ns, 19900 samples): p0 3804  p1 3815  p10 3865  p50 3880  p90 3895  p99 4115  p99.9 7490  max 54610 UWIN PINGPONG PASS 
+LOCAL LOOM ann_2: PASS
+PP announcing 3: one-way 64 B (ns, 19900 samples): p0 3860  p1 3870  p10 3870  p50 3884  p90 3890  p99 3964  p99.9 7555  max 40280 UWIN PINGPONG PASS 
+LOCAL LOOM ann_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 20555578 ROCE TX pkgs: 20555576 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 20555578 ROCE TX pkgs: 20555576 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 13:36:23 PERF DONE
+78238467452115dfa86264744c7576c8  libloom_rccl.so
+6d86b4ceb414747455063ff8b4126cdd  rccl_check
+a7efd6dfaef0a9a99ababc97311f74c8  gpu_moe
+== 13:36:25 SOAK START, until 13:49
+SOAK FAILED: RCCL after 15 good checks (cards stay loaded)
+SOAK: 15 whole RCCL checks with RCCL's defaults, 1 MoE runs of 20,000 rounds, 0 failed logins, in 1 min
+   loom_sysfs_0: ROCE RX pkgs: 107772761 ROCE TX pkgs: 107772758 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 107772761 ROCE TX pkgs: 107772758 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 13:38:18 SOAK DONE
+== 13:38:18 commands b_perf.cmds END
+== 13:38:56 commands t_soak.cmds
+78238467452115dfa86264744c7576c8  libloom_rccl.so
+6d86b4ceb414747455063ff8b4126cdd  rccl_check
+a7efd6dfaef0a9a99ababc97311f74c8  gpu_moe
+== 13:38:58 SOAK START, until 13:46
+== 13:39:02 login failed or TCP port in use (1), the check runs again
+== 13:39:17 login failed or TCP port in use (2), the check runs again
+== 13:39:31 login failed or TCP port in use (3), the check runs again
+== 13:42:11 SOAK so far: 20 checks, 2 MoE runs, 3 min
+== 13:44:57 SOAK so far: 40 checks, 5 MoE runs, 5 min
+== 13:47:28 SOAK so far: 60 checks, 7 MoE runs, 8 min
+SOAK: 64 whole RCCL checks with RCCL's defaults, 8 MoE runs of 20,000 rounds, 3 failed logins, in 9 min
+   loom_sysfs_0: ROCE RX pkgs: 525566064 ROCE TX pkgs: 525566051 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 525566064 ROCE TX pkgs: 525566051 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 13:48:09 SOAK DONE
+== 13:48:09 commands t_soak.cmds END
+== 13:48:10 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 13:50:04 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261226_1231_announce)
