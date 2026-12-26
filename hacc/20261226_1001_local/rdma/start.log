@@ -1,0 +1,103 @@
+== 11:13:48 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 11:16:56 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 827ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+== 11:17:02 cards held
+== 11:17:02 commands r_rdma.cmds
+870619c7a2905f19987435d08a1d999f  /tmp/hunnibhavi_loom/gpu_rdma
+LOCAL RDMA probe: PASS
+LOCAL RDMA remote_1: PASS
+LOCAL RDMA local_1: PASS
+LOCAL RDMA both_1: PASS
+LOCAL RDMA busy_1: PASS
+LOCAL RDMA remote_2: PASS
+LOCAL RDMA local_2: PASS
+LOCAL RDMA both_2: PASS
+LOCAL RDMA busy_2: PASS
+LOCAL RDMA remote_3: PASS
+LOCAL RDMA local_3: PASS
+LOCAL RDMA both_3: PASS
+LOCAL RDMA busy_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 15220806 ROCE TX pkgs: 15220804 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 15220806 ROCE TX pkgs: 15220804 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:18:43 LOCAL RDMA DONE
+== 11:18:43 commands r_rdma.cmds END
+== 11:19:29 commands x_oldnew.cmds
+7ed3ab741dffff8df1be8e55fd46b0a2  /tmp/hunnibhavi_loom/gpu_rdma
+ddfd2a83717486fb4bb1c652b15ac1ac  /tmp/hunnibhavi_loom/gpu_rdma_1225
+OLD NEW 1: 4 of 4 passed
+OLD NEW 2: 4 of 4 passed
+OLD NEW 3: 4 of 4 passed
+OLD NEW 4: 4 of 4 passed
+OLD NEW 5: 4 of 4 passed
+LOCAL RDMA remote_4: PASS
+LOCAL RDMA local_4: PASS
+LOCAL RDMA both_4: PASS
+LOCAL RDMA busy_4: PASS
+LOCAL RDMA remote_5: PASS
+LOCAL RDMA local_5: PASS
+LOCAL RDMA both_5: PASS
+LOCAL RDMA busy_5: PASS
+LOCAL RDMA remote_6: PASS
+LOCAL RDMA local_6: PASS
+LOCAL RDMA both_6: PASS
+LOCAL RDMA busy_6: PASS
+   loom_sysfs_0: ROCE RX pkgs: 47337608 ROCE TX pkgs: 47337604 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 47337608 ROCE TX pkgs: 47337604 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:20:44 OLD NEW DONE
+== 11:20:44 commands x_oldnew.cmds END
+== 11:21:23 commands y_final.cmds
+42d5df4517fab6d4f8ba6ecc7b998ae4  /tmp/hunnibhavi_loom/gpu_rdma
+ddfd2a83717486fb4bb1c652b15ac1ac  /tmp/hunnibhavi_loom/gpu_rdma_1225
+OLD NEW 1: 4 of 4 passed
+OLD NEW 2: 4 of 4 passed
+OLD NEW 3: 4 of 4 passed
+OLD NEW 4: 4 of 4 passed
+OLD NEW 5: 4 of 4 passed
+LOCAL RDMA remote_7: PASS
+LOCAL RDMA local_7: PASS
+LOCAL RDMA both_7: PASS
+LOCAL RDMA busy_7: PASS
+LOCAL RDMA remote_8: PASS
+LOCAL RDMA local_8: PASS
+LOCAL RDMA both_8: PASS
+LOCAL RDMA busy_8: PASS
+LOCAL RDMA remote_9: PASS
+LOCAL RDMA local_9: PASS
+LOCAL RDMA both_9: PASS
+LOCAL RDMA busy_9: PASS
+   loom_sysfs_0: ROCE RX pkgs: 79454409 ROCE TX pkgs: 79454404 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 79454409 ROCE TX pkgs: 79454404 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 11:22:38 OLD NEW DONE
+== 11:22:38 commands y_final.cmds END
+== 11:23:02 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 11:24:59 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261226_1001_local/rdma)

@@ -1,0 +1,14 @@
+# Local plus remote traffic in one MoE round, RDMA's side at its best (token by token, 4 posting work-groups, uncached command page, one write-back a batch; image with 16 open reads): MOE_PATHS = remote only (must match README 3.22), local only, both, busy (both, every row for the neighbour stored 20 times: the direct link stays busy); 3 passes. LAND_CTL 12
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }
+uc="GPU_RDMA_BATCH=1 GPU_RDMA_UC=1"
+two() { # two <log prefix> <program and mode> <settings>: both processes in ONE login; GPU 0's starts once GPU 1's listens (12-26: a slow login made a run fail)
+    PORT=$((PORT + 10)); local E="$3 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib"
+    T=130 on "cd $W && { env $E LOOM_DEV=loom_fpgab GPU=1 timeout 100 ./$2 server $PORT > .l1 2>&1; echo rc \$? >> .l1; } & cd $W; for i in \$(seq 200); do ss -ltnH 'sport = :$PORT' | grep -q . && break; sleep 0.1; done; env $E LOOM_DEV=loom_fpga GPU=0 timeout 95 ./$2 127.0.0.1 $PORT > .l0 2>&1; echo rc \$? >> .l0; wait; echo @@0; cat .l0; echo @@1; cat .l1" |
+        awk -v a="$OUT/$1.gpu0.log" -v b="$OUT/$1.gpu1.log" '/^@@[01]$/ { f = $0 == "@@0" ? a : b; next } f { print > f }'; }
+rl() { # rl <mode> <name> <settings>
+    two "rdma_$2" "gpu_rdma $1" "$3"
+    grep -q "GPU RDMA $1 PASS" "$OUT/rdma_$2.gpu0.log" && grep -q "GPU RDMA $1 PASS" "$OUT/rdma_$2.gpu1.log" && echo "LOCAL RDMA $2: PASS" || { echo "LOCAL RDMA $2: FAIL $(grep -hE '^FAIL|STOPPED|rc [1-9]' "$OUT"/rdma_$2.gpu?.log | head -2 | cut -c1-170 | tr '\n' '|')"; return 1; }; }
+land() { local d r; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=$1" > /dev/null; done
+    r=$(for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256" | awk '$1 == 256 {print $NF}'; done | tr '\n' ' '); [ "$r" = "$1 $1 " ] || { stop "LAND_CTL $1 not set: read back '$r'"; return 1; }; }
+go && { scp -q -o BatchMode=yes $GST/gpu_rdma $G:$W/.n && scp -q -o BatchMode=yes $GST/csrs $G:$W/ && on "chmod 755 $W/.n $W/csrs && mv -f $W/.n $W/gpu_rdma; md5sum $W/gpu_rdma" || stop "copy failed"; }
+if go && land 12 && rl probe probe "$uc"; then for k in 1 2 3; do for x in "remote 1 remote" "local 1 local" "both 1 both" "both 20 busy"; do set -- $x; p=$3; rl moe ${p}_$k "$uc MOE_PATHS=$1 MOE_NEAR_X=$2 MOE_SIZES=1 GPU_RDMA_PAR=4 MOE_ONLY=direct MOE_REPS=400" || { stop "rdma $p"; break 2; }; done; st | grep -q 'STRM down: 1' && { stop "link down"; break; }; done; fi; st; say "LOCAL RDMA DONE"

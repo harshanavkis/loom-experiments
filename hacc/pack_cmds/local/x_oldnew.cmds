@@ -1,0 +1,5 @@
+# Did the local path (MOE_PATHS, 12-26) change RDMA's remote-only round? The program of 12-25 (hacc-gpu-stage-rd16) against today's, in turn, the same settings, 5 passes; then today's program through all four path settings again, passes 4 to 6. After r_rdma.cmds (functions)
+rm -f "$OUT/STOP"; scp -q -o BatchMode=yes $GST/gpu_rdma $G:$W/.n && scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-rd16/gpu_rdma $G:$W/gpu_rdma_1225 && on "chmod 755 $W/.n $W/gpu_rdma_1225 && mv -f $W/.n $W/gpu_rdma; md5sum $W/gpu_rdma $W/gpu_rdma_1225"
+M="$uc MOE_SIZES=1 GPU_RDMA_PAR=4 MOE_ONLY=direct MOE_REPS=400"
+for k in 1 2 3 4 5; do two rdma_old_$k "gpu_rdma_1225 moe" "$M"; two rdma_new_$k "gpu_rdma moe" "$M"; echo "OLD NEW $k: $(grep -l 'GPU RDMA moe PASS' "$OUT"/rdma_{old,new}_$k.gpu?.log | wc -l) of 4 passed"; done
+for k in 4 5 6; do for x in "remote 1 remote" "local 1 local" "both 1 both" "both 20 busy"; do set -- $x; rl moe ${3}_$k "$M MOE_PATHS=$1 MOE_NEAR_X=$2"; done; done; st; say "OLD NEW DONE"

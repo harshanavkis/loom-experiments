@@ -1,0 +1,9 @@
+# Local plus remote traffic in one MoE round, Loom's side (README 3.24): GPU stores (its best up to 512 tokens), the remote tokens of 12-25, MOE_PATHS = remote only (must match 3.22), local only, both; 16 .. 512 tokens a GPU, 3 passes. LAND_CTL 12, PACK on (gpu_pair_run.sh)
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }; link() { ! st | grep -q 'STRM down: 1' || { stop "link down after $1"; return 1; }; }
+R63="LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib"
+go && { scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_moe; md5sum $W/gpu_moe" || stop "copy failed"; }
+lp() { # lp <name> <settings>
+    PORT=$((PORT + 10)); T=130 on "cd $W && env $2 LOOM_DEV=loom_fpgab GPU=1 $R63 timeout 120 ./gpu_moe server $PORT; echo rc \$?" > "$OUT/loom_$1.gpu1.log" & local sp=$!; sleep 2
+    T=125 on "cd $W && env $2 LOOM_DEV=loom_fpga GPU=0 $R63 timeout 115 ./gpu_moe 127.0.0.1 $PORT; echo rc \$?" > "$OUT/loom_$1.gpu0.log"; wait $sp
+    grep -q 'GPU MOE PASS' "$OUT/loom_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/loom_$1.gpu1.log" && echo "LOCAL LOOM $1: PASS" || { echo "LOCAL LOOM $1: FAIL $(grep -hE '^FAIL|STOPPED|rc [1-9]' "$OUT"/loom_$1.gpu?.log | head -2 | cut -c1-170 | tr '\n' '|')"; return 1; }; }
+if go; then for k in 1 2 3; do for p in remote local both; do lp ${p}_$k "MOE_PATHS=$p MOE_SIZES=1 MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400" || { stop "loom $p"; break 2; }; done; link moe || break; done; fi; st; say "LOCAL LOOM DONE"

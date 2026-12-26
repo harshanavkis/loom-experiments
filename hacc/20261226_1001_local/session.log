@@ -1,0 +1,109 @@
+== 11:01:24 folder /home/harshanavkis/loom-experiments/hacc/20261226_1001_local, 178 min left
+645fcd0e20d65f334015a9d68bfecd64  gpu_moe
+8f92f9ea94bc69f4fa0cdbd84fd1e952  gpu_rdma
+90e9bcd9d6021ebd5340f6b2d676f487  gpu_p2p_local
+PROGRAMS OK /scratch/harshanavkis/loom-proj/hacc-gpu-stage-local
+== 11:01:39 loom: 178 min left
+LOCAL LOOM remote_1: PASS
+LOCAL LOOM local_1: FAIL rc 134|rc 124|
+== 11:08:24 STOP: loom local
+LOCAL LOOM remote_1: PASS
+LOCAL LOOM local_1: PASS
+LOCAL LOOM both_1: PASS
+LOCAL LOOM remote_2: PASS
+LOCAL LOOM local_2: PASS
+LOCAL LOOM both_2: PASS
+LOCAL LOOM remote_3: PASS
+LOCAL LOOM local_3: PASS
+LOCAL LOOM both_3: PASS
+LOCAL LOOM remote_4: PASS
+LOCAL LOOM both_4: PASS
+LOCAL LOOM busy_4: PASS
+LOCAL LOOM remote_5: PASS
+LOCAL LOOM both_5: PASS
+LOCAL LOOM busy_5: PASS
+LOCAL LOOM remote_6: PASS
+LOCAL LOOM both_6: PASS
+LOCAL LOOM busy_6: PASS
+SERVER RESTORED
+== 11:13:42 rdma: 166 min left
+LOCAL RDMA probe: PASS
+LOCAL RDMA remote_1: PASS
+LOCAL RDMA local_1: PASS
+LOCAL RDMA both_1: PASS
+LOCAL RDMA busy_1: PASS
+LOCAL RDMA remote_2: PASS
+LOCAL RDMA local_2: PASS
+LOCAL RDMA both_2: PASS
+LOCAL RDMA busy_2: PASS
+LOCAL RDMA remote_3: PASS
+LOCAL RDMA local_3: PASS
+LOCAL RDMA both_3: PASS
+LOCAL RDMA busy_3: PASS
+LOCAL RDMA remote_4: PASS
+LOCAL RDMA local_4: PASS
+LOCAL RDMA both_4: PASS
+LOCAL RDMA busy_4: PASS
+LOCAL RDMA remote_5: PASS
+LOCAL RDMA local_5: PASS
+LOCAL RDMA both_5: PASS
+LOCAL RDMA busy_5: PASS
+LOCAL RDMA remote_6: PASS
+LOCAL RDMA local_6: PASS
+LOCAL RDMA both_6: PASS
+LOCAL RDMA busy_6: PASS
+LOCAL RDMA remote_7: PASS
+LOCAL RDMA local_7: PASS
+LOCAL RDMA both_7: PASS
+LOCAL RDMA busy_7: PASS
+LOCAL RDMA remote_8: PASS
+LOCAL RDMA local_8: PASS
+LOCAL RDMA both_8: PASS
+LOCAL RDMA busy_8: PASS
+LOCAL RDMA remote_9: PASS
+LOCAL RDMA local_9: PASS
+LOCAL RDMA both_9: PASS
+LOCAL RDMA busy_9: PASS
+SERVER RESTORED
+24 logs, wrong words or failed sizes: 0. Whole round = dispatch + experts + combine, us, median over runs and both GPUs (lowest-highest). Two GPUs only: the other GPU is neighbour AND remote
+
+ tokens | LOOM remote (12-25)      local                  both                     | RDMA remote (12-25)      local                  both                     | Loom against RDMA
+     16 | - [40.0]                 -                      -                        | 46.4 (45.8-46.8) [45.7]  24.6 (24.5-24.9)       50.0 (49.6-50.4)         | remote +nan %, local +nan %, both +nan %
+     32 | - [51.3]                 -                      -                        | 60.2 (58.7-61.4) [59.8]  25.5 (25.3-25.7)       62.4 (61.1-63.8)         | remote +nan %, local +nan %, both +nan %
+     64 | - [78.7]                 -                      -                        | 90.4 (85.3-96.9) [89.8]  26.6 (26.1-26.7)       94.3 (87.4-100.5)        | remote +nan %, local +nan %, both +nan %
+    128 | - [130.8]                -                      -                        | 152.9 (144.3-161.4) [151.8] 31.2 (30.9-31.7)       159.4 (150.4-168.2)      | remote +nan %, local +nan %, both +nan %
+    256 | - [221.7]                -                      -                        | 260.9 (259.2-261.4) [259.5] 39.2 (38.8-39.5)       265.6 (264.0-266.6)      | remote +nan %, local +nan %, both +nan %
+    512 | - [403.4]                -                      -                        | 474.8 (462.4-487.9) [473.5] 55.1 (54.9-55.2)       487.1 (472.1-501.6)      | remote +nan %, local +nan %, both +nan %
+
+Parts of a round, median us: dispatch / experts / combine; neighbour / remote flag = its rows and flag are here (dispatch, combine; the first version of the programs did not print the remote flag); busy = both, every row for the neighbour s
+  rdma remote   16:   19.9 /  6.1 /   20.3
+  rdma remote   32:   26.1 /  6.2 /   27.8
+  rdma remote   64:   40.9 /  6.7 /   43.0
+  rdma remote  128:   70.9 /  7.5 /   74.0
+  rdma remote  256:  123.2 /  8.6 /  129.2
+  rdma remote  512:  227.1 / 10.8 /  237.0
+  rdma local    16:    9.1 /  6.7 /    8.8   neighbour   9.1,   4.2
+  rdma local    32:    9.4 /  6.7 /    9.4   neighbour   9.4,   4.8
+  rdma local    64:    9.7 /  6.5 /   10.3   neighbour   9.7,   5.7
+  rdma local   128:   11.9 /  6.8 /   12.7   neighbour  11.9,   7.7
+  rdma local   256:   15.3 /  7.7 /   16.1   neighbour  15.3,  11.1
+  rdma local   512:   20.6 / 11.0 /   23.4   neighbour  20.6,  17.2
+  rdma both     16:   21.4 /  6.2 /   22.1   neighbour   9.6,   4.8; remote flag  21.5,  17.3 (6 logs)
+  rdma both     32:   26.9 /  6.3 /   29.3   neighbour   9.7,   5.3; remote flag  27.0,  24.7 (6 logs)
+  rdma both     64:   42.0 /  7.3 /   44.9   neighbour  10.2,   7.2; remote flag  42.0,  39.8 (6 logs)
+  rdma both    128:   73.2 /  8.8 /   77.4   neighbour  13.1,   9.1; remote flag  73.2,  70.9 (6 logs)
+  rdma both    256:  124.7 / 10.6 /  130.3   neighbour  15.8,  11.3; remote flag 124.7, 122.8 (6 logs)
+  rdma both    512:  228.9 / 17.4 /  240.7   neighbour  23.0,  20.2; remote flag 229.1, 229.4 (6 logs)
+  rdma busy     16:   48.4 /  6.8 /   43.5   neighbour  48.4,  38.5; remote flag  26.9,  17.5 (6 logs)
+  rdma busy     32:   53.7 /  6.8 /   50.5   neighbour  53.7,  45.5; remote flag  31.0,  24.6 (6 logs)
+  rdma busy     64:   63.4 /  8.4 /   62.5   neighbour  63.4,  56.6; remote flag  43.9,  40.8 (6 logs)
+  rdma busy    128:  105.7 /  9.2 /   97.8   neighbour 105.7,  90.7; remote flag  74.9,  72.8 (6 logs)
+  rdma busy    256:  165.7 / 11.8 /  154.4   neighbour 165.7, 145.4; remote flag 128.2, 126.9 (6 logs)
+  rdma busy    512:  272.9 / 17.2 /  270.3   neighbour 272.9, 257.8; remote flag 236.8, 236.2 (6 logs)
+
+Settings given, as printed by the programs (logs)
+    6 x rdma both: GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=4* MOE_ONLY=direct* MOE_SIZES=1* MOE_REPS=400* LOOM_LAND_CTL=keep* MOE_PATHS=both* MOE_NEAR_X=1*
+    6 x rdma busy: GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=4* MOE_ONLY=direct* MOE_SIZES=1* MOE_REPS=400* LOOM_LAND_CTL=keep* MOE_PATHS=both* MOE_NEAR_X=20*
+    6 x rdma local: GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=4* MOE_ONLY=direct* MOE_SIZES=1* MOE_REPS=400* LOOM_LAND_CTL=keep* MOE_PATHS=local* MOE_NEAR_X=1*
+    6 x rdma remote: GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=4* MOE_ONLY=direct* MOE_SIZES=1* MOE_REPS=400* LOOM_LAND_CTL=keep* MOE_PATHS=remote* MOE_NEAR_X=1*
+== 11:24:59 LOCAL RUN END /home/harshanavkis/loom-experiments/hacc/20261226_1001_local

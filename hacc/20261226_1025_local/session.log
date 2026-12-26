@@ -1,0 +1,57 @@
+== 11:25:01 folder /home/harshanavkis/loom-experiments/hacc/20261226_1025_local, 154 min left
+== 11:25:02 loom: 154 min left
+LOCAL LOOM remote_1: PASS
+LOCAL LOOM local_1: PASS
+LOCAL LOOM both_1: PASS
+LOCAL LOOM busy_1: PASS
+LOCAL LOOM remote_2: PASS
+LOCAL LOOM local_2: PASS
+LOCAL LOOM both_2: PASS
+LOCAL LOOM busy_2: PASS
+LOCAL LOOM remote_3: PASS
+LOCAL LOOM local_3: PASS
+LOCAL LOOM both_3: PASS
+LOCAL LOOM busy_3: PASS
+SERVER RESTORED
+24 logs, wrong words or failed sizes: 0. Whole round = dispatch + experts + combine, us, median over runs and both GPUs (lowest-highest). Two GPUs only: the other GPU is neighbour AND remote
+
+ tokens | LOOM remote (12-25)      local                  both                     | RDMA remote (12-25)      local                  both                     | Loom against RDMA
+     16 | 40.3 (39.6-44.2) [40.0]  25.1 (24.9-25.3)       42.6 (42.1-43.5)         | - [45.7]                 -                      -                        | remote +nan %, local +nan %, both +nan %
+     32 | 52.0 (50.3-54.3) [51.3]  25.7 (25.6-26.1)       54.5 (53.3-56.5)         | - [59.8]                 -                      -                        | remote +nan %, local +nan %, both +nan %
+     64 | 79.0 (73.7-83.6) [78.7]  26.8 (26.4-27.4)       81.8 (76.6-87.4)         | - [89.8]                 -                      -                        | remote +nan %, local +nan %, both +nan %
+    128 | 131.1 (124.1-137.7) [130.8] 31.9 (31.5-32.3)       137.3 (129.1-145.1)      | - [151.8]                -                      -                        | remote +nan %, local +nan %, both +nan %
+    256 | 221.9 (220.8-222.1) [221.7] 39.5 (39.2-40.0)       225.9 (224.8-227.6)      | - [259.5]                -                      -                        | remote +nan %, local +nan %, both +nan %
+    512 | 403.3 (394.5-411.5) [403.4] 55.4 (55.0-55.6)       419.4 (407.9-429.2)      | - [473.5]                -                      -                        | remote +nan %, local +nan %, both +nan %
+
+Parts of a round, median us: dispatch / experts / combine; neighbour / remote flag = its rows and flag are here (dispatch, combine; the first version of the programs did not print the remote flag); busy = both, every row for the neighbour s
+  loom remote   16:   18.6 /  4.9 /   16.9
+  loom remote   32:   24.4 /  5.0 /   22.8
+  loom remote   64:   36.5 /  5.4 /   37.0
+  loom remote  128:   62.1 /  6.1 /   62.8
+  loom remote  256:  106.2 /  7.2 /  108.6
+  loom remote  512:  193.9 /  8.5 /  200.5
+  loom local    16:    8.8 /  6.7 /    9.5   neighbour   8.8,   4.6
+  loom local    32:    9.1 /  6.8 /    9.9   neighbour   9.1,   4.9
+  loom local    64:    9.7 /  6.5 /   10.8   neighbour   9.7,   5.8
+  loom local   128:   11.8 /  7.0 /   13.2   neighbour  11.8,   8.0
+  loom local   256:   15.1 /  7.8 /   16.5   neighbour  15.1,  11.2
+  loom local   512:   20.3 / 11.2 /   23.8   neighbour  20.3,  17.4
+  loom both     16:   17.9 /  6.7 /   17.7   neighbour   8.9,   5.6; remote flag  18.1,  13.1 (6 logs)
+  loom both     32:   23.6 /  6.7 /   24.2   neighbour   8.8,   5.7; remote flag  23.8,  19.2 (6 logs)
+  loom both     64:   37.1 /  7.2 /   37.8   neighbour  11.6,   6.5; remote flag  37.5,  32.4 (6 logs)
+  loom both    128:   62.8 /  9.8 /   65.1   neighbour  14.2,   9.0; remote flag  63.1,  58.1 (6 logs)
+  loom both    256:  105.6 / 11.0 /  109.2   neighbour  14.8,  13.2; remote flag 105.8, 101.5 (6 logs)
+  loom both    512:  194.6 / 18.0 /  205.9   neighbour  23.1,  19.3; remote flag 194.9, 192.7 (6 logs)
+  loom busy     16:   49.6 /  6.7 /   49.5   neighbour  49.6,  44.2; remote flag  28.6,  25.8 (6 logs)
+  loom busy     32:   56.0 /  6.7 /   53.8   neighbour  56.0,  48.5; remote flag  36.6,  31.1 (6 logs)
+  loom busy     64:   65.3 /  7.8 /   64.7   neighbour  65.3,  58.4; remote flag  51.9,  46.2 (6 logs)
+  loom busy    128:  109.5 /  8.8 /  101.5   neighbour 109.5,  94.7; remote flag  74.7,  68.7 (6 logs)
+  loom busy    256:  166.6 / 10.9 /  159.8   neighbour 166.6, 151.3; remote flag 120.5, 114.0 (6 logs)
+  loom busy    512:  265.3 / 16.6 /  272.7   neighbour 265.3, 259.5; remote flag 212.8, 207.6 (6 logs)
+
+Settings given, as printed by the programs (logs)
+    6 x loom both: LOOM_LAND_CTL=keep* MOE_ONLY=store* MOE_SIZES=1* MOE_REPS=400* MOE_STORE_GROUPS=4* MOE_PATHS=both* MOE_NEAR_X=1*
+    6 x loom busy: LOOM_LAND_CTL=keep* MOE_ONLY=store* MOE_SIZES=1* MOE_REPS=400* MOE_STORE_GROUPS=4* MOE_PATHS=both* MOE_NEAR_X=20*
+    6 x loom local: LOOM_LAND_CTL=keep* MOE_ONLY=store* MOE_SIZES=1* MOE_REPS=400* MOE_STORE_GROUPS=4* MOE_PATHS=local* MOE_NEAR_X=1*
+    6 x loom remote: LOOM_LAND_CTL=keep* MOE_ONLY=store* MOE_SIZES=1* MOE_REPS=400* MOE_STORE_GROUPS=4* MOE_PATHS=remote* MOE_NEAR_X=1*
+== 11:31:53 LOCAL RUN END /home/harshanavkis/loom-experiments/hacc/20261226_1025_local

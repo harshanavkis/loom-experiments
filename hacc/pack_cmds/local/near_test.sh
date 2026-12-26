@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Does a kernel reach the memory of the OTHER process's GPU over the direct link (Coyote gpu/near.hpp)? No FPGA, no driver of ours, nothing to restore: near_test.sh   (tmux on clara; server booked; the owner logs in once)
+# Compiles gpu_p2p_local of Coyote's working tree on the server (~30 s), then gpu_p2p_local two 0 1 (one process, the reference of the day) and 3 passes of gpu_p2p_local fd 0 1 (two processes). Folder <now>_near
+set -u; H=$HOME/loom-experiments/hacc; C=${C:-/scratch/harshanavkis/loom-proj/Coyote}; G=hacc-gpu-u55c-01; O="-o BatchMode=yes -o ConnectTimeout=20"; X=/tmp/hunnibhavi_near; R=$H/$(date -u +%Y%m%d_%H%M)_near; mkdir -p $R; ln -sfn $R $H/pack_cmds/local/last_near
+say() { echo "== $(TZ=Europe/Zurich date +%T) $*"; }; clean() { tr -d '\r' | grep -vE '^\||^\+-|^$'; }; exec > >(tee $R/session.log) 2>&1
+say "waiting for the login on $G"; until timeout 40 ssh -n $O $G 'test -r ~/.ssh/authorized_keys && echo LOGIN_OK' 2> /dev/null | grep -q LOGIN_OK; do sleep 10; done; say "login works"
+timeout 40 ssh -n $O $G 'uptime; echo "others: $(who | awk -v m=$(id -un) "\$1 != m" | wc -l)"; lsmod | grep -c ^loom_coyote; ls /opt | grep rocm; /opt/rocm-6.3.3/bin/rocm-smi --showpids 2> /dev/null | grep -iE "pid|no kfd" | head -5' 2> /dev/null | clean | tee $R/before.log
+# This test uses the GPUs only (no card, no driver): an idle login of somebody else is no reason to stop, a program of theirs or a busy GPU is
+timeout 60 ssh -n $O $G 'echo "programs of others: $(ps -eo uid=,comm= | awk -v i=$(id -u) "\$1 > 60000 && \$1 != 65534 && \$1 != i {print \$2}" | grep -vcE "^(systemd|\(sd-pam\)|dbus-daemon|pipewire.*|sshd|bash|zsh|tmux.*)$")"; echo "busy GPUs: $(/opt/rocm-6.3.3/bin/rocm-smi --showuse 2> /dev/null | grep "GPU use" | grep -vcE ": 0$")"' 2> /dev/null | clean | tee -a $R/before.log
+grep -q '^programs of others: 0$' $R/before.log && grep -q '^busy GPUs: 0$' $R/before.log || { say "NOT STARTED: somebody else uses the server"; exit 1; }
+tar -C $C --exclude='build*' --exclude='*.pre_*' -cf - sw examples/loom_switch/gpu examples/loom_switch/sw/src/loom_switch.hpp | ssh $O $G "rm -rf $X; mkdir -m 700 $X; tar -C $X -xf -" 2> /dev/null
+timeout 200 ssh -n $O $G "cd $X/examples/loom_switch/gpu && make -j4 ROCM=/opt/rocm-6.3.3 MARCH=znver2 OUT=out out/gpu_p2p_local > m.log 2>&1; echo make rc \$?; grep -E ' error|\*\*\*' m.log | head" 2> /dev/null | clean | tee $R/build.log
+run() { timeout 100 ssh -n $O $G "cd $X/examples/loom_switch/gpu/out && LD_LIBRARY_PATH=.:/opt/rocm-6.3.3/lib timeout 90 ./gpu_p2p_local $2; echo rc \$?" 2>&1 | clean > $R/$1.log; say "$1: $(grep -E '^P2P|^rc|^FAIL' $R/$1.log | tr '\n' ';')"; }
+grep -q 'make rc 0' $R/build.log && { run two "two 0 1"; for k in 1 2 3; do run fd_$k "fd 0 1 $((18930 + k))"; done; grep -h 'both at once' $R/two.log; grep -hE '^ok   near|^FAIL|MTYPE_UC|mapped for the GPU' $R/fd_1.log; }
+timeout 40 ssh -n $O $G "sudo -n dmesg 2> /dev/null | tail -n 80" 2> /dev/null | grep -iE 'amdgpu.*(fault|reset|hang|timeout|error)|kernel BUG|Oops' | tail -5; timeout 40 ssh -n $O $G "rm -rf $X" 2> /dev/null > /dev/null; say "NEAR TEST END $R"

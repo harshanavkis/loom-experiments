@@ -1,0 +1,55 @@
+settings of gpu_moe (* = given, all others = default): GPU=0* LOOM_DEV=loom_fpga* LOOM_DEV_RX=same card LOOM_RING_VRAM=0 LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep* MOE_ONLY=store* MOE_T=all MOE_SIZES=1* MOE_REPS=400* MOE_CHUNKS=1 MOE_PIECE=262144 MOE_PAR=0 MOE_QUEUES=1 MOE_STORE_GROUPS=4* MOE_TXWIN=32 MOE_PREWRITE=0 MOE_EARLY=0 MOE_PAD=0 MOE_PADPRE=0 MOE_PADOFF=0 MOE_ONEFENCE=1 MOE_MERGE=0 MOE_MARKS=1 MOE_COARSE=0 MOE_HOSTRX=0 MOE_BACK=1 MOE_SLEEP=0 MOE_SYNC_SLEEP=0 MOE_LIM_MS=2000 MOE_DIAG=0 MOE_CURVE=0 MOE_OFF_DST=0 MOE_OFF_SRC=0 MOE_ONEWAY=-1 MOE_SKEW=0 MOE_ADDR=0 MOE_PATHS=both* MOE_NEAR_EACH=0 MOE_NEAR_X=20*
+ok   SDMA queue 0, doorbell slot 256
+Queue pair: 
+Local: : QPN 0x000001, PSN 0x2a4d8b, VADDR 000072e700000000, SIZE 0000000000100000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0x4ff37f, VADDR 000079aec0000000, SIZE 0000000000100000, IP 0x0afd4a72
+Client registered
+receive region 0x72e78ae00000, 6208 KiB, the card sees it at 0x72e6c0000000
+route: sends and receives through loom_fpga (network)
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: window mapped with MTYPE_UC: 8388608 bytes at 0x72e680000000 (GEM handle 1, placed by one submission)
+ok   window mapped for the GPU and its copy engines: 8388608 bytes at 0x72e600000000
+program gpu_moe; the card's LAND_CTL (CSR 256) = 12, packet limit (TX_CTL) 32
+rank 0, GPU 0, card loom_fpga: tokens of 8192 B; DIN, CIN in GPU memory the card writes, activations and expert results in ordinary GPU memory
+packet limit 32, pack copy piece 256 KiB, 1 chunks
+store: 4 work-groups (16 waves) store
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: the neighbour's memory mapped with MTYPE_UC: 8388608 bytes at 0x72e5c0000000 (GEM handle 3, placed by one submission)
+ok   the neighbour's memory mapped for the GPU: 8388608 bytes at 0x72e540000000
+paths both: the neighbour's rows by 60 work-groups' stores over the direct link (one write-back before the flag); two GPUs only: the other GPU is neighbour AND remote
+test: every row for the neighbour is stored 20 times (MOE_NEAR_X)
+ok   Loom MoE store  16 tokens a GPU (  9 out,   9 in, 8 KiB a token): dispatch p50    50.4 us, combine    48.6 us, together    99.0 us (experts 6.6; gather 0.0); wrong words 0
+     phases store  16 (p50 us from both ready; this GPU sends 9 rows, gets 9): handshake 6.7 | gather 0.0, commands written 21.4, released 22.1, doorbell 22.1 | other's first word here 21.1, last word 24.3, flag 32.2
+     experts in parts store  16: barrier and fence 2.4, rows (work-group 0) 2.9, barrier 1.3 us
+     quarters store  16: rows np/4 21.6, np/2 22.4, 3np/4 23.0
+     paths Loom both  16: remote 9 out 9 in, neighbour 3 out 3 in, own 4 | the neighbour's rows and flag here after 50.4 us (mine out 45.9) in dispatch, 43.4 (41.3) in combine; the remote flag after 32.5, 26.7
+ok   Loom MoE store  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    61.9 us, combine    55.5 us, together   117.4 us (experts 7.4; gather 0.0); wrong words 0
+     phases store  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 5.6 | gather 0.0, commands written 30.6, released 31.2, doorbell 31.2 | other's first word here 28.6, last word 31.7, flag 43.8
+     experts in parts store  32: barrier and fence 2.4, rows (work-group 0) 3.4, barrier 1.3 us
+     quarters store  32: rows np/4 29.1, np/2 29.8, 3np/4 30.4
+     paths Loom both  32: remote 18 out 17 in, neighbour 6 out 8 in, own 8 | the neighbour's rows and flag here after 61.9 us (mine out 52.0) in dispatch, 50.4 (48.8) in combine; the remote flag after 44.2, 33.0
+ok   Loom MoE store  64 tokens a GPU ( 39 out,  33 in, 8 KiB a token): dispatch p50    72.2 us, combine    65.3 us, together   137.4 us (experts 7.2; gather 0.0); wrong words 0
+     phases store  64 (p50 us from both ready; this GPU sends 39 rows, gets 33): handshake 5.6 | gather 0.0, commands written 46.1, released 46.7, doorbell 46.7 | other's first word here 45.3, last word 48.0, flag 56.8
+     experts in parts store  64: barrier and fence 2.4, rows (work-group 0) 3.7, barrier 0.8 us
+     quarters store  64: rows np/4 45.8, np/2 46.4, 3np/4 47.0
+     paths Loom both  64: remote 39 out 33 in, neighbour 10 out 17 in, own 15 | the neighbour's rows and flag here after 72.2 us (mine out 57.1) in dispatch, 59.2 (57.9) in combine; the remote flag after 57.1, 48.6
+ok   Loom MoE store 128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50   114.9 us, combine   102.9 us, together   217.8 us (experts 8.5; gather 0.0); wrong words 0
+     phases store 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 5.6 | gather 0.0, commands written 70.4, released 71.0, doorbell 71.0 | other's first word here 69.4, last word 72.3, flag 80.6
+     experts in parts store 128: barrier and fence 2.4, rows (work-group 0) 4.8, barrier 1.3 us
+     quarters store 128: rows np/4 69.9, np/2 70.6, 3np/4 71.4
+     paths Loom both 128: remote 77 out 67 in, neighbour 23 out 36 in, own 28 | the neighbour's rows and flag here after 114.9 us (mine out 73.8) in dispatch, 96.0 (94.7) in combine; the remote flag after 81.0, 73.6
+ok   Loom MoE store 256 tokens a GPU (133 out, 132 in, 8 KiB a token): dispatch p50   171.5 us, combine   160.5 us, together   332.0 us (experts 10.7; gather 0.0); wrong words 0
+     phases store 256 (p50 us from both ready; this GPU sends 133 rows, gets 132): handshake 7.8 | gather 0.0, commands written 112.8, released 113.4, doorbell 113.4 | other's first word here 112.5, last word 115.2, flag 122.4
+     experts in parts store 256: barrier and fence 2.4, rows (work-group 0) 6.7, barrier 1.4 us
+     quarters store 256: rows np/4 113.0, np/2 113.6, 3np/4 114.4
+     paths Loom both 256: remote 133 out 132 in, neighbour 59 out 64 in, own 64 | the neighbour's rows and flag here after 171.5 us (mine out 143.5) in dispatch, 152.0 (150.9) in combine; the remote flag after 123.0, 114.2
+ok   Loom MoE store 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   269.9 us, combine   273.0 us, together   542.9 us (experts 16.3; gather 0.0); wrong words 0
+     phases store 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 10.4 | gather 0.0, commands written 205.1, released 205.9, doorbell 205.9 | other's first word here 204.2, last word 206.9, flag 209.1
+     experts in parts store 512: barrier and fence 2.4, rows (work-group 0) 12.0, barrier 2.1 us
+     quarters store 512: rows np/4 204.6, np/2 205.3, 3np/4 205.9
+     paths Loom both 512: remote 264 out 249 in, neighbour 105 out 119 in, own 143 | the neighbour's rows and flag here after 269.9 us (mine out 242.2) in dispatch, 260.5 (259.2) in combine; the remote flag after 209.4, 209.4
+GPU MOE PASS (rank 0)
+ERROR: Failed to send close connection request to the server
+Successfully closed connection to the server
+Successfully closed connection to the server
+rc 0

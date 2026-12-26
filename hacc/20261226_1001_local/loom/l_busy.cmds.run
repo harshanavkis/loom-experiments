@@ -1,0 +1,3 @@
+# Do the two paths disturb each other? As l_loom.cmds' "both", but every row for the neighbour is stored 20 times (MOE_NEAR_X=20), so the direct link is busy during the whole remote transfer; and "both" with the same program. After l_loom.cmds (functions)
+rm -f "$OUT/STOP"; scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_moe; md5sum $W/gpu_moe"
+for k in 4 5 6; do for x in "remote 1 remote" "both 1 both" "both 20 busy"; do set -- $x; lp ${3}_$k "MOE_PATHS=$1 MOE_NEAR_X=$2 MOE_SIZES=1 MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400"; done; done; st; say "LOOM BUSY DONE"

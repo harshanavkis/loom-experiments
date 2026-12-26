@@ -1,0 +1,14 @@
+# Local plus remote traffic in one MoE round, Loom's side (README 3.24): GPU stores (its best up to 512 tokens), the remote tokens of 12-25, MOE_PATHS = remote only (must match 3.22), local only, both, busy (both, every row for the neighbour stored 20 times: the direct link stays busy); 16 .. 512 tokens a GPU, 3 passes. LAND_CTL 12, PACK on (gpu_pair_run.sh)
+rm -f "$OUT/STOP"; go() { [ ! -f "$OUT/STOP" ]; }; stop() { echo "$*" > "$OUT/STOP"; say "STOP: $*"; }; link() { ! st | grep -q 'STRM down: 1' || { stop "link down after $1"; return 1; }; }
+go && { scp -q -o BatchMode=yes $GST/gpu_moe $G:$W/.n && on "chmod 755 $W/.n && mv -f $W/.n $W/gpu_moe; md5sum $W/gpu_moe" || stop "copy failed"; }
+two() { # two <log prefix> <program and mode> <settings>: both processes in ONE login; GPU 0's starts once GPU 1's listens (12-26: a slow login made a run fail)
+    PORT=$((PORT + 10)); local E="$3 LD_LIBRARY_PATH=$W:/opt/rocm-6.3.3/lib"
+    T=130 on "cd $W && { env $E LOOM_DEV=loom_fpgab GPU=1 timeout 100 ./$2 server $PORT > .l1 2>&1; echo rc \$? >> .l1; } & cd $W; for i in \$(seq 200); do ss -ltnH 'sport = :$PORT' | grep -q . && break; sleep 0.1; done; env $E LOOM_DEV=loom_fpga GPU=0 timeout 95 ./$2 127.0.0.1 $PORT > .l0 2>&1; echo rc \$? >> .l0; wait; echo @@0; cat .l0; echo @@1; cat .l1" |
+        awk -v a="$OUT/$1.gpu0.log" -v b="$OUT/$1.gpu1.log" '/^@@[01]$/ { f = $0 == "@@0" ? a : b; next } f { print > f }'; }
+lp() { # lp <name> <settings>
+    two "loom_$1" gpu_moe "$2"
+    grep -q 'GPU MOE PASS' "$OUT/loom_$1.gpu0.log" && grep -q 'GPU MOE PASS' "$OUT/loom_$1.gpu1.log" && echo "LOCAL LOOM $1: PASS" || { echo "LOCAL LOOM $1: FAIL $(grep -hE '^FAIL|STOPPED|rc [1-9]' "$OUT"/loom_$1.gpu?.log | head -2 | cut -c1-170 | tr '\n' '|')"; return 1; }; }
+if go; then for k in 1 2 3; do for x in "remote 1 remote" "local 1 local" "both 1 both" "both 20 busy"; do set -- $x; p=$3; lp ${p}_$k "MOE_PATHS=$1 MOE_NEAR_X=$2 MOE_SIZES=1 MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400" || { stop "loom $p"; break 2; }; done; link moe || break; done; fi
+# remote only: the program of 12-25 (hacc-gpu-stage-rd16) against today's, in turn, 5 passes
+if go && scp -q -o BatchMode=yes /scratch/harshanavkis/loom-proj/hacc-gpu-stage-rd16/gpu_moe $G:$W/gpu_moe_1225 && on "chmod 755 $W/gpu_moe_1225; md5sum $W/gpu_moe_1225"; then M="MOE_SIZES=1 MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_REPS=400"
+    for k in 1 2 3 4 5; do two loom_old_$k gpu_moe_1225 "$M"; two loom_new_$k gpu_moe "$M"; echo "OLD NEW $k: $(grep -l 'GPU MOE PASS' "$OUT"/loom_{old,new}_$k.gpu?.log | wc -l) of 4 passed"; done; fi; st; say "LOCAL LOOM DONE"
