@@ -1,0 +1,46 @@
+== 13:21:29 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 13:24:41 NO small pings (gpu_pair_cold.sh, 12-26): does the first traffic after programming arrive?
+== 13:24:41 cards held
+== 13:24:41 commands c2_cold_soak.cmds
+a7efd6dfaef0a9a99ababc97311f74c8  /tmp/hunnibhavi_loom/gpu_moe
+PACK 1 on both cards
+7947068b0dbbab96c1bbcb7093213897  libcoyote.so
+before any traffic: loom_sysfs_0 TX pkgs: 0;ARP TX pkgs: 0;IBV RX pkgs: 0;IBV TX pkgs: 0;
+before any traffic: loom_sysfsb_0 TX pkgs: 0;ARP TX pkgs: 0;IBV RX pkgs: 0;IBV TX pkgs: 0;
+78238467452115dfa86264744c7576c8  libloom_rccl.so
+6d86b4ceb414747455063ff8b4126cdd  rccl_check
+a7efd6dfaef0a9a99ababc97311f74c8  gpu_moe
+== 13:24:52 SOAK START, until 13:46
+== 13:27:45 SOAK so far: 20 checks, 2 MoE runs, 2 min
+SOAK: 31 whole RCCL checks with RCCL's defaults, 3 MoE runs of 20,000 rounds, 0 failed logins, in 4 min
+   loom_sysfs_0: ROCE RX pkgs: 191680064 ROCE TX pkgs: 191680060 PSN drop cnt: 1 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 191680064 ROCE TX pkgs: 191680060 PSN drop cnt: 0 Retrans cnt: 1 STRM down: 0 
+   Oops/BUG 0
+== 13:29:17 SOAK DONE
+== 13:29:17 commands c2_cold_soak.cmds END
+== 13:29:18 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 13:31:13 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261226_1215_cold/c2_cold_soak)

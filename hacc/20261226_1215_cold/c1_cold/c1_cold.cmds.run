@@ -1,0 +1,2 @@
+# Cold start without pings: the old library, then the new one, twice each way round (the switch knows both cards after the first success)
+on "mkdir -p $W/old"; scp -q -o BatchMode=yes $GST/oldlib/libcoyote.so $G:$W/old/ && scp -q -o BatchMode=yes ~/loom-experiments/hacc/pack_cmds/local/cold.sh $G:$W/ && T=58 on "bash $W/cold.sh old old new new" | tee "$OUT/cold.txt"; say "COLD DONE"

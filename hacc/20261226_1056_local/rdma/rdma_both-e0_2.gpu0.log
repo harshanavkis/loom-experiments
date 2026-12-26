@@ -1,0 +1,49 @@
+settings of gpu_rdma (* = given, all others = default): GPU=0* LOOM_DEV=loom_fpga* GPU_RDMA_BATCH=1* GPU_RDMA_UC=1* GPU_RDMA_PAR=4* GPU_RDMA_ONE=0 GPU_RDMA_SMALL=0 GPU_RDMA_HOST=0 GPU_RDMA_AREA=0 GPU_RDMA_WAIT=0 GPU_RDMA_MIX=0 BI_MIB=512 MOE_ONLY=direct* MOE_T=all MOE_SIZES=1* MOE_REPS=400* MOE_CHUNKS=1 MOE_MARKS=1 MOE_ONEFENCE=1 LOOM_RING_VRAM=0 LOOM_SDMA_QTYPE=default LOOM_FLUSH_GAP=0 LOOM_LAND_CTL=keep* MOE_PATHS=both* MOE_NEAR_EACH=0 MOE_NEAR_X=1 GPU_RDMA_EACH=0*
+program gpu_rdma, mode moe; the card's LAND_CTL (CSR 256) = 12
+Queue pair: 
+Local: : QPN 0x000000, PSN 0x6d614c, VADDR 00007c2ce5200000, SIZE 0000000000e00000, IP 0x0afd4a70
+Remote: : QPN 0x000000, PSN 0xa88345, VADDR 0000783496e00000, SIZE 0000000000e00000, IP 0x0afd4a72
+Client registered
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: window mapped with MTYPE_UC: 4096 bytes at 0x7c2bc0000000 (GEM handle 1, placed by one submission)
+ok   the card's command page mapped for the GPU: 4096 bytes at 0x7c2b40000000
+command page UNCACHED: 8 lanes store a command at once, no write-back
+rank 0, GPU 0, card loom_fpga, ctid 0: my buffer 0x7c2ce5200000, the other's 0x783496e00000; data released once a batch (GPU_RDMA_BATCH=1)
+ok   uc: /dev/dri/renderD128 open 1 time(s) in this process, using fd 7
+ok   uc: the neighbour's memory mapped with MTYPE_UC: 8388608 bytes at 0x7c2b00000000 (GEM handle 3, placed by one submission)
+ok   the neighbour's memory mapped for the GPU: 8388608 bytes at 0x7c2a80000000
+paths both: the neighbour's rows by 60 work-groups' stores over the direct link (one write-back before the flag); two GPUs only: the other GPU is neighbour AND remote
+ok   RDMA MoE direct  16 tokens a GPU (  9 out,   9 in, 8 KiB a token): dispatch p50    14.4 us, combine    26.9 us, together    41.3 us (experts 6.2; copies into registered memory 0.0 + 0.0 us); 2800 commands, FIFO waits 0; wrong words 0
+     phases direct  16 (p50 us from both ready; this GPU sends 9 rows, gets 9): handshake 18.7 | gather 0.0, data commands posted 11.4, flag posted 13.3 | other's first word here 10.2, last word 13.1, flag 14.4
+     experts in parts direct  16: barrier and fence 2.1, rows (work-group 0) 2.9, barrier 1.3 us
+     quarters direct  16: rows np/4 10.7, np/2 11.4, 3np/4 12.3
+     paths RDMA both  16: remote 9 out 9 in, neighbour 3 out 3 in, own 4 | the neighbour's rows and flag here after 9.0 us (mine out 7.8) in dispatch, 8.3 (2.9) in combine; the remote flag after 14.6, 22.1
+ok   RDMA MoE direct  32 tokens a GPU ( 18 out,  17 in, 8 KiB a token): dispatch p50    19.8 us, combine    35.7 us, together    55.5 us (experts 6.2; copies into registered memory 0.0 + 0.0 us); 3600 commands, FIFO waits 0; wrong words 0
+     phases direct  32 (p50 us from both ready; this GPU sends 18 rows, gets 17): handshake 19.2 | gather 0.0, data commands posted 15.7, flag posted 17.8 | other's first word here 14.6, last word 19.4, flag 19.8
+     experts in parts direct  32: barrier and fence 2.1, rows (work-group 0) 2.9, barrier 1.3 us
+     quarters direct  32: rows np/4 15.0, np/2 15.7, 3np/4 16.5
+     paths RDMA both  32: remote 18 out 17 in, neighbour 6 out 8 in, own 8 | the neighbour's rows and flag here after 9.1 us (mine out 7.8) in dispatch, 11.0 (3.2) in combine; the remote flag after 20.0, 31.2
+ok   RDMA MoE direct  64 tokens a GPU ( 39 out,  33 in, 8 KiB a token): dispatch p50    33.9 us, combine    56.8 us, together    90.7 us (experts 7.0; copies into registered memory 0.0 + 0.0 us); 6000 commands, FIFO waits 0; wrong words 0
+     phases direct  64 (p50 us from both ready; this GPU sends 39 rows, gets 33): handshake 13.9 | gather 0.0, data commands posted 24.6, flag posted 26.6 | other's first word here 24.2, last word 33.3, flag 33.9
+     experts in parts direct  64: barrier and fence 2.1, rows (work-group 0) 3.8, barrier 1.1 us
+     quarters direct  64: rows np/4 24.6, np/2 25.6, 3np/4 26.7
+     paths RDMA both  64: remote 39 out 33 in, neighbour 10 out 17 in, own 15 | the neighbour's rows and flag here after 9.4 us (mine out 8.2) in dispatch, 13.9 (4.3) in combine; the remote flag after 33.9, 51.8
+ok   RDMA MoE direct 128 tokens a GPU ( 77 out,  67 in, 8 KiB a token): dispatch p50    62.4 us, combine    93.3 us, together   155.7 us (experts 9.3; copies into registered memory 0.0 + 0.0 us); 10400 commands, FIFO waits 0; wrong words 0
+     phases direct 128 (p50 us from both ready; this GPU sends 77 rows, gets 67): handshake 18.7 | gather 0.0, data commands posted 41.8, flag posted 43.5 | other's first word here 40.5, last word 60.6, flag 62.4
+     experts in parts direct 128: barrier and fence 2.1, rows (work-group 0) 5.8, barrier 1.4 us
+     quarters direct 128: rows np/4 41.0, np/2 41.6, 3np/4 48.5
+     paths RDMA both 128: remote 77 out 67 in, neighbour 23 out 36 in, own 28 | the neighbour's rows and flag here after 10.6 us (mine out 9.3) in dispatch, 17.9 (6.4) in combine; the remote flag after 62.4, 87.7
+ok   RDMA MoE direct 256 tokens a GPU (133 out, 132 in, 8 KiB a token): dispatch p50   117.9 us, combine   137.3 us, together   255.2 us (experts 10.1; copies into registered memory 0.0 + 0.0 us); 16800 commands, FIFO waits 3763; wrong words 0
+     phases direct 256 (p50 us from both ready; this GPU sends 133 rows, gets 132): handshake 17.6 | gather 0.0, data commands posted 89.1, flag posted 90.7 | other's first word here 82.2, last word 115.4, flag 117.9
+     experts in parts direct 256: barrier and fence 2.1, rows (work-group 0) 6.7, barrier 1.4 us
+     quarters direct 256: rows np/4 82.7, np/2 83.4, 3np/4 89.0
+     paths RDMA both 256: remote 133 out 132 in, neighbour 59 out 64 in, own 64 | the neighbour's rows and flag here after 14.6 us (mine out 13.3) in dispatch, 15.7 (9.3) in combine; the remote flag after 117.9, 129.8
+ok   RDMA MoE direct 512 tokens a GPU (264 out, 249 in, 8 KiB a token): dispatch p50   227.5 us, combine   257.8 us, together   485.3 us (experts 15.7; copies into registered memory 0.0 + 0.0 us); 30800 commands, FIFO waits 14319; wrong words 0
+     phases direct 512 (p50 us from both ready; this GPU sends 264 rows, gets 249): handshake 2.6 | gather 0.0, data commands posted 198.7, flag posted 200.5 | other's first word here 195.0, last word 226.7, flag 227.5
+     experts in parts direct 512: barrier and fence 2.1, rows (work-group 0) 11.8, barrier 1.8 us
+     quarters direct 512: rows np/4 195.4, np/2 196.0, 3np/4 196.6
+     paths RDMA both 512: remote 264 out 249 in, neighbour 105 out 119 in, own 143 | the neighbour's rows and flag here after 25.8 us (mine out 18.2) in dispatch, 24.5 (14.7) in combine; the remote flag after 227.5, 245.6
+4 work-groups post the commands
+GPU RDMA moe PASS (rank 0)
+Successfully closed connection to the server
+rc 0

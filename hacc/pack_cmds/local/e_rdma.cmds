@@ -1,0 +1,5 @@
+# One write-back of the GPU's L2 instead of one a poster (GPU_RDMA_EACH=0, 12-26), RDMA: remote only, before (e1) and after (e0) in turn, 5 passes; both paths, 3; and are 2 or 8 posters now better than 4? Functions from r_rdma.cmds
+source <(sed '/^if go/,$d' ~/loom-experiments/hacc/pack_cmds/local/r_rdma.cmds)
+M="$uc MOE_SIZES=1 MOE_ONLY=direct MOE_REPS=400"
+if go && land 12 && rl probe probe "$uc"; then for k in 1 2 3 4 5; do for v in 1 0; do rl moe e${v}_$k "$M GPU_RDMA_PAR=4 GPU_RDMA_EACH=$v" || break 2; done; done
+    for k in 1 2 3; do for v in 1 0; do rl moe both-e${v}_$k "$M GPU_RDMA_PAR=4 GPU_RDMA_EACH=$v MOE_PATHS=both"; done; for p in 2 8; do rl moe e0-p${p}_$k "$M GPU_RDMA_PAR=$p GPU_RDMA_EACH=0"; done; done; fi; st; say "EACH RDMA DONE"

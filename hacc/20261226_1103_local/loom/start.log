@@ -1,0 +1,107 @@
+== 12:03:19 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 12:06:32 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 4 received, 20% packet loss, time 824ms
+5 packets transmitted, 4 received, 20% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+link checked
+PACK 1 on both cards
+LAND_CTL on the cards: 12 12 (wanted 12; 0 = this image has none)
+answering card loom_fpga run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+answering card loom_fpgab run 1:  1 B: 0 of 64 wrong; 2 B: 0 of 63 wrong; 4 B: 0 of 61 wrong; 8 B: 0 of 57 wrong; U1 STORES PASS (256 of 256 exact) LOOM BYTES PASS 
+== 12:06:56 cards held
+== 12:06:56 commands e_loom.cmds
+a7efd6dfaef0a9a99ababc97311f74c8  /tmp/hunnibhavi_loom/gpu_moe
+LOCAL LOOM e1_1: PASS
+LOCAL LOOM e0_1: PASS
+LOCAL LOOM e1_2: PASS
+LOCAL LOOM e0_2: PASS
+LOCAL LOOM e1_3: PASS
+LOCAL LOOM e0_3: PASS
+LOCAL LOOM e1_4: PASS
+LOCAL LOOM e0_4: PASS
+LOCAL LOOM e1_5: PASS
+LOCAL LOOM e0_5: PASS
+LOCAL LOOM both-e1_1: PASS
+LOCAL LOOM both-e0_1: PASS
+LOCAL LOOM e0-p2_1: PASS
+LOCAL LOOM e0-p8_1: PASS
+LOCAL LOOM e0-p16_1: PASS
+LOCAL LOOM both-e1_2: PASS
+LOCAL LOOM both-e0_2: PASS
+LOCAL LOOM e0-p2_2: PASS
+LOCAL LOOM e0-p8_2: PASS
+LOCAL LOOM e0-p16_2: PASS
+LOCAL LOOM both-e1_3: PASS
+LOCAL LOOM both-e0_3: PASS
+LOCAL LOOM e0-p2_3: PASS
+LOCAL LOOM e0-p8_3: PASS
+LOCAL LOOM e0-p16_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 45648531 ROCE TX pkgs: 45648529 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 45648531 ROCE TX pkgs: 45648529 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:08:14 EACH LOOM DONE
+== 12:08:14 commands e_loom.cmds END
+== 12:08:28 commands s_soak.cmds
+78238467452115dfa86264744c7576c8  libloom_rccl.so
+6d86b4ceb414747455063ff8b4126cdd  rccl_check
+a7efd6dfaef0a9a99ababc97311f74c8  gpu_moe
+== 12:08:47 SOAK START, until 13:46
+== 12:11:49 SOAK so far: 20 checks, 2 MoE runs, 3 min
+== 12:14:43 SOAK so far: 40 checks, 5 MoE runs, 5 min
+== 12:18:28 SOAK so far: 60 checks, 7 MoE runs, 9 min
+== 12:21:25 SOAK so far: 80 checks, 10 MoE runs, 12 min
+== 12:24:19 SOAK so far: 100 checks, 12 MoE runs, 15 min
+SOAK FAILED: RCCL after 112 good checks (cards stay loaded)
+SOAK: 112 whole RCCL checks with RCCL's defaults, 14 MoE runs of 20,000 rounds in 18 min
+   loom_sysfs_0: ROCE RX pkgs: 776776100 ROCE TX pkgs: 776776080 PSN drop cnt: 0 Retrans cnt: 1 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 776776100 ROCE TX pkgs: 776776080 PSN drop cnt: 1 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:27:09 SOAK DONE
+== 12:27:09 commands s_soak.cmds END
+== 12:30:22 commands s2_soak.cmds
+78238467452115dfa86264744c7576c8  libloom_rccl.so
+6d86b4ceb414747455063ff8b4126cdd  rccl_check
+a7efd6dfaef0a9a99ababc97311f74c8  gpu_moe
+== 12:30:25 SOAK START, until 13:46
+== 12:32:57 SOAK so far: 20 checks, 2 MoE runs, 2 min
+== 12:35:45 SOAK so far: 40 checks, 5 MoE runs, 5 min
+== 12:38:15 SOAK so far: 60 checks, 7 MoE runs, 7 min
+== 12:41:01 SOAK so far: 80 checks, 10 MoE runs, 10 min
+== 12:43:33 SOAK so far: 100 checks, 12 MoE runs, 13 min
+== 12:46:22 SOAK so far: 120 checks, 15 MoE runs, 15 min
+== 12:48:52 SOAK so far: 140 checks, 17 MoE runs, 18 min
+== 12:51:37 SOAK so far: 160 checks, 20 MoE runs, 21 min
+SOAK FAILED: RCCL after 161 good checks (cards stay loaded)
+SOAK: 161 whole RCCL checks with RCCL's defaults, 20 MoE runs of 20,000 rounds, 0 failed logins, in 21 min
+   loom_sysfs_0: ROCE RX pkgs: 1826310503 ROCE TX pkgs: 1826310473 PSN drop cnt: 10 Retrans cnt: 13 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 1826310503 ROCE TX pkgs: 1826310460 PSN drop cnt: 1 Retrans cnt: 10 STRM down: 0 
+   Oops/BUG 0
+== 12:52:10 SOAK DONE
+== 12:52:10 commands s2_soak.cmds END
+== 13:13:43 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 13:15:38 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261226_1103_local/loom)

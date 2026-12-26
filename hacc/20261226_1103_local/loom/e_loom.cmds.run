@@ -1,0 +1,5 @@
+# One write-back of the GPU's L2 instead of one a storing wave (MOE_STORE_EACH=0, 12-26), Loom: remote only, before (e1) and after (e0) in turn, 5 passes; both paths, 3; and are 2, 8 or 16 storing work-groups now better than 4? Functions from l_loom.cmds
+source <(sed '/^if go/,$d' ~/loom-experiments/hacc/pack_cmds/local/l_loom.cmds)
+M="MOE_SIZES=1 MOE_ONLY=store MOE_REPS=400"
+if go; then for k in 1 2 3 4 5; do for v in 1 0; do lp e${v}_$k "$M MOE_STORE_GROUPS=4 MOE_STORE_EACH=$v" || break 2; done; done
+    for k in 1 2 3; do for v in 1 0; do lp both-e${v}_$k "$M MOE_STORE_GROUPS=4 MOE_STORE_EACH=$v MOE_PATHS=both"; done; for p in 2 8 16; do lp e0-p${p}_$k "$M MOE_STORE_GROUPS=$p MOE_STORE_EACH=0"; done; done; fi; st; say "EACH LOOM DONE"

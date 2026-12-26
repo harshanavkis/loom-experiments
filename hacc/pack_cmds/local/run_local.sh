@@ -11,9 +11,10 @@ K=$(timeout 40 ssh -n -o BatchMode=yes -o ConnectTimeout=20 $G 'uname -r' 2> /de
 [ -n "${KEEP:-}" ] || bash $X/build_local.sh > $R/programs_build.log 2>&1; [ -n "${KEEP:-}" ] || { tail -4 $R/programs_build.log; tail -1 $R/programs_build.log | grep -q '^PROGRAMS OK' || { cat $R/programs_build.log; say "NOT STARTED: the programs"; exit 1; }; }; cp $NS/COMMIT $R/
 for p in $PARTS; do
     [ $(left) -ge 15 ] || { say "$p left out: $(left) min left"; continue; }; O=$R/$p; mkdir -p $O; say "$p: $(left) min left"
-    case $p in loom) st=hacc-stage-land1 b=1 f=l_loom;; rdma) st=hacc-stage-rdma-rd16 b=0 f=r_rdma;; esac; cp $X/$f.cmds $O/; [ -n "${STAY:-}" ] || echo 'say "all done: release"; touch "$OUT/release"' > $O/z_release.cmds      # STAY=1: the cards stay loaded for further .cmds files until somebody makes $O/release (or 6 min before the end)
+    case $p in loom) st=hacc-stage-land1 b=1 f=l_loom;; rdma) st=hacc-stage-rdma-rd16 b=0 f=r_rdma;; esac; c=CMDS_$p; for f in ${!c:-$f}; do cp $X/$f.cmds $O/; done;      # CMDS_loom="e_loom s_soak", CMDS_rdma=...: other command files, run in the order of their names
+    [ -n "${STAY:-}" ] || echo 'say "all done: release"; touch "$OUT/release"' > $O/z_release.cmds      # STAY=1: the cards stay loaded for further .cmds files until somebody makes $O/release (or 6 min before the end)
     timeout 40 ssh -n -o BatchMode=yes $G 'who; uptime' 2> /dev/null | grep -vE '^\||^\+-|^$' > $O/before.log      # who is logged in is written down, not a reason to stop (owner, 12-26: the booking is ours)
-    END="$E" OUT=$O DRV=$DRV DRVOPT="dmabuf_area=1" GST=$NS STAGE=$LP/$st BYTES=$b WINS= RDMA=0 HOLD=6 bash $H/gpu/gpu_pair_run.sh > $O/start.log 2>&1
-    grep -E '^LOCAL|NOT STARTED|FAILED|^SERVER|^STOP|== .*STOP' $O/start.log; grep -q '^SERVER RESTORED' $O/start.log || { say "the server was NOT restored after $p: stopping here"; break; }
+    END="$E" OUT=$O DRV=$DRV DRVOPT="dmabuf_area=1" GST=$NS STAGE=$LP/$st BYTES=$b WINS= RDMA=0 HOLD=${HOLD:-6} bash $H/gpu/gpu_pair_run.sh > $O/start.log 2>&1
+    grep -E '^LOCAL|^SOAK|NOT STARTED|FAILED|^SERVER|^STOP|== .*STOP' $O/start.log; grep -q '^SERVER RESTORED' $O/start.log || { say "the server was NOT restored after $p: stopping here"; break; }
 done
 python3 -I $X/table_local.py $R > $R/table.txt; cat $R/table.txt | cut -c1-240; say "LOCAL RUN END $R"

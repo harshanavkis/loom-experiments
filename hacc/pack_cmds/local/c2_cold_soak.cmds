@@ -1,0 +1,21 @@
+# Cold start without pings, NEW library only: unmodified RCCL ("send 0 -> 1" first) is the very first traffic between the cards; then the soak goes on with it until SOAK_END. PACK 1 and LAND_CTL 12 as gpu_pair_run.sh sets them (register writes, no traffic)
+source <(sed '/^if go/,$d' ~/loom-experiments/hacc/pack_cmds/local/l_loom.cmds)
+pack 1; for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs 256=12" > /dev/null; done; on "cd $W && md5sum libcoyote.so; for i in loom_sysfs_0 loom_sysfsb_0; do echo \"before any traffic: \$i \$(tr -s ' ' < /sys/kernel/\$i/cyt_attr_nstats | grep -E '^(TX|ARP TX|IBV)' | tr '\n' ';')\"; done" | tee "$OUT/cold.txt"
+# Endurance (12-26): RCCL as it is with its OWN defaults over Loom, the whole check (every operation, every value) again and again until SOAK_END; after every 8th check MoE with local plus remote traffic, 20,000 rounds, every word checked. A failure stops it, keeps logs
+# and counters, and the cards STAY LOADED for a look (loom-lost-packet-stuck: first ONE ping from the receiving card only; then CSR 67, the sender's packets under way). After e_loom.cmds (two). SOAK_EACH = MOE_STORE_EACH
+rm -f "$OUT/STOP"; scp -q -o BatchMode=yes $GST/{rccl_check,libloom_rccl.so} $G:$W/ && on "cd $W && md5sum libloom_rccl.so rccl_check gpu_moe"
+WL="30 44 67 69 70 91 97 98 112 113 114 116 118 122 125 126 127 131 134 135 137 207 256"; snap() { for d in loom_fpga loom_fpgab; do on "cd $W && LOOM_DEV=$d LD_LIBRARY_PATH=$W timeout 10 ./csrs $WL" > "$OUT/csr_$1.$d"; done; }
+RENV0=$RENV; RDEF=$(printf '%s\n' $RENV | grep -vE '^NCCL_(MAX|MIN)_.*NCHANNELS|^NCCL_BUFFSIZE' | tr '\n' ' ')
+# A login from clara that hangs is not a failure of Loom (12-26, 11:05 and 12:26): wait and do the run again, at most 10 times in a row; counted in lo
+lo=0; nologin() { grep -qsE 'banner exchange|^Connection (to|closed|reset|timed)|kex_exchange|Could not resolve' "$@"; }
+full() { local ok k; for k in 1 2 3 4 5 6 7 8 9 10; do RENV=$RDEF; RCCL_ENV="LOOM_RCCL_AREA=require RCCL_EXTRA=1" loom_rccl $1 67108864 > "$OUT/rccl_$1.summary"; ok=$?; RENV=$RENV0; nologin "$OUT"/rccl_$1.rank?.log || break; lo=$((lo + 1)); say "login failed ($lo), the check runs again"; sleep 10; done
+    [ $ok = 0 ] && ! grep -q '^FAIL' "$OUT"/rccl_$1.rank?.log; }
+moes() { local k; for k in 1 2 3 4 5 6 7 8 9 10; do : > "$OUT/soak_moe.gpu0.log"; : > "$OUT/soak_moe.gpu1.log"      # emptied first: an old log must not pass for a new one
+        two soak_moe gpu_moe "MOE_PATHS=both MOE_ONLY=store MOE_STORE_GROUPS=4 MOE_STORE_EACH=${SOAK_EACH:-0} MOE_T=128 MOE_REPS=20000"; [ -s "$OUT/soak_moe.gpu0.log" ] && break; lo=$((lo + 1)); say "login failed ($lo), MoE runs again"; sleep 10; done
+    [ "$(grep -l 'GPU MOE PASS' "$OUT"/soak_moe.gpu?.log | wc -l)" = 2 ]; }
+snap soak.0; m=0; q=0; bad=""; t0=$(date +%s); e=$(TZ=Europe/Zurich date -d "${SOAK_END:-13:46}" +%s); say "SOAK START, until ${SOAK_END:-13:46}"
+while [ $(date +%s) -lt $e ] && [ ! -f "$OUT/release" ] && [ ! -f "$OUT/endsoak" ]; do full soak && m=$((m + 1)) || { bad="RCCL after $m good checks"; break; }
+    [ $((m % 8)) != 0 ] || { moes && q=$((q + 1)) || { bad="MoE after $q good runs"; break; }; }
+    [ $((m % 20)) != 0 ] || say "SOAK so far: $m checks, $q MoE runs, $(( ($(date +%s) - t0) / 60 )) min"; done
+snap soak.1; [ -z "$bad" ] || { mkdir -p "$OUT/soak_fail"; cp "$OUT"/rccl_soak.* "$OUT"/soak_moe* "$OUT"/csr_soak.* "$OUT/soak_fail/" 2> /dev/null; echo "SOAK FAILED: $bad (cards stay loaded)"; }
+echo "SOAK: $m whole RCCL checks with RCCL's defaults, $q MoE runs of 20,000 rounds, $lo failed logins, in $(( ($(date +%s) - t0) / 60 )) min"; st; say "SOAK DONE"; [ -n "$bad" ] || touch "$OUT/release"

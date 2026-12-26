@@ -1,0 +1,66 @@
+== 11:56:43 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 11:59:51 small pings from the host port (without them the first packets can get lost)
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 3 received, 40% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+5 packets transmitted, 5 received, 0% packet loss, time 828ms
+== 11:59:56 cards held
+== 11:59:56 commands e_rdma.cmds
+17e9e4601a7b9602c390f7f750912a10  /tmp/hunnibhavi_loom/gpu_rdma
+LOCAL RDMA probe: PASS
+LOCAL RDMA e1_1: PASS
+LOCAL RDMA e0_1: PASS
+LOCAL RDMA e1_2: PASS
+LOCAL RDMA e0_2: PASS
+LOCAL RDMA e1_3: PASS
+LOCAL RDMA e0_3: PASS
+LOCAL RDMA e1_4: PASS
+LOCAL RDMA e0_4: PASS
+LOCAL RDMA e1_5: PASS
+LOCAL RDMA e0_5: PASS
+LOCAL RDMA both-e1_1: PASS
+LOCAL RDMA both-e0_1: PASS
+LOCAL RDMA e0-p2_1: PASS
+LOCAL RDMA e0-p8_1: PASS
+LOCAL RDMA both-e1_2: PASS
+LOCAL RDMA both-e0_2: PASS
+LOCAL RDMA e0-p2_2: PASS
+LOCAL RDMA e0-p8_2: PASS
+LOCAL RDMA both-e1_3: PASS
+LOCAL RDMA both-e0_3: PASS
+LOCAL RDMA e0-p2_3: PASS
+LOCAL RDMA e0-p8_3: PASS
+   loom_sysfs_0: ROCE RX pkgs: 37171206 ROCE TX pkgs: 37171204 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   loom_sysfsb_0: ROCE RX pkgs: 37171206 ROCE TX pkgs: 37171204 PSN drop cnt: 0 Retrans cnt: 0 STRM down: 0 
+   Oops/BUG 0
+== 12:01:15 EACH RDMA DONE
+== 12:01:15 commands e_rdma.cmds END
+== 12:01:15 commands z_release.cmds
+== 12:01:15 all done: release
+== 12:01:15 commands z_release.cmds END
+== 12:01:16 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 12:03:11 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261226_1056_local/rdma)

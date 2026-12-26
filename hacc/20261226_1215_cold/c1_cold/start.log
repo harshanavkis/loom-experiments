@@ -1,0 +1,53 @@
+== 13:15:44 program both cards
+HW_READY try 1
+program 1 rc 0
+program 2 rc 0
+a1: 0x913f x16 BAR4 0x000004c000000000 0x000004ffffffffff 0x000000000014220c
+81: 0x913f x16 BAR4 0x0000054000000000 0x0000057fffffffff 0x000000000014220c
+insmod a rc 0
+insmod b rc 0
+1 GiB pages: 16 free of 16
+a1: driver loom_coyote
+81: driver loom_coyoteb
+loom_sysfs_0 IP address: 0afd4a70, port: 0
+loom_sysfsb_0 IP address: 0afd4a72, port: 0
+/dev/loom_fpga_0_v0  /dev/loom_fpgab_0_v0
+UP_DONE
+== 13:18:57 NO small pings (gpu_pair_cold.sh, 12-26): does the first traffic after programming arrive?
+== 13:18:57 cards held
+== 13:18:57 commands c1_cold.cmds
+13:19:18 before any traffic
+   loom_sysfs_0 RX: 16;TX: 0;ARP RX: 0;ARP TX: 0;ICMP RX: 0;ICMP TX: 0;IBV RX: 0;IBV TX: 0;Retrans cnt: 0;
+   loom_sysfsb_0 RX: 15;TX: 0;ARP RX: 0;ARP TX: 0;ICMP RX: 0;ICMP TX: 0;IBV RX: 0;IBV TX: 0;Retrans cnt: 0;
+13:19:20 old library (d4214b4d), a1 sends first: rc 0 PINGPONG PASS 
+   loom_sysfs_0 RX: 8420;TX: 8402;ARP RX: 3;ARP TX: 2;ICMP RX: 0;ICMP TX: 0;IBV RX: 8400;IBV TX: 8400;Retrans cnt: 0;
+   loom_sysfsb_0 RX: 8419;TX: 8402;ARP RX: 3;ARP TX: 2;ICMP RX: 0;ICMP TX: 0;IBV RX: 8400;IBV TX: 8400;Retrans cnt: 0;
+   packets under way for ever: a1 0, 81 0
+13:19:22 old library (d4214b4d), a1 sends first: rc 0 PINGPONG PASS 
+   loom_sysfs_0 RX: 16821;TX: 16810;ARP RX: 3;ARP TX: 2;ICMP RX: 0;ICMP TX: 0;IBV RX: 16800;IBV TX: 16808;Retrans cnt: 8;
+   loom_sysfsb_0 RX: 16828;TX: 16818;ARP RX: 3;ARP TX: 2;ICMP RX: 0;ICMP TX: 0;IBV RX: 16808;IBV TX: 16816;Retrans cnt: 8;
+   packets under way for ever: a1 0, 81 0
+13:19:25 new library (7947068b), a1 sends first: rc 0 PINGPONG PASS 
+   loom_sysfs_0 RX: 25224;TX: 25211;ARP RX: 4;ARP TX: 3;ICMP RX: 0;ICMP TX: 0;IBV RX: 25200;IBV TX: 25208;Retrans cnt: 8;
+   loom_sysfsb_0 RX: 25231;TX: 25219;ARP RX: 4;ARP TX: 3;ICMP RX: 0;ICMP TX: 0;IBV RX: 25208;IBV TX: 25216;Retrans cnt: 8;
+   packets under way for ever: a1 0, 81 0
+13:19:27 new library (7947068b), a1 sends first: rc 0 PINGPONG PASS 
+   loom_sysfs_0 RX: 33626;TX: 33612;ARP RX: 5;ARP TX: 4;ICMP RX: 0;ICMP TX: 0;IBV RX: 33600;IBV TX: 33608;Retrans cnt: 8;
+   loom_sysfsb_0 RX: 33633;TX: 33620;ARP RX: 5;ARP TX: 4;ICMP RX: 0;ICMP TX: 0;IBV RX: 33608;IBV TX: 33616;Retrans cnt: 8;
+   packets under way for ever: a1 0, 81 0
+== 13:19:27 COLD DONE
+== 13:19:27 commands c1_cold.cmds END
+== 13:19:27 commands z_release.cmds
+== 13:19:27 commands z_release.cmds END
+== 13:19:28 down
+rmmod loom_coyoteb rc 0
+rmmod loom_coyote rc 0
+HW_READY try 1
+revert 1 rc 0
+revert 2 rc 0
+a1: 0x505c xclmgmt
+81: 0x505c xclmgmt
+modules 0
+Oops/BUG 0
+SERVER RESTORED
+== 13:21:23 PAIR RUN END (/home/harshanavkis/loom-experiments/hacc/20261226_1215_cold/c1_cold)
