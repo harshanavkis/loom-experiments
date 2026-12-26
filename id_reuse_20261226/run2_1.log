@@ -1,0 +1,9 @@
+settings of id_reuse: LOOM_DEV=loom_fpga, 1 packets lost first, address 10.0.0.77 (0x0a00004d), RDMA packets sent so far 0
+program 1: the connection that dies            thread  0:  1 packet(s) stored, sent  13 times (resends  12) | under way 1, acks 0, cycles waiting for the stack 0, draining 0, dropped 0
+program 2 gets threads 0, 1, 2; the dead connection had 0: REUSED
+program 2: a fresh ID (control)                thread  1:  1 packet(s) stored, sent  13 times (resends  12) | under way 2, acks 0, cycles waiting for the stack 0, draining 0, dropped 0
+program 2: the REUSED ID                       thread  0:  1 packet(s) stored, sent   1 times (resends   0) | under way 3, acks 0, cycles waiting for the stack 0, draining 0, dropped 0
+program 2: another fresh ID after that         thread  2:  1 packet(s) stored, sent  13 times (resends  12) | under way 4, acks 0, cycles waiting for the stack 0, draining 0, dropped 0
+ID REUSE: control 13, reused 1, fresh after it 13 (a healthy connection: 13 each) -> THE REUSED ID IS NOT CLEAN
+rc 0
+kernel lines since:

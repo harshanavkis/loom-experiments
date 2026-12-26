@@ -1,0 +1,31 @@
+== id_reuse 1
+settings of id_reuse: LOOM_DEV=loom_fpga, 1 packets lost first, address 10.0.0.77 (0x0a00004d), RDMA packets sent so f
+program 1: the connection that dies            thread  0:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2 gets threads 1, 2, 3; the dead connection had 0: not reused
+program 2: a fresh ID (control)                thread  2:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2: its first ID                        thread  1:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2: another fresh ID after that         thread  3:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+ID REUSE: control 13, reused 13, fresh after it 13 (a healthy connection: 13 each) -> OK
+warnings so far: 75
+== id_reuse 32
+settings of id_reuse: LOOM_DEV=loom_fpga, 32 packets lost first, address 10.0.0.77 (0x0a00004d), RDMA packets sent so 
+program 1: the connection that dies            thread  4: 32 packet(s) stored, sent 416 times (resends 384) | under wa
+program 2 gets threads 5, 6, 7; the dead connection had 4: not reused
+program 2: a fresh ID (control)                thread  6:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2: its first ID                        thread  5:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2: another fresh ID after that         thread  7:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+ID REUSE: control 13, reused 13, fresh after it 13 (a healthy connection: 13 each) -> OK
+warnings so far: 75
+== id_reuse all
+settings of id_reuse: LOOM_DEV=loom_fpga, 1 packets lost first, address 10.0.0.77 (0x0a00004d), RDMA packets sent so f
+program 1: the connection that dies            thread  8:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2 gets threads 17, 16, 15; the dead connection had 8: not reused
+program 2: a fresh ID (control)                thread 16:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2: its first ID                        thread 17:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+program 2: another fresh ID after that         thread 15:  1 packet(s) stored, sent  13 times (resends  12) | under wa
+ID REUSE: control 13, reused 13, fresh after it 13 (a healthy connection: 13 each) -> OK
+warnings so far: 86
+== release_test 20, no clean ID left
+21 different thread IDs used by 21 programs one after another
+RELEASE TEST PASS
+warnings: 22 for 22 threads
